@@ -27,6 +27,35 @@ Added in RyukSign:
 - **Sources:** offline copies that open instantly, favorites, sorting and combined news
 - Curated repositories and a configurable tab bar
 
+## SofuTest
+
+SofuTest builds on **RyukSign** (`faroukbmiled/RyukSign`) by integrating core signing, verification, automation, and UI features from **Odysseus** (`mirazbakis/Odysseus`) and **BatSign** (`8yy/BatSign`):
+
+- **Free Apple ID Signing (`SideSign`) & `.p12` Export:**
+  - Apple ID authentication with 2FA verification, Keychain credential storage, and 7-day `.mobileprovision` generation
+  - Automatic App Extension / PlugIn removal (`PlugIns`, `Extensions`, `Watch`) for Free Apple IDs to preserve 3-app and 10-App-ID quotas
+  - Configurable Anisette server URL and Face ID / Touch ID + password-protected `.p12` export
+- **Live OCSP Certificate Revocation Checker:**
+  - Real-time OCSP status badges (`Valid`, `Revoked`, `Expired`, `Checking...`) in the certificate list and pre-signing OCSP validation before `Zsign`
+- **Zero-Tap Auto-Updates, Self-Heal & Power Tools:**
+  - Background update scheduler, **Keep Apps Signed** (7-day auto-renewal), **Self-Heal** (auto-re-signing revoked apps), and Certificate Continuity
+  - **Serial Background Signing Queue**, **Bulk Sign**, **Download Rescue** (byte-offset resume), **Activity Timeline**, **App Lock**, and **OneView** App Detail pages
+- **Discover & Global Search:**
+  - App Store-style `Discover` tab with featured carousels, deduplicated source listings, and one-tap `GET`
+  - Dedicated Global Search tab
+- **iOS 26 Liquid Glass Floating Tab Bar & Toolbar:**
+  - Native `Tab` / `Tab(role: .search)` layout with detached floating Search button and `.tabBarMinimizeBehavior(.onScrollDown)`
+  - Top-right App Store-style Account & Updates floating toolbar buttons
+
+### Ecosystem Mapping & Compatibility / Security Notes
+
+SofuTest was designed and audited against the broader iOS sideloading ecosystem (including `lgg/awesome-ios-sideloading` — `README.md`, `COMPATIBILITY.md`, `RESEARCH_NOTES.md`, `CONTRIBUTING.md`):
+
+- **Base & Core On-Device Signing (`faroukbmiled/RyukSign`, `claration/feather`, `Nyasami/Ksign`):** Preserves RyukSign's native `.p12` + `.mobileprovision` Zsign pipeline, Tweak Manager (`.dylib`, `.deb`, `.framework`, `.bundle`, `.appex`), WebDAV/Browser File Transfer, Offline Sources, and Live Activities.
+- **Free Apple ID & Self-Signing (`mirazbakis/Odysseus`, `SideStore/SideStore`, `FrizzleM/SideInstaller`, `lungustefan/MultiStore`, `huzaifah1530-bot/SideKick`, `altstoreio/AltStore`, `mirazbakis/AltLoad`):** Integrates `SideSign` (`CodeSignKit`, `GSACryptoKit`, `AnisetteKit`) with 2FA, Keychain storage, 7-day `.mobileprovision` generation, and automatic App Extension removal to respect Apple's **3 active apps** and **10 App IDs / 7 days** free-account limits.
+- **Emerging Signers & UX (`8yy/BatSign`, `korboybeats/KorSign`, `ihateios/SignOs`, `NuzProjects/Quill`, `cc158999/EnSign`, `Mesutcydev/ForgeSign-iOS`, `xsxs18-dev/SwiftIPA`, `dylldev/wax-signer`, `Ventspew/DefianceSign`, `murk-sus/SayoSign`, `NexSideloading/NexStore`, `barismd/BariStore`, `illixion/Apparition`, `AhmedBafkir/DLiPA`, `LiveContainer/LiveContainer`):** Adds Live OCSP revocation checking, App Store-style `Discover` & `Search`, iOS 26 Liquid Glass floating tab bar, top-right Account & Updates toolbar, `AppHaptics` / `NavigationHaptics`, and `Tweaks/FilePickerFix`.
+- **Security & Trust Boundaries (vs. Hosted Front Ends `yodaluca23/Feather-Installer`, `username252510/Purple-Installer`):** All `.p12` private keys, Apple ID credentials, and signing operations remain **100% local on-device**; no certificates or credentials are ever uploaded to third-party signing servers.
+
 ## How it works
 
 Apps are signed on device with Zsign using your certificate pair, then installed one of two ways.
@@ -76,3 +105,4 @@ Read the [contribution guide](.github/CONTRIBUTING.md).
 ## Disclaimer
 
 RyukSign is only distributed on this GitHub page. Copies hosted elsewhere may be malicious.
+- [korboybeats](https://github.com/korboybeats) — KorSign UX, haptic feedback, and FilePickerFix enhancements.
