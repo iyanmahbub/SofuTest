@@ -1,4 +1,4 @@
-"""Expose compiler and build-tool failures through workflow annotations."""
+"""Expose compact compiler and build-tool failures through workflow annotations."""
 import re
 import sys
 from pathlib import Path
@@ -7,9 +7,14 @@ for name in reversed(sys.argv[1:]):
     path = Path(name)
     if not path.is_file():
         continue
-    lines = path.read_text(errors='replace').splitlines()
-    errors = [line for line in lines if re.search(r'error:|fatal|unable|not found|unsupported|exception|assertion', line, re.I)]
-    diagnostics = errors[:20] + ['--- build log tail ---'] + lines[-55:]
-    text = path.name + ':\n' + '\n'.join(diagnostics)
-    text = re.sub(r'\x1b\[[0-9;]*m', '', text)[-50000:]
-    print('::error::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+    lines = [re.sub(r'\x1b\[[0-9;]*m', '', line) for line in path.read_text(errors='replace').splitlines()]
+    errors = [line for line in lines if re.search(r'\berror:|\bfatal error:|must be enabled', line, re.I)]
+    if errors:
+        for line in errors[:8]:
+            text = path.name + ': ' + line[:3400]
+            print('::error::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        break
+    tail = [line[:180] for line in lines[-18:] if line.strip()]
+    text = path.name + ':\n' + '\n'.join(tail)
+    print('::error::' + text[:3500].replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+    break
