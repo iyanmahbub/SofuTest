@@ -13,8 +13,7 @@ ADDED_FILES = ['RyukSign/Utilities/AppImageCache.swift',
                'RyukSign/Views/Sources/AppStoreDiscoverView.swift',
                'RyukSignWidgetExtension/SofuWorkspaceControl.swift',
                'RyukSignTests/SofuModularTests.swift']
-EXISTING = ['RyukSign/Views/Library/LibraryAppMenu.swift',
-            'RyukSign/Views/Settings/SettingsView.swift',
+EXISTING = ['RyukSign/Views/Settings/SettingsView.swift',
             'RyukSign/Views/TabView/VariedTabbarView.swift',
             'RyukSignWidgetExtension/RyukSignWidgetExtensionBundle.swift',
             'RyukSign/Resources/Info.plist']
@@ -31,6 +30,16 @@ class ModularAdditionsTests(unittest.TestCase):
                 if index < len(original) and line == original[index]:
                     index += 1
             self.assertEqual(index, len(original), path)
+
+    def test_library_menu_preserves_actions_with_valid_sheet_attachment(self):
+        source = (ROOT / 'RyukSign/Views/Library/LibraryAppMenu.swift').read_text()
+        for title in ['Get Info', 'Quick Sign (Active Cert)', 'Clone App', 'Share App', 'View on App Store', 'Delete']:
+            self.assertIn(title, source)
+        clone = source.index('isCloningPresenting = true')
+        sheet = source.index('.sheet(isPresented: $isCloningPresenting)', clone)
+        share = source.index('if let appDir', clone)
+        self.assertLess(sheet, share)
+        self.assertIn('certificate: Storage.shared.selectedCertificate', source)
 
     def test_no_new_type_collisions_anywhere_in_repository(self):
         declaration = re.compile(r'^(?:(?:public|internal|private|fileprivate|final|indirect)\s+)*(?:struct|class|enum|protocol|typealias)\s+(\w+)', re.M)

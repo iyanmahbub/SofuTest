@@ -41,8 +41,8 @@ final class TabCustomizationManager: ObservableObject {
         self.defaults = defaults
         let saved = defaults.data(forKey: Self.storageKey).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
         var seen = Set<SofuEcosystemTab>()
-        order = (saved?.order ?? []).filter { seen.insert($0).inserted }
-        order += SofuEcosystemTab.allCases.filter { !seen.contains($0) }
+        let restored = (saved?.order ?? []).filter { seen.insert($0).inserted }
+        order = restored + SofuEcosystemTab.allCases.filter { !seen.contains($0) }
         hidden = saved?.hidden ?? Set(SofuEcosystemTab.allCases.filter { ![.home, .store, .library, .certificates].contains($0) })
     }
     private let defaults: UserDefaults

@@ -57,3 +57,16 @@ class NativeBuildTests(unittest.TestCase):
         scheme=ET.parse(ROOT/'RyukSign.xcodeproj/xcshareddata/xcschemes/RyukSignTests.xcscheme')
         self.assertTrue(scheme.findall('./BuildAction/BuildActionEntries/BuildActionEntry'))
         self.assertTrue(scheme.findall('./TestAction/Testables/TestableReference'))
+
+    def test_ci_caches_and_publishes_a_device_ipa_without_duplicate_pr_builds(self):
+        source=(ROOT/'.github/workflows/ci-test-build.yml').read_text()
+        self.assertIn("github.event.pull_request.head.repo.full_name != github.repository",source)
+        self.assertIn('group: native-ci-${{ github.head_ref || github.ref_name }}',source)
+        self.assertIn('actions/cache/restore@v5',source)
+        self.assertIn('actions/cache/save@v5',source)
+        self.assertIn('ARCHS=arm64 ONLY_ACTIVE_ARCH=YES',source)
+        self.assertIn("-destination 'generic/platform=iOS'",source)
+        self.assertIn('python3 scripts/package_release.py --channel stable',source)
+        self.assertIn('name: device-test-ipa-${{ github.sha }}',source)
+        self.assertIn('SHA256SUMS',source)
+        self.assertNotIn('Docs/',source)
