@@ -34,7 +34,7 @@ let package = Package(
 
         .package(path: "CodeSignKit"),
         .package(path: "GSACryptoKit"),
-        .package(url: "https://github.com/SideStore/libdeflate",      branch: "master"),
+        .package(url: "https://github.com/SideStore/libdeflate",      revision: "da6c7dae03b78dc71af973664575e4209786fbfe"),
         .package(path: "AnisetteKit"),
 
 //        .package(name: "CodeSignKit",  path: "../../local/CodeSignKit"),

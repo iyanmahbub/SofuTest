@@ -22,4 +22,7 @@
    <FileRef
       location = "group:IDeviceKitten">
    </FileRef>
+   <FileRef
+      location = "group:SideSign">
+   </FileRef>
 </Workspace>
