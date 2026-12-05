@@ -1,1 +1,83 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Open in SofuTest</title><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./portal-core.js" defer></script><script src="./open.js" defer></script></head><body><main class="container"><header><a class="brand" href="./">SofuTest</a><a href="./#install">Install guide</a></header><h1>Open in SofuTest.</h1><p id="relay-status" role="status">Checking the supplied HTTPS link…</p><p id="relay-target" class="notice" hidden></p><a class="btn-primary" id="open-btn" href="sofutest://">Open SofuTest</a><p class="fine-print">SofuTest must already be installed. Opening an IPA link starts an app-side download, not an automatic installation. If your browser blocks automatic handoff, tap the button. Only open software from publishers you trust.</p><noscript><p>JavaScript is required to validate and forward a URL. You can open SofuTest manually and import a trusted link inside the app.</p></noscript></main></body></html>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="SofuTest by iyanmahbub. Sign, install and manage your iOS apps on-device."
+		/>
+		<meta name="theme-color" content="#edf2eb" />
+		<title>Open your app — SofuTest</title>
+		<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./styles.css" />
+		<script src="./portal-core.js" defer></script>
+		<script src="./app.js" defer></script>
+		<script src="./open.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="nav-wrap">
+			<nav class="nav" aria-label="Main navigation">
+				<a class="brand" href="./"
+					><img
+						src="./icon.svg"
+						width="30"
+						height="30"
+						alt=""
+					/>SofuTest<span class="byline">by iyanmahbub</span></a
+				>
+				<div class="nav-links">
+					<a href="./#install">Install</a
+					><a href="./#preview">Preview</a
+					><a href="./#store">App Store</a
+					><a href="./signer.html">Web Signer</a
+					><a href="./#faq">FAQ</a>
+				</div>
+				<div class="nav-actions">
+					<button
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Change color theme"
+						title="Change theme"
+					>
+						◐</button
+					><a class="button small primary" href="./#install"
+						>Get SofuTest <span>↗</span></a
+					>
+				</div>
+			</nav>
+		</header>
+		<main id="main" class="utility-page section">
+			<span class="eyebrow">CONTINUE ON YOUR iPHONE</span>
+			<h1>Ready when<br /><span>you are.</span></h1>
+			<div class="handoff-card">
+				<img src="./icon.svg" width="64" height="64" alt="SofuTest" />
+				<h2>Open in SofuTest.</h2>
+				<p id="relay-status" role="status">Preparing your IPA link…</p>
+				<p id="relay-target" class="mono" hidden></p>
+				<a class="button primary" id="open-btn" aria-disabled="true"
+					>Open SofuTest ↗</a
+				>
+			</div>
+			<a class="text-link" href="./#install">Get SofuTest →</a>
+		</main>
+		<footer>
+			<a class="brand" href="./"
+				><img
+					src="./icon.svg"
+					width="26"
+					height="26"
+					alt=""
+				/>SofuTest</a
+			>
+			<p>SofuTest • Developed by iyanmahbub</p>
+			<div>
+				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
+				><span>© 2026 iyanmahbub</span>
+			</div>
+		</footer>
+		<div id="toast" role="status" hidden></div>
+	</body>
+</html>

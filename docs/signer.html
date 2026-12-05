@@ -1,2 +1,116 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Review IPA and signing file selections locally, then continue signing in the native SofuTest app."><title>IPA signing workspace — SofuTest</title><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./portal-core.js" defer></script><script src="./signer.js" defer></script></head><body><main class="container"><header><a class="brand" href="./"><img src="./icon.svg" alt="" width="28" height="28">SofuTest</a><a href="./#install">Install guide</a></header><p class="eyebrow">LOCAL FILE REVIEW</p><h1>IPA signing workspace.</h1><p class="lead">Prepare your files. Sign in the native app.</p><p class="notice">No browser signing engine or signing server is included. This page cannot create a signed IPA, check a .p12 password, or cryptographically validate a certificate/profile pair. Files stay in this browser session and are never uploaded. Do not enter your Apple ID here.</p>
-<form id="signer-form" class="file-form"><label>IPA file<input type="file" id="ipa-file" accept=".ipa" required></label><label>Signing setup<select id="signing-mode"><option value="public">Public certificate report</option><option value="personal">My certificate and provisioning profile</option></select></label><div id="public-certificate"><p class="signer-status" id="public-cert-status" role="status">Loading published certificate report…</p><p class="fine-print">Public material is not downloaded or applied by this page. <a href="./#panel-direct">Review the signed build’s install status</a>.</p></div><fieldset id="personal-certificate" hidden disabled><legend>Your local files</legend><label>.p12 certificate<input type="file" id="p12-file" accept=".p12"></label><label>.mobileprovision profile<input type="file" id="prov-file" accept=".mobileprovision"></label><p class="fine-print">Only filenames, sizes, IPA magic bytes and profile XML metadata are inspected. Metadata is not signature verification. Keep the .p12 password in your native signing app, not here.</p></fieldset><div class="actions"><button class="btn-primary" type="submit">Review selected files</button><button class="copy-button" type="reset">Clear selections</button></div></form><p class="validation-output" id="file-review" role="status" hidden></p><section class="panel active"><h2>Continue in the app.</h2><ol><li>Install SofuTest using a supported method.</li><li>Import your trusted IPA into its Library.</li><li>Import your .p12 and matching profile in Settings → Certificates, or use the native Apple ID signing flow.</li><li>Review Info.plist and signing options, then sign and install. Use Batch Sign for multiple apps.</li></ol><div class="actions"><a class="btn-primary" href="sofutest://">Open SofuTest</a><button class="copy-button" id="share-ipa" hidden>Share selected IPA…</button><a href="./workspace.html#handoff">Open an IPA URL instead →</a></div><p class="fine-print">Sharing uses the system share sheet only after you tap the button. It does not guarantee that SofuTest is installed or available as a share destination.</p></section></main></body></html>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="SofuTest by iyanmahbub. Sign, install and manage your iOS apps on-device."
+		/>
+		<meta name="theme-color" content="#edf2eb" />
+		<title>Web Signer — SofuTest</title>
+		<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./styles.css" />
+		<script src="./portal-core.js" defer></script>
+		<script src="./app.js" defer></script>
+		<script src="./signer.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="nav-wrap">
+			<nav class="nav" aria-label="Main navigation">
+				<a class="brand" href="./"
+					><img
+						src="./icon.svg"
+						width="30"
+						height="30"
+						alt=""
+					/>SofuTest<span class="byline">by iyanmahbub</span></a
+				>
+				<div class="nav-links">
+					<a href="./#install">Install</a
+					><a href="./#preview">Preview</a
+					><a href="./#store">App Store</a
+					><a href="./signer.html">Web Signer</a
+					><a href="./#faq">FAQ</a>
+				</div>
+				<div class="nav-actions">
+					<button
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Change color theme"
+						title="Change theme"
+					>
+						◐</button
+					><a class="button small primary" href="./#install"
+						>Get SofuTest <span>↗</span></a
+					>
+				</div>
+			</nav>
+		</header>
+		<main id="main" class="utility-page section">
+			<span class="eyebrow">WEB SIGNER / NATIVE HANDOFF</span>
+			<h1>Your IPA.<br /><span>Your signature.</span></h1>
+			<p class="utility-intro">
+				Start with a link. Finish in SofuTest.<br />Signing and
+				certificates stay on your iPhone.
+			</p>
+			<div class="handoff-card">
+				<span class="step-label">01 / CHOOSE AN IPA</span>
+				<form id="handoff-form">
+					<label for="ipa-url">IPA download URL</label>
+					<div class="url-field">
+						<input
+							type="url"
+							id="ipa-url"
+							required
+							placeholder="https://example.com/app.ipa"
+							autocomplete="off"
+						/><button class="button primary" type="submit">
+							Continue ↗
+						</button>
+					</div>
+					<p class="fine">
+						Use a direct HTTPS link to an IPA you want to install.
+					</p>
+				</form>
+				<div id="handoff-result" hidden>
+					<span class="step-label">02 / OPEN ON YOUR iPHONE</span>
+					<p id="handoff-status" role="status"></p>
+					<a id="handoff-open" class="button primary"
+						>Open in SofuTest ↗</a
+					><button id="copy-handoff" class="button secondary">
+						Copy handoff link
+					</button>
+				</div>
+			</div>
+			<div class="utility-bottom">
+				<span>Already have the file?</span>
+				<p>
+					In Files, share your IPA to SofuTest or import it from
+					Library.
+				</p>
+				<a class="text-link" href="./#install"
+					>Need SofuTest first? →</a
+				>
+			</div>
+		</main>
+		<footer>
+			<a class="brand" href="./"
+				><img
+					src="./icon.svg"
+					width="26"
+					height="26"
+					alt=""
+				/>SofuTest</a
+			>
+			<p>SofuTest • Developed by iyanmahbub</p>
+			<div>
+				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
+				><span>© 2026 iyanmahbub</span>
+			</div>
+		</footer>
+		<div id="toast" role="status" hidden></div>
+	</body>
+</html>

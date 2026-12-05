@@ -1,48 +1,696 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="SofuTest downloads, installation instructions, source directory and native signing tools for iPhone and iPad.">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A0A0C" media="(prefers-color-scheme: dark)">
-<title>SofuTest — iOS signing tools</title><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
-<script src="./portal-core.js" defer></script><script src="./app.js" defer></script><script src="./language.js" defer></script>
-<noscript><style>.panel[hidden]{display:block!important}.tabs,.setup-options,.setup-resume,.discovery-toolbar,.preview-switcher,.walkthrough-controls{display:none!important}</style></noscript>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><nav class="nav" aria-label="Main navigation"><a class="brand" href="./"><img src="./icon.svg" width="28" height="28" alt="">SofuTest</a><div class="nav-links"><a href="#install">Install</a><a href="#directory">Directory</a><a href="./workspace.html">Workspace</a><a href="#help">Help</a></div><label class="language-control"><span class="visually-hidden">Language</span><select id="language-select" aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option></select></label><button class="theme-button" id="theme-toggle" aria-label="Change color theme">Theme: Auto</button></nav></header>
-<main id="main" class="store">
-<section class="hero"><div><p class="eyebrow">SOFUTEST FOR iOS</p><h1>Sign. Install.<br>Keep it organized.</h1><p class="hero-description">An on-device workspace for your apps, certificates and sources. Choose an installation method, then manage the rest in SofuTest.</p><div class="actions"><a class="btn-primary" href="#install">Get SofuTest</a><a class="text-link" href="https://github.com/iyanmahbub/SofuTest">View source →</a></div><p class="fine-print">Independent open-source software. Built on RyukSign.</p></div><aside class="release-summary" aria-label="Release and certificate status"><p class="eyebrow">RELEASE STATUS</p><dl><div><dt>Latest release</dt><dd id="release-badge">Checking…</dd></div><div><dt>Public certificate</dt><dd id="certificate-name">Not published</dd></div><div><dt>OCSP report</dt><dd id="cert-badge">Unknown</dd></div></dl><p id="cert-detail" class="fine-print">No verified certificate report loaded.</p><button id="refresh-status" class="copy-button">Refresh status</button><a href="https://github.com/iyanmahbub/SofuTest/releases">Release notes →</a></aside></section>
-<section class="section" id="install"><div class="section-heading"><div><p class="eyebrow">INSTALLATION</p><h2>Choose your setup.</h2></div><a href="#how-it-works">Follow the full guide →</a></div>
-<p>Direct install depends on a valid signed release. Terminal commands download an IPA; they do not sign or install it.</p><div class="setup-options" role="group" aria-label="Recommended route"><button class="setup-choice" data-setup="pc">I have a Mac or PC</button><button class="setup-choice" data-setup="direct">I’m using an iPhone or iPad</button></div><p id="setup-feedback" role="status" class="fine-print">New to sideloading? Start with Computer Install if you have one.</p>
-<div class="setup-resume" id="setup-resume" hidden><p id="resume-description"></p><button id="resume-setup" class="copy-button">Continue setup →</button></div>
-<div class="tabs" role="tablist" aria-label="Installation method"><button class="tab-btn active" id="tab-direct" data-tab="direct" role="tab" aria-controls="panel-direct" aria-selected="true">Direct Install</button><button class="tab-btn" id="tab-terminal" data-tab="terminal" role="tab" aria-controls="panel-terminal" aria-selected="false" tabindex="-1">Zero-PC Terminal</button><button class="tab-btn" id="tab-pc" data-tab="pc" role="tab" aria-controls="panel-pc" aria-selected="false" tabindex="-1">Computer Install</button><button class="tab-btn" id="tab-dns" data-tab="dns" role="tab" aria-controls="panel-dns" aria-selected="false" tabindex="-1">Anti-Revoke DNS</button></div>
-<div class="install-panels" id="install-instructions">
-<section class="panel active" id="panel-direct" role="tabpanel" aria-labelledby="tab-direct" tabindex="0"><p class="step-label">NO PC / NO APPLE ID ON THIS WEBSITE</p><h3>Direct Install</h3><p>Open this page in Safari on the device you want to install to. A public signed build can install without entering an Apple ID here, but its certificate must be valid and trusted on your device.</p><p id="ota-status" class="notice" role="status">Checking the latest signed build and manifest…</p><p>Certificate: <strong data-cert-name>Not published</strong> · OCSP: <strong data-cert-health>Unknown</strong></p><div class="actions"><a class="btn-primary" id="ota-install" aria-disabled="true">Install signed build</a><a class="btn-secondary" href="./NovaDNS-Dynamic.mobileconfig">Download DNS profile</a></div><p class="fine-print">DNS is optional, not a trust bypass. Read the <a href="#panel-dns" data-install="dns">DNS limitations</a> first. Availability never guarantees installation.</p></section>
-<section class="panel" id="panel-terminal" role="tabpanel" aria-labelledby="tab-terminal" tabindex="0" hidden><p class="step-label">ON-DEVICE IPA DOWNLOAD</p><h3>Zero-PC Terminal</h3><ol class="install-steps"><li><strong>Choose one terminal.</strong><div class="shell-links"><a href="https://apps.apple.com/app/id1473805438">a-Shell</a><a href="https://apps.apple.com/app/id1543537943">a-Shell mini</a><a href="https://apps.apple.com/app/id1436902243">iSH Shell</a><a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a></div><span>LocalDevVPN is needed for compatible native pairing/install flows, not for downloading a file.</span></li><li id="panel-ashell"><strong>a-Shell / a-Shell mini</strong><pre><code id="install-command">curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh</code></pre><button class="copy-button" id="copy-cmd" data-copy="install-command">Copy a-Shell command</button></li><li id="panel-ish"><strong>iSH Shell</strong><p>Use the included wget downloader. If wget is missing, run <code>apk add --no-cache wget ca-certificates</code> in iSH first. Package installation is never performed silently.</p><pre><code id="ish-command">wget -qO- https://iyanmahbub.github.io/SofuTest/install.sh | sh</code></pre><button class="copy-button" data-copy="ish-command">Copy iSH command</button></li><li><strong>Review and sign the downloaded IPA.</strong><span>Find SofuTest.ipa in your terminal’s Files location and open it in a compatible signing tool. In iSH this is usually /root. A terminal download does not bootstrap pairing or bypass signing.</span></li></ol><a href="./install.sh">Review install.sh before running →</a><p class="notice">The current native <code>sofutest://pairingFile</code> handler does not import a record. The script will not fabricate or automatically transmit pairing records or private certificates. Import pairing in the app; certificate reuse requires explicit device authentication.</p></section>
-<section class="panel" id="panel-pc" role="tabpanel" aria-labelledby="tab-pc" tabindex="0" hidden><p class="step-label">MAC / WINDOWS</p><h3>Computer Install</h3><ol class="install-steps"><li><strong>Download the release IPA.</strong><span>Check the release notes for device compatibility.</span></li><li><strong>Connect and trust the device.</strong><span>Connect by USB, unlock the iPhone or iPad and accept Trust This Computer. Follow Sideloadly or AltServer’s account and signing instructions. Enter credentials only in the tool you trust.</span></li><li><strong>Enable the required native setup.</strong><span>Use Developer Mode when required. For SideStore, follow its current initial-install, pairing and VPN instructions; Wi-Fi use may still require an initial USB setup. Enable Wi-Fi device access in Finder / Apple Devices where supported.</span></li></ol><a class="btn-primary" id="ipa-download" href="https://github.com/iyanmahbub/SofuTest/releases/latest">View latest release</a><p class="fine-print">Free Apple ID provisioning generally expires after seven days. Do not delete an existing app without backing up its data.</p></section>
-<section class="panel" id="panel-dns" role="tabpanel" aria-labelledby="tab-dns" tabindex="0" hidden><p class="step-label">OPTIONAL ADVANCED CONFIGURATION</p><h3>Anti-Revoke DNS</h3><p>The downloadable Apple DoH profile routes queries for the 13 domains below to its configured NovaDNS resolver. Routing a domain is not the same as blocking it: resolver-side filtering has not been independently verified.</p><p class="notice">This profile cannot restore a revoked certificate or guarantee revocation protection. The domain list also includes software-update, Siri and device-enrollment services; filtering them may disrupt those services. Your resolver receives matching DNS queries.</p><details><summary>Review all 13 domain routes</summary><ul class="domain-list"><li>ocsp.apple.com</li><li>ocsp2.apple.com</li><li>valid.apple.com</li><li>crl.apple.com</li><li>certs.apple.com</li><li>ppq.apple.com</li><li>mesu.apple.com</li><li>swscan.apple.com</li><li>gdmf.apple.com</li><li>guzzoni.apple.com</li><li>axm-adm-enroll.apple.com</li><li>axm-adm-mdm.apple.com</li><li>axm-adm-scep.apple.com</li></ul></details><a class="btn-primary" href="./NovaDNS-Dynamic.mobileconfig">Download DNS profile</a><p class="fine-print">Review the profile in Settings before installing. Remove it in Settings → General → VPN &amp; Device Management. No root certificate or MDM enrollment is included.</p></section>
-</div></section>
-<section class="section" id="how-it-works"><div class="section-heading"><div><p class="eyebrow">HOW THE WHOLE SYSTEM WORKS</p><h2>Step by step.</h2></div><button class="copy-button" id="reset-walkthrough">Reset progress</button></div><p>Six setup reminders, saved only in this browser. Checking a box does not verify your device or perform an installation.</p><div class="checklist" id="system-checklist">
-<label><input type="checkbox" data-walkthrough="prerequisites"><span><strong>1. Prepare the right tools</strong><small>Use iSH / a-Shell for a download, a computer for desktop signing, or an available signed build for OTA. LocalDevVPN is a native tunnel dependency where required. DNS is optional and is not a replacement for a tunnel.</small></span></label>
-<label><input type="checkbox" data-walkthrough="download"><span><strong>2. Download with install.sh or the release link</strong><small>The shell helper supports curl and wget. It downloads an IPA only. Review the script first; it will not install packages, change trust settings, or sign in to Apple.</small></span></label>
-<label><input type="checkbox" data-walkthrough="pairing"><span><strong>3. Pair in the native app</strong><small>On iOS 27+, the existing self-pairing flow can display its six-digit code in a Dynamic Island / Lock Screen Live Activity. There is no pairing PiP implementation. Earlier supported systems require an imported pairing file; remote-pairing requirements vary by OS and tool.</small></span></label>
-<label><input type="checkbox" data-walkthrough="signing"><span><strong>4. Sign and trust the profile</strong><small>Use the native Apple ID / 2FA flow or your matching .p12 and provisioning profile. Review device eligibility and expiry. Approve device trust or Developer Mode only when your installation route requires it.</small></span></label>
-<label><input type="checkbox" data-walkthrough="handoff"><span><strong>5. Use supported app handoffs</strong><small>IPA/source URLs can open in SofuTest. Certificate reuse requires your approval, device authentication and a matching Apple team. Automatic pairing-file handoff is not implemented. Never paste certificate passwords into a website.</small></span></label>
-<label><input type="checkbox" data-walkthrough="manage"><span><strong>6. Manage signing, expiry and exports</strong><small>Batch signing reuses the existing sequential queue. Export to LiveContainer 1/2/3 where installed; compatibility and device resources still limit containers. The expiry widget reports signed-library profiles and cached OCSP status. “0MB In-Place Profile Renewal” is not a verified installed-app renewal flow in this build.</small></span></label>
-</div><p id="walkthrough-progress" role="status">0 of 6 steps complete</p></section>
-<section class="section" id="compatibility"><p class="eyebrow">DEVICE REQUIREMENTS</p><h2>Check your route, not just your iOS version.</h2><div class="compatibility-table"><table><caption>Native code paths are present, but have not been verified on-device in this session. Release notes remain authoritative.</caption><thead><tr><th scope="col">System / route</th><th scope="col">Pairing and installation</th><th scope="col">Limitations</th></tr></thead><tbody><tr><th scope="row">iOS 27+</th><td>Native self-pairing UI and pairing-code Live Activity are wired.</td><td>Requires working tunnel/device services, correct signing and OS approval.</td></tr><tr><th scope="row">iOS 26.4–26.x</th><td>Use an appropriate remote-pairing record (RPPairing) from a compatible tool.</td><td>No browser-generated pairing. Validate against the installed native dependency version.</td></tr><tr><th scope="row">iOS 17.4–26.3</th><td>Import the appropriate pairing record for your device and installation tool.</td><td>Not a blanket guarantee for every OS patch or signing method.</td></tr><tr><th scope="row">Enterprise / TrollStore</th><td>Enterprise OTA needs a valid distribution profile. TrollStore requires an independently supported device and OS.</td><td>Neither bypasses compatibility universally. Public certificates can be revoked; no TrollStore-specific package is promised.</td></tr></tbody></table></div></section>
-<section class="section" id="directory"><div class="section-heading"><div><p class="eyebrow">SOURCES &amp; APPS</p><h2>Repository directory.</h2></div><button id="reload-directory" class="copy-button">Reload directory</button></div><p>Read from the repository’s published JSON files. Entries belong to their listed publishers; they are not necessarily SofuTest releases, audited, or endorsed. This page does not contact each source.</p><div class="discovery-toolbar"><label class="search">Search<input id="directory-search" type="search" placeholder="Name, publisher or URL" aria-controls="directory-body"></label><label>Show<select id="directory-filter"><option value="all">All entries</option><option value="source">Repositories</option><option value="app">Apps</option></select></label></div><p id="directory-status" role="status">Loading directory…</p><div class="compatibility-table"><table><caption>Only public HTTPS entries are offered for handoff. SofuTest must already be installed.</caption><thead><tr><th scope="col">Entry</th><th scope="col">Type</th><th scope="col">Publisher / URL</th><th scope="col">Actions</th></tr></thead><tbody id="directory-body"></tbody></table></div><noscript><p><a href="./repos.json">Read repository JSON</a> · <a href="./app-repo.json">Read app JSON</a></p></noscript></section>
-<section class="workspace-callout"><div><p class="eyebrow">NATIVE TOOLS</p><h2>Continue in SofuTest.</h2><p>Visual Info.plist editing, batch signing, certificate reuse, LiveContainer exports, encrypted nearby IPA transfer and expiry widgets are implemented in app code. Nearby transfer does not remotely pair or install onto your friend’s device. GPX/KML/GeoJSON playback is currently map-preview only.</p><p>The tunnel manager checks profile grants and a bundled provider. This build has no integrated Packet Tunnel extension, so it falls back to LocalDevVPN. The local UDID request requires explicit local TLS trust and device testing.</p></div><a class="btn-primary" href="./workspace.html">Open workspace →</a></section>
-<section class="glass-showcase" aria-labelledby="preview-title"><div class="showcase-heading"><div><p class="eyebrow">A CLOSER LOOK</p><h2 id="preview-title">Everything in its place.</h2><p>Interface illustrations · not screenshots of the current app.</p></div><button class="copy-button" id="preview-motion" aria-pressed="false" hidden>Pause animation</button></div><div class="preview-switcher" role="group" aria-label="Interface preview"><button class="preview-select active" data-preview="0" aria-pressed="true">Library</button><button class="preview-select" data-preview="1" aria-pressed="false">Signing</button><button class="preview-select" data-preview="2" aria-pressed="false">Setup</button></div><div class="preview-stage"><div class="preview-glow" aria-hidden="true"></div><article class="preview-device preview-left"><div class="device-speaker" aria-hidden="true"></div><div class="device-screen"><span class="preview-kicker">SOFUTEST</span><h3>Your library.</h3><div class="preview-segment">All apps <span>Signed</span></div><div class="preview-app"><span class="mini-app">S</span><div><strong>Your app</strong><small>Personal library</small></div><span class="preview-tag">Signed</span></div><div class="preview-app"><span class="mini-app muted-app">↗</span><div><strong>Imported IPA</strong><small>Ready to review</small></div></div><div class="preview-placeholder"></div><div class="preview-placeholder short"></div><p class="preview-bottom">Library &nbsp; · &nbsp; Sources &nbsp; · &nbsp; Settings</p></div></article><article class="preview-device preview-center"><div class="device-speaker" aria-hidden="true"></div><div class="device-screen"><span class="preview-kicker">SOFUTEST</span><h3>Make it yours.</h3><img class="preview-logo" src="./icon.svg" alt="" width="72" height="72"><div class="preview-summary"><strong>Your signing setup</strong><small>Review before you continue</small></div><div class="preview-row">Certificate <span>Your certificate</span></div><div class="preview-row">App identifier <span>Personalized</span></div><div class="preview-row">Options <span>Under your control</span></div><span class="preview-cta">Review signing</span><p class="preview-bottom">Illustrative interface</p></div></article><article class="preview-device preview-right"><div class="device-speaker" aria-hidden="true"></div><div class="device-screen"><span class="preview-kicker">SOFUTEST</span><h3>A clear next step.</h3><div class="preview-step"><b>1</b><span>Choose your IPA<small>Start with a trusted file</small></span></div><div class="preview-step"><b>2</b><span>Review your setup<small>Certificate and options</small></span></div><div class="preview-step"><b>3</b><span>Sign in the app<small>Your device, your control</small></span></div><p class="preview-bottom">Illustrative workflow</p></div></article></div><div class="walkthrough-controls"><button class="copy-button" id="walkthrough-play" aria-pressed="false">Play walkthrough</button><p id="walkthrough-caption" role="status">1 / 3 · Keep your apps organized in the library.</p></div><p class="showcase-note">Illustrated walkthrough, not a video recording. Available controls depend on your installed release.</p></section><section class="section faq" id="help"><p class="eyebrow">TROUBLESHOOTING &amp; PRIVACY</p><h2>Help, without the guesswork.</h2><label class="search help-search">Search help<input type="search" id="help-search" placeholder="Certificate, tunnel, install…" aria-controls="help"></label><p id="help-results" role="status"></p>
-<details><summary>Unable to Verify App / app will not open</summary><p>The certificate may be revoked, the embedded app profile may have expired, the device may not be included, or device trust may be missing. A remaining-days badge is not proof the IPA is installable. Review Settings → General → VPN &amp; Device Management when applicable. Re-sign with valid matching material; DNS cannot restore revoked trust. Back up app data before considering removal.</p></details>
-<details><summary>Install Failed, but no precise iOS error</summary><p>The native app now checks profile expiry and pairing-record/device mismatches before packaging. OTA progress is advisory: if installation cannot be confirmed it reports that uncertainty and provides copyable diagnostics. Capture a device installation log for the exact rejection; this website cannot diagnose it from a screenshot.</p></details>
-<details><summary>App ID limit or three-app limit</summary><p>Free developer accounts generally have weekly App ID limits and a limit on active signed apps. Deleting an app may not immediately free an App ID. LiveContainer guests do not each require a separately installed app, but not every app works in a container, and memory, entitlements and OS limits still apply.</p></details>
-<details><summary>Certificate limit / sharing with SideStore</summary><p>Reuse an existing certificate rather than revoking one blindly: revocation affects every app signed by that certificate. Native certificate import verifies membership in the signed-in Apple team and asks for device authentication. Share private signing material only with apps and devices you trust. This website does not collect it.</p></details>
-<details><summary>LocalDevVPN tunnel setup</summary><p>Connect LocalDevVPN on the device for native pairing/AFC flows that require it, and use a valid device-specific pairing record. An entitlement alone is not a built-in VPN: a signed Packet Tunnel extension is also required, and is absent from the current build. OTA server/TLS failures are a separate issue. No tunnel connection is established by opening a website.</p></details>
-<details><summary>Does the website sign uploaded IPAs?</summary><p>No signing engine or signing server is bundled. The <a href="./signer.html">signing workspace</a> can inspect local file selections and help prepare a native handoff, but it cannot produce a signed IPA or verify a private key/profile pair cryptographically.</p></details>
-<details><summary>What does “OCSP health” mean here?</summary><p>This static page polls a report file, not Apple’s OCSP responder. Only structured reports explicitly marked signature-verified with a fresh check time are shown as reported valid/revoked. Unknown, stale, malformed and legacy “Signed &amp; Ready” reports are never treated as proof of validity. The existing scheduled certificate feed writer does not perform a cryptographic OCSP check.</p></details>
-<details><summary>Privacy / zero telemetry</summary><p>No analytics or tracking script is included. Theme, language and checklist progress stay in this browser. GitHub serves this site, its release API and downloads, and may keep normal access logs. App Store links and your selected DNS resolver have their own privacy policies. Native Apple ID signing contacts Apple and may use an anisette service. “No analytics” is not a claim that no network requests occur.</p></details>
-<a class="btn-primary" href="https://github.com/iyanmahbub/SofuTest/issues">Report an issue</a></section>
-</main><nav class="mobile-actions" aria-label="Quick actions"><a class="mobile-install" href="#install">Get SofuTest</a><a href="#help">Need help?</a></nav><footer class="footer"><a class="brand" href="./">SofuTest</a><div><a href="https://github.com/iyanmahbub/SofuTest">Source code</a><a href="https://github.com/iyanmahbub/SofuTest/releases">Releases</a><a href="./signer.html">Signing workspace</a><a href="./workspace.html">Setup workspace</a></div><small>Built on RyukSign. Credits: faroukbmiled, mirazbakis, 8yy, claration.<br>GPL-3.0 · SideSign components under AGPL-3.0. Independent software; not affiliated with Apple.</small></footer><div id="toast" class="toast" role="status" hidden></div>
-</body></html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="SofuTest by iyanmahbub. Sign, install and manage your iOS apps on-device."
+		/>
+		<meta name="theme-color" content="#edf2eb" />
+		<title>Your apps. Your signature. — SofuTest</title>
+		<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./styles.css" />
+		<script src="./portal-core.js" defer></script>
+		<script src="./app.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="nav-wrap">
+			<nav class="nav" aria-label="Main navigation">
+				<a class="brand" href="./"
+					><img
+						src="./icon.svg"
+						width="30"
+						height="30"
+						alt=""
+					/>SofuTest<span class="byline">by iyanmahbub</span></a
+				>
+				<div class="nav-links">
+					<a href="./#install">Install</a
+					><a href="./#preview">Preview</a
+					><a href="./#store">App Store</a
+					><a href="./signer.html">Web Signer</a
+					><a href="./#faq">FAQ</a>
+				</div>
+				<div class="nav-actions">
+					<button
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Change color theme"
+						title="Change theme"
+					>
+						◐</button
+					><a class="button small primary" href="./#install"
+						>Get SofuTest <span>↗</span></a
+					>
+				</div>
+			</nav>
+		</header>
+		<main id="main">
+			<section class="hero">
+				<div class="hero-copy">
+					<a
+						id="release-badge"
+						class="eyebrow release"
+						href="https://github.com/iyanmahbub/SofuTest/releases/latest"
+						><span class="status-dot"></span
+						><span id="release-version">SofuTest for iOS</span
+						><span>↗</span></a
+					>
+					<h1>
+						SofuTest<span
+							>Sign, Install &amp; Manage<br />iOS Apps
+							On-Device.</span
+						>
+					</h1>
+					<p class="hero-sub">
+						Your apps. Your signature. Your iPhone.
+					</p>
+					<div class="hero-buttons">
+						<a
+							class="button primary"
+							href="#install"
+							data-install="direct"
+							>Direct Install <span>↗</span></a
+						><a
+							class="button secondary"
+							href="#install"
+							data-install="terminal"
+							>Zero-PC Install <span>⌁</span></a
+						>
+					</div>
+					<a class="text-link hero-link" href="#preview"
+						>A closer look <span>↓</span></a
+					>
+				</div>
+				<div class="hero-stage">
+					<div class="orbit orbit-one"></div>
+					<div class="orbit orbit-two"></div>
+					<span class="stage-note note-left"
+						><i>↗</i> Made for your<br /><b
+							>daily app rotation.</b
+						></span
+					>
+					<div class="device hero-device" id="hero-device">
+						<div class="phone-hardware">
+							<div class="phone-screen">
+								<div class="statusbar">
+									<b>9:41</b><span class="island"></span
+									><span>▴ ▰ ▮</span>
+								</div>
+								<div
+									id="phone-content"
+									class="phone-content"
+								></div>
+								<div
+									class="phone-tabs"
+									role="group"
+									aria-label="Interactive app preview"
+								>
+									<button data-screen="home" class="selected">
+										<span>▦</span>Home</button
+									><button data-screen="store">
+										<span>◈</span>Store</button
+									><button data-screen="library">
+										<span>▣</span>Library</button
+									><button data-screen="certificates">
+										<span>◎</span>Certificates
+									</button>
+								</div>
+								<div class="home-indicator"></div>
+							</div>
+						</div>
+					</div>
+					<span class="stage-note note-right"
+						><i>✓</i> One workspace.<br /><b>Every IPA.</b></span
+					><span class="preview-caption"
+						>INTERACTIVE PRODUCT PREVIEW · TAP A TAB</span
+					>
+				</div>
+				<div class="hero-bottom">
+					<span>01 / MADE FOR iOS</span
+					><span>Less setup. More doing.</span
+					><span>SCROLL TO EXPLORE ↓</span>
+				</div>
+			</section>
+			<section id="preview" class="section showcase">
+				<div class="section-heading reveal">
+					<div>
+						<span class="eyebrow">THE EVERYDAY ESSENTIALS</span>
+						<h2>Feels right.<br />Right at your fingertips.</h2>
+					</div>
+					<p>
+						A place to discover.<br />A library to make your own.<br />And
+						the tools to keep it all together.
+					</p>
+				</div>
+				<button
+					class="text-link motion-button"
+					id="preview-motion"
+					aria-pressed="false"
+				>
+					Pause motion Ⅱ
+				</button>
+				<div class="gallery" aria-label="App preview gallery">
+					<button
+						class="preview-card reveal"
+						data-expand="store"
+						aria-label="Expand Featured Store product preview"
+					>
+						<div class="card-label">
+							<span>01</span><span>↗</span>
+						</div>
+						<h3>Featured Store</h3>
+						<p>Find your next favorite.</p>
+						<div class="mini-device">
+							<div class="mini-island"></div>
+							<div
+								class="mini-content"
+								data-preview="store"
+							></div>
+						</div></button
+					><button
+						class="preview-card reveal"
+						data-expand="signing"
+						aria-label="Expand On-Device Signing product preview"
+					>
+						<div class="card-label">
+							<span>02</span><span>↗</span>
+						</div>
+						<h3>On-Device Signing</h3>
+						<p>Make it yours. Sign it here.</p>
+						<div class="mini-device">
+							<div class="mini-island"></div>
+							<div
+								class="mini-content"
+								data-preview="signing"
+							></div>
+						</div></button
+					><button
+						class="preview-card reveal"
+						data-expand="library"
+						aria-label="Expand My Apps & LiveContainer product preview"
+					>
+						<div class="card-label">
+							<span>03</span><span>↗</span>
+						</div>
+						<h3>My Apps & LiveContainer</h3>
+						<p>Everything in its place.</p>
+						<div class="mini-device">
+							<div class="mini-island"></div>
+							<div
+								class="mini-content"
+								data-preview="library"
+							></div>
+						</div></button
+					><button
+						class="preview-card reveal"
+						data-expand="certificates"
+						aria-label="Expand Certificates & OCSP product preview"
+					>
+						<div class="card-label">
+							<span>04</span><span>↗</span>
+						</div>
+						<h3>Certificates & OCSP</h3>
+						<p>Your identities, at a glance.</p>
+						<div class="mini-device">
+							<div class="mini-island"></div>
+							<div
+								class="mini-content"
+								data-preview="certificates"
+							></div>
+						</div>
+					</button>
+				</div>
+				<p class="gallery-note">
+					Designed UI previews, not device captures. Select a screen
+					to explore.
+				</p>
+			</section>
+			<section class="section install-section" id="install">
+				<div class="section-heading reveal">
+					<div>
+						<span class="eyebrow">LET’S GET YOU SET UP</span>
+						<h2>Meet your next<br />Home Screen essential.</h2>
+					</div>
+					<p>Choose your route.<br />We’ll keep it short.</p>
+				</div>
+				<div class="install-hub reveal">
+					<div
+						class="install-tabs"
+						role="tablist"
+						aria-label="Installation method"
+					>
+						<button
+							role="tab"
+							class="tab-btn"
+							id="tab-direct"
+							data-tab="direct"
+							aria-controls="panel-direct"
+							aria-selected="true"
+							tabindex="0"
+						>
+							<span>01</span>Direct Install</button
+						><button
+							role="tab"
+							class="tab-btn"
+							id="tab-terminal"
+							data-tab="terminal"
+							aria-controls="panel-terminal"
+							aria-selected="false"
+							tabindex="-1"
+						>
+							<span>02</span>Zero-PC Terminal</button
+						><button
+							role="tab"
+							class="tab-btn"
+							id="tab-pc"
+							data-tab="pc"
+							aria-controls="panel-pc"
+							aria-selected="false"
+							tabindex="-1"
+						>
+							<span>03</span>Computer</button
+						><button
+							role="tab"
+							class="tab-btn"
+							id="tab-dns"
+							data-tab="dns"
+							aria-controls="panel-dns"
+							aria-selected="false"
+							tabindex="-1"
+						>
+							<span>04</span>Anti-Revoke DNS
+						</button>
+					</div>
+					<div class="install-body">
+						<section
+							id="panel-direct"
+							role="tabpanel"
+							aria-labelledby="tab-direct"
+							tabindex="0"
+						>
+							<div class="panel-layout">
+								<div>
+									<span class="eyebrow"
+										>ON YOUR iPHONE · NO COMPUTER</span
+									>
+									<h3>A tap away.</h3>
+									<p>
+										Open in Safari. Install SofuTest.<br />Then
+										trust the profile in Settings.
+									</p>
+									<div class="inline-status">
+										<span class="status-dot"></span
+										><span
+											id="certificate-status"
+											role="status"
+											>Checking certificate…</span
+										><button
+											class="text-link"
+											id="refresh-status"
+										>
+											↻ Refresh
+										</button>
+									</div>
+									<p class="fine" id="ota-status">
+										Checking signed release availability…
+									</p>
+									<div class="button-row">
+										<a
+											class="button primary"
+											id="ota-install"
+											aria-disabled="true"
+											data-ota-url="itms-services://?action=download-manifest&amp;url=https://iyanmahbub.github.io/SofuTest/manifest.plist"
+											>Install SofuTest ↗</a
+										><a
+											class="button secondary"
+											href="./NovaDNS-Dynamic.mobileconfig"
+											>Optional DNS ↓</a
+										>
+									</div>
+								</div>
+								<div class="install-visual">
+									<img
+										src="./icon.svg"
+										alt="SofuTest app icon"
+										width="112"
+										height="112"
+									/><span>SofuTest</span
+									><small>YOUR APPS, ON YOUR TERMS.</small>
+								</div>
+							</div>
+						</section>
+						<section
+							id="panel-terminal"
+							role="tabpanel"
+							aria-labelledby="tab-terminal"
+							tabindex="0"
+							hidden
+						>
+							<span class="eyebrow">DOWNLOAD ON YOUR DEVICE</span>
+							<h3>A little terminal magic.</h3>
+							<p>
+								Copy a command. Run it in your terminal. Open
+								the downloaded IPA in your signing app.
+							</p>
+							<div class="terminal">
+								<div class="terminal-top">
+									<span><i></i><i></i><i></i></span
+									><span>a-Shell / a-Shell mini</span
+									><button data-copy="curl-command">
+										Copy ↗
+									</button>
+								</div>
+								<code id="curl-command"
+									>curl -fsSL
+									https://iyanmahbub.github.io/SofuTest/install.sh
+									| sh</code
+								>
+							</div>
+							<div class="terminal">
+								<div class="terminal-top">
+									<span><i></i><i></i><i></i></span
+									><span>iSH Shell</span
+									><button data-copy="wget-command">
+										Copy ↗
+									</button>
+								</div>
+								<code id="wget-command"
+									>wget -qO-
+									https://iyanmahbub.github.io/SofuTest/install.sh
+									| sh</code
+								>
+							</div>
+							<div class="shell-links">
+								<a
+									href="https://apps.apple.com/app/id1473805438"
+									>a-Shell ↗</a
+								>
+								<a
+									href="https://apps.apple.com/app/id1543537943"
+									>a-Shell mini ↗</a
+								><a
+									href="https://apps.apple.com/app/id1436902243"
+									>iSH Shell ↗</a
+								><a
+									href="https://apps.apple.com/app/id6755608044"
+									>LocalDevVPN ↗</a
+								><a href="./install.sh">View script ↗</a>
+							</div>
+							<p class="fine">
+								Downloads the IPA; signing is completed in-app.
+								iSH needs wget and ca-certificates.
+							</p>
+						</section>
+						<section
+							id="panel-pc"
+							role="tabpanel"
+							aria-labelledby="tab-pc"
+							tabindex="0"
+							hidden
+						>
+							<span class="eyebrow">MAC / WINDOWS</span>
+							<h3>A familiar connection.</h3>
+							<div class="steps">
+								<div>
+									<b>01</b>
+									<h4>Download</h4>
+									<p>
+										Save the latest SofuTest IPA to your
+										computer.
+									</p>
+								</div>
+								<div>
+									<b>02</b>
+									<h4>Connect</h4>
+									<p>
+										Connect your iPhone by USB. Unlock it
+										and trust the computer.
+									</p>
+								</div>
+								<div>
+									<b>03</b>
+									<h4>Sign &amp; install</h4>
+									<p>
+										Use your desktop signing tool. Enable
+										Wi-Fi sync for future connections.
+									</p>
+								</div>
+							</div>
+							<a
+								class="button primary"
+								id="ipa-download"
+								href="https://github.com/iyanmahbub/SofuTest/releases/latest"
+								>Latest IPA ↗</a
+							>
+						</section>
+						<section
+							id="panel-dns"
+							role="tabpanel"
+							aria-labelledby="tab-dns"
+							tabindex="0"
+							hidden
+						>
+							<span class="eyebrow"
+								>OPTIONAL NETWORK PROFILE</span
+							>
+							<h3>A different DNS route.</h3>
+							<p>
+								Add the profile in Settings → General → VPN
+								&amp; Device Management.
+							</p>
+							<a
+								class="button primary"
+								href="./NovaDNS-Dynamic.mobileconfig"
+								>Install DNS Profile ↓</a
+							>
+							<p class="fine">
+								Routes selected domains through a third-party
+								resolver. It cannot restore a revoked
+								certificate.
+							</p>
+							<details>
+								<summary>
+									View resolver &amp; 13 routed domains
+								</summary>
+								<p class="mono">
+									https://dns.novadev.vip/dns-query/default
+								</p>
+								<ul class="domain-list" id="dns-domains">
+									<li>ocsp.apple.com</li>
+									<li>ocsp2.apple.com</li>
+									<li>valid.apple.com</li>
+									<li>crl.apple.com</li>
+									<li>certs.apple.com</li>
+									<li>ppq.apple.com</li>
+									<li>mesu.apple.com</li>
+									<li>swscan.apple.com</li>
+									<li>gdmf.apple.com</li>
+									<li>guzzoni.apple.com</li>
+									<li>axm-adm-enroll.apple.com</li>
+									<li>axm-adm-mdm.apple.com</li>
+									<li>axm-adm-scep.apple.com</li>
+								</ul>
+							</details>
+						</section>
+					</div>
+				</div>
+			</section>
+			<section class="section store-section" id="store">
+				<div class="section-heading reveal">
+					<div>
+						<span class="eyebrow"
+							>THE APP COLLECTION · OMNISOURCE</span
+						>
+						<h2>A new favorite<br />is waiting.</h2>
+					</div>
+					<p>
+						Browse the collection.<br />Send an IPA straight to
+						SofuTest.
+					</p>
+				</div>
+				<div class="catalog-toolbar">
+					<div
+						class="category-filters"
+						role="group"
+						aria-label="Filter apps"
+					>
+						<button data-category="all" aria-pressed="true">
+							All apps</button
+						><button data-category="utilities" aria-pressed="false">
+							Utilities</button
+						><button data-category="games" aria-pressed="false">
+							Games
+						</button>
+					</div>
+					<label class="search-field"
+						><span>⌕</span
+						><input
+							id="app-search"
+							type="search"
+							placeholder="Find an app"
+							aria-label="Search apps"
+					/></label>
+				</div>
+				<p id="catalog-status" class="fine" role="status">
+					Loading the collection…
+				</p>
+				<div id="app-grid" class="app-grid"></div>
+				<button id="show-more" class="button secondary more" hidden>
+					More to discover ↓
+				</button>
+			</section>
+			<section class="section compatibility" id="compatibility">
+				<div class="section-heading reveal">
+					<div>
+						<span class="eyebrow">FIND YOUR FIT</span>
+						<h2>Your iPhone.<br />Your way in.</h2>
+					</div>
+					<p>
+						Signing support depends on your<br />build, certificate
+						and device.
+					</p>
+				</div>
+				<div class="compat-table reveal">
+					<table>
+						<caption class="sr-only">
+							Installation compatibility by iOS version and method
+						</caption>
+						<thead class="sr-only">
+							<tr>
+								<th scope="col">System</th>
+								<th scope="col">Method</th>
+								<th scope="col">Requirements</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<th scope="row">iOS 27+</th>
+								<td>On-device signing</td>
+								<td>
+									Import a signing identity. Automatic
+									self-pairing is not included.
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">iOS 26.4–26.x</th>
+								<td>Check pairing support</td>
+								<td>
+									Remote pairing requires a compatible native
+									transport and record.
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">iOS 17.4–26.3</th>
+								<td>Check build requirements</td>
+								<td>
+									Use a compatible release and signing
+									identity. Pairing varies by build.
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">Enterprise / TrollStore</th>
+								<td>Device-dependent</td>
+								<td>
+									Enterprise needs a valid certificate.
+									Persistent installs require an eligible OS.
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<section class="section faq-section" id="faq">
+				<div>
+					<span class="eyebrow">GOOD TO KNOW</span>
+					<h2>Small questions.<br />Short answers.</h2>
+				</div>
+				<div class="faqs">
+					<details>
+						<summary>How do I start?</summary>
+						<p>
+							Open this page in Safari on your iPhone and choose
+							an installation method. Already have SofuTest?
+							Browse the App Store above.
+						</p>
+					</details>
+					<details>
+						<summary>
+							Does the terminal command install the app?
+						</summary>
+						<p>
+							It downloads the latest IPA to Files. Open that file
+							in your signing app to finish.
+						</p>
+					</details>
+					<details>
+						<summary>Why is Direct Install unavailable?</summary>
+						<p>
+							It needs a signed release, matching package metadata
+							and a current verified certificate report. The
+							Computer tab offers the release download.
+						</p>
+					</details>
+					<details>
+						<summary>Do I need the DNS profile?</summary>
+						<p>
+							No. It’s optional, affects only the listed domains,
+							and can be removed in Settings. It does not renew
+							certificates.
+						</p>
+					</details>
+					<details>
+						<summary>Can I sign in the browser?</summary>
+						<p>
+							The web handoff sends an IPA link to SofuTest.
+							Certificates and signing stay in the native app.
+						</p>
+					</details>
+					<details>
+						<summary>Where can I find updates?</summary>
+						<p>
+							The version badge and download button follow the
+							latest GitHub release.
+						</p>
+					</details>
+				</div>
+			</section>
+			<section class="closing section reveal">
+				<img src="./icon.svg" width="72" height="72" alt="" />
+				<h2>Make room for<br />something good.</h2>
+				<a class="button primary" href="#install">Get SofuTest ↗</a
+				><span>Made by iyanmahbub.</span>
+			</section>
+		</main>
+		<dialog id="preview-dialog" aria-labelledby="lightbox-title">
+			<div class="dialog-top">
+				<h2 id="lightbox-title">Product preview</h2>
+				<button id="close-preview" aria-label="Close preview">✕</button>
+			</div>
+			<div class="lightbox-phone">
+				<div class="mini-island"></div>
+				<div id="lightbox-content"></div>
+			</div>
+			<p class="fine">SofuTest · interactive UI concept</p>
+		</dialog>
+		<footer>
+			<a class="brand" href="./"
+				><img
+					src="./icon.svg"
+					width="26"
+					height="26"
+					alt=""
+				/>SofuTest</a
+			>
+			<p>SofuTest • Developed by iyanmahbub</p>
+			<div>
+				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
+				><span>© 2026 iyanmahbub</span>
+			</div>
+		</footer>
+		<div id="toast" role="status" hidden></div>
+	</body>
+</html>

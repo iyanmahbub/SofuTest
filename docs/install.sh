@@ -1,5 +1,5 @@
 #!/bin/sh
-# SofuTest IPA downloader. No signing engine or pairing service is bundled.
+# SofuTest · latest IPA downloader by iyanmahbub.
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -eu
 umask 077
@@ -11,7 +11,7 @@ case "${1:-}" in
     printf '%s\n' 'Downloads the latest release IPA using curl or wget.' \
       'Supports a-Shell, a-Shell mini and iSH (Alpine).' \
       'SOFUTEST_OUTPUT chooses the output path; existing files are never overwritten.' \
-      'This does not sign, install, generate pairing records, or transmit private keys.'
+      'Downloads to Files. Complete signing in SofuTest.'
     exit 0 ;;
   '') ;;
   *) printf '%s\n' 'Unsupported argument. Use --help.' >&2; exit 2 ;;
@@ -60,6 +60,4 @@ trap 'rm -rf "$WORK"; rm -f "$STAGED"' 0
 cp "$WORK/download.ipa" "$STAGED"
 if ! ln "$STAGED" "$OUTPUT"; then printf '%s\n' 'Could not create output without overwriting an existing file.' >&2; exit 1; fi
 printf 'Saved %s\n' "$OUTPUT"
-printf '%s\n' 'Open the IPA from your shell’s Files location in a compatible native signing tool.' \
-  'Pairing must be performed/imported in the native app. Automatic pairingFile handoff is not implemented.' \
-  'Certificate reuse must be explicitly approved in the app; this script never reads or transmits a private key.'
+printf '%s\n' 'Your IPA is ready in Files. Open it in your signing app to continue.'

@@ -29,9 +29,9 @@
 				</array>
 			</dict>
 			<key>PayloadDescription</key>
-			<string>Routes DNS queries for 13 listed Apple domains to https://dns.novadev.vip/dns-query/default. Resolver-side filtering is not verified. Can affect revocation checks, updates, Siri and device enrollment. Does not repair revoked certificates.</string>
+			<string>Routes selected domains to dns.novadev.vip. May affect updates, Siri and enrollment. Does not renew revoked certificates.</string>
 			<key>PayloadDisplayName</key>
-			<string>NovaDNS Dynamic</string>
+			<string>SofuTest DNS</string>
 			<key>PayloadIdentifier</key>
 			<string>com.sofutest.novadns.dns</string>
 			<key>PayloadType</key>
@@ -43,7 +43,7 @@
 		</dict>
 	</array>
 	<key>PayloadDisplayName</key>
-	<string>SofuTest NovaDNS Dynamic</string>
+	<string>SofuTest DNS</string>
 	<key>PayloadIdentifier</key>
 	<string>com.sofutest.novadns.profile</string>
 	<key>PayloadRemovalDisallowed</key>
@@ -55,6 +55,6 @@
 	<key>PayloadVersion</key>
 	<integer>1</integer>
 	<key>PayloadDescription</key>
-	<string>Optional domain-scoped DoH configuration. No MDM enrollment or root certificate. Review the resolver and affected domains before installing. Remove in VPN &amp; Device Management.</string>
+	<string>Optional DNS for 13 selected domains. Remove in Settings → General → VPN &amp; Device Management.</string>
 </dict>
 </plist>

@@ -1,6 +1,135 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="SofuTest setup checklist, IPA and source handoff, signing guides, and troubleshooting."><title>Workspace — SofuTest</title><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./workspace.js" defer></script></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><nav class="nav" aria-label="Main navigation"><a class="brand" href="./"><img src="./icon.svg" width="28" height="28" alt="">SofuTest</a><div class="nav-links"><a href="./#install">Install</a><a href="#tools">Tools</a><a href="#troubleshooting">Help</a></div></nav></header><main class="store" id="main"><section class="workspace-intro"><p class="eyebrow">YOUR SETUP, ALL TOGETHER</p><h1>One workspace.<br>A clearer path.</h1><p class="lead">Get ready, open an IPA in SofuTest, and find help when you need it.</p><p class="notice">This is a web companion, not a browser signing engine. Apple ID sign-in, certificate import, pairing, signing, refresh, and JIT require compatible native tools. Never enter your Apple ID or private key on this page.</p><nav class="workspace-nav" aria-label="Workspace sections"><a href="#checklist">Setup</a><a href="#handoff">IPA &amp; sources</a><a href="#tools">Tool guides</a><a href="#compatibility">Compatibility</a><a href="#troubleshooting">Troubleshooting</a></nav></section>
-<section class="section" id="checklist"><div class="section-heading"><div><p class="eyebrow">BEFORE YOU BEGIN</p><h2>Your setup checklist.</h2></div><button class="copy-button" id="reset-checklist">Reset checklist</button></div><p class="related-intro">Progress is saved only in this browser. These are reminders, not checks of your device.</p><div class="checklist"><label><input type="checkbox" data-check="release"><span><strong>Check device requirements</strong><small>Read the SofuTest release notes for your exact iOS version.</small></span></label><label><input type="checkbox" data-check="install"><span><strong>Install SofuTest</strong><small>Choose one of the <a href="./#install">four setup routes</a>. Shell routes only download an IPA.</small></span></label><label><input type="checkbox" data-check="signing"><span><strong>Prepare a signing method</strong><small>Use your own certificate and provisioning profile, or a compatible Apple ID signing tool.</small></span></label><label><input type="checkbox" data-check="pairing"><span><strong>Check pairing and network requirements</strong><small>Follow your installer’s guide. A pairing file or tunnel may be required. The tunnel manager falls back to LocalDevVPN because this build has no integrated Packet Tunnel extension.</small></span></label><label><input type="checkbox" data-check="backup"><span><strong>Keep a backup and a renewal plan</strong><small>Back up app data where supported and check profile expiration in your signing tool.</small></span></label></div><p id="checklist-progress" role="status">0 of 5 steps complete</p></section>
-<section class="section" id="handoff"><div class="section-heading"><div><p class="eyebrow">OPEN IN YOUR APP</p><h2>Bring your own IPA or source.</h2></div></div><div class="related-grid handoff-grid"><form id="handoff-form" class="workspace-form"><label for="handoff-type">What would you like to open?</label><select id="handoff-type"><option value="install">IPA download link</option><option value="source">App source URL</option></select><label for="handoff-url">HTTPS URL</label><input id="handoff-url" type="url" required placeholder="https://example.com/app.ipa" autocomplete="off" spellcheck="false" aria-describedby="handoff-note"><p id="handoff-note">Use a direct file link or a compatible source URL from a publisher you trust. No URL is fetched by this page.</p><button class="btn-primary" type="submit">Prepare app link →</button><p id="handoff-message" role="status"></p><a id="handoff-open" class="btn-primary" hidden>Open in SofuTest</a></form><article><span class="step-label">WHAT HAPPENS NEXT</span><h3>You stay in control.</h3><p>Preparing a link does not install anything. Tap “Open in SofuTest” to hand the URL to the installed app. IPA links start a download; source links use the app’s source-import flow.</p><p>SofuTest must already be installed and support its custom URL scheme. If nothing opens, <a href="./#install">install the app first</a>. This website cannot detect whether it is installed.</p><p>Never paste signed private URLs, credentials, or certificate passwords here.</p></article></div></section>
-<section class="section faq" id="tools"><p class="eyebrow">AFTER INSTALLATION</p><h2>Know your tools.</h2><details><summary>Certificates &amp; Apple ID signing</summary><p>Import your .p12 and matching provisioning profile inside your trusted signing app, not on this website. Keep the password private. Apple ID signing and enterprise signing have different limits; use your tool’s current documentation.</p></details><details><summary>Pairing &amp; Developer Mode</summary><p>Pairing is a native device operation. A browser cannot generate a trusted pairing record. Check the installer’s iOS-specific instructions, and enable Developer Mode only if the installation method requires it. Never share pairing records publicly.</p></details><details><summary>Refresh &amp; expiration</summary><p>Check expiration and refresh in the native tool that signed your app. Free Apple ID profiles typically last seven days. SofuTest’s refresh URL currently checks source updates; it is not a one-tap profile renewal command. This website does not run background refresh.</p></details><details><summary>JIT &amp; emulators</summary><p>JIT support depends on iOS version, pairing, and your native tool. Use that tool’s JIT controls and official instructions. This website does not enable JIT, and does not expose an unimplemented JIT shortcut.</p></details><details><summary>Shortcuts &amp; Home Screen</summary><p>You can add this website to your Home Screen from Safari’s Share menu. For native automation, follow your installed tool’s supported Shortcuts actions. Only use commands and actions documented for your installed SofuTest version.</p><a href="./">Open SofuTest home →</a></details><details><summary>Sources, app updates &amp; beta builds</summary><p>Only add sources you trust. Review publisher, bundle ID, and release notes before installing or updating. Use the native app to manage sources and select a release channel when the publisher and app support it.</p></details><details><summary>App icons, cloning &amp; signing options</summary><p>Use the native app’s signing and cloning controls, where supported. A new bundle identifier can separate app data but can also break entitlements, push notifications, or keychain access. Keep the original app and a backup until you have tested the clone.</p></details><details><summary>Location tools &amp; installing on another device</summary><p>The current app imports GPX/KML/GeoJSON routes and previews them on a map; actual device GPS injection is not implemented. Nearby IPA exchange is encrypted transfer with user approval, not remote friend-device pairing or silent installation. The local UDID profile request requires a trusted local TLS authority and on-device testing.</p></details></section>
-<section class="section" id="compatibility"><div class="section-heading"><div><p class="eyebrow">CHECK FIRST</p><h2>The right setup for your device.</h2></div></div><div class="compatibility-table"><table><caption>Requirements depend on the tool and the installed release.</caption><thead><tr><th scope="col">Route</th><th scope="col">What you need</th><th scope="col">Important limitation</th></tr></thead><tbody><tr><th scope="row">Desktop Install</th><td>Computer, compatible sideloading tool, signing account</td><td>Check the tool’s supported iOS versions and renewal requirements.</td></tr><tr><th scope="row">Direct Install</th><td>Safari, available signed build, device trust</td><td>Public certificates can be revoked. Availability is not proof of trust.</td></tr><tr><th scope="row">a-Shell / iSH</th><td>Shell app, network, separate signing tool</td><td>Downloads only. No automatic signing, pairing, or installation.</td></tr><tr><th scope="row">Native self-pairing / JIT</th><td>Compatible native implementation and iOS version</td><td>Not provided by this static website. Check each project’s current requirements.</td></tr></tbody></table></div><p class="fine-print">No blanket iOS support claim is made here. <a href="https://github.com/iyanmahbub/SofuTest/releases">Check SofuTest release notes</a> before installing.</p></section>
-<section class="section faq" id="troubleshooting"><p class="eyebrow">WHEN SOMETHING STOPS</p><h2>A useful next step.</h2><details><summary>Install does nothing in the browser</summary><p>Open the installation page in Safari on the target device. Confirm a signed asset is available. Desktop browsers and in-app browsers may not handle iOS installation links. Try Desktop Install if OTA is unavailable.</p></details><details><summary>Installed app will not open</summary><p>Review device trust under Settings → General → VPN &amp; Device Management if the method requires it. A revoked or expired certificate needs a valid signing setup. A DNS profile cannot repair it. Back up data before removing any app.</p></details><details><summary>Pairing or VPN connection fails</summary><p>Use the native tool’s current pairing guide and check tunnel/network requirements. Do not replace a pairing file with one from an unknown source. Include your iOS version and tool version when requesting help.</p></details><details><summary>Apple ID sign-in fails</summary><p>Use the trusted native app’s sign-in flow. Check for Apple account verification or two-factor prompts. Never send your password, verification code, or signing key in a support report.</p></details><details><summary>No available App IDs or app slots</summary><p>Free developer accounts have limits on registered App IDs and active signed apps. Check your signing tool’s account panel. Deleting an app does not necessarily free an App ID immediately. Containers do not make every app or entitlement compatible.</p></details><details><summary>IPA download fails or no release is available</summary><p>Check the latest release on GitHub and confirm it contains an IPA asset. Network failures and API rate limits can temporarily prevent release checks. The website will not invent a download when an asset is missing.</p></details><a class="btn-primary" href="https://github.com/iyanmahbub/SofuTest/issues">Report a SofuTest issue ↗</a></section></main><footer class="footer"><a class="brand" href="./">← SofuTest</a><p>Your library. Your tools. Your control.</p><small>Built on RyukSign. Credits: faroukbmiled, mirazbakis, 8yy, claration.<br>GPL-3.0 · SideSign components under AGPL-3.0.</small></footer></body></html>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="SofuTest by iyanmahbub. Sign, install and manage your iOS apps on-device."
+		/>
+		<meta name="theme-color" content="#edf2eb" />
+		<title>Workspace — SofuTest</title>
+		<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./styles.css" />
+		<script src="./portal-core.js" defer></script>
+		<script src="./app.js" defer></script>
+		<script src="./workspace.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="nav-wrap">
+			<nav class="nav" aria-label="Main navigation">
+				<a class="brand" href="./"
+					><img
+						src="./icon.svg"
+						width="30"
+						height="30"
+						alt=""
+					/>SofuTest<span class="byline">by iyanmahbub</span></a
+				>
+				<div class="nav-links">
+					<a href="./#install">Install</a
+					><a href="./#preview">Preview</a
+					><a href="./#store">App Store</a
+					><a href="./signer.html">Web Signer</a
+					><a href="./#faq">FAQ</a>
+				</div>
+				<div class="nav-actions">
+					<button
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Change color theme"
+						title="Change theme"
+					>
+						◐</button
+					><a class="button small primary" href="./#install"
+						>Get SofuTest <span>↗</span></a
+					>
+				</div>
+			</nav>
+		</header>
+		<main id="main" class="utility-page section">
+			<span class="eyebrow">YOUR WORKSPACE</span>
+			<h1>A good start.<br /><span>All together.</span></h1>
+			<p class="utility-intro">Get set up. Bring an IPA. Add a source.</p>
+			<section class="handoff-card">
+				<span class="step-label"
+					>YOUR SETUP / SAVED IN THIS BROWSER</span
+				>
+				<div class="setup-checks">
+					<label
+						><input type="checkbox" data-check="release" /><span
+							>Check your release’s device requirements</span
+						></label
+					><label
+						><input type="checkbox" data-check="install" /><span
+							>Install SofuTest</span
+						></label
+					><label
+						><input type="checkbox" data-check="signing" /><span
+							>Prepare your signing identity</span
+						></label
+					><label
+						><input type="checkbox" data-check="pairing" /><span
+							>Check pairing and network requirements</span
+						></label
+					><label
+						><input type="checkbox" data-check="backup" /><span
+							>Keep a backup and a renewal plan</span
+						></label
+					>
+				</div>
+				<p id="checklist-progress" role="status">
+					0 of 5 steps complete
+				</p>
+				<button class="text-link" id="reset-checklist">
+					Reset checklist ↺
+				</button>
+			</section>
+			<section class="handoff-card">
+				<span class="step-label">CONTINUE IN THE APP</span>
+				<form id="handoff-form">
+					<label for="handoff-type"
+						>What would you like to open?</label
+					><select id="handoff-type">
+						<option value="install">IPA download link</option>
+						<option value="source">App source URL</option></select
+					><label for="handoff-url">HTTPS URL</label>
+					<div class="url-field">
+						<input
+							id="handoff-url"
+							type="url"
+							required
+							placeholder="https://example.com/app.ipa"
+							autocomplete="off"
+						/><button class="button primary" type="submit">
+							Prepare link ↗
+						</button>
+					</div>
+					<p id="handoff-message" role="status"></p>
+					<a id="handoff-open" class="button primary" hidden
+						>Open in SofuTest ↗</a
+					>
+				</form>
+			</section>
+			<a class="text-link" href="./#install">Back to installation →</a>
+		</main>
+		<footer>
+			<a class="brand" href="./"
+				><img
+					src="./icon.svg"
+					width="26"
+					height="26"
+					alt=""
+				/>SofuTest</a
+			>
+			<p>SofuTest • Developed by iyanmahbub</p>
+			<div>
+				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
+				><span>© 2026 iyanmahbub</span>
+			</div>
+		</footer>
+		<div id="toast" role="status" hidden></div>
+	</body>
+</html>
