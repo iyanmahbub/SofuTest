@@ -18,6 +18,10 @@ struct CertificateFeedEntry: Codable, Identifiable {
 @MainActor
 final class CertificateFeedImporter {
 	static let shared = CertificateFeedImporter()
+	static var defaultFeedURL: URL? {
+		let raw = UserDefaults.standard.string(forKey: "SofuTest.defaultCertFeedURL") ?? ""
+		return URL(string: raw)
+	}
 	private init() {}
 
 	func fetchFeed(from url: URL) async throws -> [CertificateFeedEntry] {

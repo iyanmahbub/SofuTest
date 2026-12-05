@@ -1,0 +1,60 @@
+name: Auto-Sign OTA (Public Cert)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */12 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  auto-sign-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Latest Unsigned IPA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --pattern "*.ipa" --dir /tmp/ipa --clobber || true
+          ls -la /tmp/ipa
+
+      - name: Prepare Public Certificate
+        env:
+          P12_B64: ${{ secrets.PUBLIC_CERT_P12_BASE64 }}
+          PROV_B64: ${{ secrets.PUBLIC_CERT_PROV_BASE64 }}
+        run: |
+          if [ -z "$P12_B64" ] || [ -z "$PROV_B64" ]; then
+            echo "Public certificate secrets not configured; skipping."
+            exit 0
+          fi
+          echo "$P12_B64" | base64 -d > /tmp/cert.p12
+          echo "$PROV_B64" | base64 -d > /tmp/cert.mobileprovision
+
+      - name: Sign IPA with zsign
+        env:
+          P12_PASS: ${{ secrets.PUBLIC_CERT_PASSWORD }}
+        run: |
+          if [ ! -f /tmp/cert.p12 ] || [ ! -f /tmp/cert.mobileprovision ]; then
+            exit 0
+          fi
+          INPUT_IPA=$(find /tmp/ipa -name "*.ipa" | head -n 1)
+          if [ -z "$INPUT_IPA" ]; then
+            echo "No unsigned IPA found."
+            exit 0
+          fi
+          git clone --depth 1 https://github.com/zhlynn/zsign.git /tmp/zsign
+          g++ /tmp/zsign/src/*.cpp /tmp/zsign/src/common/*.cpp -lcrypto -lssl -lz -O3 -o /tmp/zsign_bin
+          /tmp/zsign_bin -k /tmp/cert.p12 -p "$P12_PASS" -m /tmp/cert.mobileprovision -o /tmp/SofuTest-Signed.ipa "$INPUT_IPA"
+
+      - name: Upload Signed IPA to Latest Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f /tmp/SofuTest-Signed.ipa ]; then
+            exit 0
+          fi
+          LATEST_TAG=$(gh release view --json tagName -q .tagName)
+          gh release upload "$LATEST_TAG" /tmp/SofuTest-Signed.ipa --clobber
