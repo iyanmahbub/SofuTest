@@ -144,7 +144,7 @@ struct RyukSignApp: App {
                     }
                 }
             }
-            .onChange(of: scenePhase) { _, newPhase in
+            .onChange(of: scenePhase) { newPhase in
                 if newPhase == .active {
                     ExpiryWidgetPublisher.publish()
                     _ = InstallLedger.shared.reconcilePendingOnLaunch()
@@ -225,11 +225,11 @@ struct RyukSignApp: App {
             }
 			switch action {
 			case .install(let ipaURL):
-				_ = DownloadManager.shared.startDownload(from: ipaURL, isManual: true)
+				_ = DownloadManager.shared.startDownload(from: ipaURL)
 			case .addSource(let sourceURL):
 				FR.handleSource(sourceURL.absoluteString, showAlerts: true) { _ in }
 			case .refresh:
-				Task { await AppUpdateChecker.shared.checkAllSources(force: true) }
+				Task { await SourcesViewModel.shared.fetchSources(Storage.shared.getSources(), refresh: true) }
 			case .certificate(let data, let password):
                 CrossAppCertificateImport.offer(data: data, password: password)
 			case .pairingFile, .jit:
