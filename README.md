@@ -27,6 +27,59 @@ Added in RyukSign:
 - **Sources:** offline copies that open instantly, favorites, sorting and combined news
 - Curated repositories and a configurable tab bar
 
+## SofuTest — All-in-One On-Device iOS Sideloading, Signing & Store Platform
+
+- **Official Web Portal:** https://iyanmahbub.github.io/SofuTest/
+- **GitHub Releases:** https://github.com/iyanmahbub/SofuTest/releases/latest
+- **AltStore / ESign Source JSON:** `app-repo.json`
+- **Curated Repo Index:** `repos.json`
+
+### Installation Methods
+
+1. **1-Tap Direct Install (Zero PC / No Apple ID / No Personal Cert):** Uses automated 6-hour cloud-signed public builds (`.github/workflows/auto-sign-ota.yml` + `docs/manifest.plist`) paired with the 13-domain **NovaDNS-Dynamic** `.mobileconfig` anti-revoke profile.
+2. **Zero-PC Terminal Bootstrapper (`iSH`, `a-Shell`, `a-Shell mini`):**
+   ```sh
+   curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh
+   ```
+   Pairs over `LocalDevVPN` and hands off pairing/certificates via `sofutest://`.
+3. **In-Browser Web IPA Signer (`docs/signer.html`):** Client-side Safari IPA signing using active public certificates or user-uploaded `.p12` + `.mobileprovision` pairs.
+4. **Computer Install (Windows / Mac):** Sideloadly, AltServer, or SideStore USB/Wi-Fi installation.
+
+### Core Features & Engines
+
+- **On-Device Free Apple ID Signing (`SideSign`):** 2FA Apple ID authentication, Keychain credential vault, multi-account switcher (`ODAppleIDManager`), 3-App & 10-App-ID weekly quota tracking, automatic App Extension stripping, 7-day `.mobileprovision` generation, and Face ID-gated `.p12` export.
+- **iOS 27+ Self-Pairing, RPPairing & 0MB In-Place Renewal (`AltLoadRefreshEngine`, `SelfBootstrapView`):** On-device 6-digit self-pairing, `RPPairing` import/sharing, 0MB In-Place Profile Renewal (`renewProfileInPlace`), and Mobile Data refresh fallback.
+- **Real-Time Apple OCSP & Anti-Revoke Protection:** Live OCSP verification (`ODOCSPChecker`, `ODCertificateStatusStore`), configurable **Revocation Signing Policy** (`Block` / `Warn` / `Allow` in `ODRevocationPolicy`), `NWPathMonitor` VPN/DNS tunnel banner (`DNSProtectionBannerView`), and 13-domain **NovaDNS-Dynamic** `.mobileconfig` generator (`NovaDNSDynamic`).
+- **Certificate & IPA Pre-Flight Validation:** Cryptographic `.p12` ↔ `.mobileprovision` matching (`CertificatePairValidator`), `CMSDecoder`-independent `.mobileprovision` parser (`CertificateReader`), color-coded certificate expiry progress bars (`CertificatesCellView`), and 1-tap **Quick Sign (Active Cert)**.
+- **App Store-Style Discover, Multi-Source & GitHub Engine:** Unified Discover (`ODDiscoverView`), QR code repository scanner (`QRCodeScannerView`), GitHub Releases `.ipa` fetcher with PAT authentication (`GitHubReleaseService`, `GitHubTokenManager`), and iOS 26 Liquid Glass floating tab bar (`ExtendedTabbarView`).
+- **Power Tools & Automation:**
+  - **App Cloner (`AppClonerView`):** Side-by-side app cloning with custom Bundle IDs and display names.
+  - **IPA Size Reducer (`IPASlimmerService`):** Strip unused `.lproj` localizations and embedded `Watch/` bundles.
+  - **LiveContainer (`LiveContainerManager`):** Scan and launch guest apps via `livecontainer://`.
+  - **GPS Location Spoofer (`LocationSpooferView`):** MapKit pin placement and coordinate spoofing.
+  - **Multi-Host OTA Delivery (`S3BucketInstallService`):** Local Server, Pairing, S3-Compatible Bucket, and Custom HTTPS Server (`My Server`).
+  - **In-App File Browser (`InAppFileManagerView`), Face ID App Lock (`AppLockManager`), `InstallLedger`, `ActivityTimelineView`, Siri Shortcuts (`RefreshAppsIntent`, `CheckUpdatesIntent`), and `sofutest://` URL Scheme (`SofuTestURLHandler`).**
+
+### iOS Compatibility Matrix
+
+| iOS Version | Pairing / Install Method | Notes |
+|---|---|---|
+| **iOS 27+** | On-Device 6-Digit Self-Pairing | No PC required after initial setup |
+| **iOS 26.4 – 26.x** | `RPPairing` + `LocalDevVPN` | Full Liquid Glass tab bar support |
+| **iOS 17.4 – 26.3** | `RPPairing` / Local Server / Pairing | 0MB In-Place Renewal supported |
+| **Enterprise / TrollStore** | Direct OTA (`manifest.plist`) | Zero Apple ID required |
+
+### Custom URL Scheme Reference (`sofutest://`)
+
+| URL | Action |
+|---|---|
+| `sofutest://install?url=...` | Download & queue IPA for signing |
+| `sofutest://source?url=...` | Add AltStore/ESign repository URL |
+| `sofutest://pairingFile?data=...` | Import base64 pairing file |
+| `sofutest://certificate?data=...&password=...` | Import `.p12` certificate + password |
+| `sofutest://jit?bundleID=...` | Trigger JIT for target bundle ID |
+| `sofutest://refresh` | Refresh all sources and updates |
+
 ## SofuTest
 
 SofuTest builds on **RyukSign** (`faroukbmiled/RyukSign`) by integrating core signing, verification, automation, and UI features from **Odysseus** (`mirazbakis/Odysseus`) and **BatSign** (`8yy/BatSign`):
