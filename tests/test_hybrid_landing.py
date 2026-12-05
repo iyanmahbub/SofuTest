@@ -65,6 +65,8 @@ case "$url" in */releases/latest) printf '%s' '{"browser_download_url":"https://
             with tarfile.open(output/'assets/store-runtime.tar.gz') as archive:
                 prefix=config['runtimeCommand']+'/'
                 self.assertIn(prefix+'command.py',archive.getnames())
+                self.assertIn(prefix+'certs/AppleRootCA.cer',archive.getnames())
+                self.assertIn(prefix+'certs/AppleRootCAG3.cer',archive.getnames())
                 server=archive.extractfile(prefix+'web.py').read().decode()
                 self.assertIn('127.0.0.1',server)
                 self.assertIn('if key != web.key',server)
