@@ -7,8 +7,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sofutest-release-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
+    # The sequential train owns its own feed sync after signing, never at publish time.
+    if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

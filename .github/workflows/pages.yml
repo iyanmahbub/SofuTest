@@ -28,8 +28,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: sofutest-release-pipeline-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   deploy:

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sofutest-release-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   auto-sign-ota:
     runs-on: ubuntu-latest

@@ -20,6 +20,7 @@ class PortalFeaturesTests(unittest.TestCase):
                  'profile-viewer.html','dns-builder.html','open.html','workspace.html','itunes-lookup.html',
                  'manifest.webmanifest','sw.js',
                  'sitemap.xml','robots.txt'}
+        if (WEB/'app-repo.json').exists(): allowed.add('app-repo.json')
         self.assertEqual({p.name for p in WEB.iterdir()},allowed)
         self.assertEqual({p.name for p in (ROOT/'Docs/methods').iterdir()}, {'install.sh','manifest.plist','NovaDNS-Dynamic.mobileconfig','cert-status.json'})
         self.assertFalse((ROOT/'docs').exists())

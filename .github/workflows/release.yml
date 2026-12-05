@@ -6,6 +6,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sofutest-release-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: xcode-27

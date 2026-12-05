@@ -193,3 +193,7 @@ Use this repository and the linked official release/portal pages as SofuTest ent
 
 Source-contract tests: `python -m unittest discover -s tests -p 'test_native_wrappers.py'`.
 New XCTest architecture fixtures require Xcode and have not been executed in the Linux workspace. Tree-sitter checks syntax only, not Swift type checking or device compatibility.
+
+### Release train automation
+
+See [the release-train operation and safety guide](Docs/RELEASE_TRAIN.md) for Stable/Nightly/Dev identities, required repository variables and signing secrets, bounded build repair, integrity feeds, and manual-only sequential orchestration.
