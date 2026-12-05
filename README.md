@@ -1,12 +1,17 @@
-# RyukSign
+# SofuTest
 
-[![GitHub Release](https://img.shields.io/github/v/release/faroukbmiled/RyukSign?include_prereleases)](https://github.com/faroukbmiled/RyukSign/releases)
-[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/faroukbmiled/RyukSign/total)](https://github.com/faroukbmiled/RyukSign/releases)
-[![GitHub License](https://img.shields.io/github/license/faroukbmiled/RyukSign?color=%23C96FAD)](https://github.com/faroukbmiled/RyukSign/blob/main/LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/iyanmahbub/SofuTest?include_prereleases)](https://github.com/iyanmahbub/SofuTest/releases)
+[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/iyanmahbub/SofuTest/total)](https://github.com/iyanmahbub/SofuTest/releases)
+[![GitHub License](https://img.shields.io/github/license/iyanmahbub/SofuTest?color=%23C96FAD)](./LICENSE)
 
-RyukSign signs and installs iOS apps on device using your own certificate. It is a fork of [Feather](https://github.com/claration/Feather) by [claration](https://github.com/claration), with a Tweak Manager, a file transfer server, a better download manager and curated repositories added on top. Upstream attribution is kept, see [Acknowledgements](#acknowledgements).
+SofuTest is an on-device iOS signing, installation and app-management workspace built on [RyukSign](https://github.com/faroukbmiled/RyukSign), itself a fork of [Feather](https://github.com/claration/Feather) by [claration](https://github.com/claration). It preserves the existing signing pipeline, Library, sources, tweak tools and update controls while adding a modular interface and the official OmniSource catalog.
 
+**Quick links:** [Web portal](https://iyanmahbub.github.io/SofuTest/) · [Releases](https://github.com/iyanmahbub/SofuTest/releases) · [Public app source](app-repo.json) · [Repository directory](repos.json) · [VIP setup & security](VIP_SECURITY.md)
+
+> **Implementation status:** features described below are implemented on disk unless explicitly marked otherwise. Recent changes passed offline tests and Swift grammar checks, not an Xcode build or iPhone validation. Installation, signing, Keychain, widgets and device-specific behavior still require native testing.
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/Image-dark.png"><source media="(prefers-color-scheme: light)" srcset=".github/images/Image-light.png"><img alt="RyukSign" src=".github/images/Image-light.png"></picture></p>
+
+*Upstream RyukSign artwork; not a screenshot of the current modular SofuTest interface.*
 
 ## Features
 
@@ -27,87 +32,88 @@ Added in RyukSign:
 - **Sources:** offline copies that open instantly, favorites, sorting and combined news
 - Curated repositories and a configurable tab bar
 
-## SofuTest — All-in-One On-Device iOS Sideloading, Signing & Store Platform
+## Latest changes
 
-- **Official Web Portal:** https://iyanmahbub.github.io/SofuTest/
-- **GitHub Releases:** https://github.com/iyanmahbub/SofuTest/releases/latest
-- **AltStore / ESign Source JSON:** `app-repo.json`
-- **Curated Repo Index:** `repos.json`
+### Modular workspace (`648146c`)
 
-### Installation Methods
+- **12 configurable tabs:** Home, Store, Library, Certificates, Settings, Games, Sources, Files, Updates, LiveContainer, Cloner and Tools. Enable, hide and reorder them in **Settings → Customize Tabs**, including Settings itself. Home/Store/Library/Certificates are enabled by default.
+- **Independent navigation controls:** a circular Settings button with Global Search directly above it. Settings stays reachable even when its tab is hidden; the original navigation remains available in Settings.
+- **Store:** pinned Today/Games/Apps/Sources switcher, in-Store search pill, recent searches, catalog-derived exploration chips, featured cards, and horizontal three-row charts ordered by recent updates—not claimed download popularity. Existing GET actions and screenshot/detail/source-selection pages are reused.
+- **Global Search:** loaded Store apps/games, Library metadata, configured sources, certificate nicknames and settings, including OmniSource/VIP membership.
+- **Themes & icons:** Store Blue, Sky Mint, Berry Sunset and Obsidian Frost presets; Light, Dark, Clear and Tinted adaptive system-material surfaces; synchronized accent tint and bundled alternate-icon selection. This is an independent implementation inspired by VexSign, not a wholesale asset port.
+- **Home & Certificates:** signing-identity summary, expiry progress, timestamped fresh/verified OCSP evidence, identity switching, tunnel controls and quick import. The existing DNS banner is accompanied by trust limitations; installed-app slot occupancy is not fabricated.
+- **Library & utilities:** Apps/Files toggle preserving the original Library; bounded read-only IPA/plist/image/hex inspection; sequential 1–20 numbered clones through the existing signer; an authenticated private-copy IPA vault; memory/disk image caching; and an iOS 18+ Control Center workspace launcher.
+- **Documents snapshots:** encrypted Documents plus native identity/source/settings backups, optional foreground source/certificate-change snapshots, and non-destructive restore into a new folder. Automatic snapshots require an in-memory password; foreign Feather/FeatherPlus/Ksign archive migration is not assumed compatible.
 
-1. **1-Tap Direct Install (Zero PC / No Apple ID / No Personal Cert):** Uses automated 6-hour cloud-signed public builds (`.github/workflows/auto-sign-ota.yml` + `docs/manifest.plist`) paired with the 13-domain **NovaDNS-Dynamic** `.mobileconfig` anti-revoke profile.
-2. **Zero-PC Terminal Bootstrapper (`iSH`, `a-Shell`, `a-Shell mini`):**
-   ```sh
-   curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh
-   ```
-   Pairs over `LocalDevVPN` and hands off pairing/certificates via `sofutest://`.
-3. **In-Browser Web IPA Signer (`docs/signer.html`):** Client-side Safari IPA signing using active public certificates or user-uploaded `.p12` + `.mobileprovision` pairs.
-4. **Computer Install (Windows / Mac):** Sideloadly, AltServer, or SideStore USB/Wi-Fi installation.
+See [Modular implementation status](MODULAR_IMPLEMENTATION.md) for exact limits, resource bounds and device-testing requirements.
 
-### Core Features & Engines
+### OmniSource, VIP feeds & updates fix (`678f07c`)
 
-- **On-Device Free Apple ID Signing (`SideSign`):** 2FA Apple ID authentication, Keychain credential vault, multi-account switcher (`ODAppleIDManager`), 3-App & 10-App-ID weekly quota tracking, automatic App Extension stripping, 7-day `.mobileprovision` generation, and Face ID-gated `.p12` export.
-- **iOS 27+ Self-Pairing, RPPairing & 0MB In-Place Renewal (`AltLoadRefreshEngine`, `SelfBootstrapView`):** On-device 6-digit self-pairing, `RPPairing` import/sharing, 0MB In-Place Profile Renewal (`renewProfileInPlace`), and Mobile Data refresh fallback.
-- **Real-Time Apple OCSP & Anti-Revoke Protection:** Live OCSP verification (`ODOCSPChecker`, `ODCertificateStatusStore`), configurable **Revocation Signing Policy** (`Block` / `Warn` / `Allow` in `ODRevocationPolicy`), `NWPathMonitor` VPN/DNS tunnel banner (`DNSProtectionBannerView`), and 13-domain **NovaDNS-Dynamic** `.mobileconfig` generator (`NovaDNSDynamic`).
-- **Certificate & IPA Pre-Flight Validation:** Cryptographic `.p12` ↔ `.mobileprovision` matching (`CertificatePairValidator`), `CMSDecoder`-independent `.mobileprovision` parser (`CertificateReader`), color-coded certificate expiry progress bars (`CertificatesCellView`), and 1-tap **Quick Sign (Active Cert)**.
-- **App Store-Style Discover, Multi-Source & GitHub Engine:** Unified Discover (`ODDiscoverView`), QR code repository scanner (`QRCodeScannerView`), GitHub Releases `.ipa` fetcher with PAT authentication (`GitHubReleaseService`, `GitHubTokenManager`), and iOS 26 Liquid Glass floating tab bar (`ExtendedTabbarView`).
-- **Power Tools & Automation:**
-  - **App Cloner (`AppClonerView`):** Side-by-side app cloning with custom Bundle IDs and display names.
-  - **IPA Size Reducer (`IPASlimmerService`):** Strip unused `.lproj` localizations and embedded `Watch/` bundles.
-  - **LiveContainer (`LiveContainerManager`):** Scan and launch guest apps via `livecontainer://`.
-  - **GPS Location Spoofer (`LocationSpooferView`):** MapKit pin placement and coordinate spoofing.
-  - **Multi-Host OTA Delivery (`S3BucketInstallService`):** Local Server, Pairing, S3-Compatible Bucket, and Custom HTTPS Server (`My Server`).
-  - **In-App File Browser (`InAppFileManagerView`), Face ID App Lock (`AppLockManager`), `InstallLedger`, `ActivityTimelineView`, Siri Shortcuts (`RefreshAppsIntent`, `CheckUpdatesIntent`), and `sofutest://` URL Scheme (`SofuTestURLHandler`).**
+- **Updates compiler collision resolved:** there is one `UpdatesSettingsView`. The primary screen retains its update/status/history controls and composes the secondary screen's Wi-Fi-only, night-only, hold-all and pinned-certificate controls through `UpdateSchedulingControlsSections`. Existing preference keys are preserved.
+- **Official built-in public Store:** [iyanmahbub/OmniSource](https://github.com/iyanmahbub/OmniSource) is registered and loaded automatically, including first launch. Its primary feed falls back to the mirror on network, HTTP or decoding failure. One-tap Sync is available in **OmniSource & VIP Membership**.
+  - Primary: `https://raw.githubusercontent.com/iyanmahbub/OmniSource/main/apps.json`
+  - Mirror: `https://raynmahbub.github.io/OmniSource/apps.json`
+  - The official JSON inspected on **2026-12-04 contained 128 apps**. Counts change; listing does not establish security or device compatibility, and first-load display requires network access and successful parsing.
+- **Zero-server VIP unlock:** owner-issued `STVIP1` payloads use AES-256-GCM with a SHA-256-derived key. Decrypted feed configuration is stored in device-only Keychain storage (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`), never ordinary source storage or settings backups. Access codes are not saved.
+- **Scoped authentication:** the PAT is attached only to a validated GitHub Contents API feed request. Redirects are blocked and the VIP catalog is memory-only. Lock/sign-out cancels pending work, clears the catalog and removes saved credentials; expiry and stale-detail guards are included.
+- **Membership UI:** available from Store, original Discover, Sources and Settings. It replaces the locked third-party premium upsell while retaining management for already-active legacy premium users.
 
-### iOS Compatibility Matrix
+#### Generate an owner-issued VIP payload
 
-| iOS Version | Pairing / Install Method | Notes |
-|---|---|---|
-| **iOS 27+** | On-Device 6-Digit Self-Pairing | No PC required after initial setup |
-| **iOS 26.4 – 26.x** | `RPPairing` + `LocalDevVPN` | Full Liquid Glass tab bar support |
-| **iOS 17.4 – 26.3** | `RPPairing` / Local Server / Pairing | 0MB In-Place Renewal supported |
-| **Enterprise / TrollStore** | Direct OTA (`manifest.plist`) | Zero Apple ID required |
+```sh
+python3 -m venv .venv
+.venv/bin/pip install cryptography
+.venv/bin/python scripts/generate_vip_payload.py --output /path/outside/repository/unlock.payload
+```
 
-### Custom URL Scheme Reference (`sofutest://`)
+The tool prompts invisibly for a high-entropy **16–256-character printable ASCII code**, the repository/JSON URL and a fine-grained PAT. Restrict that PAT to the intended repository with **Contents: read-only**. The requested `--code`, `--url` and `--token` flags are also supported, but prompts avoid exposing secrets through shell history/process arguments. Output is encrypted, exclusive-create and mode 0600; no plaintext secret file is generated.
 
-| URL | Action |
+Recipients enter the encrypted token **and** its code. Code-only unlock requires an owner-bundled matching ciphertext in [vip-payloads.json](RyukSign/Resources/vip-payloads.json), which is intentionally empty by default. Optional `--bundle-output` and `--expires-at` flags support bundling and expiry.
+
+**Security boundaries:** SHA-256 is a fast KDF, so weak codes are unsafe against offline guessing. Recipients can recover/share the decrypted read token; this is not DRM or a billing service. Private images/IPAs requiring authentication are not downloaded through the public asset pipeline. Never embed a PAT in asset URLs. Read [VIP_SECURITY.md](VIP_SECURITY.md) before issuing payloads.
+
+## Installation
+
+| Route | Current behavior |
 |---|---|
-| `sofutest://install?url=...` | Download & queue IPA for signing |
-| `sofutest://source?url=...` | Add AltStore/ESign repository URL |
-| `sofutest://pairingFile?data=...` | Import base64 pairing file |
-| `sofutest://certificate?data=...&password=...` | Import `.p12` certificate + password |
-| `sofutest://jit?bundleID=...` | Trigger JIT for target bundle ID |
-| `sofutest://refresh` | Refresh all sources and updates |
+| **Computer install** | Download an IPA from Releases and use a trusted signing/install tool such as Sideloadly or AltServer. Follow that tool's account, USB/pairing and device-trust requirements. |
+| **Direct OTA** | Offered by the portal only when a signed asset, matching verified package/manifest metadata and a fresh structured publisher certificate report exist. Availability is not an installation guarantee. |
+| **a-Shell / a-Shell mini / iSH** | The portal's shell script downloads an IPA only. It does not sign, install, create pairing records or automatically hand off private certificates. |
+| **Browser signing workspace** | Local file review and native handoff only. No browser signing engine or signing server is included; no signed IPA is produced. |
+| **Optional DNS profile** | Routes 13 domains to its configured resolver. Routing is not proof of filtering, and DNS cannot restore a revoked certificate or guarantee anti-revocation protection. |
 
-## SofuTest
+Review the [installation portal](https://iyanmahbub.github.io/SofuTest/) and [download script](docs/install.sh) before running commands. Back up app data before replacing an existing installation.
 
-SofuTest builds on **RyukSign** (`faroukbmiled/RyukSign`) by integrating core signing, verification, automation, and UI features from **Odysseus** (`mirazbakis/Odysseus`) and **BatSign** (`8yy/BatSign`):
+### Compatibility & trust boundaries
 
-- **Free Apple ID Signing (`SideSign`) & `.p12` Export:**
-  - Apple ID authentication with 2FA verification, Keychain credential storage, and 7-day `.mobileprovision` generation
-  - Automatic App Extension / PlugIn removal (`PlugIns`, `Extensions`, `Watch`) for Free Apple IDs to preserve 3-app and 10-App-ID quotas
-  - Configurable Anisette server URL and Face ID / Touch ID + password-protected `.p12` export
-- **Live OCSP Certificate Revocation Checker:**
-  - Real-time OCSP status badges (`Valid`, `Revoked`, `Expired`, `Checking...`) in the certificate list and pre-signing OCSP validation before `Zsign`
-- **Zero-Tap Auto-Updates, Self-Heal & Power Tools:**
-  - Background update scheduler, **Keep Apps Signed** (7-day auto-renewal), **Self-Heal** (auto-re-signing revoked apps), and Certificate Continuity
-  - **Serial Background Signing Queue**, **Bulk Sign**, **Download Rescue** (byte-offset resume), **Activity Timeline**, **App Lock**, and **OneView** App Detail pages
-- **Discover & Global Search:**
-  - App Store-style `Discover` tab with featured carousels, deduplicated source listings, and one-tap `GET`
-  - Dedicated Global Search tab
-- **iOS 26 Liquid Glass Floating Tab Bar & Toolbar:**
-  - Native `Tab` / `Tab(role: .search)` layout with detached floating Search button and `.tabBarMinimizeBehavior(.onScrollDown)`
-  - Top-right App Store-style Account & Updates floating toolbar buttons
+- The project targets iOS 16+, but that deployment target is **not** a guarantee that every tool, app or install route works on every supported OS. The Control Center launcher requires iOS 18+.
+- Native `.p12` signing and Apple ID/SideSign account controls remain available. Free-account provisioning, App ID and active-app limits still apply; containers are not universally compatible or unlimited.
+- The tunnel manager detects available capabilities and falls back to LocalDevVPN when an integrated signed Packet Tunnel extension is absent. Pairing remains device-specific. A six-digit Live Activity or a URL handler is not proof of working automatic pairing.
+- Native OCSP results must be fresh and signature-verified to establish reported status. The **website** reads publisher status JSON; it does not independently query or cryptographically verify Apple's responder. Legacy unverified reports are not treated as ready.
+- Certificate/profile membership review compares the `.p12` identity certificate with the profile's certificate list. It does not independently validate the profile CMS signature, Apple trust chain or target-device eligibility.
+- The private vault protects **copies**, not installed apps or originals in Library. It uses device file protection and authentication, not a separate encrypted hidden-installed-app container.
+- Cellular policy controls the new metadata-check action and shares the existing preference; it is not a global network firewall. **Proven zero-byte installed-app renewal, native one-tap JIT, App Store IPA purchase/download, full tracker/Mach-O auditing and cross-signer archive migration remain incomplete.**
+- GPS routes are imported/previewed on a map; device GPS injection is not implemented. Nearby IPA exchange is file transfer with approval, not silent remote installation.
+- No analytics is not the same as no network activity. Apple ID signing contacts Apple and may use an anisette service. Remote/server installation modes can transmit signing material to the configured service: review the selected mode rather than assuming every path is entirely local.
 
-### Ecosystem Mapping & Compatibility / Security Notes
+### Custom URL scheme (`sofutest://`)
 
-SofuTest was designed and audited against the broader iOS sideloading ecosystem (including `lgg/awesome-ios-sideloading` — `README.md`, `COMPATIBILITY.md`, `RESEARCH_NOTES.md`, `CONTRIBUTING.md`):
+| URL | Current action |
+|---|---|
+| `sofutest://install?url=...` | Download an IPA through the existing importer; not an installation confirmation. |
+| `sofutest://source?url=...` | Request repository import through the existing source handler. |
+| `sofutest://pairingFile?data=...` | Parsed, but automatic pairing-record import is not implemented. |
+| `sofutest://certificate?data=...&password=...` | Offer shared-certificate reuse, subject to team membership checks and device authentication. Prefer native file import; URL query secrets may be logged or retained by other software. |
+| `sofutest://jit?bundleID=...` | Parsed, but the root handler does not implement JIT activation. |
+| `sofutest://refresh` | Request a source/update check; not automatic renewal of installed apps. |
 
-- **Base & Core On-Device Signing (`faroukbmiled/RyukSign`, `claration/feather`, `Nyasami/Ksign`):** Preserves RyukSign's native `.p12` + `.mobileprovision` Zsign pipeline, Tweak Manager (`.dylib`, `.deb`, `.framework`, `.bundle`, `.appex`), WebDAV/Browser File Transfer, Offline Sources, and Live Activities.
-- **Free Apple ID & Self-Signing (`mirazbakis/Odysseus`, `SideStore/SideStore`, `FrizzleM/SideInstaller`, `lungustefan/MultiStore`, `huzaifah1530-bot/SideKick`, `altstoreio/AltStore`, `mirazbakis/AltLoad`):** Integrates `SideSign` (`CodeSignKit`, `GSACryptoKit`, `AnisetteKit`) with 2FA, Keychain storage, 7-day `.mobileprovision` generation, and automatic App Extension removal to respect Apple's **3 active apps** and **10 App IDs / 7 days** free-account limits.
-- **Emerging Signers & UX (`8yy/BatSign`, `korboybeats/KorSign`, `ihateios/SignOs`, `NuzProjects/Quill`, `cc158999/EnSign`, `Mesutcydev/ForgeSign-iOS`, `xsxs18-dev/SwiftIPA`, `dylldev/wax-signer`, `Ventspew/DefianceSign`, `murk-sus/SayoSign`, `NexSideloading/NexStore`, `barismd/BariStore`, `illixion/Apparition`, `AhmedBafkir/DLiPA`, `LiveContainer/LiveContainer`):** Adds Live OCSP revocation checking, App Store-style `Discover` & `Search`, iOS 26 Liquid Glass floating tab bar, top-right Account & Updates toolbar, `AppHaptics` / `NavigationHaptics`, and `Tweaks/FilePickerFix`.
-- **Security & Trust Boundaries (vs. Hosted Front Ends `yodaluca23/Feather-Installer`, `username252510/Purple-Installer`):** All `.p12` private keys, Apple ID credentials, and signing operations remain **100% local on-device**; no certificates or credentials are ever uploaded to third-party signing servers.
+### References & attribution
+
+Existing Feather/RyukSign and SideSign credits are retained. New modular code is independently implemented; a design/reference link does **not** claim the referenced code has been ported or audited.
+
+- **Foundation & signing references:** `faroukbmiled/RyukSign`, `claration/feather`, `Nyasami/Ksign`, `mirazbakis/Odysseus`, `8yy/BatSign`, `mirazbakis/AltLoad`, `SideStore/SideStore`, `FrizzleM/SideInstaller`, `lungustefan/MultiStore`, `huzaifah1530-bot/SideKick`, `altstoreio/AltStore`.
+- **Theme, utilities & engine references:** `raynmahbub/VexSign`, `TomerGamerTV/FeatherPlus`, `SideStore/anisette-servers`, `Dadoum/anisette-v3-server`, `yazdipour/TeleStore`, `StikDebug/StikJIT`, `iCrazeiOS/AppInspect`, `nowsecure/ipa-extract-info`, `majd/ipatool`.
+- **Additional ecosystem/UX references:** `lgg/awesome-ios-sideloading`, `korboybeats/KorSign`, `ihateios/SignOs`, `NuzProjects/Quill`, `cc158999/EnSign`, `Mesutcydev/ForgeSign-iOS`, `xsxs18-dev/SwiftIPA`, `dylldev/wax-signer`, `Ventspew/DefianceSign`, `murk-sus/SayoSign`, `NexSideloading/NexStore`, `barismd/BariStore`, `illixion/Apparition`, `AhmedBafkir/DLiPA`, `LiveContainer/LiveContainer`, `yodaluca23/Feather-Installer`, `username252510/Purple-Installer`.
 
 ## How it works
 
@@ -119,26 +125,44 @@ Apps are signed on device with Zsign using your certificate pair, then installed
 
 ## Download
 
-Get the latest `.ipa` from [Releases](https://github.com/faroukbmiled/RyukSign/releases).
+Get available SofuTest `.ipa` assets from [Releases](https://github.com/iyanmahbub/SofuTest/releases). Check release notes and signing requirements; source changes are not proof that a new binary has been built.
 
 ## Building
 
 Requires Xcode 27. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for details.
 
 ```bash
-git clone --recursive https://github.com/faroukbmiled/RyukSign.git
-cd RyukSign
+git clone --recursive --branch arena/8538cf29-sofutest https://github.com/iyanmahbub/SofuTest.git
+cd SofuTest
 make deps
 open RyukSign.xcworkspace
 ```
 
 `make deps` fetches the SSL pack for the local install server. Set your own team in Xcode to sign.
 
+## Validation
+
+For the latest OmniSource/VIP changes, **8 offline crypto/protocol tests and 8 modular structural regression tests passed**, and 15 changed/added Swift files passed grammar parsing. The duplicate updates declaration was checked to occur exactly once. Native XCTest cases include a synthetic Python-to-CryptoKit interoperability vector but have not been executed here.
+
+```sh
+# After installing cryptography in the virtualenv above:
+.venv/bin/python -m unittest discover -s tests -p 'test_vip_payload.py' -v
+.venv/bin/python -m unittest discover -s tests -p 'test_modular_additions.py' -v
+```
+
+These checks are not Swift type checking, an Xcode build, a security audit or device acceptance. The older website test suite has two known assertions for superseded UI requirements; see [portal validation](docs/VALIDATION.md). See [VIP security notes](VIP_SECURITY.md) and [modular implementation notes](MODULAR_IMPLEMENTATION.md) for unverified behavior and remaining work.
+
 ## Contributing
 
 Read the [contribution guide](.github/CONTRIBUTING.md).
 
 ## Acknowledgements
+
+- [faroukbmiled](https://github.com/faroukbmiled) — RyukSign foundation
+- [mirazbakis](https://github.com/mirazbakis) — Odysseus/AltLoad references
+- [8yy](https://github.com/8yy) — BatSign references
+- [raynmahbub](https://github.com/raynmahbub) — VexSign theme/utility design reference
+- [korboybeats](https://github.com/korboybeats) — KorSign UX, haptic feedback, and FilePickerFix enhancements.
 
 - [claration](https://github.com/claration), author of [Feather](https://github.com/claration/Feather)
 - [idevice](https://github.com/jkcoxson/idevice), used to talk to `installd`
@@ -153,9 +177,19 @@ Read the [contribution guide](.github/CONTRIBUTING.md).
 
 ## License
 
-[GPL-3.0](./LICENSE), the same license as Feather. The full source for every release is this repository. Contributions are licensed under GPL-3.0.
+[GPL-3.0](./LICENSE), the same license as Feather. Preserve all upstream notices. SideSign components retain their own **AGPL-3.0** terms; bundled dependencies retain their respective licenses. Contributions follow the applicable component license.
 
 ## Disclaimer
 
-RyukSign is only distributed on this GitHub page. Copies hosted elsewhere may be malicious.
-- [korboybeats](https://github.com/korboybeats) — KorSign UX, haptic feedback, and FilePickerFix enhancements.
+Use this repository and the linked official release/portal pages as SofuTest entry points. Third-party repositories and apps are not automatically audited or endorsed. Signing does not make an app safe; review its publisher, permissions and device requirements. Back up data before installing or replacing apps. SofuTest is independent software and is not affiliated with Apple.
+
+### Native integration status (December 2026)
+
+- The modular workspace is now the app-level default root. **Settings → Modular workspace → Use modular navigation** restores the preserved legacy navigation; the same setting remains accessible there.
+- IPA Explorer includes a read-only **Audit Report** for privacy usage strings, registered schemes, embedded framework-name hints, minimum iOS and bounded Mach-O architecture headers. It is not a malware scanner or complete binary/signature validator.
+- Library and `sofutest://jit` requests use a confirmation-gated JIT service boundary. **No native debugger adapter is linked**, so this build cannot enable JIT; LocalDevVPN alone is not debugger attachment.
+- Store links to an App Store Fetcher availability screen. **Authenticated App Store bundle search, owned-build enumeration and IPA downloading remain unimplemented.** Developer signing login is not a commerce session. Existing source downloads/imports are preserved.
+- Automatic anisette selection deprioritizes endpoints after recognized HTTP 503 / connection-timeout failures for 60 seconds. Pre-session sign-in can fail over; established sessions retain their server identity. This is not a guarantee against Apple service or account failures.
+
+Source-contract tests: `python -m unittest discover -s tests -p 'test_native_wrappers.py'`.
+New XCTest architecture fixtures require Xcode and have not been executed in the Linux workspace. Tree-sitter checks syntax only, not Swift type checking or device compatibility.

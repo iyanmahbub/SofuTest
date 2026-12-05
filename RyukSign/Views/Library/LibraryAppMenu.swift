@@ -21,6 +21,10 @@ struct LibraryAppMenu: View {
 
 	var body: some View {
 		_infoActions
+        Button("JIT attachment…", systemImage: "bolt.horizontal.circle") {
+            if let bundleID = app.identifier { JITEnablerService.shared.offer(bundleID: bundleID) }
+        }
+        .disabled(app.identifier == nil)
         Button("Inspect IPA archive", systemImage: "doc.text.magnifyingglass") {
             SofuExplorerPresenter.present()
         }

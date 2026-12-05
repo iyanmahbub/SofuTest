@@ -48,10 +48,15 @@ struct IPAExplorerView: View {
     @State private var url: URL?
     @State private var entries: [SofuIPAEntry] = []
     @State private var query = ""
+    @State private var showingReport = false
     @State private var importing = false
     @State private var busy = false
     @State private var error: String?
     var body: some View {
+        VStack(spacing: 0) {
+            Picker("Explorer section", selection: $showingReport) { Text("Files").tag(false); Text("Audit Report").tag(true) }
+                .pickerStyle(.segmented).padding()
+            if showingReport, let url { IPAInspectorReportView(url: url) } else {
         List {
             Section {
                 if initialURL == nil { Button("Choose IPA archive") { importing = true }.disabled(busy) }
@@ -69,6 +74,8 @@ struct IPAExplorerView: View {
                     }
                 }
             }
+            }
+        }
         }.navigationTitle("IPA Explorer").searchable(text: $query)
             .task { if let initialURL, url == nil { await load(initialURL) } }
             .fileImporter(isPresented: $importing, allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .archive, .zip]) { result in

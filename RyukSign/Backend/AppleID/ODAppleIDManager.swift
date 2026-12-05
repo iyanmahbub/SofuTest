@@ -255,6 +255,11 @@ final class ODAppleIDManager: ObservableObject {
 				ODSignInPause.clear()
 				break
 			} catch {
+                // Rotate only before establishing an Apple session. Existing sessions remain pinned.
+                if ODAnisetteServers.isTransientEndpointFailure(error), !isLast {
+                    ODAnisetteServers.shared.recordTransientFailure(server)
+                    continue
+                }
 				let host = server.host ?? server.absoluteString
 				Logger.misc.error("Apple ID sign-in with \(host) failed: \(error.localizedDescription)")
 				switch ODSignInFailure.classify(error) {

@@ -53,6 +53,7 @@ struct AppStoreDiscoverView: View {
                         Divider()
                         NavigationLink("Original Discover · all existing features") { ODDiscoverView(showsSearch: true) }
                         NavigationLink("Browse source directory") { BariStoreDirectoryView() }
+                        NavigationLink("App Store Fetcher · availability") { AppStoreFetcherView() }
                     }.padding(20)
                 }
                 .refreshable { await store.load(force: true) }

@@ -17,6 +17,10 @@ enum SofuTestURLAction {
 }
 
 enum SofuTestURLHandler {
+    static func validatedJITTarget(from action: SofuTestURLAction) -> String? {
+        guard case .jit(let bundleID) = action, JITEnablerService.validBundleID(bundleID) else { return nil }
+        return bundleID
+    }
 	static func parse(_ url: URL) -> SofuTestURLAction? {
 		guard url.scheme?.lowercased() == "sofutest" else { return nil }
 		let host = url.host?.lowercased() ?? ""

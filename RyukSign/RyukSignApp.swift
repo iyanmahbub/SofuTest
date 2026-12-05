@@ -17,6 +17,7 @@ struct RyukSignApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     let heartbeat = HeartbeatManager.shared
+    @AppStorage("SofuTest.modular.primaryRoot.v1") private var sofuPrimaryRootEnabled = true
 
     @StateObject var downloadManager = DownloadManager.shared
     @StateObject private var tabSelection = TabSelectionObserver.shared
@@ -85,7 +86,14 @@ struct RyukSignApp: App {
                                 .zIndex(1)
                         }
 
+                        Group {
+                            if sofuPrimaryRootEnabled {
+                                SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
+                            } else {
                         VariedTabbarView()
+                                    .environment(\.sofuLegacyNavigationOnly, true)
+                            }
+                        }
                             .environment(\.managedObjectContext, storage.context)
                             .environmentObject(tabSelection)
                             .onOpenURL(perform: _handleURL)
@@ -95,7 +103,14 @@ struct RyukSignApp: App {
                     .animation(.spring(response: 0.4, dampingFraction: 0.8), value: downloadManager.failedDownloads.isEmpty)
                 } else {
                     ZStack {
+                        Group {
+                            if sofuPrimaryRootEnabled {
+                                SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
+                            } else {
                         VariedTabbarView()
+                                    .environment(\.sofuLegacyNavigationOnly, true)
+                            }
+                        }
                             .environment(\.managedObjectContext, storage.context)
                             .environmentObject(tabSelection)
                             .onOpenURL(perform: _handleURL)
@@ -107,6 +122,7 @@ struct RyukSignApp: App {
                     }
                 }
             }
+            .modifier(SofuPrimaryRootLifecycle())
             .overlay(alignment: .bottom) {
                 InstallQueuePill()
             }
@@ -201,6 +217,12 @@ struct RyukSignApp: App {
 	
 	private func _handleURL(_ url: URL) {
 		if let action = SofuTestURLHandler.parse(url) {
+            if case .jit = action {
+                if let target = SofuTestURLHandler.validatedJITTarget(from: action) {
+                    Task { @MainActor in JITEnablerService.shared.offer(bundleID: target) }
+                }
+                return
+            }
 			switch action {
 			case .install(let ipaURL):
 				_ = DownloadManager.shared.startDownload(from: ipaURL, isManual: true)

@@ -4,8 +4,11 @@ import Combine
 import NimbleViews
 
 struct SofuModularShellHost: ViewModifier {
+    @Environment(\.sofuLegacyNavigationOnly) private var legacyOnly
     @Environment(\.scenePhase) private var scenePhase
     func body(content: Content) -> some View {
+        Group {
+            if legacyOnly { content } else {
         SofuModularRootView(legacy: AnyView(content))
             .task {
                 SofuDocumentsSnapshotManager.shared.start()
@@ -15,6 +18,8 @@ struct SofuModularShellHost: ViewModifier {
                 if phase == .background { SofuDocumentsSnapshotManager.shared.disarm() }
                 if phase == .active { VIPAccessManager.shared.validateSession() }
             }
+            }
+        }
     }
 }
 
@@ -127,6 +132,10 @@ struct SofuCombinedSettingsView: View {
 struct SofuModularSettingsLinks: View {
     var body: some View {
         Section("Modular workspace") {
+            Toggle("Use modular navigation", isOn: Binding(
+                get: { UserDefaults.standard.object(forKey: "SofuTest.modular.primaryRoot.v1") as? Bool ?? true },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.modular.primaryRoot.v1") }
+            ))
             NavigationLink("Customize Tabs") { SofuTabCustomizationView() }
             NavigationLink("Theme & Alternate App Icon") { SofuThemeSettingsView() }
             NavigationLink("Refresh & Cellular Policy") { SofuRefreshPolicyView() }

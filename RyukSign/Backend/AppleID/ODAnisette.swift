@@ -44,6 +44,18 @@ final class ODAnisetteServers: ObservableObject {
 
 	@Published private(set) var servers: [ODAnisetteServer] = ODAnisetteServers.builtIn
 	@Published private(set) var isLoading = false
+    private var transientFailures: [String: Date] = [:]
+    nonisolated static func isTransientEndpointFailure(_ error: Error) -> Bool {
+        if let url = error as? URLError {
+            return [.timedOut, .cannotConnectToHost, .networkConnectionLost].contains(url.code)
+        }
+        if let anisette = error as? SideSign.AnisetteError,
+           case .badServerResponse(let statusCode, _) = anisette { return statusCode == 503 }
+        return false
+    }
+    func recordTransientFailure(_ server: URL) {
+        transientFailures[server.absoluteString] = Date().addingTimeInterval(60)
+    }
 
 	var choice: String {
 		get { UserDefaults.standard.string(forKey: Self.choiceKey) ?? Self.automatic }
@@ -88,6 +100,13 @@ final class ODAnisetteServers: ObservableObject {
 			order.removeAll { $0 == preferred }
 			order.insert(preferred, at: 0)
 		}
+        order = order.filter {
+            guard let url = URL(string: $0) else { return false }
+            return url.scheme == "https" && url.host != nil && url.user == nil && url.password == nil
+        }
+        // Prefer healthy endpoints on the next sign-in, without migrating a live session's identity.
+        let cooling: (String) -> Bool = { (self.transientFailures[$0] ?? .distantPast) > Date() }
+        order = order.filter { !cooling($0) } + order.filter { cooling($0) }
 		let candidates = Array(order.prefix(8))
 		let alive = await withTaskGroup(of: (String, Bool).self) { group in
 			for address in candidates {
@@ -101,6 +120,10 @@ final class ODAnisetteServers: ObservableObject {
 		// A server the user chose is always tried, even if the check missed it.
 		if pinned, !picked.contains(preferred) { picked.insert(preferred, at: 0) }
 		if picked.isEmpty { picked = Array(candidates.prefix(3)) }
+        picked = picked.filter {
+            guard let url = URL(string: $0) else { return false }
+            return url.scheme == "https" && url.host != nil && url.user == nil && url.password == nil
+        }
 		return picked.prefix(ODSignInFailure.maxServersPerTry).compactMap { URL(string: $0) }
 	}
 
@@ -133,6 +156,8 @@ final class ODAnisetteServers: ObservableObject {
 
 	/// Fresh anisette data from one server, keeping its provisioning.
 	nonisolated static func fetch(from server: URL) async throws -> AnisetteData {
+        guard server.scheme == "https", server.host != nil, server.user == nil, server.password == nil else { throw URLError(.unsupportedURL) }
+        do {
 		let blobKey = blobKey(for: server)
 		let (data, newBlob) = try await AnisetteDataManager.shared.fetchAnisetteData(
 			mode: .remote(server: server),
@@ -145,6 +170,12 @@ final class ODAnisetteServers: ObservableObject {
 			ODKeychain.set(newBlob, for: blobKey)
 		}
 		return data
+        } catch {
+            if isTransientEndpointFailure(error) {
+                await MainActor.run { shared.recordTransientFailure(server) }
+            }
+            throw error
+        }
 	}
 
 	/// Forgets every anisette identity, so the next sign-in starts clean.
