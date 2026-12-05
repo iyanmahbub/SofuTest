@@ -66,6 +66,22 @@ final class SigningHandler: NSObject {
 	}
 	
 	func modify() async throws {
+		if let cert = appCertificate {
+			let status = await ODCertificateStatusStore.shared.result(for: cert)?.status
+			if status == .revoked {
+				switch ODRevocationPolicy.current {
+				case .block:
+					throw NSError(domain: "SofuTest.OCSP", code: 403, userInfo: [
+						NSLocalizedDescriptionKey: String.localized("Signing blocked: this certificate is revoked.")
+					])
+				case .warn:
+					SigningLog.shared.warn(.localized("Warning: signing with a revoked certificate."))
+				case .allow:
+					break
+				}
+			}
+		}
+
 		guard let movedAppPath = _movedAppPath else {
 			throw SigningFileHandlerError.appNotFound
 		}

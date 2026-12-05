@@ -160,6 +160,14 @@ struct SourcesAddView: View {
 	var sourceURLSection: some View {
 		NBSection(.localized("Source URL")) {
 			TextField(.localized("Enter Source URL"), text: $_sourceURL)
+			Button(.localized("Scan QR Code"), systemImage: "qrcode.viewfinder") {
+				_isQRScannerPresenting = true
+			}
+			.sheet(isPresented: $_isQRScannerPresenting) {
+				QRCodeScannerView { scanned in
+					_sourceURL = scanned
+				}
+			}
 				.keyboardType(.URL)
 				.textInputAutocapitalization(.never)
 		} footer: {
