@@ -53,6 +53,14 @@ class WebsiteTests(unittest.TestCase):
         ota = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'ota-install')
         self.assertEqual(ota.get('aria-disabled'), 'true')
         self.assertNotIn('href', ota)
+    def test_shell_store_links_and_preview_controls(self):
+        doc = Document((ROOT / 'index.html').read_text())
+        links = {attrs.get('href') for _, attrs in doc.elements}
+        for app_id in ('1473805438', '1543537943', '1436902243'):
+            self.assertIn(f'https://apps.apple.com/app/id{app_id}', links)
+        self.assertIn('preview-motion', doc.ids)
+        self.assertIn('not screenshots of the current app', (ROOT / 'index.html').read_text())
+
     def test_no_external_project_promotions(self):
         for name in ('index.html', 'workspace.html'):
             text = (ROOT / name).read_text()

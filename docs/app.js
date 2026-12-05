@@ -138,3 +138,20 @@ helpSearch?.addEventListener('input', () => {
     ? (matches ? `${matches} matching answers` : 'No matching answer. Try “install” or report an issue using the support link below.')
     : '';
 });
+
+const preview = document.querySelector('.glass-showcase');
+const motionButton = document.getElementById('preview-motion');
+if (preview && motionButton) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let manualPause = false;
+  function syncPreviewMotion() {
+    const paused = manualPause || reducedMotion.matches;
+    preview.classList.toggle('preview-paused', paused);
+    motionButton.textContent = paused ? 'Play animation' : 'Pause animation';
+    motionButton.setAttribute('aria-pressed', String(paused));
+    motionButton.hidden = reducedMotion.matches;
+  }
+  motionButton.addEventListener('click', () => { manualPause = !manualPause; syncPreviewMotion(); });
+  reducedMotion.addEventListener('change', syncPreviewMotion);
+  syncPreviewMotion();
+}
