@@ -2,6 +2,18 @@
 // Curated translations for the landing-page navigation and primary setup UI.
 // Technical guides retain their original English wording to avoid hiding limitations.
 const translations = {
+  'Directory': 'ডিরেক্টরি', 'Help': 'সহায়তা', 'Get SofuTest': 'SofuTest নিন',
+  'Sign. Install.': 'সাইন করুন। ইনস্টল করুন।', 'Keep it organized.': 'সব গুছিয়ে রাখুন।',
+  'An on-device workspace for your apps, certificates and sources. Choose an installation method, then manage the rest in SofuTest.': 'অ্যাপ, সার্টিফিকেট ও সোর্স এক জায়গায়। একটি ইনস্টল পদ্ধতি বেছে নিয়ে বাকি কাজ SofuTest অ্যাপে করুন।',
+  'Choose your setup.': 'আপনার সেটআপ বেছে নিন।', 'Direct Install': 'সরাসরি ইনস্টল',
+  'Zero-PC Terminal': 'কম্পিউটার ছাড়া টার্মিনাল', 'Computer Install': 'কম্পিউটার দিয়ে ইনস্টল',
+  'Anti-Revoke DNS': 'অ্যান্টি-রিভোক DNS', 'Refresh status': 'স্ট্যাটাস আপডেট করুন',
+  'I have a Mac or PC': 'আমার Mac বা PC আছে', 'I’m using an iPhone or iPad': 'শুধু iPhone বা iPad ব্যবহার করছি',
+  'Step by step.': 'ধাপে ধাপে।', 'Reset progress': 'অগ্রগতি মুছুন',
+  'Check your route, not just your iOS version.': 'শুধু iOS নয়, পদ্ধতির শর্তও দেখুন।',
+  'Repository directory.': 'রিপোজিটরি ডিরেক্টরি।', 'Reload directory': 'ডিরেক্টরি আবার লোড করুন',
+  'Continue in SofuTest.': 'SofuTest অ্যাপে এগিয়ে যান।',
+
   'Workspace': 'ওয়ার্কস্পেস', 'Install': 'ইনস্টল', 'Support': 'সহায়তা',
   'SOFUTEST FOR iOS': 'iOS-এর জন্য SOFUTEST',
   'Your apps.': 'আপনার অ্যাপ।', 'All together.': 'সব একসাথে।',

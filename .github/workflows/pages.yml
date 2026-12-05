@@ -36,12 +36,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Prepare site
         run: |
+          set -eu
           mkdir -p _site
           cp -r docs/. _site/
-          if [ -f repos.json ]; then cp repos.json _site/; fi
-          if [ -f app-repo.json ]; then cp app-repo.json _site/; fi
+          cp repos.json _site/repos.json
+          cp app-repo.json _site/app-repo.json
+          touch _site/.nojekyll
+          python3 - <<'PY'
+          import json, pathlib, plistlib
+          site = pathlib.Path("_site")
+          for name in ("repos.json", "app-repo.json", "cert-status.json"):
+              json.loads((site / name).read_text())
+          for name in ("manifest.plist", "NovaDNS-Dynamic.mobileconfig"):
+              plistlib.loads((site / name).read_bytes())
+          assert (site / "index.html").is_file()
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

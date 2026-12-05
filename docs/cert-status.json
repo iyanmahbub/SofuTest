@@ -1,4 +1,19 @@
 {
-  "status": "Signed & Ready",
-  "updatedAt": "2026-12-04T00:00:00Z"
+  "schemaVersion": 2,
+  "status": "unknown",
+  "certificate": null,
+  "updatedAt": null,
+  "ocsp": {
+    "status": "unknown",
+    "signatureVerified": false,
+    "checkedAt": null,
+    "nextUpdate": null
+  },
+  "ota": {
+    "metadataVerified": false,
+    "releaseTag": null,
+    "bundleIdentifier": "ryuk2.anoxclan.com",
+    "bundleVersion": null
+  },
+  "note": "No cryptographically verified report has been published. The scheduled feed writer may replace this file with a legacy unverified report; the website must not treat that as valid OCSP."
 }
