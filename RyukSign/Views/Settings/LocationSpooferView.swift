@@ -10,6 +10,19 @@ import MapKit
 import UniformTypeIdentifiers
 
 struct LocationSpooferView: View {
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            LocationRoutePreviewView()
+        } else {
+            Text("Map route previews require iOS 17 or later.")
+                .padding()
+                .navigationTitle(.localized("Location Spoofer"))
+        }
+    }
+}
+
+@available(iOS 17.0, *)
+private struct LocationRoutePreviewView: View {
 	@State private var position: MapCameraPosition = .automatic
 	@State private var latitudeText = "37.3346"
 	@State private var longitudeText = "-122.0090"
