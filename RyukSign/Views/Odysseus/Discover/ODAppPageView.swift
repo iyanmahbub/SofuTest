@@ -11,6 +11,7 @@ import AltSourceKit
 import NukeUI
 
 struct ODAppPageView: View {
+    @ObservedObject private var vipAccess = VIPAccessManager.shared
 	let entry: ODCatalogApp
 
 	@State private var _selectedOfferID: String?
@@ -24,6 +25,13 @@ struct ODAppPageView: View {
 	private var _app: ASRepository.App { _offer.app }
 
 	var body: some View {
+        Group {
+            if !vipAccess.permits(_offer) {
+                VStack {
+                    Text("This VIP listing is locked or has changed. Return to Store to open a current authorized listing.").font(.caption).padding()
+                    OmniSourceVIPView()
+                }
+            } else {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 26) {
 				_hero
@@ -74,6 +82,8 @@ struct ODAppPageView: View {
 		.sheet(item: $_previewScreenshot) { route in
 			ODScreenshotViewer(urls: route.urls, index: route.index)
 		}
+            }
+        }
 	}
 
 	private var _screenshots: [URL]? {

@@ -7,9 +7,13 @@ struct SofuModularShellHost: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     func body(content: Content) -> some View {
         SofuModularRootView(legacy: AnyView(content))
-            .task { SofuDocumentsSnapshotManager.shared.start() }
+            .task {
+                SofuDocumentsSnapshotManager.shared.start()
+                await ODCatalogStore.shared.load()
+            }
             .onChange(of: scenePhase) { phase in
                 if phase == .background { SofuDocumentsSnapshotManager.shared.disarm() }
+                if phase == .active { VIPAccessManager.shared.validateSession() }
             }
     }
 }
@@ -109,6 +113,7 @@ struct SofuCombinedSettingsView: View {
         NavigationStack {
             List {
                 Section { SofuActiveIdentityCard() }
+                Section("OmniSource") { NavigationLink("Public Store & VIP Membership") { OmniSourceVIPView() } }
                 SofuModularSettingsLinks()
                 Section("Existing controls") {
                     NavigationLink("All signing, installation & advanced settings") { SettingsView() }

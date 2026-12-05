@@ -58,6 +58,7 @@ struct AppStoreDiscoverView: View {
                 .refreshable { await store.load(force: true) }
             }
             .navigationTitle("Store")
+            .toolbar { ToolbarItem(placement: .navigationBarLeading) { NavigationLink { OmniSourceVIPView() } label: { Label("OmniSource", systemImage: "sparkles") } } }
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")

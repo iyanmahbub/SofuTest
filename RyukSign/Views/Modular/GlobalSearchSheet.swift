@@ -37,6 +37,9 @@ struct GlobalSearchSheet: View {
                     }
                 }
                 Section("Settings") {
+                    if query.isEmpty || "OmniSource VIP Membership".localizedCaseInsensitiveContains(query) {
+                        NavigationLink("OmniSource & VIP Membership") { OmniSourceVIPView() }
+                    }
                     ForEach(SettingsPage.allCases.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.settings.contains(where: { $0.localizedCaseInsensitiveContains(query) }) }, id: \.self) { page in
                         NavigationLink(page.title) { SettingsView() }
                     }

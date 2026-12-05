@@ -208,100 +208,17 @@ struct SourcesAddView: View {
 		}
 	}
 
-	@ViewBuilder
-	var premiumRyukSignSection: some View {
-		Section {
-			if _premium.isActive {
-				NavigationLink {
-					PremiumSettingsView()
-				} label: {
-					HStack {
-						Image(systemName: "crown.fill")
-							.foregroundColor(.yellow)
-						VStack(alignment: .leading, spacing: 2) {
-							Text("Premium RyukSign")
-								.font(.headline)
-								.foregroundColor(.primary)
-							Text("Premium activated")
-								.font(.caption)
-								.foregroundColor(.green)
-						}
-						Spacer()
-						Image(systemName: "checkmark.seal.fill")
-							.foregroundColor(.green)
-					}
-				}
-				.swipeActions(edge: .trailing) {
-					Button("Reset", role: .destructive) {
-						_showResetConfirmation = true
-					}
-				}
-			} else {
-				Button(action: {
-					if RyukSignAPI.hasStoredPremiumButNotLocal {
-						_showRestorePrompt = true
-					} else {
-						_premiumAPIKey = ""
-						_showPremiumKeyPrompt = true
-					}
-				}) {
-					HStack {
-						Image(systemName: "crown.fill")
-							.foregroundColor(.yellow)
-						VStack(alignment: .leading, spacing: 2) {
-							Text("Premium RyukSign")
-								.font(.headline)
-								.foregroundColor(.primary)
-							Text("Redeem API key for premium repos")
-								.font(.caption)
-								.foregroundColor(.secondary)
-						}
-						Spacer()
-						if _isValidatingAPIKey {
-							ProgressView()
-								.scaleEffect(0.8)
-						} else {
-							Image(systemName: "key.fill")
-								.foregroundColor(.secondary)
-								.font(.caption)
-						}
-					}
-					.contentShape(Rectangle())
-				}
-				.buttonStyle(PlainButtonStyle())
-				.disabled(_isValidatingAPIKey)
-			}
-
-			Button(action: {
-				RyukSignAPI.openTelegram()
-			}) {
-				HStack {
-					Image(systemName: "paperplane.fill")
-						.foregroundColor(.blue)
-					VStack(alignment: .leading, spacing: 2) {
-						Text("Get a Key")
-							.font(.headline)
-							.foregroundColor(.primary)
-						Text("\(RyukSignAPI.contactSuffix)")
-							.font(.caption)
-							.foregroundColor(.secondary)
-					}
-					Spacer()
-					Image(systemName: "arrow.up.right")
-						.foregroundColor(.secondary)
-						.font(.caption)
-				}
-				.contentShape(Rectangle())
-			}
-			.buttonStyle(PlainButtonStyle())
-		} footer: {
-			if _premium.isActive {
-				Text("Tap to manage premium options, or swipe left to reset.")
-			} else {
-				Text("API keys are single-use.")
-			}
-		}
-	}
+    @ViewBuilder
+    var premiumRyukSignSection: some View {
+        Section {
+            NavigationLink("OmniSource Public Store & SofuTest VIP") { OmniSourceVIPView() }
+            if _premium.isActive {
+                NavigationLink("Manage existing legacy premium access") { PremiumSettingsView() }
+            }
+        } footer: {
+            Text("OmniSource is free. Private VIP feeds use owner-issued encrypted payloads; no third-party redemption is required.")
+        }
+    }
 
 	@ViewBuilder
 	var ryukReposSection: some View {

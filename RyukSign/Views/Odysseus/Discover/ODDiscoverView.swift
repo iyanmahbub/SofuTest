@@ -51,6 +51,9 @@ struct ODDiscoverView: View {
 			.odPageBackground()
 			.navigationTitle(.localized("Discover"))
 			.toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    NavigationLink("OmniSource & VIP") { OmniSourceVIPView() }
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink { BariStoreDirectoryView() } label: { Label("Directory", systemImage: "books.vertical") }
                 }

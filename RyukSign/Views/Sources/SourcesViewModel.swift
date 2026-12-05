@@ -104,13 +104,19 @@ final class SourcesViewModel: ObservableObject {
 				Logger.misc.error("Source has no URL: \(source.name ?? "Unknown", privacy: .public)")
 				return nil
 			}
+            let official = url == SofuOmniSourceHTTP.publicURL || url == SofuOmniSourceHTTP.mirrorURL
 			return FetchItem(
 				source: source,
-				url: RyukSignAPI.catalogURL(for: url),
-				headers: RyukSignAPI.authHeaders(for: url),
-				isPremium: RyukSignAPI.isPremiumSource(url)
+				url: official ? url : RyukSignAPI.catalogURL(for: url),
+				headers: official ? [:] : RyukSignAPI.authHeaders(for: url),
+				isPremium: official ? false : RyukSignAPI.isPremiumSource(url)
 			)
 		}
+
+        items.sort { lhs, rhs in
+            let official: (URL) -> Bool = { $0 == SofuOmniSourceHTTP.publicURL || $0 == SofuOmniSourceHTTP.mirrorURL }
+            return official(lhs.url) && !official(rhs.url)
+        }
 
 		Logger.misc.info("fetchSources START: \(items.count, privacy: .public) sources")
 
@@ -144,6 +150,9 @@ final class SourcesViewModel: ObservableObject {
 					guard let hit else { continue }
 					let source = items[hit.index].source
 					items[hit.index].cachedAt = hit.date
+                    if items[hit.index].url == SofuOmniSourceHTTP.publicURL || items[hit.index].url == SofuOmniSourceHTTP.mirrorURL {
+                        VIPAccessManager.shared.recordPublicCache(count: hit.repo.apps.count)
+                    }
 					if working[source] == nil {
 						working[source] = hit.repo
 						sources = working
@@ -173,6 +182,9 @@ final class SourcesViewModel: ObservableObject {
 					let cacheURL = cacheEnabled ? url : nil
 
 					group.addTask {
+                        if url == SofuOmniSourceHTTP.publicURL || url == SofuOmniSourceHTTP.mirrorURL {
+                            return (globalIndex, try? await SofuOmniSourceHTTP.publicRepository())
+                        }
 						let repo: ASRepository? = await withCheckedContinuation { continuation in
 							service.fetch(from: url, headers: headers, onData: { data in
 								if let cacheURL { SourceCache.store(data, for: cacheURL) }

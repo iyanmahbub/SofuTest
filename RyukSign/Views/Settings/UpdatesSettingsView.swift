@@ -7,14 +7,14 @@
 
 import SwiftUI
 
-struct UpdatesSettingsView: View {
+struct UpdateSchedulingControlsSections: View {
 	@AppStorage("SofuTest.updates.wifiOnly") private var wifiOnlyDownloads = true
 	@AppStorage("SofuTest.updates.nightOnlyWindow") private var nightOnlyInstallWindow = false
 	@AppStorage("SofuTest.updates.holdAll") private var holdAllUpdates = false
 	@AppStorage("SofuTest.updates.pinCertificate") private var pinCertificateForUpdates = true
 
 	var body: some View {
-		Form {
+		Group {
 			Section {
 				Toggle(.localized("Wi-Fi Only Downloads"), isOn: $wifiOnlyDownloads)
 				Toggle(.localized("Night-Only Install Window (12 AM – 6 AM)"), isOn: $nightOnlyInstallWindow)
@@ -33,7 +33,5 @@ struct UpdatesSettingsView: View {
 				Text(.localized("Re-sign updated apps using their previously bound certificate to preserve app container data and logins."))
 			}
 		}
-		.navigationTitle(.localized("Auto-Update Controls"))
-		.navigationBarTitleDisplayMode(.inline)
 	}
 }

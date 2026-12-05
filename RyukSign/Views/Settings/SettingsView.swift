@@ -95,6 +95,7 @@ struct SettingsView: View {
 extension SettingsView {
     @ViewBuilder
     private func _sections() -> some View {
+        Section("OmniSource") { NavigationLink("Public Store & VIP Membership") { OmniSourceVIPView() } }
         SofuModularSettingsLinks()
         #if !NIGHTLY && !DEBUG
         SettingsDonationCellView(site: _donationsUrl)

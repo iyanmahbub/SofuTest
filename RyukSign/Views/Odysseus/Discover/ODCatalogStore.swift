@@ -22,6 +22,9 @@ final class ODCatalogStore: ObservableObject {
 	private var _cancellables = Set<AnyCancellable>()
 
 	private init() {
+        NotificationCenter.default.publisher(for: .sofuVIPCatalogChanged)
+            .sink { [weak self] _ in self?.rebuild() }
+            .store(in: &_cancellables)
 		_viewModel.$sources
 			.debounce(for: .milliseconds(150), scheduler: RunLoop.main)
 			.sink { [weak self] _ in self?.rebuild() }
@@ -47,9 +50,11 @@ final class ODCatalogStore: ObservableObject {
 
 	func rebuild() {
 		_lastSettingsSignature = _settingsSignature
-		let loaded = _viewModel.sources
+		var loaded = _viewModel.sources
 			.map { (source: $0.key, repository: $0.value) }
 			.sorted { ($0.source.name ?? "").localizedCaseInsensitiveCompare($1.source.name ?? "") == .orderedAscending }
+
+        if let vip = VIPAccessManager.shared.catalogSource() { loaded.append(vip) }
 
 		catalog = ODCatalog.build(
 			from: loaded,
@@ -60,6 +65,7 @@ final class ODCatalogStore: ObservableObject {
 
 	/// Loads every source. With `force`, re-downloads all of them.
 	func load(force: Bool = false) async {
+        VIPAccessManager.shared.registerPublicSourceIfNeeded()
 		let sources = Storage.shared.getSources()
 		guard !sources.isEmpty else {
 			rebuild()
@@ -69,6 +75,7 @@ final class ODCatalogStore: ObservableObject {
 		await _viewModel.fetchSources(sources, refresh: force)
 		isLoading = false
 		rebuild()
+        await VIPAccessManager.shared.restoreIfNeeded()
 	}
 
 	/// Refreshes when the auto-refresh interval has passed.

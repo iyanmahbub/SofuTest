@@ -23,6 +23,7 @@ struct UpdatesSettingsView: View {
 		NBList(.localized("RyukSign Updates")) {
 			_statusSection
 			_optionsSection
+            UpdateSchedulingControlsSections()
 			if !_manager.ignoredVersions.isEmpty { _ignoredSection }
 			Section {
 				NavigationLink(destination: AllVersionsView()) {

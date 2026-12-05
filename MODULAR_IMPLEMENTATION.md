@@ -1,5 +1,7 @@
 # Additive modular workspace — 2026-12-04
 
+> Follow-up: the duplicate UpdatesSettingsView noted below is now resolved, and OmniSource/VIP support is documented in [VIP_SECURITY.md](VIP_SECURITY.md). The validation numbers below describe the original modular-workspace commit.
+
 ## Scope and preservation
 
 This is a substantial **partial implementation**, not a claim that every requested engine is complete or device-verified.
@@ -56,7 +58,7 @@ The new independent Swift sources use GPL-3.0-or-later headers. No source/assets
 - `python -m unittest discover -s tests -p 'test_modular_additions.py' -v`: **8 offline structural tests passed**.
 - Tree-sitter Swift grammar parsing: all 24 added/edited Swift files parsed without error. This is syntax checking, not Swift type checking or an Apple SDK build.
 - Whole-repository declaration scan: no added top-level type collides with another declaration. No new `@AppStorage` wrapper owners were introduced. Existing keys are reused through existing services where intended; new preferences are namespaced under `SofuTest.modular`.
-- The repository is **not globally duplicate-free**: a pre-existing app-target `UpdatesSettingsView` is declared in both `Views/Settings/UpdatesSettingsView.swift` and `Views/Settings/Updates/UpdatesSettingsView.swift`. Those files are left intact under the no-rename/no-removal rule. Other repeated names exist across independent package/widget targets and need target-aware analysis, not blanket deletion.
+- Historical finding at `648146c` (**resolved by the OmniSource/VIP follow-up**): a pre-existing app-target `UpdatesSettingsView` was declared in both `Views/Settings/UpdatesSettingsView.swift` and `Views/Settings/Updates/UpdatesSettingsView.swift`. The follow-up extracts the scheduling sections and composes them into the primary screen, preserving every control. Other repeated names exist across independent package/widget targets and need target-aware analysis, not blanket deletion.
 - Addition-only line-subsequence checks passed for every touched pre-existing file. Website and workflow diffs are empty. `git diff --check` passed.
 - Native XCTest cases were added for tab persistence/corrupt data/recovery and public Telegram parser validation. **Not run**: no Swift toolchain, Apple SDK, Xcode or iPhone is available in this environment.
 - Authentication, app-switcher privacy, icons, Control Center behavior, signing/cloning, encrypted snapshot round trips, Files exposure, remote services and real-device layout still require Xcode/device testing. No successful build, installation or full acceptance is asserted.
