@@ -49,11 +49,19 @@ document.querySelectorAll('.filter').forEach(button => button.addEventListener('
 $('#tool-search')?.addEventListener('input', filterTools);
 let toastTimer;
 function notify(message) { const toast = $('#toast'); if (!toast) return; toast.textContent = message; toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 4500); }
-$('#copy-cmd')?.addEventListener('click', async () => {
-  const command = $('#install-command')?.textContent;
-  try { if (!navigator.clipboard) throw new Error('Clipboard unavailable'); await navigator.clipboard.writeText(command); notify('Command copied. Review the script before running.'); }
-  catch { const code = $('#install-command'); const selection = window.getSelection(); const range = document.createRange(); range.selectNodeContents(code); selection.removeAllRanges(); selection.addRange(range); notify('Select and copy the highlighted command manually.'); }
-});
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+  const code = document.getElementById(button.dataset.copy);
+  if (!code) return;
+  try {
+    if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(code.textContent);
+    notify('Command copied. Review scripts before running them.');
+  } catch {
+    const selection = window.getSelection();
+    if (selection) { const range = document.createRange(); range.selectNodeContents(code); selection.removeAllRanges(); selection.addRange(range); }
+    notify('Select and copy the highlighted command manually.');
+  }
+}));
 async function getJSON(url) { const response = await fetch(url, { signal: AbortSignal.timeout(12000), cache: 'no-cache' }); if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }
 function safeAssetURL(value) { try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'github.com' && url.pathname.startsWith('/iyanmahbub/SofuTest/releases/download/'); } catch { return false; } }
 async function loadRelease() {

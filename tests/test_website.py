@@ -37,6 +37,17 @@ class WebsiteTests(unittest.TestCase):
         self.assertEqual(sum(t.get('aria-selected') == 'true' for t in tabs), 1)
         for tab in tabs:
             self.assertIn(tab['aria-controls'], doc.ids)
+    def test_shell_commands_and_optional_dns(self):
+        doc = Document((ROOT / 'index.html').read_text())
+        for _, attrs in doc.elements:
+            if 'data-copy' in attrs:
+                self.assertIn(attrs['data-copy'], doc.ids)
+        tabs = [attrs['data-tab'] for _, attrs in doc.elements if attrs.get('role') == 'tab']
+        self.assertEqual(set(tabs), {'pc', 'direct', 'ashell', 'ish'})
+        dns = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'panel-dns')
+        self.assertNotIn('hidden', dns)
+        self.assertNotEqual(dns.get('role'), 'tabpanel')
+
     def test_ota_is_not_enabled_before_verification(self):
         doc = Document((ROOT / 'index.html').read_text())
         ota = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'ota-install')
