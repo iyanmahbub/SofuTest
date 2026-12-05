@@ -64,7 +64,7 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
         run: |
           set -euo pipefail
-          lipo -verify_arch arm64 "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos/RyukSign.app/RyukSign"
+          lipo "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos/RyukSign.app/RyukSign" -verify_arch arm64
           plutil -lint "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos/RyukSign.app/PrivacyInfo.xcprivacy"
           python3 scripts/package_release.py --channel "$CHANNEL" --products "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos"
           (cd packages && shasum -a 256 *.ipa > SHA256SUMS)

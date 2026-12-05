@@ -52,7 +52,7 @@ jobs:
         if: (github.event_name == 'push' || github.event_name == 'pull_request')
         run: |
           set -euo pipefail
-          lipo -verify_arch arm64 "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos/RyukSign.app/RyukSign"
+          lipo "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos/RyukSign.app/RyukSign" -verify_arch arm64
           python3 scripts/package_release.py --channel stable --products "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos" 2>&1 | tee package.log
           (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
           printf '%s\n' 'Unsigned arm64 device test build. Sign the IPA with your own valid certificate and provisioning profile before installation. Simulator builds cannot be installed on devices.' > packages/INSTALL.txt
