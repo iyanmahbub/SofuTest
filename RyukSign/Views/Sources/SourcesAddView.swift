@@ -57,6 +57,7 @@ struct SourcesAddView: View {
 
 	// MARK: - Premium RyukSign API
 	@State var _showPremiumKeyPrompt = false
+	@State private var _isQRScannerPresenting = false
 	@State var _premiumAPIKey = ""
 	@State var _isValidatingAPIKey = false
 	@State var _showPremiumError = false
