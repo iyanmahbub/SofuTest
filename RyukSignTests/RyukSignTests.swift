@@ -4,10 +4,16 @@ import AltSourceKit
 
 final class RyukSignTests: XCTestCase {
     func testRepositoryParsing() throws {
-        let data = Data(#"{"name":"Fixture","apps":[]}"#.utf8)
+        let data = Data(#"{"name":"Fixture","apps":[{"name":"Fixture App","bundleIdentifier":"com.example.fixture","iconURL":"https://example.com/icon.png","version":"1.0","downloadURL":"https://example.com/fixture.ipa"}]}"#.utf8)
         let repository = try JSONDecoder().decode(ASRepository.self, from: data)
         XCTAssertEqual(repository.name, "Fixture")
-        XCTAssertTrue(repository.apps.isEmpty)
+        XCTAssertEqual(repository.apps.count, 1)
+        XCTAssertEqual(repository.apps.first?.name, "Fixture App")
+    }
+
+    func testEmptyRepositoryIsRejected() {
+        let data = Data(#"{"name":"Empty Fixture","apps":[]}"#.utf8)
+        XCTAssertThrowsError(try JSONDecoder().decode(ASRepository.self, from: data))
     }
 
     func testRepositoryDeobfuscation() {

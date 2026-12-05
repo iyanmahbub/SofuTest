@@ -53,10 +53,15 @@ jobs:
           if not phones: raise SystemExit('No available iPhone simulator runtime')
           with open(os.environ['GITHUB_ENV'], 'a') as output: output.write('SIMULATOR_ID=' + phones[0]['udid'] + '\n')
           PY
+      - name: Boot selected simulator
+        timeout-minutes: 8
+        run: |
+          xcrun simctl boot "$SIMULATOR_ID"
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
       - name: Run native unit tests
         run: |
           set -o pipefail
-          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" -resultBundlePath "$RUNNER_TEMP/NativeTests.xcresult" CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" -resultBundlePath "$RUNNER_TEMP/NativeTests.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log
       - name: Build device test application
         if: (github.event_name == 'push' || github.event_name == 'pull_request')
         run: |
