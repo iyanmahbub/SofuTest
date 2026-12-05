@@ -82,7 +82,7 @@ Recipients enter the encrypted token **and** its code. Code-only unlock requires
 | **Browser signing workspace** | Local file review and native handoff only. No browser signing engine or signing server is included; no signed IPA is produced. |
 | **Optional DNS profile** | Routes 13 domains to its configured resolver. Routing is not proof of filtering, and DNS cannot restore a revoked certificate or guarantee anti-revocation protection. |
 
-Review the [installation portal](https://iyanmahbub.github.io/SofuTest/) and [download script](Docs/website/install.sh) before running commands. Back up app data before replacing an existing installation.
+Review the [installation portal](https://iyanmahbub.github.io/SofuTest/) and [download script](Docs/methods/install.sh) before running commands. Back up app data before replacing an existing installation.
 
 ### Compatibility & trust boundaries
 

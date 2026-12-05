@@ -14,6 +14,7 @@ from unittest.mock import patch
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WEB = ROOT / 'Docs' / 'website'
 ASSETS = ROOT / 'Docs/assets'
+METHODS = ROOT / 'Docs/methods'
 def source(name):
     return (WEB / name) if (WEB / name).exists() else ASSETS / 'js' / name
 
@@ -23,7 +24,7 @@ class PortalArchitectureTests(unittest.TestCase):
         for name in ['index.html', 'styles.css', 'app.js',
                      'signer.html', 'open.html', 'install.sh', 'manifest.plist',
                      'manifest.webmanifest', 'NovaDNS-Dynamic.mobileconfig', 'cert-status.json']:
-            self.assertTrue((WEB / name).is_file(), name)
+            self.assertTrue(((METHODS if name in ['install.sh','manifest.plist','NovaDNS-Dynamic.mobileconfig','cert-status.json'] else WEB) / name).is_file(), name)
         self.assertTrue((ROOT / 'Docs/assets/logo.svg').is_file())
 
     def test_pwa_and_dns_payloads(self):
@@ -33,9 +34,9 @@ class PortalArchitectureTests(unittest.TestCase):
         self.assertEqual(manifest['scope'], './')
         for icon in manifest['icons']:
             self.assertTrue((ROOT / 'Docs' / icon['src'][2:]).is_file())
-        profile = plistlib.loads((WEB / 'NovaDNS-Dynamic.mobileconfig').read_bytes())
+        profile = plistlib.loads((METHODS / 'NovaDNS-Dynamic.mobileconfig').read_bytes())
         self.assertEqual(len(profile['PayloadContent'][0]['DNSSettings']['SupplementalMatchDomains']), 13)
-        plistlib.loads((WEB / 'manifest.plist').read_bytes())
+        plistlib.loads((METHODS / 'manifest.plist').read_bytes())
 
     def test_pages_and_writer_use_new_paths(self):
         pages = (ROOT / '.github/workflows/pages.yml').read_text()
@@ -44,7 +45,7 @@ class PortalArchitectureTests(unittest.TestCase):
             self.assertIn(value, pages)
         self.assertNotIn('cp -r docs/', pages)
         workflow = (ROOT / '.github/workflows/auto-sign-ota.yml').read_text()
-        self.assertIn('CERT_STATUS_PATH: Docs/website/cert-status.json', workflow)
+        self.assertIn('CERT_STATUS_PATH: Docs/methods/cert-status.json', workflow)
         self.assertNotRegex(workflow, r'(?m)^\s+push:')
         release = (ROOT / '.github/workflows/release.yml').read_text()
         self.assertRegex(release, r'on:\s*\n\s+workflow_dispatch:')

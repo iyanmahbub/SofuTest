@@ -16,7 +16,7 @@ MIRRORS = [
 
 
 def main() -> int:
-    output = Path(os.environ.get("CERT_STATUS_PATH", "Docs/website/cert-status.json"))
+    output = Path(os.environ.get("CERT_STATUS_PATH", "Docs/methods/cert-status.json"))
     if not output.is_absolute():
         output = Path(__file__).resolve().parents[1] / output
     output.parent.mkdir(parents=True, exist_ok=True)

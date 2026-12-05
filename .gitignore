@@ -96,3 +96,5 @@ manifest-worker
 
 # Generated Pages staging output
 _site/
+
+site/

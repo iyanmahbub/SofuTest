@@ -17,10 +17,11 @@ class PortalFeaturesTests(unittest.TestCase):
 
     def test_strict_core_folder_separation(self):
         allowed={'index.html','styles.css','app.js','signer.html','ipsw.html','repo-builder.html',
-                 'profile-viewer.html','dns-builder.html','open.html','workspace.html','install.sh',
-                 'manifest.plist','manifest.webmanifest','sw.js','NovaDNS-Dynamic.mobileconfig',
-                 'cert-status.json','sitemap.xml','robots.txt'}
+                 'profile-viewer.html','dns-builder.html','open.html','workspace.html','itunes-lookup.html',
+                 'manifest.webmanifest','sw.js',
+                 'sitemap.xml','robots.txt'}
         self.assertEqual({p.name for p in WEB.iterdir()},allowed)
+        self.assertEqual({p.name for p in (ROOT/'Docs/methods').iterdir()}, {'install.sh','manifest.plist','NovaDNS-Dynamic.mobileconfig','cert-status.json'})
         self.assertFalse((ROOT/'docs').exists())
         self.assertTrue((ROOT/'app-repo.json').is_file())
         self.assertTrue((ROOT/'repos.json').is_file())

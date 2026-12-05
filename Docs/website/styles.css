@@ -3445,3 +3445,204 @@ summary:focus-visible {
 .tool-page .tool-lead {
 	font-size: 21px;
 }
+/* Focused portal: five primary chapters; every earlier utility stays discoverable. */
+.tools-menu {
+	position: relative;
+}
+.tools-menu > summary {
+	cursor: pointer;
+	list-style: none;
+	font-size: inherit;
+}
+.tools-menu > summary::-webkit-details-marker {
+	display: none;
+}
+.tools-dropdown {
+	position: absolute;
+	top: 30px;
+	right: -100px;
+	width: 280px;
+	border: 1px solid var(--line);
+	background: var(--surface);
+	color: var(--ink);
+	border-radius: 18px;
+	padding: 12px;
+	box-shadow: 0 18px 50px #0002;
+	z-index: 25;
+}
+.tools-dropdown a {
+	display: block;
+	padding: 10px 12px;
+	font-size: 14px;
+	border-radius: 8px;
+}
+.tools-dropdown a:hover {
+	background: var(--soft);
+	color: var(--ink);
+}
+.companions-section {
+	max-width: 1200px;
+	margin: auto;
+}
+.companion-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
+}
+.companion-card {
+	background: var(--soft);
+	padding: 28px;
+	border-radius: 24px;
+	min-width: 0;
+}
+.companion-card h3 {
+	font-size: 26px;
+	margin: 24px 0 8px;
+}
+.companion-symbol {
+	font-size: 28px;
+	display: grid;
+	place-items: center;
+	width: 100px;
+	height: 100px;
+	border-radius: 24px;
+	background: var(--surface);
+	color: var(--accent);
+	letter-spacing: -0.04em;
+}
+.channel-label {
+	font-size: 12px;
+	font-weight: 600;
+	border: 1px solid var(--line);
+	border-radius: 20px;
+	padding: 5px 10px;
+}
+.companion-status {
+	overflow-wrap: anywhere;
+}
+.companion-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 12px;
+}
+.companion-actions > * {
+	max-width: 100%;
+	white-space: normal;
+	text-align: center;
+}
+.more-resources {
+	grid-column: 1/-1;
+	margin-top: 24px;
+	width: 100%;
+	min-width: 0;
+}
+.portal-more {
+	border-top: 1px solid var(--line);
+}
+.portal-more > summary {
+	padding: 18px 0;
+	cursor: pointer;
+	font-size: 17px;
+}
+.portal-more > .section {
+	padding: 24px 0;
+}
+.portal-more .promo-grid {
+	padding: 12px 0;
+}
+.faq-section {
+	align-items: start;
+}
+.faq-section > .more-resources .section {
+	max-width: 100%;
+}
+.directory-footer .language-switch button {
+	font-size: 12px;
+}
+.directory-footer .footer-directory {
+	padding-bottom: 16px;
+}
+@media (max-width: 900px) {
+	.companion-grid {
+		grid-template-columns: 1fr;
+	}
+	.companion-card {
+		padding: 24px;
+	}
+	.tools-menu {
+		position: static;
+	}
+	.tools-dropdown {
+		position: fixed;
+		top: 84px;
+		left: 16px;
+		right: 16px;
+		width: auto;
+		max-height: 70dvh;
+		overflow: auto;
+	}
+	.nav .nav-links {
+		overflow: visible;
+	}
+	.nav-links {
+		gap: 14px;
+	}
+}
+@media (max-width: 380px) {
+	.nav-links {
+		gap: 10px;
+	}
+	.nav-links a,
+	.nav-links button,
+	.tools-menu summary {
+		font-size: 11px;
+	}
+}
+@media (max-width: 380px) {
+	.nav .nav-links {
+		gap: 8px;
+	}
+	.nav .nav-links > a,
+	.nav .nav-links > button,
+	.nav .tools-menu > summary {
+		font-size: 11px;
+	}
+}
+@media (min-width: 761px) and (max-width: 900px) {
+	.nav {
+		height: auto;
+		min-height: 48px;
+		flex-wrap: wrap;
+		gap: 0;
+		justify-content: space-between;
+	}
+	.nav .nav-links {
+		order: 3;
+		width: 100%;
+		height: 36px;
+		display: flex;
+		justify-content: space-between;
+	}
+	.nav-actions {
+		margin-left: auto;
+	}
+}
+.directory-footer > .footer-inner {
+	display: block;
+}
+.footer-directory {
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.footer-directory section {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.footer-bottom {
+	flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+	.footer-directory {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

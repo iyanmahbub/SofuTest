@@ -1,6 +1,60 @@
 "use strict";
 (() => {
 	const dictionary = {
+		Apps: "অ্যাপস",
+		Companions: "সহযোগী অ্যাপ",
+		"Tools ▾": "টুলস ▾",
+		"IPSW Firmware Explorer": "IPSW ফার্মওয়্যার এক্সপ্লোরার",
+		"Web IPA Signer": "ওয়েব IPA সাইনার",
+		"Profile & UDID Viewer": "প্রোফাইল ও UDID দেখুন",
+		"DNS Builder": "DNS তৈরি করুন",
+		"iTunes App Lookup": "iTunes অ্যাপ খুঁজুন",
+		"Apple Shortcuts": "Apple শর্টকাটস",
+		"Device desk & reminders": "ডিভাইস ডেস্ক ও রিমাইন্ডার",
+		"Sources & clients": "সোর্স ও ক্লায়েন্ট",
+		"BETTER TOGETHER": "একসঙ্গে আরও ভালো",
+		"Companion Runtimes & Signers": "সহযোগী রানটাইম ও সাইনার",
+		"Choose a channel. Keep your own signing identity.":
+			"পছন্দের চ্যানেল বেছে নিন। নিজের সাইনিং পরিচয় ব্যবহার করুন।",
+		"Checking upstream releases…": "মূল প্রকল্পের রিলিজ দেখা হচ্ছে…",
+		"Open in SofuTest": "SofuTest-এ খুলুন",
+		"Send to iPhone (QR)": "iPhone-এ পাঠান (QR)",
+		"Download Stable IPA": "স্টেবল IPA ডাউনলোড",
+		"Download Nightly IPA": "নাইটলি IPA ডাউনলোড",
+		Retry: "আবার চেষ্টা করুন",
+		"Companion signer": "সহযোগী সাইনার",
+		"Visit the publisher for the current release and device requirements.":
+			"বর্তমান রিলিজ ও ডিভাইসের প্রয়োজনীয়তা জানতে প্রকাশকের সাইট দেখুন।",
+		"Get Zeus ↗": "Zeus নিন ↗",
+		"Find Zeus in catalog ›": "ক্যাটালগে Zeus খুঁজুন ›",
+		"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
+			"স্টেবল ও নাইটলি রিলিজে একসঙ্গে থাকা LiveContainer+SideStore.ipa ফাইল লাগবে। নাইটলি বিল্ডে সমস্যা থাকতে পারে। ডাউনলোড করলেই অ্যাপ সাইন, ইনস্টল বা নবায়ন হয় না।",
+		"Combined IPA unavailable for this channel. Check upstream releases.":
+			"এই চ্যানেলে একসঙ্গে থাকা IPA পাওয়া যায়নি। মূল প্রকল্পের রিলিজ দেখুন।",
+		"Release service unavailable. Retry or visit upstream.":
+			"রিলিজ সার্ভিসে সংযোগ হচ্ছে না। আবার চেষ্টা করুন বা মূল প্রকল্পের সাইট দেখুন।",
+		"More from SofuTest": "SofuTest-এর আরও সুবিধা",
+		"Product story": "পণ্য পরিচিতি",
+		"Explore SofuTest": "SofuTest ঘুরে দেখুন",
+		"Apps & utilities carousel": "অ্যাপ ও টুলসের তালিকা",
+		"Interactive showcase": "ইন্টারঅ্যাকটিভ প্রিভিউ",
+		"Look up public App Store metadata by numeric app ID.":
+			"অ্যাপের সংখ্যাযুক্ত ID দিয়ে App Store-এর প্রকাশ্য তথ্য খুঁজুন।",
+		"App Store ID": "App Store ID",
+		"Store region": "স্টোরের অঞ্চল",
+		"United States": "যুক্তরাষ্ট্র",
+		Bangladesh: "বাংলাদেশ",
+		"United Kingdom": "যুক্তরাজ্য",
+		"Look up app": "অ্যাপ খুঁজুন",
+		"Looking up app…": "অ্যাপ খোঁজা হচ্ছে…",
+		"No app found in this region.": "এই অঞ্চলে অ্যাপ পাওয়া যায়নি।",
+		"View in App Store ↗": "App Store-এ দেখুন ↗",
+		"Public App Store metadata.": "App Store-এর প্রকাশ্য তথ্য।",
+		"Lookup unavailable. Check your connection and try again.":
+			"তথ্য পাওয়া যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করুন।",
+		"Public metadata only. This tool does not download an App Store IPA. Requires access to Apple’s lookup API.":
+			"শুধু প্রকাশ্য তথ্য। এই টুল App Store-এর IPA ডাউনলোড করে না। Apple-এর লুকআপ API-তে সংযোগ প্রয়োজন।",
+
 		"SOFUTEST. ON YOUR TERMS.": "SOFUTEST। আপনার মতো করে।",
 		"A place for every app.": "প্রতিটি অ্যাপের নিজের জায়গা।",
 		"From your first install to your next favorite.":

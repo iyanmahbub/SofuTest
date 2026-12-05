@@ -25,6 +25,8 @@ final class LiveContainerManager: ObservableObject {
     @Published private(set) var isScanning = false
     @Published var errorMessage: String?
     @Published private(set) var isExporting = false
+    @Published private(set) var isFetchingCompanion = false
+    @Published private(set) var companionMessage: String?
 
     private static let bookmarkKey = "SofuTest.liveContainer.bookmark"
 
@@ -121,5 +123,65 @@ extension LiveContainerManager {
             }
             errorMessage = nil
         } catch { errorMessage = error.localizedDescription }
+    }
+}
+
+// MARK: - Companion quick-fetch (additive; guest scanning and exports are unchanged)
+extension LiveContainerManager {
+    enum CompanionChannel: String { case stable, nightly }
+
+    private struct CompanionRelease: Decodable {
+        struct Asset: Decodable {
+            let name: String
+            let browser_download_url: String
+        }
+        let tag_name: String
+        let prerelease: Bool
+        let draft: Bool
+        let published_at: String?
+        let assets: [Asset]
+    }
+
+    func fetchCompanion(_ channel: CompanionChannel) async {
+        guard !isFetchingCompanion else { return }
+        isFetchingCompanion = true
+        companionMessage = .localized("Checking upstream releases…")
+        defer { isFetchingCompanion = false }
+        do {
+            guard let endpoint = URL(string: "https://api.github.com/repos/LiveContainer/LiveContainer/releases?per_page=30") else { return }
+            var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
+            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200, data.count <= 5 * 1024 * 1024 else {
+                companionMessage = .localized("Release service unavailable or rate limited. Try again later.")
+                return
+            }
+            let releases = try JSONDecoder().decode([CompanionRelease].self, from: data)
+            let candidates = releases.filter { release in
+                let nightly = release.prerelease || release.tag_name.localizedCaseInsensitiveContains("nightly")
+                return !release.draft && (channel == .nightly ? nightly : !nightly)
+            }.sorted { ($0.published_at ?? "") > ($1.published_at ?? "") }
+            for release in candidates {
+                guard let asset = release.assets.first(where: { $0.name == "LiveContainer+SideStore.ipa" }),
+                      let url = URL(string: asset.browser_download_url),
+                      url.scheme == "https", url.host == "github.com", url.user == nil, url.password == nil,
+                      url.port == nil, url.query == nil, url.fragment == nil,
+                      url.path.hasPrefix("/LiveContainer/LiveContainer/releases/download/"),
+                      url.lastPathComponent == "LiveContainer+SideStore.ipa" else { continue }
+                _ = DownloadManager.shared.startDownload(from: url, id: "SofuCompanion_\(UUID().uuidString)")
+                companionMessage = "\(release.tag_name): " + .localized("Download requested. Follow progress in Library; signing and installation are separate steps.")
+                return
+            }
+            companionMessage = .localized("No combined LiveContainer + SideStore IPA is published for this channel.")
+        } catch {
+            companionMessage = .localized("Could not load companion releases. Check your connection and try again.")
+        }
+    }
+
+    func fetchZeusCompanion() {
+        // Publisher-linked release at getzeus.app; do not scrape or execute remote scripts.
+        guard let url = URL(string: "https://repo.getzeus.app/assets/apps/zeus/Zeus-3.6-25.ipa") else { return }
+        _ = DownloadManager.shared.startDownload(from: url, id: "SofuCompanion_\(UUID().uuidString)")
+        companionMessage = .localized("Zeus 3.6 download requested. Visit getzeus.app for newer releases. Signing and installation are separate steps.")
     }
 }

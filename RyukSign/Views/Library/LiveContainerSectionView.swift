@@ -14,6 +14,27 @@ struct LiveContainerSectionView: View {
     @State private var _isPickingFolder = false
 
     var body: some View {
+        Group {
+        NBSection(.localized("Get LiveContainer + SideStore")) {
+            Button(.localized("Download Stable IPA")) {
+                Task { await _manager.fetchCompanion(.stable) }
+            }
+            .disabled(_manager.isFetchingCompanion)
+            Button(.localized("Download Nightly IPA")) {
+                Task { await _manager.fetchCompanion(.nightly) }
+            }
+            .disabled(_manager.isFetchingCompanion)
+            Button(.localized("Download Zeus 3.6 IPA")) {
+                _manager.fetchZeusCompanion()
+            }
+            Link(.localized("Zeus — current publisher release"), destination: URL(string: "https://getzeus.app")!)
+            if _manager.isFetchingCompanion { ProgressView() }
+            if let message = _manager.companionMessage {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+            }
+            Text(.localized("Nightly builds may be unstable. Downloads still require your signing identity and a compatible device."))
+                .font(.caption).foregroundStyle(.secondary)
+        }
         NBSection(.localized("LiveContainer Guest Apps")) {
             if _manager.isScanning {
                 ProgressView()
@@ -55,6 +76,7 @@ struct LiveContainerSectionView: View {
                 }
                 .font(.footnote)
             }
+        }
         }
         .fileImporter(
             isPresented: $_isPickingFolder,

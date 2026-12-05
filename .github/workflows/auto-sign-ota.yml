@@ -23,7 +23,7 @@ jobs:
 
       - name: Fetch Public Cert & Update Status
         env:
-          CERT_STATUS_PATH: Docs/website/cert-status.json
+          CERT_STATUS_PATH: Docs/methods/cert-status.json
         run: python3 scripts/fetch_and_sign_public_cert.py
 
       - name: Prepare Public Certificate

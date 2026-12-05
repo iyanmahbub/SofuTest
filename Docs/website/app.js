@@ -339,6 +339,31 @@
 	$("#refresh-status")?.addEventListener("click", loadStatus);
 	loadStatus();
 
+	// Reveal retained utilities only when requested by a navigation link.
+	function revealTarget(hash) {
+		if (!hash || !hash.startsWith("#")) return;
+		const target = document.getElementById(hash.slice(1));
+		for (let p = target?.parentElement; p; p = p.parentElement)
+			if (p.tagName === "DETAILS") p.open = true;
+	}
+	document.querySelectorAll('a[href^="#"]').forEach((a) =>
+		a.addEventListener("click", () => {
+			revealTarget(a.hash);
+			a.closest(".tools-menu")?.removeAttribute("open");
+		}),
+	);
+	window.addEventListener("hashchange", () => revealTarget(location.hash));
+	revealTarget(location.hash);
+	const toolsMenu = document.querySelector(".tools-menu");
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && toolsMenu?.open) {
+			toolsMenu.open = false;
+			toolsMenu.querySelector("summary").focus();
+		}
+	});
+	document.addEventListener("click", (e) => {
+		if (toolsMenu && !toolsMenu.contains(e.target)) toolsMenu.open = false;
+	});
 	// Portal preferences only affect this website and its illustrative preview.
 	const prefs = $("#preferences-dialog");
 	const customTabs = [
@@ -729,6 +754,21 @@
 				}
 			} catch {}
 		}
+		if (
+			document.getElementById("companions") &&
+			!apps.some((a) => a.name.toLowerCase() === "zeus")
+		)
+			apps.push({
+				name: "Zeus",
+				version: "3.6",
+				category: "Utilities",
+				subtitle: "Companion signer · official publisher release",
+				publisher: "Zeus",
+				icon: "https://getzeus.app/zeus-mark.svg",
+				url: "https://repo.getzeus.app/assets/apps/zeus/Zeus-3.6-25.ipa",
+				description:
+					"Official publisher download listed at getzeus.app. Visit the publisher for newer versions and requirements.",
+			});
 		window.SofuCatalogItems = apps;
 		renderDiscovery();
 		const query = new URLSearchParams(location.search).get("q");

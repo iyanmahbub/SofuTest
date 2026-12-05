@@ -11,7 +11,7 @@
 - Existing interactions preserved: catalog search/filter/pagination, live-source fixture and local/offline states, workspace checklist, encoded IPA/source handoffs and unverified-OTA gating.
 - Shortcuts setup produces encoded install or validated bundle-ID URLs and opens the system Shortcuts editor. It does not distribute an unsigned file disguised as an importable signed shortcut.
 - HTML IDs, tab controls, local links, JavaScript/shell syntax, JSON, plist payloads and PWA asset paths checked in a Pages-equivalent staging directory.
-- Certificate-writer tests mock mirror discovery and total network failure; discovery never becomes verified OCSP or OTA metadata. Both the script and scheduled workflow target `Docs/website/cert-status.json`.
+- Certificate-writer tests mock mirror discovery and total network failure; discovery never becomes verified OCSP or OTA metadata. Both the script and scheduled workflow target `Docs/methods/cert-status.json`.
 
 ## Boundaries
 
@@ -32,3 +32,10 @@ QR codes are generated locally using the bundled MIT-licensed encoder. They cont
 See `FEATURES.md` for the 21-feature matrix and explicit native/browser boundaries. The build now lives in `scripts/build_portal.py`; source snapshots and helper/vendor scripts no longer live in `Docs/website/`. The certificate source was initialized using `--initialize-status`; its health remains unknown and the schedule is marked non-guaranteed.
 
 50 offline Python checks pass. New browser fixtures exercise firmware signed/unsigned/unknown states with safe download URLs, filtering, original-icon fallback, ICS dates, local CMS/XML/binary plist and IPA inspection, escaped DNS profile output and source JSON output. An actual locally hosted HTTPS service worker was installed and tested with the browser offline; private query links, OCSP and OTA data are not cached. Live remote firmware availability and physical device behavior remain unverified in the restricted workspace.
+
+## Focused homepage and companion checks
+
+- Full Python suite: 58 tests including strict methods separation, deterministic builds, combined-only release fixtures, installer API/download failure fallback, corrupt ZIP rejection, exclusive output and synthetic pairing consent/Base64 round-trip through a POSIX pseudo-terminal.
+- Browser fixtures: stable/nightly tags and exact assets, missing combined asset, API failure/retry, disabled stale actions, canonical relay and inline QR, Zeus catalog integration, 12-tab Settings, Tools expansion, header/footer bilingual switches, 320–1440px layouts and public iTunes lookup metadata.
+- Existing browser regression suites run with retained panels expanded: install tabs, phone tabs/search/accents, shortcuts, original catalog icons/details, Unicode QR decoding, file inspectors, DNS/source downloads and offline service-worker behavior.
+- Two changed Swift files parsed without syntax errors. No Xcode build, simulator, signing operation, release workflow or physical-device test was run.

@@ -28,6 +28,7 @@ class WebsiteTests(unittest.TestCase):
                     if link.startswith('./'):
                         target = link.split('#')[0]
                         resolved = ROOT.parent / target[2:] if target.startswith('./assets/') else ROOT / target
+                        if not resolved.exists(): resolved = ROOT.parent / 'methods' / target[2:]
                         self.assertTrue(resolved.exists(), f'{name}: {link}')
                     elif link.startswith('#'):
                         self.assertIn(link[1:], doc.ids)

@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WEB = ROOT / 'Docs/website'
+METHODS = ROOT / 'Docs/methods'
 
 def ensure_status(path):
     try:
@@ -27,8 +28,8 @@ def ensure_status(path):
 
 def build(output):
     output = pathlib.Path(output).resolve()
-    if output == ROOT or ROOT in output.parents and output != ROOT / '_site':
-        raise ValueError('Stage outside source directories, or use _site.')
+    if output == ROOT or ROOT in output.parents and output not in (ROOT / '_site', ROOT / 'site'):
+        raise ValueError('Stage outside source directories, or use _site/site.')
     if output.exists() and not (output / '.sofutest-build').is_file() and any(output.iterdir()):
         raise ValueError('Output must be empty or an existing SofuTest staging directory.')
     if (output / '.sofutest-build').is_file():
@@ -39,7 +40,11 @@ def build(output):
                 child.unlink()
     output.mkdir(parents=True, exist_ok=True)
     (output / '.sofutest-build').touch()
+    overlap = {p.name for p in WEB.iterdir()} & {p.name for p in METHODS.iterdir()}
+    if overlap:
+        raise ValueError('Website/method filename collision: ' + ', '.join(sorted(overlap)))
     shutil.copytree(WEB, output, dirs_exist_ok=True)
+    shutil.copytree(METHODS, output, dirs_exist_ok=True)
     shutil.copytree(ROOT / 'Docs/assets', output / 'assets', dirs_exist_ok=True)
     for name in ('repos.json', 'app-repo.json'):
         shutil.copy2(ROOT / name, output / name)
@@ -64,5 +69,5 @@ if __name__ == '__main__':
     parser.add_argument('--initialize-status',action='store_true')
     args=parser.parse_args()
     if args.initialize_status:
-        (WEB/'cert-status.json').write_text(json.dumps(ensure_status(WEB/'cert-status.json'),indent=2)+'\n')
+        (METHODS/'cert-status.json').write_text(json.dumps(ensure_status(METHODS/'cert-status.json'),indent=2)+'\n')
     print(build(args.output))

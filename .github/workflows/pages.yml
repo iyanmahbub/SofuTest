@@ -8,6 +8,7 @@ on:
       - arena/8538cf29-sofutest
     paths:
       - 'Docs/website/**'
+      - 'Docs/methods/**'
       - 'Docs/assets/**'
       - 'repos.json'
       - 'app-repo.json'

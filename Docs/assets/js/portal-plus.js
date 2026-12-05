@@ -31,6 +31,8 @@
 			["DNS Profile Builder", "./dns-builder.html"],
 			["Source Builder", "./repo-builder.html"],
 			["Shortcuts", "./#shortcuts"],
+			["iTunes App Lookup", "./itunes-lookup.html"],
+			["Companions", "./#companions"],
 		];
 		for (const [label, url] of tools.filter(
 			([label]) =>

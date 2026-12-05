@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="referrer" content="no-referrer" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="SofuTest by Iyan Mahbub. Sign, install and manage your iOS apps on-device."
+		/>
+		<meta name="theme-color" content="#edf2eb" />
+		<title>iTunes App Lookup — SofuTest</title>
+		<link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./styles.css" />
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+		<script src="./assets/js/portal-core.js" defer></script>
+		<script src="./assets/js/language.js" defer></script>
+		<script src="./app.js" defer></script>
+		<script src="./assets/js/shortcuts.js" defer></script>
+		<script src="./assets/js/itunes-lookup.js" defer></script>
+		<script src="./assets/js/tools.js" defer></script>
+		<link
+			rel="canonical"
+			href="https://iyanmahbub.github.io/SofuTest/itunes-lookup.html"
+		/>
+		<meta property="og:title" content="iTunes App Lookup — SofuTest" />
+		<meta property="og:type" content="website" />
+		<meta
+			property="og:url"
+			content="https://iyanmahbub.github.io/SofuTest/itunes-lookup.html"
+		/>
+		<meta
+			property="og:image"
+			content="https://iyanmahbub.github.io/SofuTest/assets/icon-512.png"
+		/>
+		<meta
+			property="og:description"
+			content="SofuTest by Iyan Mahbub. Apps, firmware and device tools."
+		/>
+		<meta name="twitter:card" content="summary" />
+		<script src="./assets/js/portal-plus.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="nav-wrap">
+			<nav class="nav" aria-label="Main navigation">
+				<a class="brand" href="./"
+					><img
+						src="./assets/logo.svg"
+						width="30"
+						height="30"
+						alt=""
+					/>SofuTest<span class="byline">by Iyan Mahbub</span></a
+				>
+				<div class="nav-links">
+					<a href="./#install">Install</a
+					><a href="./#shortcuts">Shortcuts</a
+					><a href="./#store">Catalog</a
+					><a href="./signer.html">Web Signer</a
+					><button
+						class="quick-open nav-search"
+						aria-label="Quick search"
+					>
+						⌕
+					</button>
+				</div>
+				<div class="nav-actions">
+					<button
+						class="quick-open theme-toggle"
+						aria-label="Quick search"
+					>
+						⌕
+					</button>
+					<div
+						class="language-switch"
+						role="group"
+						aria-label="Language"
+					>
+						<button
+							data-language="en"
+							aria-pressed="true"
+							lang="en"
+						>
+							EN</button
+						><span aria-hidden="true">|</span
+						><button
+							data-language="bn"
+							aria-pressed="false"
+							lang="bn"
+						>
+							বাংলা
+						</button>
+					</div>
+					<button
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Change color theme"
+						title="Change theme"
+					>
+						◐</button
+					><a class="button small primary" href="./#install"
+						>Get SofuTest <span>↗</span></a
+					>
+				</div>
+			</nav>
+		</header>
+		<main id="main" class="section tool-page">
+			<span class="eyebrow">SOFUTEST TOOLS</span>
+			<h1>iTunes App Lookup</h1>
+			<p>Look up public App Store metadata by numeric app ID.</p>
+			<form id="itunes-form" class="tool-form">
+				<label for="itunes-id">App Store ID</label
+				><input
+					id="itunes-id"
+					inputmode="numeric"
+					pattern="[0-9]{5,15}"
+					placeholder="1473805438"
+					required
+				/><label for="itunes-country">Store region</label
+				><select id="itunes-country">
+					<option value="us">United States</option>
+					<option value="bd">Bangladesh</option>
+					<option value="gb">United Kingdom</option></select
+				><button class="button primary">Look up app</button>
+			</form>
+			<p id="itunes-status" role="status"></p>
+			<div id="itunes-result" class="tool-output"></div>
+			<p class="fine">
+				Public metadata only. This tool does not download an App Store
+				IPA. Requires access to Apple’s lookup API.
+			</p>
+		</main>
+		<footer>
+			<a class="brand" href="./"
+				><img
+					src="./assets/logo.svg"
+					width="26"
+					height="26"
+					alt=""
+				/>SofuTest</a
+			>
+			<p>SofuTest • Developed by Iyan Mahbub</p>
+			<div>
+				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
+				><span>© 2026 Iyan Mahbub</span>
+			</div>
+		</footer>
+		<div id="toast" role="status" hidden></div>
+		<dialog id="quick-dialog" aria-labelledby="quick-title">
+			<div class="dialog-top">
+				<h2 id="quick-title">Quick search</h2>
+				<button id="quick-close" aria-label="Close search">✕</button>
+			</div>
+			<input
+				type="search"
+				id="quick-input"
+				placeholder="Search tools or apps"
+				aria-label="Search tools or apps"
+			/>
+			<div id="quick-results"></div>
+		</dialog>
+	</body>
+</html>
