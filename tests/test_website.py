@@ -53,6 +53,13 @@ class WebsiteTests(unittest.TestCase):
         ota = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'ota-install')
         self.assertEqual(ota.get('aria-disabled'), 'true')
         self.assertNotIn('href', ota)
+    def test_no_external_project_promotions(self):
+        for name in ('index.html', 'workspace.html'):
+            text = (ROOT / name).read_text()
+            for domain in ('barismd.github.io', 'sideinstaller.net', 'altload.org',
+                           'github.com/SideStore/', 'github.com/LiveContainer/', 'github.com/altstoreio/'):
+                self.assertNotIn(domain, text)
+
     def test_workspace_handoff_requires_confirmation(self):
         doc = Document((ROOT / 'workspace.html').read_text())
         link = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'handoff-open')
