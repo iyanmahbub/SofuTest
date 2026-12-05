@@ -95,6 +95,7 @@ final class SigningHandler: NSObject {
 		}
 		
 		SigningLog.shared.info(.localized("Applying modifications"))
+		IPASlimmerService.slimAppBundle(at: movedAppPath)
 
 		if
 			let identifier = _options.appIdentifier,
