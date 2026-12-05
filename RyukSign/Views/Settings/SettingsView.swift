@@ -115,6 +115,11 @@ extension SettingsView {
                 get: { UserDefaults.standard.bool(forKey: "SofuTest.useNovaDNSDynamic") },
                 set: { UserDefaults.standard.set($0, forKey: "SofuTest.useNovaDNSDynamic") }
             ))
+            NavigationLink {
+                GitHubTokensSettingsView()
+            } label: {
+                Label(.localized("GitHub Tokens"), systemImage: "key.fill")
+            }
         }
 
         NBSection(.localized("Certificates")) {
