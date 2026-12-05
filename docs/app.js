@@ -155,3 +155,41 @@ if (preview && motionButton) {
   reducedMotion.addEventListener('change', syncPreviewMotion);
   syncPreviewMotion();
 }
+
+// User-controlled illustrated tour: no autoplay or simulated device operation.
+const previewChoices = [...document.querySelectorAll('[data-preview]')];
+const previewDevices = [...document.querySelectorAll('.preview-device')];
+const tourButton = document.getElementById('walkthrough-play');
+let tourTimer;
+let previewIndex = 0;
+const tourCaptions = [
+  '1 / 3 · Keep your apps organized in the library.',
+  '2 / 3 · Review your certificate and signing options in the native app.',
+  '3 / 3 · Follow a clear setup path. This illustration does not install anything.'
+];
+function showPreview(index) {
+  previewIndex = index;
+  previewChoices.forEach((button, i) => {
+    button.classList.toggle('active', i === index);
+    button.setAttribute('aria-pressed', String(i === index));
+  });
+  previewDevices.forEach((device, i) => { device.hidden = i !== index; });
+  const caption = document.getElementById('walkthrough-caption');
+  if (caption) caption.textContent = tourCaptions[index];
+}
+function stopTour() {
+  clearInterval(tourTimer); tourTimer = undefined;
+  if (tourButton) { tourButton.textContent = 'Play walkthrough'; tourButton.setAttribute('aria-pressed', 'false'); }
+}
+previewChoices.forEach((button, index) => button.addEventListener('click', () => { stopTour(); showPreview(index); }));
+tourButton?.addEventListener('click', () => {
+  if (tourTimer) { stopTour(); return; }
+  if (previewIndex === previewDevices.length - 1) showPreview(0);
+  tourButton.textContent = 'Pause walkthrough'; tourButton.setAttribute('aria-pressed', 'true');
+  tourTimer = setInterval(() => {
+    if (previewIndex >= previewDevices.length - 1) { stopTour(); return; }
+    showPreview(previewIndex + 1);
+  }, 4500);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopTour(); });
+if (previewChoices.length) showPreview(0);
