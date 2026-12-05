@@ -51,7 +51,7 @@ struct LibraryAppMenu: View {
 				app,
 				using: OptionsManager.shared.options,
 				icon: nil,
-				certificate: Storage.shared.getCertificate(for: UserDefaults.standard.integer(forKey: Storage.selectedCertificateKey))
+				certificate: Storage.shared.selectedCertificate
 			) { _ in }
 		}
         Menu {
