@@ -10,8 +10,15 @@ for name in reversed(sys.argv[1:]):
     lines = [re.sub(r'\x1b\[[0-9;]*m', '', line) for line in path.read_text(errors='replace').splitlines()]
     errors = [line for line in lines if re.search(r'\berror:|\bfatal error:|must be enabled', line, re.I)]
     if errors:
-        for line in errors[:8]:
-            text = path.name + ': ' + line[:3400]
+        unique = list(dict.fromkeys(errors))
+        chunks = ['']
+        for line in unique:
+            line = line.replace(str(Path.cwd()) + '/', '')[:1500]
+            if len(chunks[-1]) + len(line) > 3200:
+                chunks.append('')
+            chunks[-1] += line + '\n'
+        for chunk in chunks[:8]:
+            text = path.name + ': ' + chunk
             print('::error::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
         break
     tail = [line[:180] for line in lines[-18:] if line.strip()]

@@ -29,7 +29,7 @@ struct InAppFileManagerView: View {
 	var body: some View {
 		List {
 			if items.isEmpty {
-				ContentUnavailableView(
+				NativeEmptyStateView(
 					.localized("Empty Folder"),
 					systemImage: "folder",
 					description: Text(.localized("No files or folders in this directory."))

@@ -93,7 +93,7 @@ struct ActivityTimelineView: View {
 	var body: some View {
 		List {
 			if store.events.isEmpty {
-				ContentUnavailableView(
+				NativeEmptyStateView(
 					.localized("No Activity Yet"),
 					systemImage: "clock.arrow.circlepath",
 					description: Text(.localized("Background update checks, silent installs, certificate renewals, and Self-Heal events will appear here."))

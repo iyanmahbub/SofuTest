@@ -34,6 +34,8 @@ final class DNSProtectionMonitor: ObservableObject {
 
 struct DNSProtectionBannerView: View {
     @ObservedObject private var _monitor = DNSProtectionMonitor.shared
+    @State private var _isDNSSheetPresented = false
+    @State private var _endpointID = NovaDNSDynamic.customEndpointID
 
     var body: some View {
         HStack(spacing: 10) {
