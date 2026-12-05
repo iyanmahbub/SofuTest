@@ -9,6 +9,16 @@ import Foundation
 import Zip
 
 enum FileExporter {
+	/// Formats exported IPA filenames as `App Name Version.ipa`
+	static func formattedIPAFilename(appName: String, version: String?) -> String {
+		let cleanName = appName.trimmingCharacters(in: .whitespacesAndNewlines)
+		let base = cleanName.isEmpty ? "App" : cleanName
+		if let v = version?.trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty {
+			return "\(base) \(v).ipa"
+		}
+		return "\(base).ipa"
+	}
+
 	/// A file shares as-is; a directory bundle (e.g. `.framework`) has to be zipped first.
 	static func shareableURL(for source: URL) -> URL? {
 		let isDirectory = (try? source.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
