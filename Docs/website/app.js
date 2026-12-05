@@ -101,12 +101,30 @@
 	$$("[data-copy]").forEach((button) =>
 		button.addEventListener("click", async () => {
 			const code = document.getElementById(button.dataset.copy);
-			if (code)
-				notify(
-					(await P.copy(code.textContent))
-						? "Command copied."
-						: "Copy the command from the terminal card.",
-				);
+			if (!code) return;
+			const value = [
+				"recommended-command",
+				"curl-command",
+				"wget-command",
+			].includes(button.dataset.copy)
+				? code.textContent.replace(/\s+/g, " ").trim()
+				: code.textContent;
+			const copied = await P.copy(value);
+			notify(
+				copied
+					? "Command copied."
+					: "Copy the command from the terminal card.",
+			);
+			button.dataset.copyState = copied ? "success" : "failed";
+			button.setAttribute(
+				"aria-label",
+				copied ? "Copied" : "Copy failed",
+			);
+			clearTimeout(button.copyTimer);
+			button.copyTimer = setTimeout(() => {
+				delete button.dataset.copyState;
+				button.removeAttribute("aria-label");
+			}, 2200);
 		}),
 	);
 
@@ -203,6 +221,7 @@
 			'<div class="ui-wide-button">Sign IPA ↗</div><p class="ui-caption">Import a file. Choose your identity. Sign on your iPhone.</p>',
 	};
 	function showScreen(name) {
+		document.dispatchEvent(new CustomEvent("sofu-preview-mode"));
 		const content = $("#phone-content");
 		if (!content || !screens[name]) return;
 		content.innerHTML = screens[name];
@@ -282,7 +301,11 @@
 		const results = await Promise.allSettled([
 			P.request(
 				"https://api.github.com/repos/iyanmahbub/SofuTest/releases/latest",
-			),
+			).then((release) => {
+				window.SofuLatestRelease = release;
+				document.dispatchEvent(new CustomEvent("sofu-latest-release"));
+				return release;
+			}),
 			P.request("./cert-status.json"),
 			P.request("./manifest.plist", "text"),
 		]);

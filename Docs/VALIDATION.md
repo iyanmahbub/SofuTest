@@ -39,3 +39,12 @@ See `FEATURES.md` for the 21-feature matrix and explicit native/browser boundari
 - Browser fixtures: stable/nightly tags and exact assets, missing combined asset, API failure/retry, disabled stale actions, canonical relay and inline QR, Zeus catalog integration, 12-tab Settings, Tools expansion, header/footer bilingual switches, 320–1440px layouts and public iTunes lookup metadata.
 - Existing browser regression suites run with retained panels expanded: install tabs, phone tabs/search/accents, shortcuts, original catalog icons/details, Unicode QR decoding, file inspectors, DNS/source downloads and offline service-worker behavior.
 - Two changed Swift files parsed without syntax errors. No Xcode build, simulator, signing operation, release workflow or physical-device test was run.
+
+## Hybrid landing and terminal portability
+
+- Stable/Nightly/Dev selector reads the authoritative published `app-repo.json`, preserves original publisher version/size/digest data, and rejects foreign repositories or another channel's package name. Stable may use the existing latest-release API fallback; empty channels link to Releases rather than inventing an IPA.
+- Primary release UI has immediate non-loading fallback copy. Terminal command always downloads Stable and says so explicitly. Source, share/QR, checksum and original terminal commands remain available in drawers; existing copy handlers normalize only the three known one-line shell commands.
+- Interactive CSS/vector walkthrough has three selectable scenes, autoplay/pause, offscreen/background/hover/focus pausing and reduced-motion support. Native preview tabs, Settings, search and accent swatches still work. It processes no files and performs no signing or installation.
+- Installer now compares `head -c 4` with the literal ZIP magic instead of using `od`. Synthetic a-Shell mini tests run with an intentionally failing `od`, create a writable Documents folder and verify the downloaded bytes. Existing signed fallback, corrupt-download rejection, exclusive output and pairing-consent tests remain intact.
+- Browser fixtures verify channel persistence and empty/offline states, metadata/digest hydration, copy round-trip, local SVG QR, walkthrough/native-mode switching, bilingual controls and 320–1440px layouts. Existing catalog/QR, companion, install, shortcuts, tool and actual service-worker offline suites also pass.
+- These are local browser and shell-fixture checks, not a physical iPhone/a-Shell certification or a measured 60fps / numeric design score.

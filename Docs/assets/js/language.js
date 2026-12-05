@@ -1,6 +1,112 @@
 "use strict";
 (() => {
 	const dictionary = {
+		"Use step buttons": "ধাপের বোতাম ব্যবহার করুন",
+		"Copy failed": "কপি হয়নি",
+		Copied: "কপি হয়েছে",
+		"SOFUTEST BY IYAN MAHBUB": "IYAN MAHBUB-এর SOFUTEST",
+		"Release channel": "রিলিজ চ্যানেল",
+		Stable: "স্টেবল",
+		Nightly: "নাইটলি",
+		Dev: "ডেভ",
+		"Release details unavailable": "রিলিজের তথ্য পাওয়া যায়নি",
+		"Size unavailable": "আকারের তথ্য নেই",
+		"Browse Releases if live package details are unavailable.":
+			"লাইভ তথ্য না পেলে রিলিজ পাতা দেখুন।",
+		"Downloading is not signing or installation.":
+			"ডাউনলোড মানেই সাইন বা ইনস্টল নয়।",
+		"RECOMMENDED TERMINAL": "প্রস্তাবিত টার্মিনাল",
+		"Save the latest stable IPA to Documents.":
+			"সর্বশেষ স্টেবল IPA Documents-এ রাখুন।",
+		"The terminal command downloads Stable, regardless of the selected channel.":
+			"বেছে নেওয়া চ্যানেল যেটিই হোক, এই কমান্ড স্টেবল IPA ডাউনলোড করে।",
+		"More install options": "ইনস্টলের আরও উপায়",
+		"A CLOSER LOOK": "কাছ থেকে দেখুন",
+		"From IPA to your Home Screen.": "IPA থেকে আপনার হোম স্ক্রিনে।",
+		"Signing walkthrough": "সাইনিংয়ের ধাপগুলো",
+		"1. Import IPA": "১. IPA আনুন",
+		"2. Select Cert": "২. সার্টিফিকেট বাছুন",
+		"3. Sign & Install": "৩. সাইন ও ইনস্টল",
+		"Pause walkthrough": "প্রিভিউ থামান",
+		"Play walkthrough": "প্রিভিউ চালান",
+		"ILLUSTRATIVE PREVIEW · NO FILES PROCESSED":
+			"উদাহরণ প্রিভিউ · কোনো ফাইল প্রক্রিয়া হয় না",
+		"Choose your channel and save the package.":
+			"চ্যানেল বেছে প্যাকেজটি সেভ করুন।",
+		"Open Signer": "সাইনার খুলুন",
+		"Import it into SofuTest or your signing app.":
+			"SofuTest বা আপনার সাইনিং অ্যাপে আনুন।",
+		"Install & Trust": "ইনস্টল ও ট্রাস্ট",
+		"Sign with a valid identity, then follow the iOS prompts.":
+			"বৈধ পরিচয়ে সাইন করে iOS-এর নির্দেশনা অনুসরণ করুন।",
+		"Mobile QR & Share Link": "মোবাইল QR ও লিংক শেয়ার",
+		"QR code for the SofuTest portal": "SofuTest পোর্টালের QR কোড",
+		"Scan with your iPhone camera to open this channel on the portal.":
+			"এই চ্যানেল খুলতে iPhone-এর ক্যামেরা দিয়ে স্ক্যান করুন।",
+		"Copy link": "লিংক কপি",
+		"Share link": "লিংক শেয়ার",
+		"AltStore / SideStore source": "AltStore / SideStore সোর্স",
+		"Add this public SofuTest source URL in a compatible client.":
+			"সামঞ্জস্যপূর্ণ ক্লায়েন্টে SofuTest-এর এই প্রকাশ্য সোর্স URL যোগ করুন।",
+		"Copy source URL": "সোর্স URL কপি",
+		"All source clients ›": "সব সোর্স ক্লায়েন্ট ›",
+		"SHA-256 & release notes": "SHA-256 ও রিলিজ নোট",
+		"Compare the publisher-provided digest with your downloaded file. A checksum does not establish certificate trust.":
+			"ডাউনলোড করা ফাইলের সঙ্গে প্রকাশকের দেওয়া ডাইজেস্ট মেলান। চেকসাম সার্টিফিকেটের বিশ্বস্ততা নিশ্চিত করে না।",
+		"Checksum not published for this asset.":
+			"এই ফাইলের চেকসাম প্রকাশ করা হয়নি।",
+		"Copy checksum": "চেকসাম কপি",
+		"Visit Releases for published notes.":
+			"প্রকাশিত নোটের জন্য রিলিজ পাতা দেখুন।",
+		"Full release notes ›": "সম্পূর্ণ রিলিজ নোট ›",
+		"Alternative terminals & iSH (Legacy x86)":
+			"অন্যান্য টার্মিনাল ও iSH (পুরোনো x86)",
+		"No published package": "প্রকাশিত প্যাকেজ নেই",
+		"Published package. Signing is a separate step.":
+			"প্রকাশিত প্যাকেজ। সাইন করতে হবে আলাদাভাবে।",
+		"Live feed unavailable. Browse Releases or try again later.":
+			"লাইভ ফিড পাওয়া যাচ্ছে না। রিলিজ পাতা দেখুন বা পরে চেষ্টা করুন।",
+		"No SofuTest package published in this feed yet.":
+			"এই ফিডে এখনো SofuTest প্যাকেজ প্রকাশ হয়নি।",
+		"No package published for this channel yet.":
+			"এই চ্যানেলের প্যাকেজ এখনো প্রকাশ হয়নি।",
+		"Browse Releases ↗": "রিলিজ দেখুন ↗",
+		"Link shared.": "লিংক শেয়ার হয়েছে।",
+		"Link copied.": "লিংক কপি হয়েছে।",
+		"Copy the link above to share.": "শেয়ার করতে ওপরের লিংক কপি করুন।",
+		"Sharing cancelled.": "শেয়ার বাতিল করা হয়েছে।",
+		"Sharing unavailable. Copy the link instead.":
+			"শেয়ার করা যাচ্ছে না। লিংক কপি করুন।",
+		"QR unavailable. Copy the link instead.":
+			"QR পাওয়া যাচ্ছে না। লিংক কপি করুন।",
+		"YOUR FILES": "আপনার ফাইল",
+		"Import an IPA.": "একটি IPA আনুন।",
+		"Start with an app you trust.": "বিশ্বাসযোগ্য অ্যাপ দিয়ে শুরু করুন।",
+		"Example package · ready to import":
+			"নমুনা প্যাকেজ · আনার জন্য প্রস্তুত",
+		Files: "ফাইল",
+		Import: "আনুন",
+		"Illustrative preview. No file is opened.":
+			"উদাহরণ প্রিভিউ। কোনো ফাইল খোলা হয় না।",
+		"YOUR IDENTITY": "আপনার পরিচয়",
+		"Select a certificate.": "সার্টিফিকেট বেছে নিন।",
+		"Bring your own signing identity.": "নিজের সাইনিং পরিচয় ব্যবহার করুন।",
+		"Personal identity": "ব্যক্তিগত পরিচয়",
+		Profile: "প্রোফাইল",
+		Selected: "বাছাই করা",
+		"Use this identity": "এই পরিচয় ব্যবহার করুন",
+		"Example only. This is not a live certificate check.":
+			"শুধুই উদাহরণ। এটি লাইভ সার্টিফিকেট পরীক্ষা নয়।",
+		"YOUR HOME SCREEN": "আপনার হোম স্ক্রিন",
+		"Sign. Then install.": "সাইন করুন। তারপর ইনস্টল।",
+		"Complete the steps in the native app.":
+			"মূল অ্যাপে ধাপগুলো সম্পন্ন করুন।",
+		"Ready for your next step": "পরের ধাপের জন্য প্রস্তুত",
+		"Preview complete": "প্রিভিউ সম্পূর্ণ",
+		Review: "পর্যালোচনা",
+		"No signing or installation happens in this preview.":
+			"এই প্রিভিউতে সাইন বা ইনস্টল হয় না।",
+
 		Apps: "অ্যাপস",
 		Companions: "সহযোগী অ্যাপ",
 		"Tools ▾": "টুলস ▾",

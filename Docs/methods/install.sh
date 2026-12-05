@@ -8,6 +8,11 @@ umask 077
 API='https://api.github.com/repos/iyanmahbub/SofuTest/releases/latest'
 HOME=${HOME:-.}
 DOCS=$HOME/Documents
+case "${TERM_PROGRAM:-}" in
+  'a-Shell'|'a-Shell mini')
+    mkdir -p "$DOCS" || { printf '%s\n' 'Could not create shared Documents.' >&2; exit 1; }
+    [ -w "$DOCS" ] || { printf '%s\n' 'Shared Documents is not writable.' >&2; exit 1; } ;;
+esac
 if [ -d "$DOCS" ] && [ -w "$DOCS" ]; then DEFAULT_OUTPUT="$DOCS/SofuTest.ipa"; else DEFAULT_OUTPUT=./SofuTest.ipa; fi
 OUTPUT=${SOFUTEST_OUTPUT:-$DEFAULT_OUTPUT}
 case "$OUTPUT" in -*) OUTPUT="./$OUTPUT" ;; esac
@@ -79,8 +84,9 @@ if ! fetch "$IPA_URL" "$WORK/download.ipa"; then
   IPA_URL=$SIGNED_URL
   fetch "$IPA_URL" "$WORK/download.ipa"
 fi
-MAGIC=$(od -An -tx1 -N4 "$WORK/download.ipa" | tr -d ' \n')
-if [ "$MAGIC" != '504b0304' ]; then printf '%s\n' 'The download is not a ZIP/IPA archive. Nothing was installed.' >&2; exit 1; fi
+MAGIC=$(head -c 4 "$WORK/download.ipa" 2>/dev/null || :)
+EXPECTED_MAGIC=$(printf 'PK\003\004')
+if [ "$MAGIC" != "$EXPECTED_MAGIC" ]; then printf '%s\n' 'The download is not a ZIP/IPA archive. Nothing was installed.' >&2; exit 1; fi
 # A hard link is exclusive: even if another process creates OUTPUT during the
 # download, it cannot be overwritten. Stage in the output filesystem first.
 DEST_DIR=$(dirname "$OUTPUT")
