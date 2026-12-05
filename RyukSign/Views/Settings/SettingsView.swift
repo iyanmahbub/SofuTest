@@ -120,6 +120,15 @@ extension SettingsView {
             } label: {
                 Label(.localized("GitHub Tokens"), systemImage: "key.fill")
             }
+            NavigationLink {
+                UpdatesSettingsView()
+            } label: {
+                Label(.localized("Auto-Update Controls"), systemImage: "arrow.triangle.2.circlepath")
+            }
+            Toggle(.localized("Lock App with Face ID / Passcode"), isOn: Binding(
+                get: { AppLockManager.shared.isAppLockEnabled },
+                set: { AppLockManager.shared.isAppLockEnabled = $0 }
+            ))
             Toggle(.localized("Auto-Open IPA Picker on Launch"), isOn: Binding(
                 get: { UserDefaults.standard.bool(forKey: "SofuTest.autoOpenPickerOnLaunch") },
                 set: { UserDefaults.standard.set($0, forKey: "SofuTest.autoOpenPickerOnLaunch") }
