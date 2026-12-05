@@ -125,3 +125,10 @@ qr.make(); const n = qr.getModuleCount();
 if (n < 21 || n % 4 !== 1 || !qr.isDark(0,0)) process.exit(1);
 """
         subprocess.run(['node', '-e', script, str(WEB / 'vendor/qrcode.js')], check=True)
+
+    def test_pages_artifact_is_unique_per_attempt_and_matches_deploy(self):
+        pages = (ROOT / '.github/workflows/pages.yml').read_text()
+        name = 'github-pages-${{ github.run_id }}-${{ github.run_attempt }}'
+        self.assertIn('name: ' + name, pages)
+        self.assertIn('artifact_name: ' + name, pages)
+        self.assertEqual(pages.count(name), 2)
