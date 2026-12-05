@@ -130,6 +130,11 @@ extension SettingsView {
             } label: {
                 Label(.localized("Activity Timeline"), systemImage: "clock.arrow.circlepath")
             }
+            NavigationLink {
+                InAppFileManagerView()
+            } label: {
+                Label(.localized("In-App File Browser"), systemImage: "folder.fill")
+            }
             Picker(.localized("Revoked Certificate Policy"), selection: Binding(
                 get: { ODRevocationPolicy.current },
                 set: { ODRevocationPolicy.current = $0 }
