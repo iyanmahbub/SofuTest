@@ -66,7 +66,7 @@ final class UDIDEnrollmentSession: ObservableObject {
                 // Profile Service wraps its XML response in CMS. Extract only the bounded
                 // plist; this is a challenge-correlated response, NOT hardware attestation.
                 guard let start = body.range(of: Data("<?xml".utf8)),
-                      let end = body.range(of: Data("</plist>".utf8), range: start.lowerBound..<body.endIndex),
+                      let end = body.range(of: Data("</plist>".utf8), in: start.lowerBound..<body.endIndex),
                       let values = try PropertyListSerialization.propertyList(from: body.subdata(in: start.lowerBound..<end.upperBound), format: nil) as? [String: Any],
                       values["CHALLENGE"] as? String == challenge,
                       let value = values["UDID"] as? String,

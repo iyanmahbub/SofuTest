@@ -136,7 +136,7 @@ final class LocalLoopbackTunnelManager: ObservableObject {
         guard let url = bundle.url(forResource: "embedded", withExtension: "mobileprovision"),
               let data = try? Data(contentsOf: url),
               let begin = data.range(of: Data("<?xml".utf8)),
-              let end = data.range(of: Data("</plist>".utf8), range: begin.lowerBound..<data.endIndex),
+              let end = data.range(of: Data("</plist>".utf8), in: begin.lowerBound..<data.endIndex),
               let profile = try? PropertyListSerialization.propertyList(from: data.subdata(in: begin.lowerBound..<end.upperBound), format: nil) as? [String: Any],
               let entitlements = profile["Entitlements"] as? [String: Any],
               let grants = entitlements["com.apple.developer.networking.networkextension"] as? [String] else { return false }
