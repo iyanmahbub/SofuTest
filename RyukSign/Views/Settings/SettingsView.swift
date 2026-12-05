@@ -130,6 +130,23 @@ extension SettingsView {
             } label: {
                 Label(.localized("Activity Timeline"), systemImage: "clock.arrow.circlepath")
             }
+            Picker(.localized("Revoked Certificate Policy"), selection: Binding(
+                get: { ODRevocationPolicy.current },
+                set: { ODRevocationPolicy.current = $0 }
+            )) {
+                ForEach(ODRevocationPolicy.allCases) { policy in
+                    Text(policy.rawValue).tag(policy)
+                }
+            }
+            TextField(
+                .localized("Custom Plist Server URL"),
+                text: Binding(
+                    get: { UserDefaults.standard.string(forKey: "SofuTest.customPlistServerURL") ?? "https://api.palera.in" },
+                    set: { UserDefaults.standard.set($0, forKey: "SofuTest.customPlistServerURL") }
+                )
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
             Picker(.localized("Default Launch Tab"), selection: Binding(
                 get: { UserDefaults.standard.string(forKey: "SofuTest.defaultLaunchTab") ?? "discover" },
                 set: { UserDefaults.standard.set($0, forKey: "SofuTest.defaultLaunchTab") }
