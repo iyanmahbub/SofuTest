@@ -111,6 +111,10 @@ extension SettingsView {
             } label: {
                 Label(.localized("Haptics"), systemImage: "iphone.radiowaves.left.and.right")
             }
+            Toggle(.localized("Use NovaDNS Dynamic"), isOn: Binding(
+                get: { UserDefaults.standard.bool(forKey: "SofuTest.useNovaDNSDynamic") },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.useNovaDNSDynamic") }
+            ))
         }
 
         NBSection(.localized("Certificates")) {
