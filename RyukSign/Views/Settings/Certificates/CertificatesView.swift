@@ -114,6 +114,14 @@ struct CertificatesView: View {
 			}
 			if _bindingSelectedCert == nil && !_isReordering {
 				NBToolbarButton(
+					.localized("Feed"),
+					systemImage: "link.badge.plus",
+					style: .icon,
+					placement: .topBarTrailing
+				) {
+					_isFeedImporterPresenting = true
+				}
+				NBToolbarButton(
 					.localized("Add"),
 					systemImage: "plus",
 					style: .icon,
@@ -129,6 +137,40 @@ struct CertificatesView: View {
 		.sheet(isPresented: $_isAddingPresenting) {
 			CertificatesAddView()
 				.presentationDetents([.medium])
+		}
+		.sheet(isPresented: $_isFeedImporterPresenting) {
+			NavigationStack {
+				Form {
+					Section(.localized("Certificate Feed JSON URL")) {
+						TextField("https://example.com/certs.json", text: $_feedURLText)
+							.textInputAutocapitalization(.never)
+							.autocorrectionDisabled()
+						Button(.localized("Fetch Feed")) {
+							guard let url = URL(string: _feedURLText.trimmingCharacters(in: .whitespacesAndNewlines)) else { return }
+							Task {
+								_feedEntries = (try? await CertificateFeedImporter.shared.fetchFeed(from: url)) ?? []
+							}
+						}
+					}
+					if !_feedEntries.isEmpty {
+						Section(.localized("Available Certificates")) {
+							ForEach(_feedEntries) { entry in
+								VStack(alignment: .leading, spacing: 2) {
+									Text(entry.name).font(.headline)
+									Text(entry.p12URL.lastPathComponent).font(.caption).foregroundStyle(.secondary)
+								}
+							}
+						}
+					}
+				}
+				.navigationTitle(.localized("Import from Feed URL"))
+				.navigationBarTitleDisplayMode(.inline)
+				.toolbar {
+					ToolbarItem(placement: .cancellationAction) {
+						Button(.localized("Close")) { _isFeedImporterPresenting = false }
+					}
+				}
+			}
 		}
 		.onChange(of: _remindersEnabled) { _ in
 			CertificateReminders.reschedule()
