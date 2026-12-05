@@ -16,6 +16,7 @@ struct LibraryAppMenu: View {
 	@Binding var selectedSigningAppPresenting: AnyApp?
 	var onUpdate: ((AppUpdate) -> Void)?
 	var onSelectMore: (() -> Void)?
+	@State private var isCloningPresenting = false
 
 	var body: some View {
 		_infoActions
@@ -36,6 +37,17 @@ struct LibraryAppMenu: View {
 	private var _infoActions: some View {
 		Button(.localized("Get Info"), systemImage: "info.circle") {
 			Presentation.afterDismiss { selectedInfoAppPresenting = AnyApp(base: app) }
+		}
+		Button(.localized("Clone App"), systemImage: "doc.on.doc") {
+			isCloningPresenting = true
+		}
+		.sheet(isPresented: $isCloningPresenting) {
+			AppClonerView(
+				originalName: app.name ?? "App",
+				originalBundleID: app.identifier ?? "com.example.app"
+			) { _, _, _ in
+				Presentation.afterDismiss { selectedSigningAppPresenting = AnyApp(base: app) }
+			}
 		}
 
 		if let bundleId = app.originalIdentifier ?? app.identifier {

@@ -21,6 +21,7 @@ struct RyukSignApp: App {
     @StateObject var downloadManager = DownloadManager.shared
     @StateObject private var tabSelection = TabSelectionObserver.shared
     @StateObject private var selfUpdate = SelfUpdateManager.shared
+    @StateObject private var appLock = AppLockManager.shared
     let storage = Storage.shared
 
     private var activeManualDownloads: [Download] {
@@ -108,6 +109,32 @@ struct RyukSignApp: App {
             }
             .overlay(alignment: .bottom) {
                 InstallQueuePill()
+            }
+            .overlay {
+                if !appLock.isUnlocked {
+                    ZStack {
+                        Color(.systemBackground).ignoresSafeArea()
+                        VStack(spacing: 16) {
+                            Image(systemName: "lock.shield.fill")
+                                .font(.system(size: 48))
+                                .foregroundStyle(.tint)
+                            Text(.localized("SofuTest is Locked"))
+                                .font(.title2.bold())
+                            Button(.localized("Unlock")) {
+                                Task { _ = await appLock.authenticate() }
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                    }
+                }
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    _ = InstallLedger.shared.reconcilePendingOnLaunch()
+                    Task { _ = await appLock.authenticate() }
+                } else if newPhase == .background {
+                    appLock.lockIfEnabled()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .heartbeatInvalidHost)) { _ in
                 DispatchQueue.main.async {
