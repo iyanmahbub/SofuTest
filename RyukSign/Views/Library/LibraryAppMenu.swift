@@ -41,6 +41,12 @@ struct LibraryAppMenu: View {
 		Button(.localized("Clone App"), systemImage: "doc.on.doc") {
 			isCloningPresenting = true
 		}
+		if let appDir = Storage.shared.getAppDirectory(for: app),
+		   let shareURL = FileExporter.shareableURL(for: appDir) {
+			ShareLink(item: shareURL) {
+				Label(.localized("Share App"), systemImage: "square.and.arrow.up")
+			}
+		}
 		.sheet(isPresented: $isCloningPresenting) {
 			AppClonerView(
 				originalName: app.name ?? "App",
