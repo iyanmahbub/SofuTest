@@ -2538,3 +2538,251 @@ html[lang="bn"] .detail-heading h2 {
 		font-size: 11px;
 	}
 }
+.tool-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+	margin: 28px 0;
+}
+.tool-tile {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 20px;
+	padding: 24px;
+	min-width: 0;
+}
+.tool-tile > span {
+	font-size: 25px;
+}
+.tool-tile h3 {
+	font-size: 19px;
+	letter-spacing: -0.5px;
+}
+.tool-tile p {
+	font-size: 12px;
+	line-height: 1.8;
+	color: var(--muted);
+}
+.tool-tile input {
+	max-width: 100%;
+	margin: 10px 0 18px;
+}
+.status-strip {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 15px;
+	padding: 18px 0;
+	border-block: 1px solid var(--line);
+	font-size: 10px;
+	color: var(--muted);
+}
+.tool-form {
+	display: grid;
+	gap: 12px;
+}
+.tool-form label {
+	margin: 12px 0 0;
+}
+.tool-form input,
+.tool-form textarea,
+#device-search,
+#quick-input {
+	width: 100%;
+	font: inherit;
+	font-size: 13px;
+	background: var(--bg);
+	color: var(--ink);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	padding: 13px;
+	min-width: 0;
+}
+.tool-output {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 400px;
+	overflow: auto;
+	font:
+		11px/1.85 "SF Mono",
+		ui-monospace,
+		monospace;
+	color: var(--muted);
+}
+.firmware-list {
+	display: grid;
+	gap: 12px;
+	margin: 20px 0;
+}
+.firmware-row {
+	border: 1px solid var(--line);
+	border-radius: 15px;
+	padding: 18px;
+	display: flex;
+	gap: 13px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+.firmware-row h3 {
+	margin: 0;
+	font-size: 15px;
+	flex: 1;
+	min-width: 180px;
+}
+.firmware-pill {
+	font-size: 10px;
+	border-radius: 20px;
+	padding: 7px 10px;
+	background: var(--soft);
+	color: var(--muted);
+}
+.firmware-pill[data-signed="true"] {
+	background: #d9ecbc;
+	color: #304920;
+}
+.firmware-row a {
+	font-size: 11px;
+}
+.preview-extras {
+	position: absolute;
+	bottom: 70px;
+	right: 9px;
+	display: flex;
+	gap: 4px;
+	align-items: center;
+	background: #fafbf7e6;
+	border-radius: 25px;
+	padding: 5px;
+	z-index: 2;
+}
+.preview-extras button {
+	font-size: 11px;
+	border-radius: 50%;
+	width: 20px;
+	height: 20px;
+	background: #e8edde;
+	color: #263d28;
+}
+.preview-extras [data-preview-accent] {
+	width: 13px;
+	height: 13px;
+	border: 1px solid #aab79d;
+}
+.hero-device .ui-welcome {
+	background: var(--preview-accent, #d9ecbc);
+}
+#quick-dialog {
+	width: 560px;
+}
+#quick-results {
+	display: grid;
+	gap: 6px;
+	margin-top: 18px;
+	max-height: 50vh;
+	overflow: auto;
+}
+#quick-results a {
+	padding: 13px;
+	border-radius: 10px;
+	background: var(--soft);
+	font-size: 13px;
+}
+.catalog-fallback {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	font-weight: 650;
+	color: var(--muted);
+	background: var(--soft);
+}
+#trouble-choice {
+	display: block;
+	margin-top: 20px;
+}
+#trouble-answer {
+	font-size: 14px;
+	line-height: 1.8;
+	max-width: 650px;
+	color: var(--muted);
+}
+.utility-page:has(.firmware-list) {
+	max-width: 1120px;
+}
+.utility-page h1 {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+	.tool-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.nav .quick-open {
+		display: none;
+	}
+}
+@media (max-width: 760px) {
+	.tool-tile {
+		padding: 18px;
+	}
+	.tool-tile h3 {
+		font-size: 16px;
+	}
+	.tool-tile p {
+		font-size: 11px;
+	}
+	.utility-page h1 {
+		font-size: 44px;
+	}
+	.firmware-row {
+		padding: 14px;
+	}
+	.tool-grid {
+		gap: 12px;
+	}
+	.status-strip {
+		font-size: 9px;
+	}
+	.tool-tile .button {
+		font-size: 10px;
+		padding: 12px;
+	}
+	.nav-actions {
+		gap: 5px;
+	}
+	#quick-results a {
+		font-size: 12px;
+	}
+}
+.inline-qr {
+	display: block;
+	width: 220px;
+	max-width: 100%;
+	height: auto;
+	margin: 18px auto;
+	background: #fff;
+	border-radius: 8px;
+}
+.nav-search {
+	display: none;
+	background: none;
+	padding: 0;
+	font-size: 15px;
+	line-height: 1;
+	color: var(--ink);
+}
+@media (max-width: 1000px) {
+	.nav .nav-search {
+		display: inline-block;
+	}
+}
+#hero-device .ui-icon.lime,
+#hero-device .ui-avatar {
+	background: var(--preview-accent, #d5e4a9);
+}
+.device-banner {
+	font-size: 10px;
+	line-height: 1.7;
+	color: var(--muted);
+	margin: -20px auto 25px;
+	max-width: 620px;
+	padding: 0 15px;
+}

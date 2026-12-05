@@ -1,6 +1,152 @@
 "use strict";
 (() => {
 	const dictionary = {
+		"Quick search": "দ্রুত খুঁজুন",
+		"Close search": "সার্চ বন্ধ করুন",
+		"Search tools or apps": "টুল বা অ্যাপ খুঁজুন",
+		"Search the catalog ↗": "ক্যাটালগে খুঁজুন ↗",
+		"SOFUTEST TOOLS": "SOFUTEST টুলস",
+		"YOUR DEVICE DESK": "আপনার ডিভাইস ডেস্ক",
+		"One place.": "এক জায়গায়।",
+		"All the useful tools.": "দরকারি সব টুল।",
+		"Choose the setup that matches your device.":
+			"আপনার ডিভাইসের উপযোগী সেটআপ বেছে নিন।",
+		"Checking connection…": "সংযোগ দেখা হচ্ছে…",
+		"Certificate report pending": "সার্টিফিকেট রিপোর্টের অপেক্ষায়",
+		"Next scheduled check: —": "পরের নির্ধারিত পরীক্ষা: —",
+		"Firmware Explorer": "ফার্মওয়্যার এক্সপ্লোরার",
+		"Find signed releases for your device.":
+			"আপনার ডিভাইসের সাইন করা রিলিজ খুঁজুন।",
+		"Profile Inspector": "প্রোফাইল ইন্সপেক্টর",
+		"Entitlements, device IDs and expiry.":
+			"এনটাইটেলমেন্ট, ডিভাইস আইডি ও মেয়াদ।",
+		"DNS Profile Builder": "DNS প্রোফাইল বিল্ডার",
+		"Your resolver. Your domain list.":
+			"আপনার রিজলভার। আপনার ডোমেইনের তালিকা।",
+		"Source Builder": "সোর্স বিল্ডার",
+		"Publish a collection in JSON.": "JSON-এ অ্যাপের সংগ্রহ তৈরি করুন।",
+		"Firmware signing": "ফার্মওয়্যার সাইনিং",
+		"Choose a device in the explorer to check signing status.":
+			"সাইনিংয়ের অবস্থা জানতে এক্সপ্লোরারে ডিভাইস বেছে নিন।",
+		"Open explorer ↗": "এক্সপ্লোরার খুলুন ↗",
+		"Renewal reminder": "নবায়নের রিমাইন্ডার",
+		"A calendar reminder, seven days from your chosen signing date.":
+			"আপনার দেওয়া সাইনিং তারিখের সাত দিন পর ক্যালেন্ডারে মনে করাবে।",
+		"Signing date": "সাইনিংয়ের তারিখ",
+		"Add to Calendar ↓": "ক্যালেন্ডারে যোগ করুন ↓",
+		"A reminder—not automatic renewal. Actual profile expiry may differ.":
+			"এটি রিমাইন্ডার—স্বয়ংক্রিয় নবায়ন নয়। প্রোফাইলের প্রকৃত মেয়াদ আলাদা হতে পারে।",
+		"ONE SOURCE. YOUR CLIENT.": "এক সোর্স। আপনার পছন্দের ক্লায়েন্ট।",
+		"Bring the collection.": "সংগ্রহটি সঙ্গে নিন।",
+		"OmniSource · use a compatible client to add the feed.":
+			"OmniSource · ফিড যোগ করতে উপযুক্ত ক্লায়েন্ট ব্যবহার করুন।",
+		"Copy source URL ↗": "সোর্সের লিংক কপি করুন ↗",
+		"Source URL copied.": "সোর্সের লিংক কপি হয়েছে।",
+		"Client URL handlers vary by version. If a handoff fails, paste the source URL in the client. LiveContainer has no universal source-import URL; use its companion installer.":
+			"ক্লায়েন্টের সংস্করণভেদে লিংক হ্যান্ডলার আলাদা। কাজ না হলে ক্লায়েন্টে সোর্সের লিংক পেস্ট করুন। LiveContainer-এর সর্বজনীন সোর্স ইমপোর্ট লিংক নেই; এর সহযোগী ইনস্টলার ব্যবহার করুন।",
+		"LiveContainer · copy for companion":
+			"LiveContainer · সহযোগী অ্যাপের জন্য কপি",
+		"LATEST RELEASE": "সর্বশেষ রিলিজ",
+		"What changed.": "কী বদলেছে।",
+		"Release notes ↗": "রিলিজের বিবরণ ↗",
+		"Loading release notes…": "রিলিজের বিবরণ লোড হচ্ছে…",
+		"Release API unavailable. Open the release notes link.":
+			"রিলিজ API পাওয়া যাচ্ছে না। রিলিজের বিবরণের লিংক খুলুন।",
+		"No release notes published.": "রিলিজের বিবরণ প্রকাশিত হয়নি।",
+		"A USEFUL NEXT STEP": "পরের দরকারি ধাপ",
+		"Let’s narrow it down.": "সমস্যাটা খুঁজে দেখি।",
+		"What stopped working?": "কোথায় সমস্যা হচ্ছে?",
+		"Choose an issue": "সমস্যা বেছে নিন",
+		"Install does nothing": "ইনস্টলে কিছু হচ্ছে না",
+		"App will not open": "অ্যাপ খুলছে না",
+		"Signing failed": "সাইনিং ব্যর্থ",
+		"Source or app download failed": "সোর্স বা অ্যাপ ডাউনলোড ব্যর্থ",
+		"JIT is unavailable": "JIT পাওয়া যাচ্ছে না",
+		"On iPhone or iPad: choose Direct Install or a terminal route.":
+			"iPhone বা iPad-এ: সরাসরি ইনস্টল বা টার্মিনাল বেছে নিন।",
+		"On iPhone or iPad: open this page in Safari for install links.":
+			"iPhone বা iPad-এ: ইনস্টল লিংকের জন্য পাতাটি Safari-তে খুলুন।",
+		"On a computer: download an IPA, or scan an app’s QR code on your iPhone.":
+			"কম্পিউটারে: IPA ডাউনলোড করুন, অথবা iPhone দিয়ে অ্যাপের QR কোড স্ক্যান করুন।",
+		"Browser online": "ব্রাউজার অনলাইনে আছে",
+		"Offline · saved tools available":
+			"অফলাইন · সেভ করা টুল ব্যবহার করতে পারবেন",
+		Settings: "সেটিংস",
+		Theme: "থিম",
+		"Choose a preview accent": "প্রিভিউয়ের রং বেছে নিন",
+		"Preview only. Device settings stay in the native app.":
+			"এটি শুধু প্রিভিউ। ডিভাইসের সেটিংস নেটিভ অ্যাপেই থাকে।",
+		"Preview settings": "সেটিংসের প্রিভিউ",
+		"Search preview": "প্রিভিউতে খুঁজুন",
+		"Sage accent": "সেজ রং",
+		"Sky accent": "আকাশি রং",
+		"Sand accent": "বালির রং",
+		"Icon unavailable": "আইকন পাওয়া যাচ্ছে না",
+		"Read entitlements, signing expiry and included device IDs. Files stay in this browser.":
+			"এনটাইটেলমেন্ট, সাইনিংয়ের মেয়াদ ও অন্তর্ভুক্ত ডিভাইস আইডি দেখুন। ফাইল এই ব্রাউজারেই থাকে।",
+		"Provisioning profile · up to 5 MB":
+			"প্রভিশনিং প্রোফাইল · সর্বোচ্চ ৫ MB",
+		"Metadata only. CMS signatures and device eligibility are not verified.":
+			"শুধু মেটাডেটা। CMS সিগনেচার ও ডিভাইসের যোগ্যতা যাচাই করা হয় না।",
+		"Choose a resolver and the domains it should handle.":
+			"রিজলভার এবং এর আওতায় থাকা ডোমেইন বেছে নিন।",
+		"HTTPS DNS resolver": "HTTPS DNS রিজলভার",
+		"Domains · one per line": "ডোমেইন · প্রতি লাইনে একটি",
+		"Download profile ↓": "প্রোফাইল ডাউনলোড করুন ↓",
+		"Only listed domains use this resolver. This creates an unsigned, removable DNS profile—not an MDM enrollment or certificate repair.":
+			"শুধু তালিকার ডোমেইন এই রিজলভার ব্যবহার করবে। এটি সিগনেচারবিহীন, সরানো যায় এমন DNS প্রোফাইল—MDM এনরোলমেন্ট বা সার্টিফিকেট মেরামত নয়।",
+		"Profile ready. Review it in Settings before installation.":
+			"প্রোফাইল প্রস্তুত। ইনস্টলের আগে Settings-এ দেখে নিন।",
+		"Create a compatible app source. No account or upload needed.":
+			"উপযুক্ত অ্যাপ সোর্স তৈরি করুন। অ্যাকাউন্ট বা আপলোড লাগে না।",
+		"Source name": "সোর্সের নাম",
+		"App name": "অ্যাপের নাম",
+		"Bundle identifier": "বান্ডেল আইডি",
+		"Original app icon URL": "অ্যাপের আসল আইকনের লিংক",
+		"Download source JSON ↓": "সোর্স JSON ডাউনলোড করুন ↓",
+		"My collection": "আমার সংগ্রহ",
+		"My app": "আমার অ্যাপ",
+		"Find a device. Check the latest reported signing status. Download from the original firmware host.":
+			"ডিভাইস খুঁজুন। সর্বশেষ রিপোর্ট অনুযায়ী সাইনিংয়ের অবস্থা দেখুন। মূল ফার্মওয়্যার হোস্ট থেকে ডাউনলোড করুন।",
+		"Find an iPhone or iPad": "iPhone বা iPad খুঁজুন",
+		"Search name or identifier": "নাম বা আইডি দিয়ে খুঁজুন",
+		Device: "ডিভাইস",
+		"Loading devices…": "ডিভাইস লোড হচ্ছে…",
+		"Signed only": "শুধু সাইন করা",
+		"Refresh status ↻": "অবস্থা আবার দেখুন ↻",
+		"Connecting to firmware API…": "ফার্মওয়্যার API-এ যুক্ত হচ্ছে…",
+		"Status is reported by the IPSW API at fetch time and may change. A signed release is not a guarantee that your device can restore or downgrade.":
+			"IPSW API থেকে তথ্য আনার সময়ের অবস্থা দেখানো হয়; পরে বদলাতে পারে। সাইন করা রিলিজ হলেও আপনার ডিভাইসে রিস্টোর বা ডাউনগ্রেড হবেই—এমন নিশ্চয়তা নেই।",
+		"Choose a device": "ডিভাইস বেছে নিন",
+		"Choose a device.": "ডিভাইস বেছে নিন।",
+		"Checking live firmware status…":
+			"লাইভ ফার্মওয়্যারের অবস্থা দেখা হচ্ছে…",
+		"Reported signed": "রিপোর্ট অনুযায়ী সাইন করা",
+		"Reported unsigned": "রিপোর্ট অনুযায়ী সাইন করা নয়",
+		"Status unknown": "অবস্থা অজানা",
+		"Download IPSW ↗": "IPSW ডাউনলোড ↗",
+		"Firmware API unavailable. Reconnect and refresh; no signing status is inferred.":
+			"ফার্মওয়্যার API পাওয়া যাচ্ছে না। সংযোগ দিয়ে আবার দেখুন; সাইনিংয়ের অবস্থা অনুমান করা হয় না।",
+		"Firmware API unavailable. Open explorer to retry.":
+			"ফার্মওয়্যার API পাওয়া যাচ্ছে না। আবার চেষ্টা করতে এক্সপ্লোরার খুলুন।",
+		"Inspect an IPA": "IPA পরীক্ষা করুন",
+		"Read the app’s name, bundle ID, minimum iOS and privacy keys locally.":
+			"অ্যাপের নাম, বান্ডেল আইডি, সর্বনিম্ন iOS ও প্রাইভেসির তথ্য ডিভাইসেই দেখুন।",
+		"IPA file · up to 64 MB": "IPA ফাইল · সর্বোচ্চ ৬৪ MB",
+		"This browser tool inspects metadata; it does not sign an IPA or verify its code signature. Complete signing in SofuTest.":
+			"এই ব্রাউজার টুল মেটাডেটা দেখায়; IPA সাইন বা কোড সিগনেচার যাচাই করে না। সাইনিং SofuTest-এ শেষ করুন।",
+		"Reading IPA metadata…": "IPA-এর মেটাডেটা পড়া হচ্ছে…",
+		"Open in Safari. If Direct Install is not ready, use the Computer tab to download the IPA.":
+			"Safari-তে খুলুন। সরাসরি ইনস্টল প্রস্তুত না হলে কম্পিউটার ট্যাব থেকে IPA ডাউনলোড করুন।",
+		"Review trust in Settings → General → VPN & Device Management. Expired or revoked signing needs a valid identity; DNS cannot repair it.":
+			"Settings → General → VPN & Device Management-এ অনুমোদন দেখুন। মেয়াদোত্তীর্ণ বা বাতিল সাইনিংয়ে বৈধ পরিচয় লাগবে; DNS তা ঠিক করতে পারে না।",
+		"Check certificate expiry, the provisioning profile, bundle identifier and signing tool’s error. Do not share private keys in support requests.":
+			"সার্টিফিকেটের মেয়াদ, প্রোফাইল, বান্ডেল আইডি ও সাইনিং টুলের ত্রুটি দেখুন। সাহায্য চাইতে প্রাইভেট কী দেবেন না।",
+		"Refresh the catalog, check the publisher’s URL and try Download IPA. A network failure does not establish app availability.":
+			"ক্যাটালগ রিফ্রেশ করুন, প্রকাশকের লিংক দেখুন এবং IPA ডাউনলোড চেষ্টা করুন। নেটওয়ার্ক ব্যর্থ হলেই অ্যাপ নেই ধরে নেওয়া যায় না।",
+		"This build has no native debugger adapter. A VPN or shortcut alone cannot enable JIT.":
+			"এই বিল্ডে নেটিভ ডিবাগার অ্যাডাপ্টার নেই। শুধু VPN বা শর্টকাট দিয়ে JIT চালু হবে না।",
+
 		"FROM YOUR CATALOG": "আপনার ক্যাটালগ থেকে",
 		"Close app details": "অ্যাপের বিস্তারিত বন্ধ করুন",
 		Version: "ভার্সন",
@@ -460,6 +606,29 @@
 		return reverse.get(normalize(value)) || value;
 	}
 	function translated(value) {
+		if (language === "bn") {
+			const plain = normalize(value);
+			if (plain.startsWith("Scheduled check in "))
+				return plain
+					.replace("Scheduled check in ", "পরের নির্ধারিত পরীক্ষা ")
+					.replace(
+						" · timing is not guaranteed",
+						" · সময় নিশ্চিত নয়",
+					);
+			if (plain.startsWith("OCSP · "))
+				return plain
+					.replace("Unknown", "অজানা")
+					.replace("Unavailable", "পাওয়া যাচ্ছে না")
+					.replace("Stale / unverified", "পুরোনো / যাচাই হয়নি")
+					.replace("Reported valid", "রিপোর্ট অনুযায়ী বৈধ")
+					.replace("Reported revoked", "রিপোর্ট অনুযায়ী বাতিল");
+			if (/^\d+ firmware releases · /.test(plain))
+				return plain.replace(
+					"firmware releases",
+					"টি ফার্মওয়্যার রিলিজ",
+				);
+		}
+
 		const key = normalize(value);
 		if (dictionary[key])
 			return value.replace(value.trim(), dictionary[key]);
@@ -550,6 +719,7 @@
 		);
 	}
 	window.SofuLanguage = {
+		text: (value) => (language === "bn" ? translated(value) : value),
 		translate,
 		setLanguage,
 		get language() {

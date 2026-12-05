@@ -79,7 +79,8 @@ class WebsiteTests(unittest.TestCase):
 
     def test_no_fake_signing_inputs(self):
         doc = Document((ROOT / 'signer.html').read_text())
-        self.assertFalse(any(attrs.get('type') == 'file' for _, attrs in doc.elements))
+        self.assertFalse(any(attrs.get('type') == 'password' for _, attrs in doc.elements))
+        self.assertIn('ipa-file', doc.ids)
 
 if __name__ == '__main__':
     unittest.main()

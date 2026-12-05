@@ -26,3 +26,9 @@ The bundled Bengali font retains its license in `Docs/assets/fonts/OFL.txt`. Rep
 Catalog titles open accessible detail sheets with optional source-provided description, release notes, publisher, minimum iOS and download size. Source text remains literal; absent metadata is omitted rather than inferred. Existing Get and Download IPA links remain available on every card.
 
 QR codes are generated locally using the bundled MIT-licensed encoder. They contain an HTTPS link to the public SofuTest relay, never a sandbox address. Browser checks decode the actual canvas and verify exact Unicode/query-string roundtrips into the native install URL. Long links or unavailable canvas/encoder fall back to a selectable, copyable relay link. English/Bengali controls, Escape/focus restoration, stale-metadata reset and 320–1440px dialog layouts were checked. No physical iPhone camera scan was performed.
+
+## Expanded tool portal
+
+See `FEATURES.md` for the 21-feature matrix and explicit native/browser boundaries. The build now lives in `scripts/build_portal.py`; source snapshots and helper/vendor scripts no longer live in `Docs/website/`. The certificate source was initialized using `--initialize-status`; its health remains unknown and the schedule is marked non-guaranteed.
+
+50 offline Python checks pass. New browser fixtures exercise firmware signed/unsigned/unknown states with safe download URLs, filtering, original-icon fallback, ICS dates, local CMS/XML/binary plist and IPA inspection, escaped DNS profile output and source JSON output. An actual locally hosted HTTPS service worker was installed and tested with the browser offline; private query links, OCSP and OTA data are not cached. Live remote firmware availability and physical device behavior remain unverified in the restricted workspace.

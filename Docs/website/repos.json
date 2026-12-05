@@ -1,9 +1,0 @@
-{
-	"name": "SofuTest sources",
-	"sources": [
-		{
-			"name": "OmniSource",
-			"url": "https://raw.githubusercontent.com/iyanmahbub/OmniSource/main/apps.json"
-		}
-	]
-}

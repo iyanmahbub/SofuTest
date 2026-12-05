@@ -150,7 +150,7 @@ For the latest OmniSource/VIP changes, **8 offline crypto/protocol tests and 8 m
 .venv/bin/python -m unittest discover -s tests -p 'test_modular_additions.py' -v
 ```
 
-These checks are not Swift type checking, an Xcode build, a security audit or device acceptance. The website checks cover the portal structure and deployment paths; see [portal validation](Docs/website/VALIDATION.md). See [VIP security notes](VIP_SECURITY.md) and [modular implementation notes](MODULAR_IMPLEMENTATION.md) for unverified behavior and remaining work.
+These checks are not Swift type checking, an Xcode build, a security audit or device acceptance. The website checks cover the portal structure and deployment paths; see [portal validation](Docs/VALIDATION.md). See [VIP security notes](VIP_SECURITY.md) and [modular implementation notes](MODULAR_IMPLEMENTATION.md) for unverified behavior and remaining work.
 
 ## Contributing
 

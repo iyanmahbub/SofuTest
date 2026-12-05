@@ -2,6 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<meta name="referrer" content="no-referrer" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<meta name="color-scheme" content="light dark" />
 		<meta
@@ -14,12 +15,43 @@
 		<link rel="stylesheet" href="./styles.css" />
 		<link rel="manifest" href="./manifest.webmanifest" />
 		<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
-		<script src="./portal-core.js" defer></script>
-		<script src="./language.js" defer></script>
-		<script src="./vendor/qrcode.js" defer></script>
-		<script src="./catalog-details.js" defer></script>
+		<script src="./assets/js/portal-core.js" defer></script>
+		<script src="./assets/js/language.js" defer></script>
+		<script src="./assets/vendor/qrcode.js" defer></script>
+		<script src="./assets/js/catalog-details.js" defer></script>
 		<script src="./app.js" defer></script>
-		<script src="./shortcuts.js" defer></script>
+		<script src="./assets/js/shortcuts.js" defer></script>
+		<link rel="canonical" href="https://iyanmahbub.github.io/SofuTest/" />
+		<meta
+			property="og:title"
+			content="Your apps. Your signature. — SofuTest"
+		/>
+		<meta property="og:type" content="website" />
+		<meta
+			property="og:url"
+			content="https://iyanmahbub.github.io/SofuTest/"
+		/>
+		<meta
+			property="og:image"
+			content="https://iyanmahbub.github.io/SofuTest/assets/icon-512.png"
+		/>
+		<meta
+			property="og:description"
+			content="SofuTest by Iyan Mahbub. Apps, firmware and device tools."
+		/>
+		<meta name="twitter:card" content="summary" />
+		<script src="./assets/js/portal-plus.js" defer></script>
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "SoftwareApplication",
+				"name": "SofuTest",
+				"operatingSystem": "iOS",
+				"applicationCategory": "DeveloperApplication",
+				"url": "https://iyanmahbub.github.io/SofuTest/",
+				"author": { "@type": "Person", "name": "Iyan Mahbub" }
+			}
+		</script>
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
@@ -37,9 +69,21 @@
 					<a href="./#install">Install</a
 					><a href="./#shortcuts">Shortcuts</a
 					><a href="./#store">Catalog</a
-					><a href="./signer.html">Web Signer</a>
+					><a href="./signer.html">Web Signer</a
+					><button
+						class="quick-open nav-search"
+						aria-label="Quick search"
+					>
+						⌕
+					</button>
 				</div>
 				<div class="nav-actions">
+					<button
+						class="quick-open theme-toggle"
+						aria-label="Quick search"
+					>
+						⌕
+					</button>
 					<div
 						class="language-switch"
 						role="group"
@@ -75,6 +119,9 @@
 		</header>
 		<main id="main">
 			<section class="hero">
+				<p id="device-advice" class="device-banner" role="status">
+					Choose the setup that matches your device.
+				</p>
 				<div class="hero-copy">
 					<a
 						id="release-badge"
@@ -141,8 +188,32 @@
 									><button data-screen="library">
 										<span>▣</span>Library</button
 									><button data-screen="certificates">
-										<span>◎</span>Certificates
+										<span>◎</span>Certificates</button
+									><button data-screen="settings">
+										<span>⚙</span>Settings
 									</button>
+								</div>
+								<div class="preview-extras">
+									<button
+										id="preview-search"
+										aria-label="Search preview"
+									>
+										⌕</button
+									><button
+										data-preview-accent="#d9ecbc"
+										style="background: #d9ecbc"
+										aria-label="Sage accent"
+									></button
+									><button
+										data-preview-accent="#c1d9e4"
+										style="background: #c1d9e4"
+										aria-label="Sky accent"
+									></button
+									><button
+										data-preview-accent="#f2d6bd"
+										style="background: #f2d6bd"
+										aria-label="Sand accent"
+									></button>
 								</div>
 								<div class="home-indicator"></div>
 							</div>
@@ -682,6 +753,117 @@
 					More to discover ↓
 				</button>
 			</section>
+			<section class="section portal-dashboard" id="portal-tools">
+				<div class="section-heading">
+					<div>
+						<span class="eyebrow">YOUR DEVICE DESK</span>
+						<h2>One place.<br />All the useful tools.</h2>
+					</div>
+				</div>
+				<div class="status-strip">
+					<span id="network-state">Checking connection…</span
+					><span id="ocsp-checked">Certificate report pending</span
+					><span id="sign-countdown">Next scheduled check: —</span>
+				</div>
+				<div class="tool-grid">
+					<a class="tool-tile" href="./ipsw.html"
+						><span>↧</span>
+						<h3>Firmware Explorer</h3>
+						<p>Find signed releases for your device.</p></a
+					><a class="tool-tile" href="./profile-viewer.html"
+						><span>◎</span>
+						<h3>Profile Inspector</h3>
+						<p>Entitlements, device IDs and expiry.</p></a
+					><a class="tool-tile" href="./dns-builder.html"
+						><span>⌁</span>
+						<h3>DNS Profile Builder</h3>
+						<p>Your resolver. Your domain list.</p></a
+					><a class="tool-tile" href="./repo-builder.html"
+						><span>▦</span>
+						<h3>Source Builder</h3>
+						<p>Publish a collection in JSON.</p></a
+					>
+				</div>
+				<div class="tool-grid">
+					<article class="tool-tile">
+						<h3>Firmware signing</h3>
+						<p id="firmware-widget" role="status">
+							Choose a device in the explorer to check signing
+							status.
+						</p>
+						<a class="text-link" href="./ipsw.html"
+							>Open explorer ↗</a
+						>
+					</article>
+					<article class="tool-tile">
+						<h3>Renewal reminder</h3>
+						<p>
+							A calendar reminder, seven days from your chosen
+							signing date.
+						</p>
+						<form id="renewal-form">
+							<label for="renewal-date">Signing date</label
+							><input
+								type="date"
+								id="renewal-date"
+								required
+							/><button class="button secondary">
+								Add to Calendar ↓
+							</button>
+						</form>
+						<p class="fine">
+							A reminder—not automatic renewal. Actual profile
+							expiry may differ.
+						</p>
+					</article>
+				</div>
+			</section>
+			<section class="section" id="sources">
+				<span class="eyebrow">ONE SOURCE. YOUR CLIENT.</span>
+				<h2>Bring the collection.</h2>
+				<p>OmniSource · use a compatible client to add the feed.</p>
+				<div id="source-clients" class="button-row"></div>
+				<button id="copy-source" class="text-link">
+					Copy source URL ↗
+				</button>
+				<p class="fine">
+					Client URL handlers vary by version. If a handoff fails,
+					paste the source URL in the client. LiveContainer has no
+					universal source-import URL; use its companion installer.
+				</p>
+			</section>
+			<section class="section" id="release-notes">
+				<div class="section-heading">
+					<div>
+						<span class="eyebrow">LATEST RELEASE</span>
+						<h2>What changed.</h2>
+					</div>
+					<a
+						class="text-link"
+						href="https://github.com/iyanmahbub/SofuTest/releases/latest"
+						>Release notes ↗</a
+					>
+				</div>
+				<pre id="release-changelog" class="tool-output" data-no-i18n>
+Loading release notes…</pre
+				>
+			</section>
+			<section class="section" id="troubleshoot">
+				<span class="eyebrow">A USEFUL NEXT STEP</span>
+				<h2>Let’s narrow it down.</h2>
+				<label for="trouble-choice">What stopped working?</label
+				><select id="trouble-choice">
+					<option value="">Choose an issue</option>
+					<option value="install">Install does nothing</option>
+					<option value="trust">App will not open</option>
+					<option value="sign">Signing failed</option>
+					<option value="source">
+						Source or app download failed
+					</option>
+					<option value="jit">JIT is unavailable</option>
+				</select>
+				<p id="trouble-answer" role="status"></p>
+			</section>
 			<section class="section compatibility" id="compatibility">
 				<div class="section-heading reveal">
 					<div>
@@ -919,5 +1101,18 @@
 			</div>
 		</footer>
 		<div id="toast" role="status" hidden></div>
+		<dialog id="quick-dialog" aria-labelledby="quick-title">
+			<div class="dialog-top">
+				<h2 id="quick-title">Quick search</h2>
+				<button id="quick-close" aria-label="Close search">✕</button>
+			</div>
+			<input
+				type="search"
+				id="quick-input"
+				placeholder="Search tools or apps"
+				aria-label="Search tools or apps"
+			/>
+			<div id="quick-results"></div>
+		</dialog>
 	</body>
 </html>

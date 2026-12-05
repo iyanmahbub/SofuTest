@@ -116,6 +116,11 @@
 	const heading = (label, title) =>
 		`<span class="ui-eyebrow">${label}</span><div class="ui-heading"><h3>${title}</h3><span class="ui-avatar">im</span></div>`;
 	const screens = {
+		settings:
+			heading("YOUR WORKSPACE", "Settings") +
+			row("◐", "Theme", "Choose a preview accent", "EDIT", "lime") +
+			row("◎", "Certificates", "Manage your identities", "VIEW") +
+			'<p class="ui-caption">Preview only. Device settings stay in the native app.</p>',
 		home:
 			heading("HOME COMMAND CENTER", "Good morning.") +
 			'<div class="ui-welcome"><span class="ui-eyebrow">MADE FOR YOUR iPHONE</span><h4>A little more<br>possibility.</h4><p>Find something worth installing.</p><span class="ui-chip">Explore the Store ↗</span></div><div class="ui-stats"><div>YOUR LIBRARY<b>12</b>apps, all together</div><div>SIGNING IDENTITY<b>01</b>ready for your next IPA</div></div><div class="ui-section-heading">Quick actions <span>See all ↗</span></div>' +
@@ -448,14 +453,17 @@
 			img.alt = "";
 			img.loading = "lazy";
 			img.referrerPolicy = "no-referrer";
-			img.src = app.icon || "./assets/logo.svg";
-			img.addEventListener(
-				"error",
-				() => {
-					img.src = "./assets/logo.svg";
-				},
-				{ once: true },
-			);
+			const fallback = () => {
+				const tile = element(
+					"span",
+					"catalog-icon catalog-fallback",
+					app.name.slice(0, 2).toUpperCase(),
+				);
+				tile.setAttribute("aria-label", "Icon unavailable");
+				img.replaceWith(tile);
+			};
+			if (app.icon) img.src = app.icon;
+			img.addEventListener("error", fallback, { once: true });
 			const title = element("div");
 			title.append(
 				element("h3", "", app.name),
@@ -463,6 +471,7 @@
 			);
 			title.setAttribute("data-no-i18n", "");
 			top.append(img, title);
+			if (!app.icon) fallback();
 			const tags = element("div", "app-card-tags");
 			tags.append(
 				element("span", "", app.category),
@@ -514,6 +523,9 @@
 				}
 			} catch {}
 		}
+		window.SofuCatalogItems = apps;
+		const query = new URLSearchParams(location.search).get("q");
+		if (query) $("#app-search").value = query.slice(0, 120);
 		renderApps();
 	}
 	$("#app-search").addEventListener("input", () => {

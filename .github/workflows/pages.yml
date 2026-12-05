@@ -12,6 +12,7 @@ on:
       - 'repos.json'
       - 'app-repo.json'
       - '.github/workflows/pages.yml'
+      - 'scripts/build_portal.py'
   workflow_dispatch:
     inputs:
       reason:
@@ -42,22 +43,7 @@ jobs:
       - name: Prepare site
         run: |
           set -eu
-          mkdir -p _site
-          cp -r Docs/website/. _site/
-          mkdir -p _site/assets
-          cp -r Docs/assets/. _site/assets/
-          cp repos.json _site/repos.json
-          cp app-repo.json _site/app-repo.json
-          touch _site/.nojekyll
-          python3 - <<'PY'
-          import json, pathlib, plistlib
-          site = pathlib.Path("_site")
-          for name in ("repos.json", "app-repo.json", "cert-status.json", "manifest.webmanifest"):
-              json.loads((site / name).read_text())
-          for name in ("manifest.plist", "NovaDNS-Dynamic.mobileconfig"):
-              plistlib.loads((site / name).read_bytes())
-          assert (site / "index.html").is_file()
-          PY
+          python3 scripts/build_portal.py --output _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

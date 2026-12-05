@@ -19,15 +19,29 @@
 		const url = window.SofuPortal.httpsURL(app.url);
 		if (!url) return;
 		opener = trigger;
+		$("app-detail-handoff").querySelector("svg")?.remove();
 		$("app-detail-title").textContent = app.name;
 		$("app-detail-subtitle").textContent = app.subtitle;
 		const icon = $("app-detail-icon");
-		icon.onerror = () => {
+		icon.hidden = false;
+		dialog.querySelector(".detail-icon-fallback")?.remove();
+		const fallback = () => {
 			icon.onerror = null;
-			icon.src = "./assets/logo.svg";
+			icon.hidden = true;
+			const tile = document.createElement("span");
+			tile.className =
+				"catalog-icon catalog-fallback detail-icon-fallback";
+			tile.textContent = app.name.slice(0, 2).toUpperCase();
+			tile.setAttribute("aria-label", "Icon unavailable");
+			icon.after(tile);
 		};
-		icon.src =
-			window.SofuPortal.httpsURL(app.icon)?.href || "./assets/logo.svg";
+		icon.onerror = fallback;
+		const iconURL = window.SofuPortal.httpsURL(app.icon);
+		if (iconURL) icon.src = iconURL.href;
+		else {
+			icon.removeAttribute("src");
+			fallback();
+		}
 		$("app-detail-facts").replaceChildren();
 		fact("Version", app.version, true);
 		fact("Category", app.category);
@@ -102,6 +116,7 @@
 		);
 		if (panel.hidden) return;
 		const canvas = $("app-detail-qr");
+		panel.querySelector("svg")?.remove();
 		canvas.hidden = true;
 		try {
 			// Encode only a public HTTPS relay URL. Nothing is sent to a QR service.
@@ -131,7 +146,33 @@
 							scale,
 							scale,
 						);
-			canvas.hidden = false;
+			const ns = "http://www.w3.org/2000/svg",
+				svg = document.createElementNS(ns, "svg"),
+				background = document.createElementNS(ns, "rect"),
+				path = document.createElementNS(ns, "path");
+			const extent = count + quiet * 2;
+			svg.setAttribute("viewBox", `0 0 ${extent} ${extent}`);
+			svg.setAttribute("role", "img");
+			svg.setAttribute(
+				"aria-label",
+				"QR code for this app’s SofuTest handoff",
+			);
+			svg.setAttribute("shape-rendering", "crispEdges");
+			svg.classList.add("inline-qr");
+			background.setAttribute("width", String(extent));
+			background.setAttribute("height", String(extent));
+			background.setAttribute("fill", "#fff");
+			let d = "";
+			for (let y = 0; y < count; y++)
+				for (let x = 0; x < count; x++)
+					if (qr.isDark(y, x))
+						d += `M${x + quiet} ${y + quiet}h1v1h-1z`;
+			path.setAttribute("d", d);
+			path.setAttribute("fill", "#000");
+			svg.append(background, path);
+			canvas.parentElement.querySelector("svg")?.remove();
+			canvas.after(svg);
+			canvas.hidden = true;
 			$("app-detail-qr-status").textContent = "";
 		} catch {
 			$("app-detail-qr-status").textContent =

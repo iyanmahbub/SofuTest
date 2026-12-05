@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://iyanmahbub.github.io/SofuTest/sitemap.xml

@@ -13,11 +13,14 @@ from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WEB = ROOT / 'Docs' / 'website'
+ASSETS = ROOT / 'Docs/assets'
+def source(name):
+    return (WEB / name) if (WEB / name).exists() else ASSETS / 'js' / name
 
 class PortalArchitectureTests(unittest.TestCase):
     def test_single_portal_and_complete_package(self):
         self.assertFalse((ROOT / 'docs').exists())
-        for name in ['index.html', 'styles.css', 'app.js', 'language.js', 'shortcuts.js',
+        for name in ['index.html', 'styles.css', 'app.js',
                      'signer.html', 'open.html', 'install.sh', 'manifest.plist',
                      'manifest.webmanifest', 'NovaDNS-Dynamic.mobileconfig', 'cert-status.json']:
             self.assertTrue((WEB / name).is_file(), name)
@@ -36,8 +39,7 @@ class PortalArchitectureTests(unittest.TestCase):
 
     def test_pages_and_writer_use_new_paths(self):
         pages = (ROOT / '.github/workflows/pages.yml').read_text()
-        for value in ["'Docs/website/**'", "'Docs/assets/**'", 'cp -r Docs/website/. _site/',
-                      'cp -r Docs/assets/. _site/assets/', 'cp repos.json', 'cp app-repo.json',
+        for value in ["'Docs/website/**'", "'Docs/assets/**'", 'python3 scripts/build_portal.py --output _site',
                       'actions/deploy-pages@v4']:
             self.assertIn(value, pages)
         self.assertNotIn('cp -r docs/', pages)
@@ -49,18 +51,18 @@ class PortalArchitectureTests(unittest.TestCase):
         self.assertNotRegex(release, r'(?m)^\s+(push|workflow_run):')
 
     def test_bilingual_and_shortcut_contracts(self):
-        language = (WEB / 'language.js').read_text()
+        language = source('language.js').read_text()
         self.assertIn('sofutest-language', language)
         self.assertIn('MutationObserver', language)
         self.assertIn('স্বয়ংক্রিয়', language)
         for name in ['index.html', 'signer.html', 'open.html', 'workspace.html']:
             html = (WEB / name).read_text()
-            for value in ['data-language="en"', 'data-language="bn"', './language.js', 'Iyan Mahbub']:
+            for value in ['data-language="en"', 'data-language="bn"', './assets/js/language.js', 'Iyan Mahbub']:
                 self.assertIn(value, html)
         html = (WEB / 'index.html').read_text()
         for recipe in ['refresh', 'quick', 'share', 'jit']:
             self.assertIn(f'data-shortcut="{recipe}"', html)
-        shortcuts = (WEB / 'shortcuts.js').read_text()
+        shortcuts = source('shortcuts.js').read_text()
         for marker in ['shortcuts://create-shortcut', 'sofutest://refresh', 'encodeURIComponent',
                        'does not renew signing profiles', 'will not enable JIT']:
             self.assertIn(marker, shortcuts)
@@ -97,7 +99,7 @@ class PortalArchitectureTests(unittest.TestCase):
             self.assertEqual(path.read_text(), original)
 
     def test_catalog_details_keep_metadata_optional_and_literal(self):
-        details = (WEB / 'catalog-details.js').read_text()
+        details = source('catalog-details.js').read_text()
         catalog = (WEB / 'app.js').read_text()
         for marker in ['minimumOS', 'releaseNotes', 'publisher', 'description']:
             self.assertIn(marker, catalog)
@@ -108,7 +110,7 @@ class PortalArchitectureTests(unittest.TestCase):
         self.assertIn('app-detail-dialog', (WEB / 'index.html').read_text())
 
     def test_handoff_uses_local_qr_and_public_relay(self):
-        details = (WEB / 'catalog-details.js').read_text()
+        details = source('catalog-details.js').read_text()
         self.assertIn('https://iyanmahbub.github.io/SofuTest/open.html', details)
         self.assertIn('handoff.searchParams.set("url", url.href)', details)
         self.assertIn('handoff.href.length > 1800', details)
@@ -118,13 +120,13 @@ class PortalArchitectureTests(unittest.TestCase):
         self.assertIn('QR unavailable. Copy the handoff link instead.', details)
 
     def test_bundled_qr_encoder_smoke(self):
-        self.assertTrue((WEB / 'vendor/QR-LICENSE.txt').is_file())
+        self.assertTrue((ASSETS / 'vendor/QR-LICENSE.txt').is_file())
         script = """const qr = require(process.argv[1])(0, 'M');
 qr.addData('https://iyanmahbub.github.io/SofuTest/open.html?url=https%3A%2F%2Fexample.com%2Fa.ipa');
 qr.make(); const n = qr.getModuleCount();
 if (n < 21 || n % 4 !== 1 || !qr.isDark(0,0)) process.exit(1);
 """
-        subprocess.run(['node', '-e', script, str(WEB / 'vendor/qrcode.js')], check=True)
+        subprocess.run(['node', '-e', script, str(ASSETS / 'vendor/qrcode.js')], check=True)
 
     def test_pages_artifact_is_unique_per_attempt_and_matches_deploy(self):
         pages = (ROOT / '.github/workflows/pages.yml').read_text()
