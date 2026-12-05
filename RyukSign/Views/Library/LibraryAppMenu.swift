@@ -38,6 +38,14 @@ struct LibraryAppMenu: View {
 		Button(.localized("Get Info"), systemImage: "info.circle") {
 			Presentation.afterDismiss { selectedInfoAppPresenting = AnyApp(base: app) }
 		}
+		Button(.localized("Quick Sign (Active Cert)"), systemImage: "bolt.fill") {
+			FR.signPackageFile(
+				app,
+				using: OptionsManager.shared.options,
+				icon: nil,
+				certificate: Storage.shared.getCertificate(for: UserDefaults.standard.integer(forKey: Storage.selectedCertificateKey))
+			) { _ in }
+		}
 		Button(.localized("Clone App"), systemImage: "doc.on.doc") {
 			isCloningPresenting = true
 		}
