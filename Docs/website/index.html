@@ -66,15 +66,12 @@
 					/>SofuTest<span class="byline">by Iyan Mahbub</span></a
 				>
 				<div class="nav-links">
-					<a href="./#install">Install</a
-					><a href="./#shortcuts">Shortcuts</a
-					><a href="./#store">Catalog</a
-					><a href="./signer.html">Web Signer</a
-					><button
-						class="quick-open nav-search"
-						aria-label="Quick search"
-					>
-						⌕
+					<a href="#store">Store</a><a href="#install">Install</a
+					><a href="#shortcuts">Shortcuts</a
+					><a href="./ipsw.html">Firmware</a
+					><a href="#portal-tools">Web Tools</a
+					><button class="settings-open" aria-haspopup="dialog">
+						Settings
 					</button>
 				</div>
 				<div class="nav-actions">
@@ -110,10 +107,8 @@
 						aria-label="Change color theme"
 						title="Change theme"
 					>
-						◐</button
-					><a class="button small primary" href="./#install"
-						>Get SofuTest <span>↗</span></a
-					>
+						◐
+					</button>
 				</div>
 			</nav>
 		</header>
@@ -229,6 +224,122 @@
 					<span>01 / MADE FOR iOS</span
 					><span>Less setup. More doing.</span
 					><span>SCROLL TO EXPLORE ↓</span>
+				</div>
+			</section>
+			<section class="editorial-band" aria-labelledby="editorial-title">
+				<p class="eyebrow">SOFUTEST. ON YOUR TERMS.</p>
+				<h2 id="editorial-title">A place for every app.</h2>
+				<p>From your first install to your next favorite.</p>
+				<a class="button primary" href="#store">Explore the Store</a
+				><a class="button secondary" href="#portal-tools"
+					>Explore the tools</a
+				>
+				<div class="editorial-art" aria-hidden="true">
+					<span>IPA</span
+					><img
+						src="./assets/logo.svg"
+						alt=""
+						width="160"
+						height="160"
+					/><span>.p12</span>
+				</div>
+			</section>
+			<section class="promo-grid" aria-label="Discover SofuTest">
+				<article class="promo-tile">
+					<p class="eyebrow">YOUR SIGNATURE</p>
+					<h2>Made personal.<br />Signed on device.</h2>
+					<p>Apple ID &amp; .p12 signing in the native app.</p>
+					<div>
+						<a href="#install">Learn more ›</a
+						><a href="./signer.html">Open ›</a>
+					</div>
+					<div class="promo-art" aria-hidden="true">
+						.p12 <span>↗</span> IPA
+					</div>
+					<small
+						>Browser tools inspect metadata. Signing happens in the
+						app.</small
+					>
+				</article>
+				<article class="promo-tile promo-dark">
+					<p class="eyebrow">OMNISOURCE</p>
+					<h2>A whole world<br />of apps.</h2>
+					<p>Original icons. One live catalog.</p>
+					<div>
+						<a href="#store">Learn more ›</a
+						><a href="#app-search">Open ›</a>
+					</div>
+					<div class="promo-art" aria-hidden="true">
+						128<span>+</span>
+					</div>
+					<small
+						>Source-reported metadata. Review publishers before
+						installing.</small
+					>
+				</article>
+				<article class="promo-tile promo-dark">
+					<p class="eyebrow">LIVECONTAINER 1 / 2 / 3</p>
+					<h2>More room.<br />Less routine.</h2>
+					<p>Your companion apps and renewal reminders.</p>
+					<div>
+						<a href="#shortcuts">Learn more ›</a
+						><a href="#sources">Open ›</a>
+					</div>
+					<div class="promo-art containers" aria-hidden="true">
+						<span>1</span><span>2</span><span>3</span>
+					</div>
+					<small
+						>0 MB reminders. No automatic renewal engine is
+						bundled.</small
+					>
+				</article>
+				<article class="promo-tile">
+					<p class="eyebrow">FIRMWARE &amp; UTILITIES</p>
+					<h2>Your device.<br />In better detail.</h2>
+					<p>Find firmware. Inspect profiles. Build your setup.</p>
+					<div>
+						<a href="#portal-tools">Learn more ›</a
+						><a href="./ipsw.html">Open ›</a>
+					</div>
+					<div class="promo-art" aria-hidden="true">
+						iOS <span>↓</span>
+					</div>
+					<small
+						>Live signing status from ipsw.me, when
+						available.</small
+					>
+				</article>
+			</section>
+			<section class="discovery" aria-labelledby="discovery-title">
+				<div class="rail-heading">
+					<h2 id="discovery-title">Find your next favorite.</h2>
+					<div>
+						<button id="rail-prev" aria-label="Previous apps">
+							‹</button
+						><button id="rail-next" aria-label="Next apps">
+							›
+						</button>
+					</div>
+				</div>
+				<div
+					id="discovery-rail"
+					class="discovery-rail"
+					tabindex="0"
+					aria-label="Apps and browser utilities"
+				>
+					<a class="rail-card" href="./ipsw.html"
+						><span class="rail-symbol">↓</span>
+						<h3>Firmware Explorer</h3>
+						<p>Find signed releases for your device.</p></a
+					><a class="rail-card" href="./profile-viewer.html"
+						><span class="rail-symbol">◎</span>
+						<h3>Profile Inspector</h3>
+						<p>Entitlements, device IDs and expiry.</p></a
+					><a class="rail-card" href="./dns-builder.html"
+						><span class="rail-symbol">↗</span>
+						<h3>DNS Profile Builder</h3>
+						<p>Your resolver. Your domain list.</p></a
+					>
 				</div>
 			</section>
 			<section id="preview" class="section showcase">
@@ -1085,21 +1196,94 @@ Loading release notes…</pre
 			</p>
 		</dialog>
 
-		<footer>
-			<a class="brand" href="./"
-				><img
-					src="./assets/logo.svg"
-					width="26"
-					height="26"
-					alt=""
-				/>SofuTest</a
-			>
-			<p>SofuTest • Developed by Iyan Mahbub</p>
-			<div>
-				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
-				><span>© 2026 Iyan Mahbub</span>
+		<footer class="directory-footer">
+			<div class="footer-inner">
+				<div class="footer-notes">
+					<p>
+						SofuTest by Iyan Mahbub. Independent tools for your
+						iPhone and iPad.
+					</p>
+					<p>
+						Installation requires a compatible device and valid
+						signing identity. Catalog entries are provided by their
+						publishers, not independently verified. Interface
+						previews are illustrative, not device screenshots.
+					</p>
+					<p>
+						Firmware availability and certificate reports can
+						change. Profile inspection does not verify trust.
+						Browser IPA signing and automatic renewal are not
+						implemented.
+					</p>
+				</div>
+				<div class="footer-directory">
+					<section>
+						<h3>Install & Setup</h3>
+						<a href="#install">Direct Install</a
+						><a href="#install">Zero-PC Setup</a
+						><a href="#shortcuts">Shortcuts</a>
+					</section>
+					<section>
+						<h3>Catalog & Sources</h3>
+						<a href="#store">Store</a
+						><a href="#sources">Source hub</a
+						><a href="./repo-builder.html">Source Builder</a>
+					</section>
+					<section>
+						<h3>Browser Tools</h3>
+						<a href="./ipsw.html">Firmware Explorer</a
+						><a href="./signer.html">IPA Inspector</a
+						><a href="./profile-viewer.html">Profile Inspector</a
+						><a href="./dns-builder.html">DNS Profile Builder</a>
+					</section>
+					<section>
+						<h3>Compatibility & Help</h3>
+						<a href="#compatibility">Compatibility</a
+						><a href="#troubleshoot">Troubleshooting</a
+						><a href="#portal-tools">Certificate status</a>
+					</section>
+					<section>
+						<h3>SofuTest & Developer</h3>
+						<a href="https://github.com/iyanmahbub">Iyan Mahbub</a
+						><a href="https://github.com/iyanmahbub/SofuTest"
+							>GitHub</a
+						><a href="#release-notes">Release notes</a>
+					</section>
+				</div>
+				<div class="footer-bottom">
+					<span
+						>Copyright © 2026 Iyan Mahbub. All rights
+						reserved.</span
+					><a href="./">SofuTest</a><span>English | বাংলা</span>
+				</div>
 			</div>
 		</footer>
+		<dialog
+			id="preferences-dialog"
+			class="preferences-drawer"
+			aria-labelledby="preferences-title"
+		>
+			<div class="dialog-top">
+				<h2 id="preferences-title">Portal Preferences</h2>
+				<button id="preferences-close" aria-label="Close preferences">
+					✕
+				</button>
+			</div>
+			<p>Settings &amp; 12-Tab Customizer</p>
+			<p class="fine">
+				Customize this preview. Native device settings stay in the app.
+			</p>
+			<div
+				id="customizer-tabs"
+				role="tablist"
+				aria-label="Preview customizer"
+			></div>
+			<section
+				id="customizer-panel"
+				role="tabpanel"
+				tabindex="0"
+			></section>
+		</dialog>
 		<div id="toast" role="status" hidden></div>
 		<dialog id="quick-dialog" aria-labelledby="quick-title">
 			<div class="dialog-top">

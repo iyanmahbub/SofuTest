@@ -339,6 +339,212 @@
 	$("#refresh-status")?.addEventListener("click", loadStatus);
 	loadStatus();
 
+	// Portal preferences only affect this website and its illustrative preview.
+	const prefs = $("#preferences-dialog");
+	const customTabs = [
+		"Appearance",
+		"Accent",
+		"Density",
+		"Language",
+		"Home",
+		"Store",
+		"Library",
+		"Certificates",
+		"Search",
+		"Sources",
+		"Firmware",
+		"Privacy",
+	];
+	let activePreference = 0;
+	function preferenceTab(index, focus = false) {
+		activePreference = index;
+		$$("#customizer-tabs button").forEach((b, i) => {
+			b.setAttribute("aria-selected", String(i === index));
+			b.tabIndex = i === index ? 0 : -1;
+		});
+		const panel = $("#customizer-panel");
+		panel.replaceChildren();
+		panel.setAttribute("aria-labelledby", "preference-tab-" + index);
+		const h = document.createElement("h3");
+		h.textContent = customTabs[index];
+		panel.append(h);
+		const action = (label, fn) => {
+			const b = document.createElement("button");
+			b.textContent = label;
+			b.addEventListener("click", fn);
+			panel.append(b);
+		};
+		if (index === 0)
+			["auto", "light", "dark"].forEach((value) =>
+				action(value, () => {
+					theme = value;
+					applyTheme();
+					try {
+						localStorage.setItem("sofutest-theme", value);
+					} catch {}
+				}),
+			);
+		else if (index === 1)
+			["#d9ecbc", "#c1d9e4", "#f2d6bd", "#b7c9ff"].forEach((color, i) =>
+				action(["Sage", "Sky", "Sand", "Blue"][i], () =>
+					$("#hero-device").style.setProperty(
+						"--preview-accent",
+						color,
+					),
+				),
+			);
+		else if (index === 2)
+			["Comfortable", "Compact"].forEach((label, i) =>
+				action(label, () => {
+					document.body.classList.toggle("density-compact", !!i);
+					try {
+						localStorage.setItem(
+							"sofutest-density",
+							i ? "compact" : "comfortable",
+						);
+					} catch {}
+				}),
+			);
+		else if (index === 3)
+			["en", "bn"].forEach((lang) =>
+				action(lang === "en" ? "English" : "বাংলা", () =>
+					document.querySelector(`[data-language="${lang}"]`).click(),
+				),
+			);
+		else if (index >= 4 && index <= 7)
+			action("Show preview", () => {
+				showScreen(
+					["home", "store", "library", "certificates"][index - 4],
+				);
+				prefs.close();
+				$("#hero-device").scrollIntoView({ block: "center" });
+			});
+		else if (index === 8)
+			action("Quick search", () => {
+				prefs.close();
+				$(".quick-open").click();
+			});
+		else if (index === 9 || index === 10) {
+			const a = document.createElement("a");
+			a.href = index === 9 ? "#sources" : "./ipsw.html";
+			a.textContent =
+				index === 9 ? "Source hub ›" : "Firmware Explorer ›";
+			a.addEventListener("click", () => prefs.close());
+			panel.append(a);
+		} else {
+			const p = document.createElement("p");
+			p.textContent =
+				"Files are inspected locally. Theme, language and layout preferences are stored in this browser. Live catalogs and firmware require network access.";
+			panel.append(p);
+		}
+		if (focus) $("#preference-tab-" + index).focus();
+	}
+	customTabs.forEach((name, i) => {
+		if (!$("#customizer-tabs")) return;
+		const b = document.createElement("button");
+		b.id = "preference-tab-" + i;
+		b.role = "tab";
+		b.setAttribute("aria-controls", "customizer-panel");
+		b.textContent = name;
+		b.addEventListener("click", () => preferenceTab(i));
+		b.addEventListener("keydown", (e) => {
+			let n = i;
+			if (e.key === "ArrowRight") n = (i + 1) % 12;
+			else if (e.key === "ArrowLeft") n = (i + 11) % 12;
+			else if (e.key === "Home") n = 0;
+			else if (e.key === "End") n = 11;
+			else return;
+			e.preventDefault();
+			preferenceTab(n, true);
+		});
+		$("#customizer-tabs").append(b);
+	});
+	if (prefs) {
+		preferenceTab(activePreference);
+		$$(".settings-open").forEach((b) =>
+			b.addEventListener("click", () => {
+				showScreen("settings");
+				$("#hero-device").scrollIntoView({ block: "center" });
+				prefs.showModal();
+				$("#preference-tab-" + activePreference).focus();
+			}),
+		);
+		$("#preferences-close").addEventListener("click", () => prefs.close());
+		prefs.addEventListener("click", (e) => {
+			if (
+				e.target === prefs &&
+				e.clientX < prefs.getBoundingClientRect().left
+			)
+				prefs.close();
+		});
+	}
+	try {
+		document.body.classList.toggle(
+			"density-compact",
+			localStorage.getItem("sofutest-density") === "compact",
+		);
+	} catch {}
+	["prev", "next"].forEach((direction, i) =>
+		$("#rail-" + direction)?.addEventListener("click", () =>
+			$("#discovery-rail").scrollBy({
+				left: (i ? 1 : -1) * 320,
+				behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+					? "instant"
+					: "smooth",
+			}),
+		),
+	);
+	function renderDiscovery() {
+		const rail = $("#discovery-rail");
+		if (!rail) return;
+		rail.querySelectorAll("[data-discovery-app]").forEach((n) =>
+			n.remove(),
+		);
+		const fragment = document.createDocumentFragment();
+		apps.slice(0, 10).forEach((app) => {
+			const card = document.createElement("button");
+			card.type = "button";
+			card.className = "rail-card";
+			card.dataset.discoveryApp = "";
+			card.setAttribute("data-no-i18n", "");
+			const fallback = document.createElement("span");
+			fallback.className = "rail-symbol";
+			fallback.textContent = app.name.slice(0, 2).toUpperCase();
+			if (app.icon) {
+				const img = document.createElement("img");
+				img.src = app.icon;
+				img.alt = "";
+				img.loading = "lazy";
+				img.referrerPolicy = "no-referrer";
+				img.addEventListener("error", () => img.replaceWith(fallback), {
+					once: true,
+				});
+				card.append(img);
+			} else card.append(fallback);
+			const h = document.createElement("h3");
+			h.textContent = app.name;
+			const p = document.createElement("p");
+			p.textContent = app.subtitle;
+			card.append(h, p);
+			card.addEventListener("click", () => {
+				const search = $("#app-search");
+				search.value = app.name;
+				category = "all";
+				limit = 12;
+				$$("[data-category]").forEach((b) =>
+					b.setAttribute(
+						"aria-pressed",
+						String(b.dataset.category === "all"),
+					),
+				);
+				renderApps();
+				$("#store").scrollIntoView({ block: "start" });
+				search.focus({ preventScroll: true });
+			});
+			fragment.append(card);
+		});
+		rail.prepend(fragment);
+	}
 	if (!$("#app-grid")) return;
 	let apps = [],
 		category = "all",
@@ -524,6 +730,7 @@
 			} catch {}
 		}
 		window.SofuCatalogItems = apps;
+		renderDiscovery();
 		const query = new URLSearchParams(location.search).get("q");
 		if (query) $("#app-search").value = query.slice(0, 120);
 		renderApps();

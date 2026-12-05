@@ -1,6 +1,79 @@
 "use strict";
 (() => {
 	const dictionary = {
+		"SOFUTEST. ON YOUR TERMS.": "SOFUTEST। আপনার মতো করে।",
+		"A place for every app.": "প্রতিটি অ্যাপের নিজের জায়গা।",
+		"From your first install to your next favorite.":
+			"প্রথম ইনস্টল থেকে পরের প্রিয় অ্যাপ পর্যন্ত।",
+		"Explore the Store": "স্টোর দেখুন",
+		"Explore the tools": "টুলগুলো দেখুন",
+		"Discover SofuTest": "SofuTest সম্পর্কে জানুন",
+		"YOUR SIGNATURE": "আপনার স্বাক্ষর",
+		"Made personal.": "আপনার নিজের।",
+		"Signed on device.": "ডিভাইসেই সাইন করুন।",
+		"Apple ID & .p12 signing in the native app.":
+			"মূল অ্যাপে Apple ID ও .p12 দিয়ে সাইন করুন।",
+		"Learn more ›": "বিস্তারিত জানুন ›",
+		"Open ›": "খুলুন ›",
+		"Browser tools inspect metadata. Signing happens in the app.":
+			"ব্রাউজার টুলে মেটাডেটা দেখা যায়। সাইন হয় মূল অ্যাপে।",
+		"A whole world": "অ্যাপের এক",
+		"of apps.": "বিশাল জগৎ।",
+		"Original icons. One live catalog.": "আসল আইকন। এক লাইভ ক্যাটালগ।",
+		"Source-reported metadata. Review publishers before installing.":
+			"তথ্য উৎস থেকে নেওয়া। ইনস্টল করার আগে প্রকাশক যাচাই করুন।",
+		"More room.": "আরও জায়গা।",
+		"Less routine.": "কম ঝামেলা।",
+		"Your companion apps and renewal reminders.":
+			"সহযোগী অ্যাপ ও নবায়নের রিমাইন্ডার।",
+		"0 MB reminders. No automatic renewal engine is bundled.":
+			"০ MB রিমাইন্ডার। স্বয়ংক্রিয় নবায়ন ব্যবস্থা যুক্ত নেই।",
+		"FIRMWARE & UTILITIES": "ফার্মওয়্যার ও টুলস",
+		"Your device.": "আপনার ডিভাইস।",
+		"In better detail.": "আরও বিস্তারিতভাবে।",
+		"Find firmware. Inspect profiles. Build your setup.":
+			"ফার্মওয়্যার খুঁজুন। প্রোফাইল দেখুন। নিজের সেটআপ তৈরি করুন।",
+		"Live signing status from ipsw.me, when available.":
+			"পাওয়া গেলে ipsw.me থেকে লাইভ সাইনিং তথ্য।",
+		"Previous apps": "আগের অ্যাপগুলো",
+		"Next apps": "পরের অ্যাপগুলো",
+		"Apps and browser utilities": "অ্যাপ ও ব্রাউজার টুলস",
+		"Install & Setup": "ইনস্টল ও সেটআপ",
+		"Catalog & Sources": "ক্যাটালগ ও সোর্স",
+		"Browser Tools": "ব্রাউজার টুলস",
+		"Compatibility & Help": "সামঞ্জস্য ও সহায়তা",
+		"SofuTest & Developer": "SofuTest ও ডেভেলপার",
+		"Source hub": "সোর্স হাব",
+		"IPA Inspector": "IPA ইন্সপেক্টর",
+		"SofuTest by Iyan Mahbub. Independent tools for your iPhone and iPad.":
+			"Iyan Mahbub-এর SofuTest। আপনার iPhone ও iPad-এর জন্য স্বতন্ত্র টুলস।",
+		"Installation requires a compatible device and valid signing identity. Catalog entries are provided by their publishers, not independently verified. Interface previews are illustrative, not device screenshots.":
+			"ইনস্টল করতে সামঞ্জস্যপূর্ণ ডিভাইস ও বৈধ সাইনিং পরিচয় লাগে। ক্যাটালগের তথ্য প্রকাশকের দেওয়া, স্বাধীনভাবে যাচাই করা নয়। ইন্টারফেস প্রিভিউ উদাহরণ, ডিভাইসের স্ক্রিনশট নয়।",
+		"Firmware availability and certificate reports can change. Profile inspection does not verify trust. Browser IPA signing and automatic renewal are not implemented.":
+			"ফার্মওয়্যার ও সার্টিফিকেটের তথ্য বদলাতে পারে। প্রোফাইল দেখলেই বিশ্বস্ততা যাচাই হয় না। ব্রাউজারে IPA সাইনিং ও স্বয়ংক্রিয় নবায়ন যুক্ত নেই।",
+		"Copyright © 2026 Iyan Mahbub. All rights reserved.":
+			"কপিরাইট © ২০২৬ Iyan Mahbub। সর্বস্বত্ব সংরক্ষিত।",
+		"Portal Preferences": "পোর্টালের পছন্দসমূহ",
+		"Close preferences": "পছন্দসমূহ বন্ধ করুন",
+		"Settings & 12-Tab Customizer": "সেটিংস ও ১২-ট্যাব কাস্টমাইজার",
+		"Customize this preview. Native device settings stay in the app.":
+			"এই প্রিভিউ নিজের মতো করুন। ডিভাইসের সেটিংস মূল অ্যাপেই থাকে।",
+		"Preview customizer": "প্রিভিউ কাস্টমাইজার",
+		Appearance: "চেহারা",
+		Accent: "অ্যাকসেন্ট",
+		Density: "বিন্যাস",
+		Language: "ভাষা",
+		Privacy: "গোপনীয়তা",
+		"Show preview": "প্রিভিউ দেখুন",
+		Comfortable: "প্রশস্ত",
+		Compact: "সংক্ষিপ্ত",
+		Sage: "সেজ",
+		Sky: "আকাশি",
+		Sand: "বালুরঙা",
+		Blue: "নীল",
+		"Files are inspected locally. Theme, language and layout preferences are stored in this browser. Live catalogs and firmware require network access.":
+			"ফাইল এই ডিভাইসেই পরীক্ষা করা হয়। থিম, ভাষা ও বিন্যাস এই ব্রাউজারে রাখা হয়। লাইভ ক্যাটালগ ও ফার্মওয়্যারের জন্য ইন্টারনেট লাগে।",
+
 		"Quick search": "দ্রুত খুঁজুন",
 		"Close search": "সার্চ বন্ধ করুন",
 		"Search tools or apps": "টুল বা অ্যাপ খুঁজুন",
