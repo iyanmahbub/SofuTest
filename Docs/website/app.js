@@ -221,10 +221,13 @@
 			'<div class="ui-wide-button">Sign IPA ↗</div><p class="ui-caption">Import a file. Choose your identity. Sign on your iPhone.</p>',
 	};
 	function showScreen(name) {
-		document.dispatchEvent(new CustomEvent("sofu-preview-mode"));
+		document.dispatchEvent(
+			new CustomEvent("sofu-preview-mode", { detail: { screen: name } }),
+		);
 		const content = $("#phone-content");
 		if (!content || !screens[name]) return;
 		content.innerHTML = screens[name];
+		content.scrollTop = 0;
 		content.classList.remove("screen-enter");
 		void content.offsetWidth;
 		content.classList.add("screen-enter");

@@ -1,6 +1,85 @@
 "use strict";
 (() => {
 	const dictionary = {
+		"Native App": "মূল অ্যাপ",
+		"Walkthrough mode": "প্রিভিউ মোড",
+		"Import & Inspect": "আনুন ও পরীক্ষা করুন",
+		"Select Identity": "পরিচয় বেছে নিন",
+		"Customize App": "অ্যাপ সাজান",
+		"Trust & Launch": "ট্রাস্ট করে খুলুন",
+		"Open a-Shell": "a-Shell খুলুন",
+		"Paste & Run": "পেস্ট করে চালান",
+		"Download & Verify": "ডাউনলোড ও পরীক্ষা",
+		"Saved & Ready": "সেভ হয়েছে, প্রস্তুত",
+		"Select an IPA or browse the catalog.":
+			"IPA বেছে নিন বা ক্যাটালগ দেখুন।",
+		"Package metadata · ready to inspect":
+			"প্যাকেজের তথ্য · পরীক্ষার জন্য প্রস্তুত",
+		Source: "উৎস",
+		"Files or catalog": "Files বা ক্যাটালগ",
+		"Attach your certificate and provisioning profile.":
+			"সার্টিফিকেট ও প্রভিশনিং প্রোফাইল যোগ করুন।",
+		"APP DETAILS": "অ্যাপের বিবরণ",
+		"Edit the name, icon or bundle identifier.":
+			"নাম, আইকন বা বান্ডল ID বদলান।",
+		"My Custom App": "আমার কাস্টম অ্যাপ",
+		"App icon": "অ্যাপ আইকন",
+		"Custom artwork": "নিজের ছবি",
+		"Review changes": "পরিবর্তন দেখুন",
+		"Preview settings do not change an installed app.":
+			"প্রিভিউর সেটিংসে ইনস্টল করা অ্যাপ বদলায় না।",
+		"ON YOUR DEVICE": "আপনার ডিভাইসে",
+		"Sign locally in SofuTest, then install on device.":
+			"SofuTest-এ লোকাল সাইন করে ডিভাইসে ইনস্টল করুন।",
+		"Your signing identity": "আপনার সাইনিং পরিচয়",
+		"Next step": "পরের ধাপ",
+		"Review & sign": "দেখে সাইন করুন",
+		"Your next launch.": "এবার অ্যাপ খুলুন।",
+		"Follow the iOS trust prompts, then open your app.":
+			"iOS-এর ট্রাস্ট নির্দেশনা মেনে অ্যাপ খুলুন।",
+		"Settings → General → VPN & Device Management":
+			"Settings → General → VPN & Device Management",
+		"Trust profile": "প্রোফাইল ট্রাস্ট",
+		"When required": "প্রয়োজন হলে",
+		"Open app": "অ্যাপ খুলুন",
+		"Trust steps depend on your installation method.":
+			"ইনস্টল পদ্ধতি অনুযায়ী ট্রাস্টের ধাপ বদলায়।",
+		"Start on iPhone.": "iPhone থেকেই শুরু।",
+		"ZERO-PC SETUP": "কম্পিউটার ছাড়া সেটআপ",
+		"Open a-Shell or a-Shell mini on your iPhone.":
+			"iPhone-এ a-Shell বা a-Shell mini খুলুন।",
+		"Recommended terminal": "প্রস্তাবিত টার্মিনাল",
+		Device: "ডিভাইস",
+		"Your iPhone": "আপনার iPhone",
+		"Open terminal": "টার্মিনাল খুলুন",
+		"Use the recommended command beside this preview.":
+			"প্রিভিউর পাশের প্রস্তাবিত কমান্ড ব্যবহার করুন।",
+		"One line. Ready.": "এক লাইনেই প্রস্তুত।",
+		"THE COMMAND": "কমান্ড",
+		"Paste the portable command, then press Return.":
+			"কমান্ড পেস্ট করে Return চাপুন।",
+		"Download Stable": "স্টেবল ডাউনলোড",
+		"No computer required": "কম্পিউটার লাগবে না",
+		Channel: "চ্যানেল",
+		"The terminal command always downloads Stable.":
+			"টার্মিনাল কমান্ড সবসময় স্টেবল ডাউনলোড করে।",
+		"Check the package.": "প্যাকেজ পরীক্ষা করুন।",
+		"DOWNLOAD CHECK": "ডাউনলোড পরীক্ষা",
+		"Download the IPA and check its ZIP header.":
+			"IPA ডাউনলোড করে ZIP হেডার পরীক্ষা করুন।",
+		"ZIP header: PK 03 04": "ZIP হেডার: PK 03 04",
+		"Existing files": "আগের ফাইল",
+		"Never overwritten": "ওভাররাইট হয় না",
+		"A ZIP header check is not signature verification.":
+			"ZIP হেডার পরীক্ষা সিগনেচার যাচাই নয়।",
+		"Ready in Files.": "Files-এ প্রস্তুত।",
+		"YOUR DOCUMENTS": "আপনার Documents",
+		"Find the IPA in Documents and open your signer.":
+			"Documents-এ IPA খুঁজে সাইনার খুলুন।",
+		"Files → a-Shell → Documents": "Files → a-Shell → Documents",
+		"Downloading does not sign, install or trust the app.":
+			"ডাউনলোডে অ্যাপ সাইন, ইনস্টল বা ট্রাস্ট হয় না।",
+
 		"Use step buttons": "ধাপের বোতাম ব্যবহার করুন",
 		"Copy failed": "কপি হয়নি",
 		Copied: "কপি হয়েছে",

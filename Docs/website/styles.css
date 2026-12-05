@@ -4312,3 +4312,315 @@ html[lang="bn"] .hybrid-hero h1 > span {
 .phone-content .tour-scene h3 {
 	margin: 10px 0;
 }
+
+/* Hardware planes stay separate from the controls so pointer movement is stable. */
+.hardware-stage {
+	perspective: 1200px;
+	perspective-origin: 50% 42%;
+	transform-style: preserve-3d;
+	width: 320px;
+	max-width: 100%;
+	margin: 0 auto;
+	padding: 14px 18px 24px;
+	position: relative;
+	isolation: isolate;
+}
+.hardware-stage::before {
+	content: "";
+	position: absolute;
+	inset: 23% 8% 3%;
+	border-radius: 44%;
+	background: var(--ink);
+	opacity: 0.045;
+	filter: blur(28px);
+	transform: translateZ(-30px);
+	pointer-events: none;
+}
+.hybrid-hero .hardware-stage .hero-device {
+	transform-style: preserve-3d;
+	transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+	backface-visibility: hidden;
+}
+.hero-device[data-tilting="true"] {
+	will-change: transform;
+}
+.hybrid-hero .phone-hardware {
+	position: relative;
+	transform-style: preserve-3d;
+	padding: 6px;
+	border: 1px solid #a5aab5;
+	background: linear-gradient(
+		115deg,
+		#d9dce3 0%,
+		#747c8b 18%,
+		#eef0f4 42%,
+		#555d6c 73%,
+		#c4c9d3 100%
+	);
+	box-shadow:
+		inset 0 0 0 1px #ffffffb3,
+		0 2px 3px #080d1c26,
+		0 12px 18px -12px #080d1c6b,
+		0 30px 44px -22px #14234266,
+		0 48px 90px -45px #14234247;
+}
+.hybrid-hero .phone-hardware::before,
+.hybrid-hero .phone-hardware::after {
+	background: linear-gradient(90deg, #616b7a, #cbd0db);
+	box-shadow: inset 0 0 0 0.5px #fff5;
+}
+.hybrid-hero .phone-screen {
+	transform: translateZ(2px);
+	border-color: #161a22;
+	background: #f4f6fa;
+	box-shadow:
+		0 0 0 1px #ffffff6b,
+		inset 0 0 24px #18213406;
+}
+.walkthrough-modes {
+	display: flex;
+	gap: 3px;
+	padding: 3px;
+	margin: 0 12px 5px;
+	border: 1px solid #dce1e9;
+	border-radius: 10px;
+	background: #e9edf4;
+	position: relative;
+	z-index: 2;
+}
+.walkthrough-modes button {
+	flex: 1;
+	min-width: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: #606b7e;
+	font-size: 9px;
+	font-weight: 600;
+	line-height: 1.4;
+	padding: 7px 3px;
+	letter-spacing: -0.1px;
+}
+.walkthrough-modes [aria-pressed="true"] {
+	background: #fff;
+	color: #182134;
+	box-shadow: 0 1px 3px #0c163015;
+}
+.hybrid-hero .phone-content {
+	height: 397px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	padding: 6px 14px 10px;
+}
+.hybrid-hero .tour-scene {
+	padding: 4px 1px;
+	transform-style: preserve-3d;
+}
+.hybrid-hero .tour-scene h3 {
+	font-size: 23px;
+	line-height: 1.16;
+	letter-spacing: -0.8px;
+	margin: 9px 0;
+}
+.hybrid-hero .tour-lead {
+	font-size: 10px;
+	line-height: 1.55;
+	margin: 0 0 12px;
+	max-width: 225px;
+}
+.tour-visual {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 112px;
+	padding: 14px 12px;
+	background: linear-gradient(150deg, #fff, #fbfcff);
+	border: 1px solid #dce2ed;
+	border-radius: 18px;
+	box-shadow:
+		0 2px 3px #15234503,
+		0 10px 18px -12px #1b305532;
+	transform: translateZ(5px);
+}
+.tour-symbol {
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 38px;
+	height: 38px;
+	border: 1px solid #d8e1ee;
+	border-radius: 11px;
+	background: var(--preview-accent, #edf2fa);
+	color: #205183;
+	font-size: 14px;
+	font-weight: 650;
+	letter-spacing: -0.6px;
+}
+.tour-visual > b {
+	font-size: 11px;
+	line-height: 1.4;
+	text-align: center;
+}
+.tour-visual > small {
+	font-size: 8px;
+	line-height: 1.6;
+	text-align: center;
+	max-width: 195px;
+	color: #66748b;
+}
+.tour-command {
+	background: #17202e;
+	color: #e2eaf6;
+	border: 1px solid #303b4d;
+	border-radius: 8px;
+	font:
+		8px/1.6 ui-monospace,
+		SFMono-Regular,
+		Menlo,
+		monospace;
+	padding: 9px;
+	width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.hybrid-hero .tour-row {
+	padding: 12px 1px;
+	font-size: 9px;
+	gap: 10px;
+}
+.hybrid-hero .tour-row b {
+	font-size: 9px;
+	text-align: end;
+}
+.hybrid-hero .tour-action {
+	font-size: 10px;
+	background: #263c58;
+	border: 1px solid #1c304b;
+	box-shadow: 0 2px 3px #1824380d;
+	padding: 10px;
+	transform: translateZ(3px);
+}
+.hybrid-hero .tour-note {
+	font-size: 8px;
+	line-height: 1.6;
+	margin: 9px 0 7px;
+}
+.tour-progress {
+	display: flex;
+	justify-content: center;
+	gap: 5px;
+	margin-top: 9px;
+}
+.tour-progress > span {
+	width: 4px;
+	height: 4px;
+	border-radius: 6px;
+	background: #ccd4e1;
+}
+.tour-progress > .current {
+	width: 16px;
+	background: #4c627e;
+}
+.hybrid-hero .walkthrough-steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	max-width: 390px;
+	margin: auto;
+}
+.hybrid-hero .walkthrough-steps button {
+	font-size: 10px;
+	white-space: normal;
+	line-height: 1.4;
+	min-height: 34px;
+	padding: 7px 8px;
+}
+.hybrid-hero .walkthrough-steps [aria-pressed="true"] {
+	color: var(--ink);
+	border-color: var(--muted);
+}
+.hybrid-hero .hero-stage {
+	overflow: visible;
+}
+.hybrid-hero #walkthrough-play {
+	margin-bottom: 8px;
+}
+.hybrid-hero .preview-caption {
+	margin-top: 0;
+}
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+html[lang="bn"] .hybrid-hero .tour-scene h3 {
+	font-size: 21px;
+	line-height: 1.35;
+	letter-spacing: 0;
+}
+html[lang="bn"] .walkthrough-modes button {
+	font-size: 9px;
+	line-height: 1.5;
+}
+html[lang="bn"] .hybrid-hero .tour-lead {
+	font-size: 10px;
+	line-height: 1.6;
+}
+@media (hover: none), (pointer: coarse) {
+	.hybrid-hero .hardware-stage .hero-device {
+		transform: none;
+		transition: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hybrid-hero .hardware-stage .hero-device {
+		transform: none;
+		transition: none;
+		will-change: auto;
+	}
+}
+.tour-visual.has-command > .tour-symbol {
+	display: none;
+}
+.tour-visual.has-command {
+	gap: 6px;
+	padding: 12px 10px;
+}
+/* Keep text on its native pixel grid at rest; separate the planes on interaction. */
+.hybrid-hero .hardware-stage .hero-device {
+	transform: none;
+}
+.hybrid-hero .hardware-stage .hero-device[data-tilting="true"] {
+	transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+.hybrid-hero .phone-screen,
+.hybrid-hero .tour-visual,
+.hybrid-hero .tour-action {
+	transform: none;
+}
+.hybrid-hero .hero-device[data-tilting="true"] .phone-screen {
+	transform: translateZ(2px);
+}
+.hybrid-hero .hero-device[data-tilting="true"] .tour-visual {
+	transform: translateZ(5px);
+}
+.hybrid-hero .hero-device[data-tilting="true"] .tour-action {
+	transform: translateZ(3px);
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+	.hybrid-hero .hardware-stage .hero-device[data-tilting="true"],
+	.hybrid-hero .hero-device[data-tilting="true"] .phone-screen,
+	.hybrid-hero .hero-device[data-tilting="true"] .tour-visual,
+	.hybrid-hero .hero-device[data-tilting="true"] .tour-action {
+		transform: none;
+	}
+}

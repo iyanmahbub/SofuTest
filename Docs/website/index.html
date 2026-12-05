@@ -248,13 +248,22 @@
 						aria-label="Signing walkthrough"
 					>
 						<button data-walkthrough="0" aria-pressed="true">
-							1. Import IPA</button
+							1. Import &amp; Inspect</button
 						><button data-walkthrough="1" aria-pressed="false">
-							2. Select Cert</button
+							2. Select Identity</button
 						><button data-walkthrough="2" aria-pressed="false">
-							3. Sign &amp; Install
+							3. Customize App</button
+						><button data-walkthrough="3" aria-pressed="false">
+							4. Sign &amp; Install</button
+						><button data-walkthrough="4" aria-pressed="false">
+							5. Trust &amp; Launch
 						</button>
 					</div>
+					<p
+						id="walkthrough-status"
+						class="sr-only"
+						role="status"
+					></p>
 					<button
 						id="walkthrough-play"
 						class="text-link"
@@ -269,57 +278,79 @@
 							>daily app rotation.</b
 						></span
 					>
-					<div class="device hero-device" id="hero-device">
-						<div class="phone-hardware">
-							<div class="phone-screen">
-								<div class="statusbar">
-									<b>9:41</b><span class="island"></span
-									><span>▴ ▰ ▮</span>
-								</div>
-								<div
-									id="phone-content"
-									class="phone-content"
-								></div>
-								<div
-									class="phone-tabs"
-									role="group"
-									aria-label="Interactive app preview"
-								>
-									<button data-screen="home" class="selected">
-										<span>▦</span>Home</button
-									><button data-screen="store">
-										<span>◈</span>Store</button
-									><button data-screen="library">
-										<span>▣</span>Library</button
-									><button data-screen="certificates">
-										<span>◎</span>Certificates</button
-									><button data-screen="settings">
-										<span>⚙</span>Settings
-									</button>
-								</div>
-								<div class="preview-extras">
-									<button
-										id="preview-search"
-										aria-label="Search preview"
+					<div class="hardware-stage">
+						<div class="device hero-device" id="hero-device">
+							<div class="phone-hardware">
+								<div class="phone-screen">
+									<div class="statusbar">
+										<b>9:41</b><span class="island"></span
+										><span>▴ ▰ ▮</span>
+									</div>
+									<div
+										class="walkthrough-modes"
+										role="group"
+										aria-label="Walkthrough mode"
 									>
-										⌕</button
-									><button
-										data-preview-accent="#d9ecbc"
-										style="background: #d9ecbc"
-										aria-label="Sage accent"
-									></button
-									><button
-										data-preview-accent="#c1d9e4"
-										style="background: #c1d9e4"
-										aria-label="Sky accent"
-									></button
-									><button
-										data-preview-accent="#f2d6bd"
-										style="background: #f2d6bd"
-										aria-label="Sand accent"
-									></button>
+										<button
+											data-tour-mode="native"
+											aria-pressed="true"
+										>
+											Native App</button
+										><button
+											data-tour-mode="terminal"
+											aria-pressed="false"
+										>
+											Zero-PC Terminal
+										</button>
+									</div>
+									<div
+										id="phone-content"
+										class="phone-content"
+									></div>
+									<div
+										class="phone-tabs"
+										role="group"
+										aria-label="Interactive app preview"
+									>
+										<button
+											data-screen="home"
+											class="selected"
+										>
+											<span>▦</span>Home</button
+										><button data-screen="store">
+											<span>◈</span>Store</button
+										><button data-screen="library">
+											<span>▣</span>Library</button
+										><button data-screen="certificates">
+											<span>◎</span>Certificates</button
+										><button data-screen="settings">
+											<span>⚙</span>Settings
+										</button>
+									</div>
+									<div class="preview-extras">
+										<button
+											id="preview-search"
+											aria-label="Search preview"
+										>
+											⌕</button
+										><button
+											data-preview-accent="#d9ecbc"
+											style="background: #d9ecbc"
+											aria-label="Sage accent"
+										></button
+										><button
+											data-preview-accent="#c1d9e4"
+											style="background: #c1d9e4"
+											aria-label="Sky accent"
+										></button
+										><button
+											data-preview-accent="#f2d6bd"
+											style="background: #f2d6bd"
+											aria-label="Sand accent"
+										></button>
+									</div>
+									<div class="home-indicator"></div>
 								</div>
-								<div class="home-indicator"></div>
 							</div>
 						</div>
 					</div>

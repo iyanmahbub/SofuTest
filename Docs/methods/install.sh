@@ -1,7 +1,5 @@
 #!/bin/sh
-# SofuTest · portable download and explicit local handoff by iyanmahbub.
-# Independently implemented: shell detection, pairing handoff, signed fallback.
-# Does not run upstream bootstrap binaries or promise Apple ID signing/JIT.
+# SofuTest IPA downloader and local handoff by iyanmahbub.
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -eu
 umask 077
@@ -40,7 +38,7 @@ if [ -e "$OUTPUT" ] || [ -L "$OUTPUT" ]; then
   printf 'Refusing to overwrite %s. Move it first or set SOFUTEST_OUTPUT.\n' "$OUTPUT" >&2
   exit 1
 fi
-# iSH / Alpine can bootstrap its HTTPS tools. No sudo or remote binary execution.
+# Install missing HTTPS tools on iSH / Alpine.
 if command -v apk >/dev/null 2>&1 && ! command -v curl >/dev/null 2>&1; then
   printf '%s\n' 'iSH/Alpine detected. Installing curl, wget and CA certificates…'
   apk add --no-cache curl wget ca-certificates || { printf '%s\n' 'Package setup failed. Install curl in iSH, then retry.' >&2; exit 1; }
@@ -48,7 +46,7 @@ fi
 if command -v curl >/dev/null 2>&1; then
   fetch() { curl --fail --location --silent --show-error --connect-timeout 20 --max-time 600 --retry 2 --retry-delay 1 --proto '=https' --proto-redir '=https' "$1" -o "$2"; }
 elif command -v wget >/dev/null 2>&1; then
-  # Fail closed on redirects without curl: portable wget lacks a TLS-only redirect policy.
+  # Disable redirects when wget cannot enforce HTTPS-only redirects.
   fetch() { wget --max-redirect=0 -T 60 -O "$2" "$1"; }
 else
   printf '%s\n' 'No HTTPS downloader found.' >&2
@@ -67,8 +65,7 @@ if ! fetch "$API" "$WORK/release.json"; then
   printf '%s\n' 'Release API unavailable. Trying the official signed-asset URL; validity is not established.' >&2
   printf '%s\n' '{"browser_download_url":"https://github.com/iyanmahbub/SofuTest/releases/latest/download/SofuTest-Signed.ipa"}' > "$WORK/release.json"
 fi
-# GitHub JSON uses a literal browser_download_url field. Only accept an exact
-# repository release prefix and a restricted path alphabet; never evaluate JSON as shell.
+# Extract release URLs as data and restrict them to this repository.
 awk -F '"' '{for(i=1;i<=NF;i++) if($i=="browser_download_url") print $(i+2)}' "$WORK/release.json" |
   grep -E '^https://github.com/iyanmahbub/SofuTest/releases/(download/[A-Za-z0-9._~%+/-]+|latest/download)/[A-Za-z0-9._~%+-]+\.ipa$' > "$WORK/urls" || :
 IPA_URL=$(grep -vi '/SofuTest-Signed\.ipa$' "$WORK/urls" | head -n 1 || :)
@@ -87,8 +84,7 @@ fi
 MAGIC=$(head -c 4 "$WORK/download.ipa" 2>/dev/null || :)
 EXPECTED_MAGIC=$(printf 'PK\003\004')
 if [ "$MAGIC" != "$EXPECTED_MAGIC" ]; then printf '%s\n' 'The download is not a ZIP/IPA archive. Nothing was installed.' >&2; exit 1; fi
-# A hard link is exclusive: even if another process creates OUTPUT during the
-# download, it cannot be overwritten. Stage in the output filesystem first.
+# Stage on the destination filesystem; an exclusive hard link prevents overwrite races.
 DEST_DIR=$(dirname "$OUTPUT")
 STAGED=$(mktemp "$DEST_DIR/.sofutest-download.XXXXXX")
 trap 'rm -rf "$WORK"; rm -f "$STAGED"' 0
@@ -98,7 +94,7 @@ printf 'Saved %s\n' "$OUTPUT"
 printf '%s\n' 'Your IPA is ready in Files. Open it in your signing app to continue.'
 
 printf '%s\n' 'If on-device pairing requires a tunnel, connect LocalDevVPN first. A tunnel does not sign apps or enable JIT by itself.'
-# Automatic discovery is bounded to known local folders. Never crawl unrelated files.
+# Search only known local pairing-record locations.
 PAIRING_FILE=${SOFUTEST_PAIRING_FILE:-}
 if [ -z "$PAIRING_FILE" ]; then
   for candidate in "$DOCS/pairingFile.plist" "$DOCS/RPPairing.plist" "$DOCS/idevice_pair.plist" "$DOCS/"*.mobiledevicepairing "$DOCS/"*.idevicepairing "$DOCS/"*.rppairing "$HOME/.config/idevice_pair/"*.plist "$DOCS/RPPairing/"*.plist; do
@@ -122,14 +118,14 @@ if [ "$PAIRING" = 1 ] && [ -n "$PAIRING_FILE" ]; then
   REPLY=''; read -r REPLY < /dev/tty || :
   if [ "$REPLY" = YES ]; then
     command -v base64 >/dev/null 2>&1 || { printf '%s\n' 'base64 is unavailable; import using Files.' >&2; exit 1; }
-    # Percent-encode every Base64 reserved character; never log or persist the URL.
+    # Encode Base64 for the URL; keep the pairing data out of logs and files.
     DATA=$(base64 < "$PAIRING_FILE" | tr -d '\r\n' | sed 's/+/%2B/g;s,/, %2F,g;s/=/%3D/g' | tr -d ' ')
     open_local "sofutest://pairingFile?data=$DATA" || :
     unset DATA
   fi
 fi
 if [ "$HANDOFF" = 1 ]; then
-  # IPA_URL already passed the strict repository/path allowlist above.
+  # IPA_URL has already passed the repository allowlist.
   ENCODED=$(printf '%s' "$IPA_URL" | sed 's/%/%25/g;s/:/%3A/g;s,/, %2F,g;s/+/%2B/g' | tr -d ' ')
   open_local "sofutest://install?url=$ENCODED" || :
 fi

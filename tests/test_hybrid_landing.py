@@ -1,4 +1,4 @@
-"""Non-destructive hybrid landing and portable a-Shell installer regressions."""
+"""Landing-page controls and a-Shell download tests."""
 import os
 from pathlib import Path
 import subprocess
