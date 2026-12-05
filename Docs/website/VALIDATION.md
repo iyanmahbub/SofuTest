@@ -6,7 +6,7 @@
 
 ## Checks
 
-- All 39 Python tests pass, including six migration, PWA, Shortcuts and certificate-writer checks. Website assertions now match the four current installation tabs and the new asset layout. The original modular milestone’s historical scope guard is pinned to that milestone rather than later authorized portal work.
+- All 42 Python tests pass, including six migration, PWA, Shortcuts and certificate-writer checks. Website assertions now match the four current installation tabs and the new asset layout. The original modular milestone’s historical scope guard is pinned to that milestone rather than later authorized portal work.
 - Chromium: English and Bengali layouts checked from 320–1440 px. Language persists across reloads and supporting pages; live status, catalog controls, preview screens and all four Shortcuts sheets translate without reloading. EN restoration, keyboard tabs, dialogs, themes and reduced motion checked.
 - Existing interactions preserved: catalog search/filter/pagination, live-source fixture and local/offline states, workspace checklist, encoded IPA/source handoffs and unverified-OTA gating.
 - Shortcuts setup produces encoded install or validated bundle-ID URLs and opens the system Shortcuts editor. It does not distribute an unsigned file disguised as an importable signed shortcut.
@@ -20,3 +20,9 @@ No native app files or release-workflow definitions changed. The auto-sign workf
 The signing page preserves the native handoff; it is not a browser signing engine. The refresh URL checks source updates, not signing-profile renewal. No native JIT adapter is linked. Phone screens are designed previews, not device captures. Real iPhone installation, Siri execution, DNS filtering and signed Shortcut import were not device-tested.
 
 The bundled Bengali font retains its license in `Docs/assets/fonts/OFL.txt`. Repository licenses and credits outside the product UI remain intact.
+
+## Catalog details and cross-device handoff
+
+Catalog titles open accessible detail sheets with optional source-provided description, release notes, publisher, minimum iOS and download size. Source text remains literal; absent metadata is omitted rather than inferred. Existing Get and Download IPA links remain available on every card.
+
+QR codes are generated locally using the bundled MIT-licensed encoder. They contain an HTTPS link to the public SofuTest relay, never a sandbox address. Browser checks decode the actual canvas and verify exact Unicode/query-string roundtrips into the native install URL. Long links or unavailable canvas/encoder fall back to a selectable, copyable relay link. English/Bengali controls, Escape/focus restoration, stale-metadata reset and 320–1440px dialog layouts were checked. No physical iPhone camera scan was performed.

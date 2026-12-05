@@ -16,6 +16,8 @@
 		<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 		<script src="./portal-core.js" defer></script>
 		<script src="./language.js" defer></script>
+		<script src="./vendor/qrcode.js" defer></script>
+		<script src="./catalog-details.js" defer></script>
 		<script src="./app.js" defer></script>
 		<script src="./shortcuts.js" defer></script>
 	</head>
@@ -813,6 +815,94 @@
 			</div>
 			<p class="fine">SofuTest · interactive UI concept</p>
 		</dialog>
+		<dialog id="app-detail-dialog" aria-labelledby="app-detail-title">
+			<div class="dialog-top">
+				<span class="eyebrow">FROM YOUR CATALOG</span
+				><button id="close-app-detail" aria-label="Close app details">
+					✕
+				</button>
+			</div>
+			<div class="detail-heading">
+				<img
+					id="app-detail-icon"
+					width="72"
+					height="72"
+					alt=""
+					referrerpolicy="no-referrer"
+				/>
+				<div>
+					<h2 id="app-detail-title" data-no-i18n></h2>
+					<p id="app-detail-subtitle" data-no-i18n></p>
+				</div>
+			</div>
+			<dl id="app-detail-facts" class="detail-facts"></dl>
+			<div class="detail-actions">
+				<a id="app-detail-get" class="button primary"
+					>Open in SofuTest ↗</a
+				><button
+					id="app-detail-send"
+					class="button secondary"
+					aria-expanded="false"
+					aria-controls="app-detail-handoff"
+				>
+					Send to iPhone ↗</button
+				><a
+					id="app-detail-download"
+					class="text-link"
+					rel="noopener noreferrer"
+					>Download IPA ↗</a
+				>
+			</div>
+			<section id="app-detail-handoff" class="qr-handoff" hidden>
+				<h3>Pick it up on your iPhone.</h3>
+				<p class="fine">
+					Scan with Camera, open the link, then tap Open SofuTest.
+				</p>
+				<canvas
+					id="app-detail-qr"
+					role="img"
+					aria-label="QR code for this app’s SofuTest handoff"
+				></canvas>
+				<p id="app-detail-qr-status" class="fine" role="status"></p>
+				<label for="app-detail-link">Handoff link</label
+				><input
+					id="app-detail-link"
+					type="url"
+					readonly
+					data-no-i18n
+				/><button id="app-detail-copy" class="text-link">
+					Copy handoff link
+				</button>
+				<p class="fine">
+					Generated on your device. No QR service receives this link.
+				</p>
+			</section>
+			<section
+				id="app-detail-description-section"
+				class="detail-section"
+				hidden
+			>
+				<h3>About this app</h3>
+				<p
+					id="app-detail-description"
+					class="detail-prose"
+					data-no-i18n
+				></p>
+			</section>
+			<section
+				id="app-detail-notes-section"
+				class="detail-section"
+				hidden
+			>
+				<h3>What’s new</h3>
+				<p id="app-detail-notes" class="detail-prose" data-no-i18n></p>
+			</section>
+			<p class="fine detail-footnote">
+				App details come from the source. Review the publisher before
+				installing.
+			</p>
+		</dialog>
+
 		<footer>
 			<a class="brand" href="./"
 				><img

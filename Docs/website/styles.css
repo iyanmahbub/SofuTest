@@ -2353,3 +2353,188 @@ html[lang="bn"] .automation-card h3 {
 html[lang="bn"] .phone-tabs button {
 	font-family: inherit;
 }
+.app-details-trigger {
+	padding: 0;
+	background: transparent;
+	border: 0;
+	width: 100%;
+	text-align: left;
+	color: var(--ink);
+	cursor: pointer;
+	border-radius: 12px;
+}
+.app-details-trigger h3 {
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
+}
+.app-details-trigger:hover h3 {
+	text-decoration: underline;
+}
+.app-details-trigger small {
+	display: block;
+	line-height: 1.5;
+}
+.app-details-trigger:focus-visible {
+	outline-offset: 7px;
+}
+#app-detail-dialog {
+	width: 680px;
+	padding: 28px;
+}
+.detail-heading {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	margin: 22px 0 28px;
+}
+.detail-heading img {
+	border-radius: 17px;
+	object-fit: cover;
+	flex-shrink: 0;
+	background: var(--soft);
+}
+.detail-heading h2 {
+	font-size: 28px;
+	line-height: 1.2;
+	letter-spacing: -1px;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.detail-heading p {
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--muted);
+	margin: 8px 0 0;
+	overflow-wrap: anywhere;
+}
+.detail-facts {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px 15px;
+	border-top: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+	padding: 20px 0;
+	margin: 0 0 24px;
+}
+.detail-facts dt {
+	font-size: 10px;
+	color: var(--muted);
+	margin-bottom: 7px;
+}
+.detail-facts dd {
+	font-size: 12px;
+	font-weight: 550;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.detail-actions {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.detail-actions > .text-link {
+	font-size: 11px;
+	padding: 12px 0;
+}
+.detail-section {
+	border-top: 1px solid var(--line);
+	margin-top: 26px;
+	padding-top: 20px;
+}
+.detail-section h3,
+.qr-handoff h3 {
+	font-size: 16px;
+	font-weight: 600;
+	margin: 0 0 13px;
+}
+.detail-prose {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-size: 12px;
+	line-height: 1.85;
+	color: var(--muted);
+	max-height: 300px;
+	overflow: auto;
+	margin: 0;
+}
+.detail-footnote {
+	margin: 25px 0 0;
+}
+.qr-handoff {
+	text-align: center;
+	padding: 24px 20px;
+	margin: 24px 0 0;
+	background: var(--soft);
+	border-radius: 19px;
+}
+.qr-handoff canvas {
+	display: block;
+	width: 220px;
+	height: auto;
+	max-width: 100%;
+	margin: 18px auto;
+	image-rendering: pixelated;
+	border-radius: 8px;
+}
+.qr-handoff label {
+	display: block;
+	text-align: left;
+	font-size: 10px;
+	color: var(--muted);
+	margin: 18px 0 8px;
+}
+.qr-handoff input {
+	display: block;
+	width: 100%;
+	border: 1px solid var(--line);
+	padding: 12px;
+	border-radius: 9px;
+	background: var(--surface);
+	color: var(--ink);
+	font:
+		10px/1.6 "SF Mono",
+		ui-monospace,
+		monospace;
+	margin-bottom: 15px;
+}
+.qr-handoff > .fine:last-child {
+	margin: 17px 0 0;
+	font-size: 9px;
+}
+html[lang="bn"] .detail-heading h2 {
+	letter-spacing: -0.7px;
+}
+@media (max-width: 760px) {
+	#app-detail-dialog {
+		padding: 22px;
+	}
+	.detail-heading {
+		gap: 13px;
+	}
+	.detail-heading h2 {
+		font-size: 23px;
+	}
+	.detail-heading img {
+		width: 58px;
+		height: 58px;
+		border-radius: 14px;
+	}
+	.detail-facts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.detail-actions {
+		gap: 9px;
+	}
+	.detail-actions .button {
+		font-size: 11px;
+		padding: 13px 17px;
+	}
+	.qr-handoff {
+		padding: 22px 15px;
+	}
+	.detail-prose {
+		font-size: 11px;
+	}
+}

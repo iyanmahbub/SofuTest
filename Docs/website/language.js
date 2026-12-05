@@ -1,6 +1,32 @@
 "use strict";
 (() => {
 	const dictionary = {
+		"FROM YOUR CATALOG": "আপনার ক্যাটালগ থেকে",
+		"Close app details": "অ্যাপের বিস্তারিত বন্ধ করুন",
+		Version: "ভার্সন",
+		Category: "ক্যাটাগরি",
+		Source: "সোর্স",
+		Publisher: "প্রকাশক",
+		"Minimum iOS": "সর্বনিম্ন iOS",
+		"Download size": "ডাউনলোডের আকার",
+		"Download host": "ডাউনলোডের হোস্ট",
+		"Send to iPhone ↗": "iPhone-এ পাঠান ↗",
+		"Pick it up on your iPhone.": "আপনার iPhone-এ খুলুন।",
+		"Scan with Camera, open the link, then tap Open SofuTest.":
+			"Camera দিয়ে স্ক্যান করে লিংক খুলুন, তারপর SofuTest খুলুন বোতামে চাপুন।",
+		"QR code for this app’s SofuTest handoff":
+			"এই অ্যাপ SofuTest-এ পাঠানোর QR কোড",
+		"Handoff link": "অ্যাপে পাঠানোর লিংক",
+		"Generated on your device. No QR service receives this link.":
+			"আপনার ডিভাইসেই তৈরি হয়। কোনো QR সেবায় এই লিংক পাঠানো হয় না।",
+		"About this app": "এই অ্যাপ সম্পর্কে",
+		"What’s new": "নতুন কী আছে",
+		"App details come from the source. Review the publisher before installing.":
+			"অ্যাপের তথ্য সোর্স থেকে নেওয়া। ইনস্টলের আগে প্রকাশককে দেখে নিন।",
+		"QR unavailable. Copy the handoff link instead.":
+			"QR তৈরি হচ্ছে না। অ্যাপে পাঠানোর লিংকটি কপি করুন।",
+		"Select and copy the handoff link.":
+			"অ্যাপে পাঠানোর লিংকটি বেছে কপি করুন।",
 		"Copy URL prefix ↗": "লিংকের শুরুর অংশ কপি করুন ↗",
 		"APPLE SHORTCUTS": "অ্যাপল শর্টকাটস",
 		OPEN: "খুলুন",

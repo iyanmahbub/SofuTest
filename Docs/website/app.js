@@ -345,6 +345,7 @@
 				? feed.apps
 				: [];
 		return entries.slice(0, 3000).flatMap((app) => {
+			if (!app || typeof app !== "object") return [];
 			// Pages also publishes a root repository snapshot. Keep this product entry current.
 			if (local && app.bundleIdentifier === "ryuk2.anoxclan.com") {
 				app = {
@@ -359,8 +360,14 @@
 			}
 			const builds = Array.isArray(app.versions) ? app.versions : [];
 			const build =
-				builds.find((version) => P.httpsURL(version.downloadURL)) || {};
-			const url = P.httpsURL(app.downloadURL || build.downloadURL);
+				builds.find(
+					(version) =>
+						version &&
+						typeof version === "object" &&
+						P.httpsURL(version.downloadURL),
+				) || {};
+			const url =
+				P.httpsURL(app.downloadURL) || P.httpsURL(build.downloadURL);
 			if (!url || typeof app.name !== "string") return [];
 			return [
 				{
@@ -374,6 +381,32 @@
 					).slice(0, 100),
 					icon: P.httpsURL(app.iconURL)?.href,
 					url: url.href,
+					publisher:
+						typeof app.developerName === "string"
+							? app.developerName.slice(0, 160)
+							: "",
+					minimumOS:
+						typeof (app.minOSVersion || build.minOSVersion) ===
+						"string"
+							? (app.minOSVersion || build.minOSVersion).slice(
+									0,
+									40,
+								)
+							: "",
+					size: app.size ?? build.size,
+					description:
+						typeof app.localizedDescription === "string"
+							? app.localizedDescription.slice(0, 12000)
+							: "",
+					releaseNotes:
+						typeof (
+							app.versionDescription || build.localizedDescription
+						) === "string"
+							? (
+									app.versionDescription ||
+									build.localizedDescription
+								).slice(0, 12000)
+							: "",
 				},
 			];
 		});
@@ -401,7 +434,13 @@
 		grid.replaceChildren();
 		for (const app of filtered.slice(0, limit)) {
 			const card = element("article", "app-card");
-			const top = element("div", "app-card-top");
+			const top = element("button", "app-card-top app-details-trigger");
+			top.type = "button";
+			top.setAttribute("aria-haspopup", "dialog");
+			top.setAttribute("aria-controls", "app-detail-dialog");
+			top.addEventListener("click", () =>
+				window.SofuCatalogDetails?.open(app, sourceLabel, top),
+			);
 			const img = document.createElement("img");
 			img.className = "catalog-icon";
 			img.width = 56;
@@ -422,6 +461,7 @@
 				element("h3", "", app.name),
 				element("small", "", app.subtitle),
 			);
+			title.setAttribute("data-no-i18n", "");
 			top.append(img, title);
 			const tags = element("div", "app-card-tags");
 			tags.append(

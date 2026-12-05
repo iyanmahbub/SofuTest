@@ -7,6 +7,7 @@ import pathlib
 import plistlib
 import re
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -94,3 +95,33 @@ class PortalArchitectureTests(unittest.TestCase):
                  patch.object(writer.urllib.request, 'urlopen', side_effect=OSError('offline')):
                 self.assertEqual(writer.main(), 0)
             self.assertEqual(path.read_text(), original)
+
+    def test_catalog_details_keep_metadata_optional_and_literal(self):
+        details = (WEB / 'catalog-details.js').read_text()
+        catalog = (WEB / 'app.js').read_text()
+        for marker in ['minimumOS', 'releaseNotes', 'publisher', 'description']:
+            self.assertIn(marker, catalog)
+        for marker in ['Number.isSafeInteger(size)', 'textContent = value', 'textContent = text', 'hidden = !text']:
+            self.assertIn(marker, details)
+        self.assertNotIn('innerHTML', details)
+        self.assertIn('data-no-i18n', details)
+        self.assertIn('app-detail-dialog', (WEB / 'index.html').read_text())
+
+    def test_handoff_uses_local_qr_and_public_relay(self):
+        details = (WEB / 'catalog-details.js').read_text()
+        self.assertIn('https://iyanmahbub.github.io/SofuTest/open.html', details)
+        self.assertIn('handoff.searchParams.set("url", url.href)', details)
+        self.assertIn('handoff.href.length > 1800', details)
+        self.assertIn('canvas.getContext("2d")', details)
+        self.assertNotIn('fetch(', details)
+        self.assertNotIn('localhost', details)
+        self.assertIn('QR unavailable. Copy the handoff link instead.', details)
+
+    def test_bundled_qr_encoder_smoke(self):
+        self.assertTrue((WEB / 'vendor/QR-LICENSE.txt').is_file())
+        script = """const qr = require(process.argv[1])(0, 'M');
+qr.addData('https://iyanmahbub.github.io/SofuTest/open.html?url=https%3A%2F%2Fexample.com%2Fa.ipa');
+qr.make(); const n = qr.getModuleCount();
+if (n < 21 || n % 4 !== 1 || !qr.isDark(0,0)) process.exit(1);
+"""
+        subprocess.run(['node', '-e', script, str(WEB / 'vendor/qrcode.js')], check=True)
