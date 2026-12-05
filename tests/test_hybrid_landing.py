@@ -62,6 +62,7 @@ case "$url" in */releases/latest) printf '%s' '{"browser_download_url":"https://
             self.assertIn(config['brand'],(output/'index.html').read_text())
             self.assertIn(config['scheme'],(output/'app.js').read_text())
             self.assertIn(config['baseURL'],(output/'assets/runtime-install.py').read_text())
+            self.assertEqual((output/'assets/store-runtime.tar.gz').read_bytes()[4:8], b'\0' * 4)
             with tarfile.open(output/'assets/store-runtime.tar.gz') as archive:
                 prefix=config['runtimeCommand']+'/'
                 self.assertIn(prefix+'command.py',archive.getnames())

@@ -1,5 +1,6 @@
 """Apply the portal identity and package the pinned on-device runtime."""
 import ast
+import gzip
 import hashlib
 import io
 import json
@@ -47,7 +48,7 @@ def configure(output, config=None):
         (output / config['releaseFeed']).write_bytes((output / 'app-repo.json').read_bytes())
     archive = output / 'assets/store-runtime.tar.gz'
     source = ROOT / 'Docs/assets/local-runtime'
-    with tarfile.open(archive, 'w:gz') as tar:
+    with archive.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb', mtime=0) as compressed, tarfile.open(fileobj=compressed, mode='w') as tar:
         for path in sorted(source.rglob('*')):
             if not path.is_file() or '__pycache__' in path.parts:
                 continue
