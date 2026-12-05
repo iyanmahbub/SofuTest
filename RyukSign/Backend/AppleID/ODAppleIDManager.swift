@@ -123,6 +123,8 @@ final class ODAppleIDManager: ObservableObject {
 	static let xcodeVersion = "26.0 (26A242)"
 
 	@Published private(set) var account: ODAppleIDAccountInfo?
+	@Published private(set) var savedAccounts: [ODAppleIDAccountInfo] = []
+	@Published var isSigningOperationActive = false
 	@Published private(set) var certificate: ODAppleIDCertificateInfo?
 	@Published private(set) var availableTeams: [Team] = []
 	@Published var twoFactorPrompt: TwoFactorRequest?
@@ -182,6 +184,21 @@ final class ODAppleIDManager: ObservableObject {
 
 	// MARK: Device UDID
 	/// The UDID from the pairing file, or the one entered by hand.
+	func switchActiveAccount(to appleID: String) {
+		guard !isSigningOperationActive else {
+			lastError = .localized("Cannot switch Apple ID while a signing operation is in progress.")
+			return
+		}
+		if let match = savedAccounts.first(where: { $0.appleID.caseInsensitiveCompare(appleID) == .orderedSame }) {
+			account = match
+		}
+	}
+
+	func removeSavedAccount(_ appleID: String) {
+		guard !isSigningOperationActive else { return }
+		savedAccounts.removeAll { $0.appleID.caseInsensitiveCompare(appleID) == .orderedSame }
+	}
+
 	var deviceUDID: String? {
 		if let manual = UserDefaults.standard.string(forKey: Self.manualUDIDKey)?.trimmingCharacters(in: .whitespacesAndNewlines),
 		   !manual.isEmpty {
