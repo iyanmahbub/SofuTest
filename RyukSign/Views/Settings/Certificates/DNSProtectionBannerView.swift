@@ -49,7 +49,46 @@ struct DNSProtectionBannerView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            Button(.localized("DNS Profile")) {
+                _isDNSSheetPresented = true
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
         }
         .padding(.vertical, 4)
+        .sheet(isPresented: $_isDNSSheetPresented) {
+            NavigationStack {
+                Form {
+                    Section(.localized("NovaDNS Dynamic Endpoint")) {
+                        TextField(.localized("Endpoint ID"), text: $_endpointID)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
+                    Section(.localized("Protected Apple Domains")) {
+                        ForEach(NovaDNSDynamic.blockedAppleDomains, id: \.self) { domain in
+                            Text(domain)
+                                .font(.caption.monospaced())
+                        }
+                    }
+                    if let configURL = NovaDNSDynamic.exportMobileConfig(endpointID: _endpointID) {
+                        Section {
+                            ShareLink(item: configURL) {
+                                Label(.localized("Install DNS Profile (.mobileconfig)"), systemImage: "arrow.down.doc.fill")
+                            }
+                        }
+                    }
+                }
+                .navigationTitle(.localized("Anti-Revoke DNS Profile"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(.localized("Done")) {
+                            NovaDNSDynamic.customEndpointID = _endpointID
+                            _isDNSSheetPresented = false
+                        }
+                    }
+                }
+            }
+        }
     }
 }

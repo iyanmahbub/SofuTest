@@ -16,9 +16,17 @@ public enum NovaDNSDynamic {
 	public static let blockedAppleDomains: [String] = [
 		"ocsp.apple.com",
 		"ocsp2.apple.com",
-		"ppq.apple.com",
+		"valid.apple.com",
 		"crl.apple.com",
-		"mesu.apple.com"
+		"certs.apple.com",
+		"ppq.apple.com",
+		"mesu.apple.com",
+		"swscan.apple.com",
+		"gdmf.apple.com",
+		"guzzoni.apple.com",
+		"axm-adm-enroll.apple.com",
+		"axm-adm-mdm.apple.com",
+		"axm-adm-scep.apple.com"
 	]
 
 	public static func sendRequest(endpoint: String) async {
