@@ -58,7 +58,7 @@ jobs:
       - name: Build unsigned device application
         run: |
           set -o pipefail
-          xcodebuild -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ReleaseBuild" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee xcodebuild.log
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ReleaseBuild" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee xcodebuild.log
       - name: Package and verify
         env:
           CHANNEL: ${{ inputs.channel }}

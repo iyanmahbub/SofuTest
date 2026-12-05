@@ -24,7 +24,7 @@ jobs:
       - name: Build simulator application
         run: |
           set -o pipefail
-          xcodebuild -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
       - name: Validate bundled privacy manifest and entitlements
         run: |
           plutil -lint "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphonesimulator/RyukSign.app/PrivacyInfo.xcprivacy"
@@ -42,7 +42,7 @@ jobs:
       - name: Run native unit tests
         run: |
           set -o pipefail
-          xcodebuild -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" -resultBundlePath "$RUNNER_TEMP/NativeTests.xcresult" CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" -resultBundlePath "$RUNNER_TEMP/NativeTests.xcresult" CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log
       - name: Report build errors
         if: failure()
         run: python3 scripts/report_xcode_errors.py resolve.log build.log test.log
