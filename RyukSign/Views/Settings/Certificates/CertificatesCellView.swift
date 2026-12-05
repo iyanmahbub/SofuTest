@@ -61,6 +61,15 @@ extension CertificatesCellView {
 					count: pillItems.count
 				)
 			}
+			if let expiration = cert.expiration {
+				let remainingDays = max(0, Calendar.current.dateComponents([.day], from: Date(), to: expiration).day ?? 0)
+				let totalDays: Double = remainingDays > 30 ? 365.0 : 30.0
+				let progress = min(1.0, max(0.0, Double(remainingDays) / totalDays))
+				let barColor: Color = remainingDays > 30 ? .green : (remainingDays >= 7 ? .orange : .red)
+				ProgressView(value: progress)
+					.tint(barColor)
+					.scaleEffect(x: 1, y: 0.7, anchor: .center)
+			}
 		}
 	}
 	
