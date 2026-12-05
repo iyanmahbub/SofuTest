@@ -3,7 +3,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / 'docs'
+ROOT = Path(__file__).resolve().parents[1] / 'Docs' / 'website'
 
 class Document(HTMLParser):
     def __init__(self, text):
@@ -27,7 +27,8 @@ class WebsiteTests(unittest.TestCase):
                     link = attrs.get(key, '')
                     if link.startswith('./'):
                         target = link.split('#')[0]
-                        self.assertTrue((ROOT / target).exists(), f'{name}: {link}')
+                        resolved = ROOT.parent / target[2:] if target.startswith('./assets/') else ROOT / target
+                        self.assertTrue(resolved.exists(), f'{name}: {link}')
                     elif link.startswith('#'):
                         self.assertIn(link[1:], doc.ids)
     def test_accessible_tabs(self):
@@ -43,10 +44,10 @@ class WebsiteTests(unittest.TestCase):
             if 'data-copy' in attrs:
                 self.assertIn(attrs['data-copy'], doc.ids)
         tabs = [attrs['data-tab'] for _, attrs in doc.elements if attrs.get('role') == 'tab']
-        self.assertEqual(set(tabs), {'pc', 'direct', 'ashell', 'ish'})
+        self.assertEqual(set(tabs), {'pc', 'direct', 'terminal', 'dns'})
         dns = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'panel-dns')
-        self.assertNotIn('hidden', dns)
-        self.assertNotEqual(dns.get('role'), 'tabpanel')
+        self.assertIn('hidden', dns)
+        self.assertEqual(dns.get('role'), 'tabpanel')
 
     def test_ota_is_not_enabled_before_verification(self):
         doc = Document((ROOT / 'index.html').read_text())
@@ -59,7 +60,7 @@ class WebsiteTests(unittest.TestCase):
         for app_id in ('1473805438', '1543537943', '1436902243'):
             self.assertIn(f'https://apps.apple.com/app/id{app_id}', links)
         self.assertIn('preview-motion', doc.ids)
-        self.assertIn('not screenshots of the current app', (ROOT / 'index.html').read_text())
+        self.assertIn('not device captures', ' '.join((ROOT / 'index.html').read_text().split()))
 
     def test_no_external_project_promotions(self):
         for name in ('index.html', 'workspace.html'):

@@ -6,14 +6,18 @@
 		<meta name="color-scheme" content="light dark" />
 		<meta
 			name="description"
-			content="SofuTest by iyanmahbub. Sign, install and manage your iOS apps on-device."
+			content="SofuTest by Iyan Mahbub. Sign, install and manage your iOS apps on-device."
 		/>
 		<meta name="theme-color" content="#edf2eb" />
 		<title>Your apps. Your signature. — SofuTest</title>
-		<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+		<link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
 		<link rel="stylesheet" href="./styles.css" />
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 		<script src="./portal-core.js" defer></script>
+		<script src="./language.js" defer></script>
 		<script src="./app.js" defer></script>
+		<script src="./shortcuts.js" defer></script>
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
@@ -21,20 +25,39 @@
 			<nav class="nav" aria-label="Main navigation">
 				<a class="brand" href="./"
 					><img
-						src="./icon.svg"
+						src="./assets/logo.svg"
 						width="30"
 						height="30"
 						alt=""
-					/>SofuTest<span class="byline">by iyanmahbub</span></a
+					/>SofuTest<span class="byline">by Iyan Mahbub</span></a
 				>
 				<div class="nav-links">
 					<a href="./#install">Install</a
-					><a href="./#preview">Preview</a
-					><a href="./#store">App Store</a
-					><a href="./signer.html">Web Signer</a
-					><a href="./#faq">FAQ</a>
+					><a href="./#shortcuts">Shortcuts</a
+					><a href="./#store">Catalog</a
+					><a href="./signer.html">Web Signer</a>
 				</div>
 				<div class="nav-actions">
+					<div
+						class="language-switch"
+						role="group"
+						aria-label="Language"
+					>
+						<button
+							data-language="en"
+							aria-pressed="true"
+							lang="en"
+						>
+							EN</button
+						><span aria-hidden="true">|</span
+						><button
+							data-language="bn"
+							aria-pressed="false"
+							lang="bn"
+						>
+							বাংলা
+						</button>
+					</div>
 					<button
 						class="theme-toggle"
 						id="theme-toggle"
@@ -61,8 +84,8 @@
 					>
 					<h1>
 						SofuTest<span
-							>Sign, Install &amp; Manage<br />iOS Apps
-							On-Device.</span
+							>Sign, clone, and run native iOS apps<br />directly
+							on your iPhone and iPad.</span
 						>
 					</h1>
 					<p class="hero-sub">
@@ -78,7 +101,7 @@
 							class="button secondary"
 							href="#install"
 							data-install="terminal"
-							>Zero-PC Install <span>⌁</span></a
+							>Zero-PC Setup <span>⌁</span></a
 						>
 					</div>
 					<a class="text-link hero-link" href="#preview"
@@ -334,7 +357,7 @@
 								</div>
 								<div class="install-visual">
 									<img
-										src="./icon.svg"
+										src="./assets/logo.svg"
 										alt="SofuTest app icon"
 										width="112"
 										height="112"
@@ -499,6 +522,120 @@
 					</div>
 				</div>
 			</section>
+			<section class="section shortcuts-section" id="shortcuts">
+				<div class="section-heading reveal">
+					<div>
+						<span class="eyebrow">APPLE SHORTCUTS</span>
+						<h2>A shorter way<br />to your next app.</h2>
+					</div>
+					<div>
+						<p>Your routine. Fewer taps.</p>
+						<button class="button primary" data-shortcut="quick">
+							Get Shortcut <span>↗</span>
+						</button>
+					</div>
+				</div>
+				<div class="automation-grid">
+					<button
+						class="automation-card reveal"
+						data-shortcut="refresh"
+					>
+						<span class="automation-icon">↻</span
+						><span class="automation-badge">Reminder workflow</span>
+						<h3>Background 7-Day Auto-Refresh</h3>
+						<p>
+							Set a weekly signing reminder and open the app’s
+							update check. Profile renewal still happens in your
+							signing tool.
+						</p>
+						<span class="text-link">Set up a routine ↗</span>
+					</button>
+					<button
+						class="automation-card reveal"
+						data-shortcut="quick"
+					>
+						<span class="automation-icon">↗</span
+						><span class="automation-badge">Download handoff</span>
+						<h3>1-Tap Quick Sign IPA</h3>
+						<p>
+							Send an IPA URL to SofuTest, then choose your
+							identity and sign on your iPhone.
+						</p>
+						<span class="text-link">Build your shortcut ↗</span>
+					</button>
+					<button
+						class="automation-card reveal"
+						data-shortcut="share"
+					>
+						<span class="automation-icon">↑</span
+						><span class="automation-badge">Files &amp; links</span>
+						<h3>Share Sheet IPA Import</h3>
+						<p>
+							Collect an IPA link in Shortcuts, or share a local
+							IPA from Files to the native app.
+						</p>
+						<span class="text-link">See the steps ↗</span>
+					</button>
+					<button class="automation-card reveal" data-shortcut="jit">
+						<span class="automation-icon">ϟ</span
+						><span class="automation-badge"
+							>Native adapter required</span
+						>
+						<h3>Launch with JIT</h3>
+						<p>
+							Prepare a bundle-ID request. This build has no
+							linked debugger adapter, so it cannot enable JIT.
+						</p>
+						<span class="text-link">View requirements ↗</span>
+					</button>
+				</div>
+			</section>
+			<dialog id="shortcut-dialog" aria-labelledby="shortcut-title">
+				<div class="dialog-top">
+					<h2 id="shortcut-title">Get Shortcut</h2>
+					<button id="close-shortcut" aria-label="Close setup">
+						✕
+					</button>
+				</div>
+				<p class="fine">
+					Build once in Shortcuts. No profile or account needed for
+					setup.
+				</p>
+				<ol id="shortcut-steps" class="shortcut-steps"></ol>
+				<form id="shortcut-form">
+					<label id="shortcut-input-label" for="shortcut-input"
+						>IPA download URL</label
+					><input
+						id="shortcut-input"
+						type="url"
+						placeholder="https://example.com/app.ipa"
+						autocomplete="off"
+					/><button class="button secondary" type="submit">
+						Prepare action URL ↗
+					</button>
+				</form>
+				<div id="shortcut-action" hidden>
+					<code id="shortcut-command"></code
+					><button class="text-link" id="copy-shortcut-action">
+						Copy action URL ↗
+					</button>
+				</div>
+				<p id="shortcut-feedback" class="fine" role="status"></p>
+				<div class="button-row">
+					<a
+						class="button primary"
+						id="create-shortcut"
+						href="shortcuts://create-shortcut?name=SofuTest"
+						>Open Shortcuts ↗</a
+					><a class="button secondary" href="shortcuts://gallery"
+						>Browse Gallery ↗</a
+					>
+				</div>
+				<p class="fine">
+					After setup, say “Siri, SofuTest” or add the shortcut to
+					your Home Screen.
+				</p>
+			</dialog>
 			<section class="section store-section" id="store">
 				<div class="section-heading reveal">
 					<div>
@@ -659,10 +796,10 @@
 				</div>
 			</section>
 			<section class="closing section reveal">
-				<img src="./icon.svg" width="72" height="72" alt="" />
+				<img src="./assets/logo.svg" width="72" height="72" alt="" />
 				<h2>Make room for<br />something good.</h2>
 				<a class="button primary" href="#install">Get SofuTest ↗</a
-				><span>Made by iyanmahbub.</span>
+				><span>Made by Iyan Mahbub.</span>
 			</section>
 		</main>
 		<dialog id="preview-dialog" aria-labelledby="lightbox-title">
@@ -679,16 +816,16 @@
 		<footer>
 			<a class="brand" href="./"
 				><img
-					src="./icon.svg"
+					src="./assets/logo.svg"
 					width="26"
 					height="26"
 					alt=""
 				/>SofuTest</a
 			>
-			<p>SofuTest • Developed by iyanmahbub</p>
+			<p>SofuTest • Developed by Iyan Mahbub</p>
 			<div>
 				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
-				><span>© 2026 iyanmahbub</span>
+				><span>© 2026 Iyan Mahbub</span>
 			</div>
 		</footer>
 		<div id="toast" role="status" hidden></div>

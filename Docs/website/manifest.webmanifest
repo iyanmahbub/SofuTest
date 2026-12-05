@@ -1,0 +1,30 @@
+{
+	"id": "./",
+	"name": "SofuTest",
+	"short_name": "SofuTest",
+	"description": "Sign, clone, and manage your iOS apps. By Iyan Mahbub.",
+	"lang": "en",
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"background_color": "#edf2eb",
+	"theme_color": "#19261f",
+	"icons": [
+		{
+			"src": "./assets/logo.svg",
+			"sizes": "any",
+			"type": "image/svg+xml",
+			"purpose": "any"
+		},
+		{
+			"src": "./assets/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "./assets/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	]
+}

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Zero-secret public certificate fetcher and OCSP-verified OTA signer."""
+"""Publish discovery metadata; a mirror listing is not verified OCSP evidence."""
 
 import json
 import os
-import subprocess
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -17,6 +16,10 @@ MIRRORS = [
 
 
 def main() -> int:
+    output = Path(os.environ.get("CERT_STATUS_PATH", "Docs/website/cert-status.json"))
+    if not output.is_absolute():
+        output = Path(__file__).resolve().parents[1] / output
+    output.parent.mkdir(parents=True, exist_ok=True)
     custom_feed = os.environ.get("CERT_FEED_URL", "").strip()
     feeds = ([custom_feed] if custom_feed else []) + MIRRORS
 
@@ -26,18 +29,23 @@ def main() -> int:
                 data = json.loads(resp.read().decode("utf-8"))
                 if isinstance(data, list) and data:
                     status = {
-                        "status": "Signed & Ready",
+                        "schemaVersion": 2,
+                        "status": "unknown",
                         "certificate": data[0].get("name", "Public Certificate"),
-                        "ocsp": "valid",
                         "updatedAt": datetime.now(timezone.utc).isoformat(),
+                        "ocsp": {"status": "unknown", "signatureVerified": False,
+                                 "checkedAt": None, "nextUpdate": None},
+                        "ota": {"metadataVerified": False, "releaseTag": None,
+                                "bundleIdentifier": "ryuk2.anoxclan.com", "bundleVersion": None},
+                        "note": "Certificate discovered. Verification pending.",
                     }
-                    Path("docs/cert-status.json").write_text(json.dumps(status, indent=2) + "\n")
-                    print(f"Updated docs/cert-status.json from {feed}")
+                    output.write_text(json.dumps(status, indent=2) + "\n")
+                    print(f"Updated certificate status: {output.name}")
                     return 0
         except Exception as exc:
             print(f"Mirror {feed} skipped: {exc}", file=sys.stderr)
 
-    print("No reachable public certificate feed; keeping existing docs/cert-status.json.")
+    print("No reachable public certificate feed; keeping existing certificate status.")
     return 0
 
 

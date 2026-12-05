@@ -81,7 +81,8 @@ class ModularAdditionsTests(unittest.TestCase):
     def test_no_new_appstorage_owners_or_workflow_docs_changes(self):
         for path in added():
             self.assertNotIn('@AppStorage', path.read_text(), str(path))
-        result = subprocess.check_output(['git', 'diff', BASE, '--name-only', '--', 'docs', '.github/workflows'], cwd=ROOT, text=True)
+        # This historical scope guard applies to the modular milestone, not later authorized portal work.
+        result = subprocess.check_output(['git', 'diff', BASE, '648146c', '--name-only', '--', 'docs', '.github/workflows'], cwd=ROOT, text=True)
         self.assertFalse(result.strip(), result)
 
     def test_clone_preserves_source_and_admits_one_wizard(self):

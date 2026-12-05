@@ -1,0 +1,22 @@
+# SofuTest portal verification — 2026-12-04
+
+## Architecture
+
+`Docs/website/` is the single portal source; `Docs/assets/` holds the vector mark, PWA icons and Bengali font. Pages stages these at the site root and `assets/`, then overlays the root repository JSON. The public installation URLs are unchanged. The old lowercase directory has been migrated, not maintained as a second site.
+
+## Checks
+
+- All 39 Python tests pass, including six migration, PWA, Shortcuts and certificate-writer checks. Website assertions now match the four current installation tabs and the new asset layout. The original modular milestone’s historical scope guard is pinned to that milestone rather than later authorized portal work.
+- Chromium: English and Bengali layouts checked from 320–1440 px. Language persists across reloads and supporting pages; live status, catalog controls, preview screens and all four Shortcuts sheets translate without reloading. EN restoration, keyboard tabs, dialogs, themes and reduced motion checked.
+- Existing interactions preserved: catalog search/filter/pagination, live-source fixture and local/offline states, workspace checklist, encoded IPA/source handoffs and unverified-OTA gating.
+- Shortcuts setup produces encoded install or validated bundle-ID URLs and opens the system Shortcuts editor. It does not distribute an unsigned file disguised as an importable signed shortcut.
+- HTML IDs, tab controls, local links, JavaScript/shell syntax, JSON, plist payloads and PWA asset paths checked in a Pages-equivalent staging directory.
+- Certificate-writer tests mock mirror discovery and total network failure; discovery never becomes verified OCSP or OTA metadata. Both the script and scheduled workflow target `Docs/website/cert-status.json`.
+
+## Boundaries
+
+No native app files or release-workflow definitions changed. The auto-sign workflow was updated on disk, not dispatched. Pages alone is expected to run on push.
+
+The signing page preserves the native handoff; it is not a browser signing engine. The refresh URL checks source updates, not signing-profile renewal. No native JIT adapter is linked. Phone screens are designed previews, not device captures. Real iPhone installation, Siri execution, DNS filtering and signed Shortcut import were not device-tested.
+
+The bundled Bengali font retains its license in `Docs/assets/fonts/OFL.txt`. Repository licenses and credits outside the product UI remain intact.

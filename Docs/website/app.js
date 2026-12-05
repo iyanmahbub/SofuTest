@@ -117,7 +117,7 @@
 		`<span class="ui-eyebrow">${label}</span><div class="ui-heading"><h3>${title}</h3><span class="ui-avatar">im</span></div>`;
 	const screens = {
 		home:
-			heading("YOUR WORKSPACE", "Good morning.") +
+			heading("HOME COMMAND CENTER", "Good morning.") +
 			'<div class="ui-welcome"><span class="ui-eyebrow">MADE FOR YOUR iPHONE</span><h4>A little more<br>possibility.</h4><p>Find something worth installing.</p><span class="ui-chip">Explore the Store ↗</span></div><div class="ui-stats"><div>YOUR LIBRARY<b>12</b>apps, all together</div><div>SIGNING IDENTITY<b>01</b>ready for your next IPA</div></div><div class="ui-section-heading">Quick actions <span>See all ↗</span></div>' +
 			row("↗", "Import an IPA", "Choose from Files", "ADD", "lime") +
 			row("◎", "Certificates", "Manage your identities", "VIEW"),
@@ -352,7 +352,7 @@
 					name: "SofuTest",
 					developerName: "iyanmahbub",
 					subtitle: "Sign, install and manage iOS apps.",
-					iconURL: new URL("./icon.svg", location.href).href,
+					iconURL: new URL("./assets/logo.svg", location.href).href,
 					downloadURL:
 						"https://github.com/iyanmahbub/SofuTest/releases/latest/download/RyukSign.ipa",
 				};
@@ -409,11 +409,11 @@
 			img.alt = "";
 			img.loading = "lazy";
 			img.referrerPolicy = "no-referrer";
-			img.src = app.icon || "./icon.svg";
+			img.src = app.icon || "./assets/logo.svg";
 			img.addEventListener(
 				"error",
 				() => {
-					img.src = "./icon.svg";
+					img.src = "./assets/logo.svg";
 				},
 				{ once: true },
 			);

@@ -2043,3 +2043,313 @@ select {
 		width: auto;
 	}
 }
+.language-switch {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 10px;
+	white-space: nowrap;
+}
+.language-switch button {
+	font-size: 10px;
+	background: none;
+	padding: 6px 3px;
+	color: var(--muted);
+}
+.language-switch button[aria-pressed="true"] {
+	color: var(--ink);
+	font-weight: 750;
+}
+.language-switch > span {
+	color: var(--line);
+}
+.nav {
+	gap: 20px;
+	padding-left: 25px;
+	padding-right: 25px;
+}
+.nav-links {
+	gap: 19px;
+}
+.nav-actions {
+	gap: 10px;
+}
+.hero h1 > span {
+	font-size: 40px;
+	letter-spacing: -1.8px;
+}
+.shortcuts-section {
+	padding-top: 20px;
+}
+.shortcuts-section .section-heading > div:last-child > p {
+	font-size: 14px;
+	color: var(--muted);
+	margin: 0 0 20px;
+}
+.automation-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+.automation-card {
+	padding: 24px;
+	text-align: left;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 22px;
+	transition:
+		transform 0.25s,
+		box-shadow 0.25s;
+	display: flex;
+	align-items: flex-start;
+	flex-direction: column;
+}
+.automation-card:hover {
+	transform: translateY(-5px);
+	box-shadow: var(--shadow);
+}
+.automation-icon {
+	display: flex;
+	width: 40px;
+	height: 40px;
+	align-items: center;
+	justify-content: center;
+	background: var(--soft);
+	border-radius: 12px;
+	font-size: 23px;
+}
+.automation-badge {
+	font-size: 8px;
+	color: var(--muted);
+	margin-top: 25px;
+	letter-spacing: 0.2px;
+}
+.automation-card h3 {
+	font-size: 18px;
+	letter-spacing: -0.5px;
+	line-height: 1.25;
+	margin: 10px 0 0;
+	font-weight: 600;
+}
+.automation-card p {
+	font-size: 12px;
+	line-height: 1.8;
+	color: var(--muted);
+	margin: 14px 0 22px;
+}
+.automation-card > .text-link {
+	font-size: 10px;
+	margin-top: auto;
+}
+.shortcut-steps {
+	padding: 0 0 0 20px;
+	margin: 25px 0;
+	display: grid;
+	gap: 15px;
+	font-size: 13px;
+	line-height: 1.8;
+}
+.shortcut-steps li {
+	padding-left: 6px;
+}
+#shortcut-dialog {
+	width: 550px;
+}
+#shortcut-form label {
+	display: block;
+	font-size: 12px;
+	margin: 20px 0 10px;
+}
+#shortcut-input {
+	display: block;
+	width: 100%;
+	border: 1px solid var(--line);
+	background: var(--soft);
+	color: var(--ink);
+	border-radius: 10px;
+	padding: 13px;
+	font-size: 12px;
+	margin-bottom: 15px;
+}
+#shortcut-action {
+	padding: 18px;
+	background: var(--soft);
+	border-radius: 12px;
+	margin: 20px 0;
+}
+#shortcut-command {
+	font:
+		11px/1.7 "SF Mono",
+		ui-monospace,
+		monospace;
+	display: block;
+	overflow-wrap: anywhere;
+	margin-bottom: 15px;
+}
+#shortcut-feedback {
+	min-height: 18px;
+}
+html[lang="bn"] body {
+	line-height: 1.65;
+}
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] .eyebrow {
+	letter-spacing: 0;
+}
+html[lang="bn"] .hero h1 > span {
+	font-size: 36px;
+	line-height: 1.5;
+}
+html[lang="bn"] .section h2 {
+	font-size: 42px;
+	line-height: 1.4;
+}
+html[lang="bn"] .phone-content h3,
+html[lang="bn"] .mini-content h3,
+html[lang="bn"] #lightbox-content h3 {
+	font-size: 23px;
+	line-height: 1.4;
+}
+html[lang="bn"] .nav-links {
+	font-size: 11px;
+}
+html[lang="bn"] .button {
+	font-size: 12px;
+	white-space: normal;
+}
+html[lang="bn"] .byline {
+	font-size: 9px;
+}
+@media (max-width: 1050px) {
+	.automation-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.byline {
+		display: none;
+	}
+	.nav-links {
+		font-size: 11px;
+		gap: 14px;
+	}
+	.nav {
+		gap: 14px;
+	}
+}
+@media (max-width: 760px) {
+	.nav {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	.nav-links {
+		justify-content: space-between;
+	}
+	.nav-actions {
+		gap: 7px;
+	}
+	.language-switch {
+		gap: 2px;
+	}
+	.nav .button.small {
+		padding: 9px 11px;
+		font-size: 9px;
+	}
+	.nav .button.small span {
+		display: none;
+	}
+	.hero h1 > span {
+		font-size: 30px;
+		letter-spacing: -1.3px;
+	}
+	.automation-card {
+		padding: 20px 16px;
+	}
+	.automation-card h3 {
+		font-size: 16px;
+	}
+	.automation-card p {
+		font-size: 11px;
+	}
+	.automation-card .text-link {
+		font-size: 9px;
+	}
+	.automation-badge {
+		font-size: 7px;
+	}
+	.shortcuts-section .section-heading > div:last-child {
+		margin-top: 20px;
+	}
+	html[lang="bn"] .hero h1 > span {
+		font-size: 27px;
+		line-height: 1.6;
+	}
+	html[lang="bn"] .section h2 {
+		font-size: 32px;
+	}
+	html[lang="bn"] .nav .button.small {
+		font-size: 9px;
+	}
+	.brand {
+		font-size: 18px;
+	}
+	.brand img {
+		width: 25px;
+		height: 25px;
+	}
+	.language-switch button {
+		font-size: 9px;
+	}
+	html[lang="bn"] .nav-links {
+		font-size: 10px;
+	}
+	.automation-grid {
+		gap: 12px;
+	}
+}
+@media (max-width: 380px) {
+	.nav {
+		padding-left: 13px;
+		padding-right: 13px;
+	}
+	.brand {
+		gap: 6px;
+		font-size: 17px;
+	}
+	.nav-actions {
+		gap: 4px;
+	}
+	.theme-toggle {
+		width: 27px;
+		height: 27px;
+	}
+	.language-switch {
+		gap: 0;
+	}
+	.nav .button.small {
+		padding: 8px;
+		font-size: 8px;
+	}
+}
+@font-face {
+	font-family: "Sofu Bengali";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("./assets/fonts/bengali.woff2") format("woff2");
+	unicode-range:
+		U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6,
+		U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D,
+		U+20B9, U+25CC, U+A8F1;
+}
+html[lang="bn"] {
+	font-family:
+		-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+		"Sofu Bengali", sans-serif;
+}
+html[lang="bn"] .automation-card h3 {
+	line-height: 1.6;
+}
+html[lang="bn"] .phone-tabs button {
+	font-family: inherit;
+}

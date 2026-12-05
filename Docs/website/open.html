@@ -6,14 +6,18 @@
 		<meta name="color-scheme" content="light dark" />
 		<meta
 			name="description"
-			content="SofuTest by iyanmahbub. Sign, install and manage your iOS apps on-device."
+			content="SofuTest by Iyan Mahbub. Sign, install and manage your iOS apps on-device."
 		/>
 		<meta name="theme-color" content="#edf2eb" />
 		<title>Open your app — SofuTest</title>
-		<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+		<link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
 		<link rel="stylesheet" href="./styles.css" />
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 		<script src="./portal-core.js" defer></script>
+		<script src="./language.js" defer></script>
 		<script src="./app.js" defer></script>
+		<script src="./shortcuts.js" defer></script>
 		<script src="./open.js" defer></script>
 	</head>
 	<body>
@@ -22,20 +26,39 @@
 			<nav class="nav" aria-label="Main navigation">
 				<a class="brand" href="./"
 					><img
-						src="./icon.svg"
+						src="./assets/logo.svg"
 						width="30"
 						height="30"
 						alt=""
-					/>SofuTest<span class="byline">by iyanmahbub</span></a
+					/>SofuTest<span class="byline">by Iyan Mahbub</span></a
 				>
 				<div class="nav-links">
 					<a href="./#install">Install</a
-					><a href="./#preview">Preview</a
-					><a href="./#store">App Store</a
-					><a href="./signer.html">Web Signer</a
-					><a href="./#faq">FAQ</a>
+					><a href="./#shortcuts">Shortcuts</a
+					><a href="./#store">Catalog</a
+					><a href="./signer.html">Web Signer</a>
 				</div>
 				<div class="nav-actions">
+					<div
+						class="language-switch"
+						role="group"
+						aria-label="Language"
+					>
+						<button
+							data-language="en"
+							aria-pressed="true"
+							lang="en"
+						>
+							EN</button
+						><span aria-hidden="true">|</span
+						><button
+							data-language="bn"
+							aria-pressed="false"
+							lang="bn"
+						>
+							বাংলা
+						</button>
+					</div>
 					<button
 						class="theme-toggle"
 						id="theme-toggle"
@@ -53,7 +76,12 @@
 			<span class="eyebrow">CONTINUE ON YOUR iPHONE</span>
 			<h1>Ready when<br /><span>you are.</span></h1>
 			<div class="handoff-card">
-				<img src="./icon.svg" width="64" height="64" alt="SofuTest" />
+				<img
+					src="./assets/logo.svg"
+					width="64"
+					height="64"
+					alt="SofuTest"
+				/>
 				<h2>Open in SofuTest.</h2>
 				<p id="relay-status" role="status">Preparing your IPA link…</p>
 				<p id="relay-target" class="mono" hidden></p>
@@ -66,16 +94,16 @@
 		<footer>
 			<a class="brand" href="./"
 				><img
-					src="./icon.svg"
+					src="./assets/logo.svg"
 					width="26"
 					height="26"
 					alt=""
 				/>SofuTest</a
 			>
-			<p>SofuTest • Developed by iyanmahbub</p>
+			<p>SofuTest • Developed by Iyan Mahbub</p>
 			<div>
 				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
-				><span>© 2026 iyanmahbub</span>
+				><span>© 2026 Iyan Mahbub</span>
 			</div>
 		</footer>
 		<div id="toast" role="status" hidden></div>

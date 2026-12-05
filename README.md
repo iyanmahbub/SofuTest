@@ -82,7 +82,7 @@ Recipients enter the encrypted token **and** its code. Code-only unlock requires
 | **Browser signing workspace** | Local file review and native handoff only. No browser signing engine or signing server is included; no signed IPA is produced. |
 | **Optional DNS profile** | Routes 13 domains to its configured resolver. Routing is not proof of filtering, and DNS cannot restore a revoked certificate or guarantee anti-revocation protection. |
 
-Review the [installation portal](https://iyanmahbub.github.io/SofuTest/) and [download script](docs/install.sh) before running commands. Back up app data before replacing an existing installation.
+Review the [installation portal](https://iyanmahbub.github.io/SofuTest/) and [download script](Docs/website/install.sh) before running commands. Back up app data before replacing an existing installation.
 
 ### Compatibility & trust boundaries
 
@@ -150,7 +150,7 @@ For the latest OmniSource/VIP changes, **8 offline crypto/protocol tests and 8 m
 .venv/bin/python -m unittest discover -s tests -p 'test_modular_additions.py' -v
 ```
 
-These checks are not Swift type checking, an Xcode build, a security audit or device acceptance. The older website test suite has two known assertions for superseded UI requirements; see [portal validation](docs/VALIDATION.md). See [VIP security notes](VIP_SECURITY.md) and [modular implementation notes](MODULAR_IMPLEMENTATION.md) for unverified behavior and remaining work.
+These checks are not Swift type checking, an Xcode build, a security audit or device acceptance. The website checks cover the portal structure and deployment paths; see [portal validation](Docs/website/VALIDATION.md). See [VIP security notes](VIP_SECURITY.md) and [modular implementation notes](MODULAR_IMPLEMENTATION.md) for unverified behavior and remaining work.
 
 ## Contributing
 
