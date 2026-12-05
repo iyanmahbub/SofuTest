@@ -328,6 +328,32 @@ struct UpdatePickerView: View {
 					}
 				}
 			}
+
+			let recentCutoff = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
+			let recentUpdates = InstallLedger.shared.entries.filter {
+				$0.status == .completed && ($0.completedAt ?? $0.startedAt) >= recentCutoff
+			}
+			if !recentUpdates.isEmpty {
+				Section(.localized("Recently Updated")) {
+					ForEach(recentUpdates) { entry in
+						HStack {
+							VStack(alignment: .leading, spacing: 2) {
+								Text(entry.appName)
+									.font(.headline)
+								Text(entry.completedAt ?? entry.startedAt, style: .relative)
+									.font(.caption)
+									.foregroundStyle(.secondary)
+							}
+							Spacer()
+							Text("v\(entry.version)")
+								.font(.caption.weight(.semibold))
+								.padding(.horizontal, 8)
+								.padding(.vertical, 4)
+								.background(Color.accentColor.opacity(0.15), in: Capsule())
+						}
+					}
+				}
+			}
 		}
 		.listStyle(.plain)
 	}
