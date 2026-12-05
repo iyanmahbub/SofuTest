@@ -81,3 +81,20 @@ async function loadCertificate() {
   } catch { if ($('#cert-badge')) $('#cert-badge').textContent = 'Status unavailable'; }
 }
 loadRelease(); loadCertificate();
+
+// Keep installation recommendations explicit: never imply an unsigned file installs itself.
+document.querySelectorAll('[data-setup]').forEach(button => button.addEventListener('click', () => {
+  const method = button.dataset.setup;
+  document.querySelectorAll('[data-setup]').forEach(choice => {
+    choice.classList.toggle('selected', choice === button);
+    choice.setAttribute('aria-pressed', String(choice === button));
+  });
+  selectTab(method);
+  const feedback = $('#setup-feedback');
+  if (feedback) feedback.textContent = method === 'pc'
+    ? 'Recommended: download the IPA, then follow your computer’s sideloading tool instructions below.'
+    : 'Direct install depends on an available signed build. If unavailable, a-Shell only downloads the IPA; it does not bypass signing.';
+  const panel = $(`#panel-${method}`);
+  panel?.focus({ preventScroll: true });
+  $('#install-instructions')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+}));
