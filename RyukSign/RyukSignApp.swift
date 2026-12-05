@@ -199,6 +199,19 @@ struct RyukSignApp: App {
     }
 	
 	private func _handleURL(_ url: URL) {
+		if let action = SofuTestURLHandler.parse(url) {
+			switch action {
+			case .install(let ipaURL):
+				_ = DownloadManager.shared.startDownload(from: ipaURL, isManual: true)
+			case .addSource(let sourceURL):
+				FR.handleSource(sourceURL.absoluteString, showAlerts: true) { _ in }
+			case .refresh:
+				Task { await AppUpdateChecker.shared.checkAllSources(force: true) }
+			case .pairingFile, .certificate, .jit:
+				break
+			}
+			return
+		}
 		if url.scheme == "feather" {
 			/// feather://import-certificate?p12=<base64>&mobileprovision=<base64>&password=<base64>
 			if url.host == "import-certificate" {
