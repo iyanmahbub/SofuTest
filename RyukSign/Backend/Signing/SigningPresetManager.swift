@@ -36,3 +36,9 @@ enum QuickSigningPreset: String, CaseIterable, Identifiable {
 		self == .ppqSafe
 	}
 }
+
+// Keep persistence and stored state in Backend/Observable/SigningPresetManager.swift.
+// This file supplies the smart-profile catalog without redeclaring the manager.
+extension SigningPresetManager {
+    static var quickPresets: [QuickSigningPreset] { QuickSigningPreset.allCases }
+}

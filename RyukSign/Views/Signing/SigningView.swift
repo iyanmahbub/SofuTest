@@ -102,7 +102,7 @@ struct SigningView: View {
 				}
 				ToolbarItem(placement: .topBarTrailing) {
 					Menu {
-						ForEach(QuickSigningPreset.allCases) { preset in
+						ForEach(SigningPresetManager.quickPresets) { preset in
 							Button {
 								_temporaryOptions.removeAppExtensions = preset.removeAppExtensions
 								_temporaryOptions.ppqProtection = preset.ppqProtection
