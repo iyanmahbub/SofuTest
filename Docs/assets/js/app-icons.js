@@ -50,7 +50,7 @@
 		JellyBook: "77c52542b143091d.webp",
 		Ksign: "ee38571e27147e3f.webp",
 		Lara: "f1d87486a14e1f90.webp",
-		LiveContainer: "2e727865da55f0ac.webp",
+		LiveContainer: "livecontainer-1024.png",
 		MAME4iOS: "efa96e70fa04ee5b.webp",
 		Mangayomi: "cc9d515c2f23a44a.webp",
 		"Manic EMU": "6e594f9227fbf987.webp",
@@ -166,11 +166,17 @@
 		const cached = Object.hasOwn(originals, app.name)
 			? originals[app.name]
 			: null;
-		const original = window.SofuPortal.httpsURL(app.icon)?.href;
+		const original =
+			app.name === "Zeus"
+				? "https://getzeus.app/icon-192.png"
+				: window.SofuPortal.httpsURL(app.icon)?.href;
 		const urls = [
 			...new Set(
 				[
 					original,
+					app.name === "Zeus"
+						? "https://getzeus.app/zeus-mark.svg"
+						: null,
 					cached
 						? new URL(
 								"./assets/app-icons/" + cached,

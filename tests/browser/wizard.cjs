@@ -26,11 +26,11 @@ const { chromium } = require("playwright"),
 			);
 			for (const track of ["phone", "companion"]) {
 				await p.locator(`[data-wizard-track=${track}]`).click();
-				for (let i = 0; i < 5; i++) {
+				for (let i = 0; i < 7; i++) {
 					await p.locator("#wizard-steps button").nth(i).click();
 					assert.equal(
 						await p.locator("#wizard-counter").innerText(),
-						`${i + 1} / 5`,
+						`${i + 1} / 7`,
 					);
 					assert(
 						await p.evaluate(
@@ -44,7 +44,7 @@ const { chromium } = require("playwright"),
 							.locator("#install-wizard")
 							.evaluate((e) => e.scrollWidth <= e.clientWidth),
 					);
-					if (i === 2) {
+					if (i === 4) {
 						assert.equal(
 							await p
 								.locator("#wizard-verifier-slot #hash-file")
@@ -55,7 +55,7 @@ const { chromium } = require("playwright"),
 							.locator("#wizard-verifier")
 							.evaluate((e) => (e.open = true));
 					}
-					if (i === 3)
+					if (i === 5)
 						assert.equal(
 							await p
 								.locator("#wizard-handoff")

@@ -780,6 +780,13 @@
       "file": "4fe07bc5e03afc54.webp",
       "sourcePath": "assets/Zeus.webp",
       "blob": "2535f42048dcb06e5000cad507342e36d3cc75e6"
+    },
+    {
+      "name": "LiveContainer",
+      "file": "livecontainer-1024.png",
+      "repository": "https://github.com/LiveContainer/LiveContainer",
+      "sourcePath": "Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png",
+      "blob": "b204acdcd6812c01224c6d71de61a8f375e4987a"
     }
   ]
 }

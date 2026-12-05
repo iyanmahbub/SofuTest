@@ -18,7 +18,7 @@ class PortalFeaturesTests(unittest.TestCase):
     def test_strict_core_folder_separation(self):
         allowed={'index.html','styles.css','app.js','signer.html','ipsw.html','repo-builder.html',
                  'profile-viewer.html','dns-builder.html','open.html','workspace.html','itunes-lookup.html',
-                 'manifest.webmanifest','sw.js',
+                 'manifest.webmanifest','sw.js','engineering.html',
                  'sitemap.xml','robots.txt'}
         if (WEB/'app-repo.json').exists(): allowed.add('app-repo.json')
         self.assertEqual({p.name for p in WEB.iterdir()},allowed)

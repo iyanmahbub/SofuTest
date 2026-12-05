@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="referrer" content="no-referrer" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="SofuTest by Iyan Mahbub. Sign, install and manage your iOS apps on-device."
+		/>
+		<meta name="theme-color" content="#edf2eb" />
+		<title>Engineering workspace — SofuTest</title>
+		<link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./styles.css" />
+		<link rel="stylesheet" href="./assets/css/engineering.css" />
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+		<script src="./assets/js/portal-core.js" defer></script>
+		<script src="./assets/js/language.js" defer></script>
+		<script src="./app.js" defer></script>
+		<script src="./assets/js/shortcuts.js" defer></script>
+		<script src="./assets/js/engineering.js" defer></script>
+		<script src="./assets/vendor/fflate.js" defer></script>
+		<script src="./assets/js/tools.js" defer></script>
+		<link
+			rel="canonical"
+			href="https://iyanmahbub.github.io/SofuTest/engineering.html"
+		/>
+		<meta property="og:title" content="Web Signer — SofuTest" />
+		<meta property="og:type" content="website" />
+		<meta
+			property="og:url"
+			content="https://iyanmahbub.github.io/SofuTest/engineering.html"
+		/>
+		<meta
+			property="og:image"
+			content="https://iyanmahbub.github.io/SofuTest/assets/icon-512.png"
+		/>
+		<meta
+			property="og:description"
+			content="SofuTest by Iyan Mahbub. Apps, firmware and device tools."
+		/>
+		<meta name="twitter:card" content="summary" />
+		<script src="./assets/js/portal-plus.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="nav-wrap">
+			<nav class="nav" aria-label="Main navigation">
+				<a class="brand" href="./"
+					><img
+						src="./assets/logo.svg"
+						width="30"
+						height="30"
+						alt=""
+					/>SofuTest<span class="byline">by Iyan Mahbub</span></a
+				>
+				<div class="nav-links">
+					<a href="./#install">Install</a
+					><a href="./#shortcuts">Shortcuts</a
+					><a href="./#store">Catalog</a
+					><a href="./signer.html">Web Signer</a
+					><button
+						class="quick-open nav-search"
+						aria-label="Quick search"
+					>
+						⌕
+					</button>
+				</div>
+				<div class="nav-actions">
+					<button
+						class="quick-open theme-toggle"
+						aria-label="Quick search"
+					>
+						⌕
+					</button>
+					<div
+						class="language-switch"
+						role="group"
+						aria-label="Language"
+					>
+						<button
+							data-language="en"
+							aria-pressed="true"
+							lang="en"
+						>
+							EN</button
+						><span aria-hidden="true">|</span
+						><button
+							data-language="bn"
+							aria-pressed="false"
+							lang="bn"
+						>
+							বাংলা
+						</button>
+					</div>
+					<button
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Change color theme"
+						title="Change theme"
+					>
+						◐</button
+					><a class="button small primary" href="./#install"
+						>Get SofuTest <span>↗</span></a
+					>
+				</div>
+			</nav>
+		</header>
+		<main id="main" class="engineering-main">
+			<section class="shell section workspace-intro">
+				<p class="eyebrow">Native · Private · Precise</p>
+				<h1>Engineering workspace.</h1>
+				<p>Validate locally. Inspect clearly. Publish deliberately.</p>
+				<p class="fine">
+					This workspace validates identity material and builds
+					distribution metadata. It does not re-sign executable code,
+					verify Apple’s trust chain or upload your files.
+				</p>
+				<nav class="workspace-jumps">
+					<a href="#signer">Identity &amp; manifest</a
+					><a href="#device">Device inspector</a
+					><a href="#repository">Repository builder</a
+					><a href="./#hash-verifier">Local SHA-256 Verifier</a>
+				</nav>
+				<div class="grid-2 security-pillars">
+					<article class="card">
+						<h3>Local by default.</h3>
+						<p>
+							Your identity and IPA stay in this tab. No
+							analytics, no signing upload.
+						</p>
+					</article>
+					<article class="card">
+						<h3>Integrity, not promises.</h3>
+						<p>
+							A digest detects changed bytes. It cannot establish
+							certificate trust or Apple approval.
+						</p>
+					</article>
+					<article class="card">
+						<h3>You control the handoff.</h3>
+						<p>
+							Publishing a manifest and installing an enrollment
+							profile are separate, explicit decisions.
+						</p>
+					</article>
+				</div>
+			</section>
+			<section
+				class="shell section"
+				id="signer"
+				aria-labelledby="signer-title"
+			>
+				<div class="section-header">
+					<p class="eyebrow">Zero-upload signer</p>
+					<h2 id="signer-title">
+						Your keys never leave this browser.
+					</h2>
+					<p>
+						Validate a PKCS #12 identity, read its provisioning
+						profile, compute the package digest, and generate an
+						<code>itms-services://</code> manifest. All
+						cryptographic work runs locally through Web Crypto.
+					</p>
+				</div>
+				<div class="card">
+					<div class="callout">
+						<span class="symbol" aria-hidden="true">●</span>
+						<div>
+							<strong>Private by construction.</strong> Files are
+							read into memory in this tab and are never
+							transmitted. No identity material is sent to a
+							server. Clear the form when finished; a hosted
+							manifest and IPA must be published separately.
+						</div>
+					</div>
+					<div class="grid-2" style="margin-top: 24px">
+						<div>
+							<div class="field">
+								<label for="p12-file"
+									>Signing identity (.p12)</label
+								>
+								<input
+									id="p12-file"
+									type="file"
+									accept=".p12,.pfx,application/x-pkcs12"
+								/>
+								<span class="hint"
+									>RSA certificate and private key in PKCS #12
+									(up to 8 MB). The password and key match are
+									checked locally.</span
+								>
+							</div>
+							<div class="field">
+								<label for="p12-password"
+									>Identity password</label
+								>
+								<input
+									id="p12-password"
+									type="password"
+									autocomplete="off"
+									placeholder="Required"
+								/>
+							</div>
+							<div class="field">
+								<label for="provision-file"
+									>Provisioning profile</label
+								>
+								<input
+									id="provision-file"
+									type="file"
+									accept=".mobileprovision,.provisionprofile"
+								/>
+								<span class="hint"
+									>Used to read the team, entitlements,
+									devices, and expiration.</span
+								>
+							</div>
+							<div class="field">
+								<label for="ipa-file"
+									>Application package (.ipa)</label
+								>
+								<input
+									id="ipa-file"
+									type="file"
+									accept=".ipa,application/octet-stream"
+								/>
+								<span class="hint"
+									>Read locally to compute its digest and
+									bundle metadata (up to 512 MB).</span
+								>
+							</div>
+						</div>
+						<div>
+							<div class="field">
+								<label for="ipa-url">Package HTTPS URL</label>
+								<input
+									id="ipa-url"
+									type="url"
+									inputmode="url"
+									placeholder="https://host.example/SofuTest.ipa"
+								/>
+								<span class="hint"
+									>The URL the device will download. A local
+									file cannot be reached by the device.</span
+								>
+							</div>
+							<div class="field">
+								<label for="manifest-url"
+									>Manifest HTTPS URL</label
+								>
+								<input
+									id="manifest-url"
+									type="url"
+									inputmode="url"
+									placeholder="https://host.example/manifest.plist"
+								/>
+								<span class="hint"
+									>Required to activate the Safari install
+									button.</span
+								>
+							</div>
+							<div class="field">
+								<label for="bundle-id">Bundle identifier</label>
+								<input
+									id="bundle-id"
+									type="text"
+									value="ryuk2.anoxclan.com"
+									spellcheck="false"
+								/>
+							</div>
+							<div class="field">
+								<label for="bundle-version"
+									>Bundle version</label
+								>
+								<input
+									id="bundle-version"
+									type="text"
+									value="0.1.0"
+									inputmode="decimal"
+								/>
+							</div>
+						</div>
+					</div>
+					<label class="consent"
+						><input type="checkbox" id="manifest-confirm" />I
+						understand that a manifest does not sign an IPA or
+						verify its hosted contents.</label
+					>
+					<div class="actions">
+						<button class="button" id="signer-run" type="button">
+							Verify identity &amp; build manifest
+						</button>
+						<button
+							class="button secondary"
+							id="clear-identity"
+							type="button"
+						>
+							Clear local session</button
+						><button
+							class="button secondary"
+							id="download-manifest"
+							type="button"
+							disabled
+						>
+							Download manifest
+						</button>
+						<button
+							class="button secondary"
+							id="copy-manifest-link"
+							type="button"
+							disabled
+						>
+							Copy install link
+						</button>
+						<a
+							class="button"
+							id="workspace-ota-install"
+							href="#"
+							hidden
+							>Install via Safari</a
+						>
+					</div>
+					<p
+						class="status"
+						id="signer-status"
+						role="status"
+						aria-live="polite"
+					>
+						Waiting for local signing material.
+					</p>
+					<dl class="facts" id="signer-facts" hidden></dl>
+					<div class="output" id="signer-output-wrap" hidden>
+						<pre id="signer-output"></pre>
+					</div>
+					<div class="output" id="manifest-output-wrap" hidden>
+						<pre id="manifest-output"></pre>
+					</div>
+				</div>
+			</section>
+
+			<section
+				class="shell section"
+				id="device"
+				aria-labelledby="device-title"
+			>
+				<div class="section-header">
+					<p class="eyebrow">Device inspector</p>
+					<h2 id="device-title">One tap to identify a device.</h2>
+					<p>
+						Generate a lightweight enrollment profile that asks iOS
+						for the UDID, product model, and OS version. The profile
+						is created locally and downloaded straight to Safari.
+					</p>
+				</div>
+				<div class="grid-2">
+					<div class="card">
+						<h3>Enrollment profile</h3>
+						<p>
+							Set the HTTPS endpoint that will receive the device
+							attributes, then download the profile. On the
+							device, open
+							<em>Settings › Profile Downloaded</em> and install
+							it.
+						</p>
+						<div class="field">
+							<label for="collector-url"
+								>Enrollment endpoint (HTTPS)</label
+							>
+							<label class="consent"
+								><input
+									type="checkbox"
+									id="collector-consent"
+								/>I control this HTTPS endpoint and consent to
+								sending device attributes to it from iOS.</label
+							><input
+								id="collector-url"
+								type="url"
+								inputmode="url"
+								placeholder="https://collector.example/enroll"
+							/>
+							<span class="hint"
+								>The endpoint must accept the profile-service
+								POST. No attribute is sent to SofuTest.</span
+							>
+						</div>
+						<div class="actions">
+							<button
+								class="button"
+								id="create-profile"
+								type="button"
+							>
+								Create UDID profile
+							</button>
+							<button
+								class="button secondary"
+								id="copy-device-report"
+								type="button"
+							>
+								Copy device report
+							</button>
+						</div>
+						<p
+							class="status"
+							id="profile-status"
+							role="status"
+							aria-live="polite"
+						>
+							The profile is generated on demand.
+						</p>
+						<div class="callout" style="margin-top: 18px">
+							<span class="symbol" aria-hidden="true">◆</span>
+							<div>
+								Safari does not expose the UDID to web pages.
+								The profile asks iOS to deliver it to your
+								endpoint; the panel beside this card shows the
+								values Safari can read directly.
+							</div>
+						</div>
+					</div>
+					<div class="card">
+						<h3>This device in Safari</h3>
+						<p>
+							Live values available to this page without
+							installing anything.
+						</p>
+						<dl class="facts" id="device-facts"></dl>
+						<div class="output" id="device-output-wrap">
+							<pre id="device-report"></pre>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section
+				class="shell section"
+				id="repository"
+				aria-labelledby="repository-title"
+			>
+				<div class="section-header">
+					<p class="eyebrow">Repository creator &amp; decoder</p>
+					<h2 id="repository-title">
+						Build a valid package feed visually.
+					</h2>
+					<p>
+						Compose <code>apps.json</code>, validate every required
+						field, and decode an existing feed into an editable
+						structure. The output is deterministic and ready to
+						publish.
+					</p>
+				</div>
+				<div class="card">
+					<h3>Feed identity</h3>
+					<div class="grid-3">
+						<div class="field">
+							<label for="repo-name">Name</label>
+							<input
+								id="repo-name"
+								type="text"
+								value="SofuTest"
+							/>
+						</div>
+						<div class="field">
+							<label for="repo-identifier">Identifier</label>
+							<input
+								id="repo-identifier"
+								type="text"
+								value="ryuk2.anoxclan.coms"
+								spellcheck="false"
+							/>
+						</div>
+						<div class="field">
+							<label for="repo-tint">Tint color (hex)</label>
+							<input
+								id="repo-tint"
+								type="text"
+								value="38BDF8"
+								maxlength="6"
+								spellcheck="false"
+							/>
+						</div>
+						<div class="field">
+							<label for="repo-subtitle">Subtitle</label>
+							<input
+								id="repo-subtitle"
+								type="text"
+								value="Precision-crafted releases"
+							/>
+						</div>
+						<div class="field">
+							<label for="repo-icon">Icon URL</label>
+							<input
+								id="repo-icon"
+								type="url"
+								inputmode="url"
+								placeholder="https://host.example/icon.png"
+							/>
+						</div>
+						<div class="field">
+							<label for="repo-website">Website</label>
+							<input
+								id="repo-website"
+								type="url"
+								inputmode="url"
+								placeholder="https://host.example/"
+							/>
+						</div>
+					</div>
+					<div class="field">
+						<label for="repo-description">Description</label>
+						<textarea id="repo-description">
+Signed SofuTest packages for iPhone, iPad, and Mac.</textarea
+						>
+					</div>
+				</div>
+
+				<div class="card">
+					<h3>Packages</h3>
+					<p>
+						Add each application, then attach one or more versions.
+						The newest version is listed first.
+					</p>
+					<div class="app-list" id="apps-list"></div>
+					<div class="grid-3" style="margin-top: 20px">
+						<div class="field">
+							<label for="app-name">App name</label>
+							<input
+								id="app-name"
+								type="text"
+								placeholder="SofuTest"
+							/>
+						</div>
+						<div class="field">
+							<label for="app-bundle">Bundle identifier</label>
+							<input
+								id="app-bundle"
+								type="text"
+								placeholder="ryuk2.anoxclan.com"
+								spellcheck="false"
+							/>
+						</div>
+						<div class="field">
+							<label for="app-developer">Developer</label>
+							<input
+								id="app-developer"
+								type="text"
+								placeholder="SofuTest"
+							/>
+						</div>
+						<div class="field">
+							<label for="app-subtitle">Subtitle</label>
+							<input
+								id="app-subtitle"
+								type="text"
+								placeholder="Native Apple-platform client"
+							/>
+						</div>
+						<div class="field">
+							<label for="app-category">Category</label>
+							<input
+								id="app-category"
+								type="text"
+								placeholder="utilities"
+							/>
+						</div>
+						<div class="field">
+							<label for="app-icon">Icon URL</label>
+							<input
+								id="app-icon"
+								type="url"
+								inputmode="url"
+								placeholder="https://host.example/icon.png"
+							/>
+						</div>
+					</div>
+					<div class="field">
+						<label for="app-description"
+							>Localized description</label
+						>
+						<textarea
+							id="app-description"
+							placeholder="What this package delivers."
+						></textarea>
+					</div>
+					<div class="actions">
+						<button
+							class="button small"
+							id="save-app"
+							type="button"
+						>
+							Add / update package
+						</button>
+						<button
+							class="button secondary small"
+							id="new-app"
+							type="button"
+						>
+							Clear form
+						</button>
+						<button
+							class="button secondary small"
+							id="remove-app"
+							type="button"
+							disabled
+						>
+							Remove selected
+						</button>
+					</div>
+					<div
+						class="card"
+						style="
+							margin-top: 22px;
+							padding: 22px;
+							box-shadow: none;
+						"
+					>
+						<h3>Versions</h3>
+						<div class="grid-3">
+							<div class="field">
+								<label for="version-number">Version</label>
+								<input
+									id="version-number"
+									type="text"
+									placeholder="1.0.0"
+									inputmode="decimal"
+								/>
+							</div>
+							<div class="field">
+								<label for="version-date">Release date</label>
+								<input id="version-date" type="date" />
+							</div>
+							<div class="field">
+								<label for="version-size">Size (bytes)</label>
+								<input
+									id="version-size"
+									type="number"
+									min="0"
+									step="1"
+									placeholder="0"
+								/>
+							</div>
+							<div class="field">
+								<label for="version-url">Download URL</label>
+								<input
+									id="version-url"
+									type="url"
+									inputmode="url"
+									placeholder="https://host.example/SofuTest.ipa"
+								/>
+							</div>
+							<div class="field">
+								<label for="version-min-os">Minimum OS</label>
+								<input
+									id="version-min-os"
+									type="text"
+									value="17.0"
+									inputmode="decimal"
+								/>
+							</div>
+							<div class="field">
+								<label for="version-sha">SHA-256</label>
+								<input
+									id="version-sha"
+									type="text"
+									maxlength="64"
+									spellcheck="false"
+									placeholder="Optional digest"
+								/>
+							</div>
+						</div>
+						<div class="field">
+							<label for="version-notes">Release notes</label>
+							<textarea
+								id="version-notes"
+								placeholder="What changed in this version."
+							></textarea>
+						</div>
+						<div class="actions">
+							<button
+								class="button small"
+								id="add-version"
+								type="button"
+							>
+								Add / update version
+							</button>
+						</div>
+						<div class="version-list" id="versions-list"></div>
+					</div>
+				</div>
+
+				<div class="card">
+					<h3>Validate, decode, export</h3>
+					<div class="field">
+						<label for="json-input">Existing apps.json</label>
+						<textarea
+							class="code-input"
+							id="json-input"
+							spellcheck="false"
+							placeholder="Paste a feed to decode, or use the builder above."
+						></textarea>
+					</div>
+					<div class="actions">
+						<button
+							class="button small"
+							id="decode-json"
+							type="button"
+						>
+							Decode &amp; validate
+						</button>
+						<button
+							class="button secondary small"
+							id="load-json"
+							type="button"
+						>
+							Load into builder
+						</button>
+						<button
+							class="button secondary small"
+							id="copy-json"
+							type="button"
+						>
+							Copy apps.json
+						</button>
+						<button
+							class="button secondary small"
+							id="download-json"
+							type="button"
+						>
+							Download apps.json
+						</button>
+					</div>
+					<ul class="validation-list" id="validation-output"></ul>
+					<div class="output" id="json-output-wrap" hidden>
+						<pre id="json-output"></pre>
+					</div>
+				</div>
+			</section>
+		</main>
+		<footer>
+			<a class="brand" href="./"
+				><img
+					src="./assets/logo.svg"
+					width="26"
+					height="26"
+					alt=""
+				/>SofuTest</a
+			>
+			<p>SofuTest • Developed by Iyan Mahbub</p>
+			<div>
+				<a href="https://github.com/iyanmahbub/SofuTest">GitHub ↗</a
+				><span>© 2026 Iyan Mahbub</span>
+			</div>
+		</footer>
+		<div id="toast" role="status" hidden></div>
+		<dialog id="quick-dialog" aria-labelledby="quick-title">
+			<div class="dialog-top">
+				<h2 id="quick-title">Quick search</h2>
+				<button id="quick-close" aria-label="Close search">✕</button>
+			</div>
+			<input
+				type="search"
+				id="quick-input"
+				placeholder="Search tools or apps"
+				aria-label="Search tools or apps"
+			/>
+			<div id="quick-results"></div>
+		</dialog>
+	</body>
+</html>

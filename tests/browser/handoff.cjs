@@ -53,7 +53,7 @@ const { chromium } = require("playwright"),
 		(await p.evaluate(() => handoffs))[0],
 		"sofutest://install?url=" + encodeURIComponent(url),
 	);
-	await p.locator("#wizard-steps button").nth(3).click();
+	await p.locator("#wizard-steps button").nth(5).click();
 	assert.equal(
 		await p.locator("#wizard-handoff").getAttribute("href"),
 		"sofutest://install?url=" + encodeURIComponent(url),
@@ -72,13 +72,11 @@ const { chromium } = require("playwright"),
 	assert.equal((await p.evaluate(() => handoffs)).at(-1), ota);
 	await p.locator("#wizard-steps button").nth(2).click();
 	await p.locator("#wizard-verifier").evaluate((e) => (e.open = true));
-	await p
-		.locator("#hash-file")
-		.setInputFiles({
-			name: "test.ipa",
-			mimeType: "application/octet-stream",
-			buffer: Buffer.from("abc"),
-		});
+	await p.locator("#hash-file").setInputFiles({
+		name: "test.ipa",
+		mimeType: "application/octet-stream",
+		buffer: Buffer.from("abc"),
+	});
 	await p.waitForFunction(
 		() => document.querySelector("#hash-result").textContent.length === 64,
 	);

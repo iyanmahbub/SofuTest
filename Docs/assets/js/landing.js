@@ -726,7 +726,9 @@
 	if (!dialog) return;
 	const text = (value) => window.SofuLanguage?.text(value) || value;
 	const titles = [
+		"Choose Track & Channel",
 		"Prepare Environment",
+		"Enable Developer Mode",
 		"Device Pairing & Tunnel Setup",
 		"Verify & Sign Package",
 		"Direct Install to Home Screen",
@@ -734,14 +736,18 @@
 	];
 	const descriptions = {
 		phone: [
-			"Choose your channel. Use Safari for verified OTA, or install a-Shell to download the IPA.",
+			"Choose PC-Free and a release channel. Stable OTA is available only when release metadata is verified.",
+			"Install a-Shell or a-Shell mini, then run the Stable download command. Use Safari for an eligible OTA handoff.",
+			"When required by your signing method, enable Settings › Privacy & Security › Developer Mode, restart and confirm on the device.",
 			"If your setup needs a tunnel, connect LocalDevVPN in loopback mode. Import an existing pairing record through Files in SofuTest when required.",
 			"Compare the IPA with a trusted SHA-256 digest. Attach your .p12 and provisioning profile inside SofuTest, not on this page.",
 			"Request the available handoff. Verified Stable OTA opens in Safari; other published packages go to SofuTest for review and signing.",
 			"Review Settings › General › VPN & Device Management, trust the developer when prompted, then launch your app.",
 		],
 		companion: [
-			"Connect your unlocked iPhone by USB and trust the computer. Prepare a pairing record with your compatible companion tool.",
+			"Choose macOS, Linux or Windows with a companion tool. Select Stable, Nightly or Dev independently of the Stable shell command.",
+			"Install your compatible companion runtime on the computer. Connect the unlocked device by USB and accept Trust This Computer.",
+			"Enable Developer Mode when your iOS version and signing method require it. Restart and confirm before continuing.",
 			"Transfer the .mobiledevicepairing file securely to your iPhone. In Files, share it to SofuTest or import it in the app’s pairing settings. Enable Wi-Fi pairing only after the initial USB trust step.",
 			"Verify your IPA locally, then attach a valid signing identity in SofuTest or your companion signer. Keep private keys and pairing records off public services.",
 			"Request the handoff after signing. A paired device still needs a valid certificate and a compatible installation transport.",
@@ -750,6 +756,8 @@
 	};
 	const boundaries = [
 		"The terminal command always downloads Stable. Nightly and Dev remain separate release channels.",
+		"Use a trusted runtime. Downloading an IPA does not install or sign it.",
+		"Developer Mode is a device setting. This page cannot enable it for you.",
 		"This page cannot generate pairing credentials or start a tunnel. A tunnel alone does not sign apps or enable JIT.",
 		"A matching hash checks file integrity, not certificate trust. This browser never receives your signing keys or pairing record.",
 		"A handoff request is not confirmation of installation. Approve the prompts on your device.",
@@ -809,12 +817,16 @@
 			track === "phone"
 				? [
 						["terminal", 0],
+						["terminal", 0],
+						["native", 0],
 						["terminal", 1],
 						["native", 1],
 						["native", 3],
 						["native", 4],
 					]
 				: [
+						["native", 0],
+						["native", 0],
 						["native", 0],
 						["native", 1],
 						["native", 1],
@@ -853,19 +865,21 @@
 			item.append(button);
 			$("wizard-steps").append(item);
 		});
-		$("wizard-counter").textContent = step + 1 + " / 5";
+		$("wizard-counter").textContent = step + 1 + " / 7";
+		$("wizard-progress").value = step + 1;
+		$("wizard-identity-link").hidden = step !== 4;
 		$("wizard-step-title").textContent = text(titles[step]);
 		$("wizard-description").textContent = text(descriptions[track][step]);
 		$("wizard-boundary").textContent = text(boundaries[step]);
-		$("wizard-command-box").hidden = step > 1;
+		$("wizard-command-box").hidden = ![1, 3].includes(step);
 		$("wizard-command").textContent =
-			step === 1 && track === "companion"
+			step === 3 && track === "companion"
 				? 'curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh -o "$HOME/Documents/sofutest-install.sh" && sh "$HOME/Documents/sofutest-install.sh" --pairing'
 				: "curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh";
-		$("wizard-verifier").hidden = step !== 2;
-		$("wizard-handoff").hidden = step !== 3;
+		$("wizard-verifier").hidden = step !== 4;
+		$("wizard-handoff").hidden = step !== 5;
 		$("wizard-back").disabled = step === 0;
-		$("wizard-next").textContent = text(step === 4 ? "Done" : "Next");
+		$("wizard-next").textContent = text(step === 6 ? "Done" : "Next");
 		$("wizard-copy").textContent = text("Copy");
 		updateHandoff();
 		if (dialog.open) syncPreview();
@@ -908,7 +922,7 @@
 		paint(true);
 	});
 	$("wizard-next").addEventListener("click", () => {
-		if (step === 4) dialog.close();
+		if (step === 6) dialog.close();
 		else {
 			step++;
 			paint(true);

@@ -5119,6 +5119,227 @@
 			"Transfert demandé. Confirmez dans Safari ou SofuTest.",
 	});
 
+	Object.assign(dictionary, {
+		"Choose Track & Channel": "ট্র্যাক ও চ্যানেল বেছে নিন",
+		"Enable Developer Mode": "ডেভেলপার মোড চালু করুন",
+		"Engineering workspace.": "ইঞ্জিনিয়ারিং কর্মক্ষেত্র।",
+		"Validate locally. Inspect clearly. Publish deliberately.":
+			"স্থানীয়ভাবে যাচাই করুন। বুঝে দেখুন। সতর্কভাবে প্রকাশ করুন।",
+		"Identity & manifest": "পরিচয় ও ম্যানিফেস্ট",
+		"Device inspector": "ডিভাইস পরিদর্শক",
+		"Repository builder": "রিপোজিটরি নির্মাতা",
+		"Signing identity (.p12)": "সাইনিং পরিচয় (.p12)",
+		"Identity password": "পরিচয়ের পাসওয়ার্ড",
+		"Provisioning profile": "প্রভিশনিং প্রোফাইল",
+		"Application package (.ipa)": "অ্যাপ প্যাকেজ (.ipa)",
+		"Verify identity & build manifest":
+			"পরিচয় যাচাই ও ম্যানিফেস্ট তৈরি করুন",
+		"Clear local session": "স্থানীয় সেশন মুছুন",
+		"Download manifest": "ম্যানিফেস্ট ডাউনলোড",
+		"Create UDID profile": "UDID প্রোফাইল তৈরি করুন",
+		"Copy device report": "ডিভাইস রিপোর্ট কপি করুন",
+		"Decode & validate": "ডিকোড ও যাচাই",
+		"Load into builder": "বিল্ডারে আনুন",
+		"Local by default.": "ডিফল্টভাবে স্থানীয়।",
+		"Integrity, not promises.": "অখণ্ডতা, প্রতিশ্রুতি নয়।",
+		"You control the handoff.": "হস্তান্তর আপনার নিয়ন্ত্রণে।",
+		"Use a trusted runtime. Downloading an IPA does not install or sign it.":
+			"বিশ্বস্ত রানটাইম ব্যবহার করুন। IPA ডাউনলোড করলে তা ইনস্টল বা সাইন হয় না।",
+		"Developer Mode is a device setting. This page cannot enable it for you.":
+			"ডেভেলপার মোড ডিভাইসের সেটিং। এই পৃষ্ঠা তা চালু করতে পারে না।",
+	});
+	Object.assign(locales.es, {
+		"Choose Track & Channel": "Elegir ruta y canal",
+		"Enable Developer Mode": "Activar el modo de desarrollador",
+		"Engineering workspace.": "Espacio de ingeniería.",
+		"Validate locally. Inspect clearly. Publish deliberately.":
+			"Valida localmente. Inspecciona con claridad. Publica con criterio.",
+		"Identity & manifest": "Identidad y manifiesto",
+		"Device inspector": "Inspector del dispositivo",
+		"Repository builder": "Creador de repositorios",
+		"Signing identity (.p12)": "Identidad de firma (.p12)",
+		"Identity password": "Contraseña de identidad",
+		"Provisioning profile": "Perfil de aprovisionamiento",
+		"Application package (.ipa)": "Paquete de aplicación (.ipa)",
+		"Verify identity & build manifest":
+			"Verificar identidad y crear manifiesto",
+		"Clear local session": "Borrar sesión local",
+		"Download manifest": "Descargar manifiesto",
+		"Create UDID profile": "Crear perfil UDID",
+		"Copy device report": "Copiar informe del dispositivo",
+		"Decode & validate": "Decodificar y validar",
+		"Load into builder": "Cargar en el editor",
+		"Local by default.": "Local por defecto.",
+		"Integrity, not promises.": "Integridad, no promesas.",
+		"You control the handoff.": "Tú controlas la entrega.",
+		"Use a trusted runtime. Downloading an IPA does not install or sign it.":
+			"Usa un entorno de confianza. Descargar un IPA no lo instala ni lo firma.",
+		"Developer Mode is a device setting. This page cannot enable it for you.":
+			"El modo de desarrollador es un ajuste del dispositivo. Esta página no puede activarlo.",
+	});
+	Object.assign(locales.ar, {
+		"Choose Track & Channel": "اختيار المسار والقناة",
+		"Enable Developer Mode": "تفعيل نمط المطور",
+		"Engineering workspace.": "مساحة العمل الهندسية.",
+		"Validate locally. Inspect clearly. Publish deliberately.":
+			"تحقق محليًا. افحص بوضوح. انشر بعناية.",
+		"Identity & manifest": "الهوية وملف التثبيت",
+		"Device inspector": "فاحص الجهاز",
+		"Repository builder": "منشئ المستودع",
+		"Signing identity (.p12)": "هوية التوقيع (.p12)",
+		"Identity password": "كلمة مرور الهوية",
+		"Provisioning profile": "ملف التوفير",
+		"Application package (.ipa)": "حزمة التطبيق (.ipa)",
+		"Verify identity & build manifest": "تحقق من الهوية وأنشئ ملف التثبيت",
+		"Clear local session": "مسح الجلسة المحلية",
+		"Download manifest": "تنزيل ملف التثبيت",
+		"Create UDID profile": "إنشاء ملف UDID",
+		"Copy device report": "نسخ تقرير الجهاز",
+		"Decode & validate": "فك الترميز والتحقق",
+		"Load into builder": "تحميل في المنشئ",
+		"Local by default.": "محلي افتراضيًا.",
+		"Integrity, not promises.": "سلامة البيانات، لا وعود.",
+		"You control the handoff.": "أنت تتحكم في التسليم.",
+		"Use a trusted runtime. Downloading an IPA does not install or sign it.":
+			"استخدم بيئة موثوقة. تنزيل IPA لا يثبته ولا يوقعه.",
+		"Developer Mode is a device setting. This page cannot enable it for you.":
+			"نمط المطور إعداد في الجهاز. لا تستطيع هذه الصفحة تفعيله.",
+	});
+	Object.assign(locales.ja, {
+		"Choose Track & Channel": "経路とチャンネルを選択",
+		"Enable Developer Mode": "デベロッパモードを有効にする",
+		"Engineering workspace.": "エンジニアリングワークスペース。",
+		"Validate locally. Inspect clearly. Publish deliberately.":
+			"ローカルで検証し、明確に確認して公開。",
+		"Identity & manifest": "ID とマニフェスト",
+		"Device inspector": "デバイス検査",
+		"Repository builder": "リポジトリ作成",
+		"Signing identity (.p12)": "署名 ID (.p12)",
+		"Identity password": "ID のパスワード",
+		"Provisioning profile": "プロビジョニングプロファイル",
+		"Application package (.ipa)": "アプリパッケージ (.ipa)",
+		"Verify identity & build manifest": "ID を検証してマニフェストを作成",
+		"Clear local session": "ローカルセッションを消去",
+		"Download manifest": "マニフェストをダウンロード",
+		"Create UDID profile": "UDID プロファイルを作成",
+		"Copy device report": "デバイスレポートをコピー",
+		"Decode & validate": "デコードして検証",
+		"Load into builder": "エディタに読み込む",
+		"Local by default.": "標準でローカル処理。",
+		"Integrity, not promises.": "約束より整合性。",
+		"You control the handoff.": "引き渡しは自分で管理。",
+		"Use a trusted runtime. Downloading an IPA does not install or sign it.":
+			"信頼できるランタイムを使用してください。IPA のダウンロードはインストールや署名ではありません。",
+		"Developer Mode is a device setting. This page cannot enable it for you.":
+			"デベロッパモードはデバイスの設定です。このページからは有効にできません。",
+	});
+	Object.assign(locales.fr, {
+		"Choose Track & Channel": "Choisir le parcours et le canal",
+		"Enable Developer Mode": "Activer le mode développeur",
+		"Engineering workspace.": "Espace d’ingénierie.",
+		"Validate locally. Inspect clearly. Publish deliberately.":
+			"Validez localement. Inspectez clairement. Publiez avec soin.",
+		"Identity & manifest": "Identité et manifeste",
+		"Device inspector": "Inspecteur d’appareil",
+		"Repository builder": "Créateur de dépôt",
+		"Signing identity (.p12)": "Identité de signature (.p12)",
+		"Identity password": "Mot de passe de l’identité",
+		"Provisioning profile": "Profil d’approvisionnement",
+		"Application package (.ipa)": "Paquet d’application (.ipa)",
+		"Verify identity & build manifest":
+			"Vérifier l’identité et créer le manifeste",
+		"Clear local session": "Effacer la session locale",
+		"Download manifest": "Télécharger le manifeste",
+		"Create UDID profile": "Créer un profil UDID",
+		"Copy device report": "Copier le rapport de l’appareil",
+		"Decode & validate": "Décoder et valider",
+		"Load into builder": "Charger dans l’éditeur",
+		"Local by default.": "Local par défaut.",
+		"Integrity, not promises.": "L’intégrité, pas des promesses.",
+		"You control the handoff.": "Vous contrôlez le transfert.",
+		"Use a trusted runtime. Downloading an IPA does not install or sign it.":
+			"Utilisez un environnement fiable. Télécharger un IPA ne l’installe ni ne le signe.",
+		"Developer Mode is a device setting. This page cannot enable it for you.":
+			"Le mode développeur est un réglage de l’appareil. Cette page ne peut pas l’activer.",
+	});
+
+	Object.assign(dictionary, {
+		"Choose PC-Free and a release channel. Stable OTA is available only when release metadata is verified.":
+			"PC-Free ও একটি রিলিজ চ্যানেল বেছে নিন। রিলিজ তথ্য যাচাই হলে তবেই Stable OTA পাওয়া যায়।",
+		"Install a-Shell or a-Shell mini, then run the Stable download command. Use Safari for an eligible OTA handoff.":
+			"a-Shell বা a-Shell mini ইনস্টল করে Stable ডাউনলোড কমান্ড চালান। উপযুক্ত OTA হস্তান্তরে Safari ব্যবহার করুন।",
+		"When required by your signing method, enable Settings › Privacy & Security › Developer Mode, restart and confirm on the device.":
+			"সাইনিং পদ্ধতিতে প্রয়োজন হলে Settings › Privacy & Security › Developer Mode চালু করে রিস্টার্ট করুন এবং ডিভাইসে নিশ্চিত করুন।",
+		"Choose macOS, Linux or Windows with a companion tool. Select Stable, Nightly or Dev independently of the Stable shell command.":
+			"কম্প্যানিয়ন টুলসহ macOS, Linux বা Windows বেছে নিন। Stable শেল কমান্ড থেকে আলাদাভাবে Stable, Nightly বা Dev নির্বাচন করুন।",
+		"Install your compatible companion runtime on the computer. Connect the unlocked device by USB and accept Trust This Computer.":
+			"কম্পিউটারে সামঞ্জস্যপূর্ণ কম্প্যানিয়ন রানটাইম ইনস্টল করুন। আনলক করা ডিভাইস USB দিয়ে যুক্ত করে Trust This Computer অনুমোদন করুন।",
+		"Enable Developer Mode when your iOS version and signing method require it. Restart and confirm before continuing.":
+			"iOS সংস্করণ ও সাইনিং পদ্ধতিতে প্রয়োজন হলে ডেভেলপার মোড চালু করুন। এগোনোর আগে রিস্টার্ট করে নিশ্চিত করুন।",
+		"Open local identity inspector ↗": "স্থানীয় পরিচয় পরিদর্শক খুলুন ↗",
+	});
+	Object.assign(locales.es, {
+		"Choose PC-Free and a release channel. Stable OTA is available only when release metadata is verified.":
+			"Elige Sin PC y un canal. La OTA estable solo está disponible con metadatos de versión verificados.",
+		"Install a-Shell or a-Shell mini, then run the Stable download command. Use Safari for an eligible OTA handoff.":
+			"Instala a-Shell o a-Shell mini y ejecuta el comando de descarga estable. Usa Safari para una entrega OTA disponible.",
+		"When required by your signing method, enable Settings › Privacy & Security › Developer Mode, restart and confirm on the device.":
+			"Si el método de firma lo requiere, activa Ajustes › Privacidad y seguridad › Modo de desarrollador, reinicia y confirma en el dispositivo.",
+		"Choose macOS, Linux or Windows with a companion tool. Select Stable, Nightly or Dev independently of the Stable shell command.":
+			"Elige macOS, Linux o Windows con una herramienta auxiliar. Selecciona Stable, Nightly o Dev independientemente del comando estable.",
+		"Install your compatible companion runtime on the computer. Connect the unlocked device by USB and accept Trust This Computer.":
+			"Instala el entorno auxiliar compatible. Conecta el dispositivo desbloqueado por USB y acepta Confiar en este ordenador.",
+		"Enable Developer Mode when your iOS version and signing method require it. Restart and confirm before continuing.":
+			"Activa el modo de desarrollador si tu versión de iOS y método de firma lo requieren. Reinicia y confirma antes de continuar.",
+		"Open local identity inspector ↗":
+			"Abrir inspector de identidad local ↗",
+	});
+	Object.assign(locales.ar, {
+		"Choose PC-Free and a release channel. Stable OTA is available only when release metadata is verified.":
+			"اختر المسار دون كمبيوتر وقناة الإصدار. يتوفر OTA المستقر فقط بعد التحقق من بيانات الإصدار.",
+		"Install a-Shell or a-Shell mini, then run the Stable download command. Use Safari for an eligible OTA handoff.":
+			"ثبّت a-Shell أو a-Shell mini ثم نفّذ أمر تنزيل الإصدار المستقر. استخدم Safari لتسليم OTA المؤهل.",
+		"When required by your signing method, enable Settings › Privacy & Security › Developer Mode, restart and confirm on the device.":
+			"عندما تتطلب طريقة التوقيع ذلك، فعّل الإعدادات › الخصوصية والأمان › نمط المطور، ثم أعد التشغيل وأكّد على الجهاز.",
+		"Choose macOS, Linux or Windows with a companion tool. Select Stable, Nightly or Dev independently of the Stable shell command.":
+			"اختر macOS أو Linux أو Windows مع أداة مرافقة. اختر Stable أو Nightly أو Dev بشكل مستقل عن أمر التنزيل المستقر.",
+		"Install your compatible companion runtime on the computer. Connect the unlocked device by USB and accept Trust This Computer.":
+			"ثبّت البيئة المرافقة المتوافقة على الكمبيوتر. صِل الجهاز المفتوح عبر USB ووافق على الوثوق بهذا الكمبيوتر.",
+		"Enable Developer Mode when your iOS version and signing method require it. Restart and confirm before continuing.":
+			"فعّل نمط المطور إذا تطلبه إصدار iOS وطريقة التوقيع. أعد التشغيل وأكّد قبل المتابعة.",
+		"Open local identity inspector ↗": "فتح فاحص الهوية المحلي ↗",
+	});
+	Object.assign(locales.ja, {
+		"Choose PC-Free and a release channel. Stable OTA is available only when release metadata is verified.":
+			"PC 不要の経路とチャンネルを選びます。Stable OTA はリリース情報の検証後のみ利用可能です。",
+		"Install a-Shell or a-Shell mini, then run the Stable download command. Use Safari for an eligible OTA handoff.":
+			"a-Shell または a-Shell mini を入れ、Stable のダウンロードコマンドを実行します。OTA は Safari を使います。",
+		"When required by your signing method, enable Settings › Privacy & Security › Developer Mode, restart and confirm on the device.":
+			"署名方法で必要な場合は、設定 › プライバシーとセキュリティ › デベロッパモードを有効にし、再起動後に確認します。",
+		"Choose macOS, Linux or Windows with a companion tool. Select Stable, Nightly or Dev independently of the Stable shell command.":
+			"macOS、Linux、Windows のコンパニオンを選びます。Stable コマンドとは別にチャンネルを選択できます。",
+		"Install your compatible companion runtime on the computer. Connect the unlocked device by USB and accept Trust This Computer.":
+			"対応するコンパニオン環境をコンピュータに入れます。ロック解除したデバイスを USB 接続し、このコンピュータを信頼します。",
+		"Enable Developer Mode when your iOS version and signing method require it. Restart and confirm before continuing.":
+			"iOS と署名方法で必要な場合、デベロッパモードを有効にします。再起動して確認後に続行します。",
+		"Open local identity inspector ↗": "ローカル ID 検査を開く ↗",
+	});
+	Object.assign(locales.fr, {
+		"Choose PC-Free and a release channel. Stable OTA is available only when release metadata is verified.":
+			"Choisissez Sans PC et un canal. L’OTA stable exige des métadonnées de version vérifiées.",
+		"Install a-Shell or a-Shell mini, then run the Stable download command. Use Safari for an eligible OTA handoff.":
+			"Installez a-Shell ou a-Shell mini, puis lancez la commande stable. Utilisez Safari pour un transfert OTA disponible.",
+		"When required by your signing method, enable Settings › Privacy & Security › Developer Mode, restart and confirm on the device.":
+			"Si la méthode de signature l’exige, activez Réglages › Confidentialité et sécurité › Mode développeur, redémarrez puis confirmez.",
+		"Choose macOS, Linux or Windows with a companion tool. Select Stable, Nightly or Dev independently of the Stable shell command.":
+			"Choisissez macOS, Linux ou Windows avec un outil compagnon. Le canal Stable, Nightly ou Dev reste indépendant de la commande stable.",
+		"Install your compatible companion runtime on the computer. Connect the unlocked device by USB and accept Trust This Computer.":
+			"Installez l’environnement compagnon compatible. Branchez l’appareil déverrouillé en USB et acceptez de faire confiance à l’ordinateur.",
+		"Enable Developer Mode when your iOS version and signing method require it. Restart and confirm before continuing.":
+			"Activez le mode développeur si iOS et votre méthode de signature l’exigent. Redémarrez et confirmez avant de continuer.",
+		"Open local identity inspector ↗":
+			"Ouvrir l’inspecteur d’identité local ↗",
+	});
 	const supported = ["en", "bn", "es", "ar", "ja", "fr"];
 
 	const reverse = new Map(

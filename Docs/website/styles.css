@@ -4977,3 +4977,7 @@ html[lang="bn"] .hybrid-hero .tour-lead {
 		grid-template-columns: 1fr;
 	}
 }
+
+#wizard-progress { width:100%; height:4px; accent-color:var(--accent); margin-bottom:14px; }
+#wizard-identity-link { display:inline-block; margin-bottom:14px; text-decoration:underline; font-size:14px; }
+#wizard-identity-link[hidden] { display:none; }

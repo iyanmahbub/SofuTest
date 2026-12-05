@@ -20,8 +20,8 @@ python3 scripts/build_portal.py --output _site
 - [ ] Check Arabic RTL mirroring, readable commands and English restoration.
 - [ ] Check Auto, Light and OLED True Dark appearance modes.
 - [ ] Check Tools, Settings, expandable panels and all four installation tabs.
-- [ ] Open Install and check both guided tracks, Next/Back, channel sync, safe handoffs and Escape restoration.
-- [ ] Confirm pairing files and signing keys stay in native tools; no browser upload or fabricated device status.
+- [ ] Open Install and check all seven steps in both guided tracks, Next/Back, channel sync, safe handoffs and Escape restoration.
+- [ ] Confirm pairing files stay in native tools and local identity inspection makes no upload or fabricated device claim.
 - [ ] Check all five native-app steps and four terminal steps in all six languages.
 - [ ] Test walkthrough controls, native preview tabs, search and accent swatches.
 - [ ] Check tilt stays within ±4° and resets on touch, scrolling and reduced motion.
@@ -78,3 +78,18 @@ node tests/browser/icons.cjs
 ```
 
 These suites cover both setup tracks, handoff eligibility, restoration of the shared preview and verifier, cached original artwork, and safe SVG fallbacks. They use the same base URL and Chromium options as the engineering suite.
+
+
+## Engineering workspace
+
+```sh
+node tests/browser/workspace.cjs
+```
+
+This suite generates a temporary RSA identity with OpenSSL. It exercises the
+PKCS12 password and key check, binary IPA metadata, manifest acknowledgment,
+input invalidation, session clearing, multi-app decoding, malformed feed safety,
+UDID collector consent and zero-upload behavior. It also checks six-language
+layouts from 320 to 1440px. Temporary private fixtures are removed after the run.
+The tool’s supported formats and trust boundaries are recorded in
+[ENGINEERING-WORKSPACE.md](ENGINEERING-WORKSPACE.md).
