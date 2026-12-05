@@ -19,7 +19,7 @@ class Document(HTMLParser):
 
 class WebsiteTests(unittest.TestCase):
     def test_local_links_and_unique_ids(self):
-        for name in ('index.html', 'signer.html'):
+        for name in ('index.html', 'signer.html', 'workspace.html'):
             doc = Document((ROOT / name).read_text())
             self.assertEqual(len(doc.ids), len(set(doc.ids)))
             for tag, attrs in doc.elements:
@@ -53,6 +53,14 @@ class WebsiteTests(unittest.TestCase):
         ota = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'ota-install')
         self.assertEqual(ota.get('aria-disabled'), 'true')
         self.assertNotIn('href', ota)
+    def test_workspace_handoff_requires_confirmation(self):
+        doc = Document((ROOT / 'workspace.html').read_text())
+        link = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'handoff-open')
+        self.assertIn('hidden', link)
+        self.assertNotIn('href', link)
+        self.assertEqual(sum('data-check' in attrs for _, attrs in doc.elements), 5)
+        self.assertFalse(any(attrs.get('type') in ('password', 'file') for _, attrs in doc.elements))
+
     def test_no_fake_signing_inputs(self):
         doc = Document((ROOT / 'signer.html').read_text())
         self.assertFalse(any(attrs.get('type') == 'file' for _, attrs in doc.elements))
