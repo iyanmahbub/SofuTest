@@ -15,6 +15,9 @@ struct CertificatesView: View {
 	@AppStorage(CertificateReminders.enabledKey) private var _remindersEnabled = true
 	
 	@State private var _isAddingPresenting = false
+	@State private var _isFeedImporterPresenting = false
+	@State private var _feedURLText = ""
+	@State private var _feedEntries: [CertificateFeedEntry] = []
 	@State private var _isRenamingPresenting = false
 	@State private var _isSelectedInfoPresenting: CertificatePair?
 	@State private var _certToRename: CertificatePair?
