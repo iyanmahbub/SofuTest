@@ -120,6 +120,14 @@ extension SettingsView {
             } label: {
                 Label(.localized("GitHub Tokens"), systemImage: "key.fill")
             }
+            Toggle(.localized("Auto-Open IPA Picker on Launch"), isOn: Binding(
+                get: { UserDefaults.standard.bool(forKey: "SofuTest.autoOpenPickerOnLaunch") },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.autoOpenPickerOnLaunch") }
+            ))
+            Toggle(.localized("Auto-Close Installation Panel"), isOn: Binding(
+                get: { UserDefaults.standard.bool(forKey: "SofuTest.autoCloseInstallPanel") },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.autoCloseInstallPanel") }
+            ))
         }
 
         NBSection(.localized("Certificates")) {
