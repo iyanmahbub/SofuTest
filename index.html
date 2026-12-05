@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SofuTest — On-Device iOS Signer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">SofuTest</div>
+      <div class="badges">
+        <span class="badge" id="release-badge">Loading release...</span>
+        <span class="badge" id="cert-badge">Checking cert...</span>
+      </div>
+    </header>
+
+    <h1>On-device iOS signing, unified.</h1>
+    <p class="lead">Free Apple ID signing, live OCSP revocation checks, GitHub Releases, and LiveContainer support.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="ashell">No PC (a-Shell)</button>
+      <button class="tab-btn" data-tab="direct">Direct Install (OTA)</button>
+      <button class="tab-btn" data-tab="pc">PC (Sideloadly / AltServer)</button>
+      <button class="tab-btn" data-tab="dns">Anti-Revoke DNS</button>
+    </div>
+
+    <div class="panel active" id="panel-ashell">
+      <p>Run in <strong>a-Shell</strong> or <strong>a-Shell mini</strong> on iOS with LocalDevVPN active:</p>
+      <pre><code>curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh</code></pre>
+      <button class="btn-primary" id="copy-cmd">Copy Command</button>
+    </div>
+
+    <div class="panel" id="panel-direct">
+      <p>Install directly in Safari using the latest cloud-signed public certificate build:</p>
+      <a class="btn-primary" href="itms-services://?action=download-manifest&url=https://iyanmahbub.github.io/SofuTest/manifest.plist">Direct Install (OTA)</a>
+    </div>
+
+    <div class="panel" id="panel-pc">
+      <p>Download the latest unsigned IPA and sideload via Sideloadly or AltServer:</p>
+      <a class="btn-primary" id="ipa-download" href="https://github.com/iyanmahbub/SofuTest/releases/latest">Download Latest IPA</a>
+    </div>
+
+    <div class="panel" id="panel-dns">
+      <p>Install the NovaDNS Dynamic DoH profile blocking Apple OCSP and revocation endpoints:</p>
+      <a class="btn-primary" href="./NovaDNS-Dynamic.mobileconfig">Install NovaDNS-Dynamic.mobileconfig</a>
+    </div>
+
+    <section>
+      <h2>Technical Architecture</h2>
+      <details>
+        <summary>On-Device Free Apple ID Signing (SideSign)</summary>
+        <p>Uses swift-crypto (BoringSSL) alongside Zsign without OpenSSL symbol collisions, supporting 2FA login, 7-day provisioning, and Face ID-gated .p12 export.</p>
+      </details>
+      <details>
+        <summary>LiveContainer &amp; 3-App Slot Management</summary>
+        <p>Launch guest IPAs inside LiveContainer via <code>livecontainer://</code> without consuming your 3-app Free Apple ID limit.</p>
+      </details>
+      <details>
+        <summary>Zero-Telemetry Privacy</summary>
+        <p>All signing keys, OCSP checks, and GitHub tokens remain in your device Keychain with iCloud backup exclusion enabled.</p>
+      </details>
+    </section>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

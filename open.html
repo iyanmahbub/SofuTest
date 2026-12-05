@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open in SofuTest</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Open in SofuTest</h1>
+    <p class="lead">Redirecting to the SofuTest app...</p>
+    <a class="btn-primary" id="open-btn" href="sofutest://">Open SofuTest</a>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get('url');
+    if (target) {
+      const deepLink = 'sofutest://install?url=' + encodeURIComponent(target);
+      document.getElementById('open-btn').href = deepLink;
+      window.location.href = deepLink;
+    }
+  </script>
+</body>
+</html>
