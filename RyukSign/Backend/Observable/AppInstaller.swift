@@ -104,6 +104,7 @@ final class AppInstaller: ObservableObject {
 		defer { keepAlive.stop() }
 
 		do {
+            if !_isSharing, let problem = InstallFailureDiagnostics.preflight(app) { throw problem }
 			let (packageUrl, exported) = try await _package()
 
 			guard !_isSharing else {
@@ -120,7 +121,7 @@ final class AppInstaller: ObservableObject {
 			}
 		} catch {
 			_progressTask?.cancel()
-			_finish(.failure(error))
+			_finish(.failure(InstallFailureDiagnostics.withUnderlying(error)))
 		}
 	}
 
@@ -329,11 +330,11 @@ final class AppInstaller: ObservableObject {
 				zeroSince = raw == 0 ? zeroSince ?? now : nil
 
 				var endReason: String?
-				if hasStarted, let zeroSince, now.timeIntervalSince(zeroSince) > 2 {
+				if hasStarted, let zeroSince, now.timeIntervalSince(zeroSince) > 30 {
 					endReason = "progress ended"
-				} else if !hasStarted, delivered, let payloadSentAt, now.timeIntervalSince(payloadSentAt) > 20 {
+				} else if !hasStarted, delivered, let payloadSentAt, now.timeIntervalSince(payloadSentAt) > max(120, stallLimit) {
 					endReason = "progress hidden"
-				} else if !hasStarted, let payloadSentAt, now.timeIntervalSince(payloadSentAt) > 120 {
+				} else if !hasStarted, let payloadSentAt, now.timeIntervalSince(payloadSentAt) > max(180, stallLimit) {
 					endReason = "never started"
 				} else if hasStarted, now.timeIntervalSince(lastChange) > stallLimit {
 					endReason = "progress stuck at \(raw) for \(Int(stallLimit))s"
@@ -356,20 +357,17 @@ final class AppInstaller: ObservableObject {
 		}
 	}
 
-	// installd only reaches 0.88 once it accepts the app.
-	private func _verifyInstall(reason: String, started: Bool, delivered: Bool, peak: Double, before: InstalledAppState?) {
-		let after = app.identifier.flatMap(InstalledAppState.current(for:))
-		let replaced = after != nil && after != before
-		FileLogger.log("install ended (\(reason)), started=\(started), delivered=\(delivered), peak=\(peak), installed: \(after?.description ?? "none"), replaced=\(replaced)", category: "install")
+    // Progress is advisory: a drop to zero is not an installd rejection code.
+    private func _verifyInstall(reason: String, started: Bool, delivered: Bool, peak: Double, before: InstalledAppState?) {
+        let after = app.identifier.flatMap(InstalledAppState.current(for:))
+        let replaced = after != nil && after != before
+        FileLogger.log("install observation ended (\(reason)), started=\(started), delivered=\(delivered), peak=\(peak), installed: \(after?.description ?? "none"), replaced=\(replaced)", category: "install")
 
-		if peak < 0.85, !replaced, started || !delivered, Self.detectsRejection {
-			FileLogger.error("iOS rejected \(app.identifier ?? "?") \(app.version ?? "?")", category: "install")
-			let message: String = started || after != nil
-				? .localized("iOS couldn't install the app. If a copy is already installed, delete it and try again.")
-				: .localized("iOS never started installing the app. Try again.")
-			viewModel.status = .broken(Self.error(message))
-			return
-		}
+        if !replaced, Self.detectsRejection {
+            let message = "SofuTest could not confirm that iOS installed this app. This is not an exact iOS rejection reason.\n\nObservation: \(reason)\nPayload delivered: \(delivered ? "yes" : "no")\nPeak observed progress: \(Int(peak * 100))%\n\nCheck whether the app is present on your Home Screen before retrying. If the same version was already installed, the installation may not be observable. Use Details for safe diagnostic steps; do not delete your existing app without a backup."
+            viewModel.status = .broken(Self.error(message))
+            return
+        }
 
 		viewModel.installProgress = 1.0
 		viewModel.status = .completed(.success(()))

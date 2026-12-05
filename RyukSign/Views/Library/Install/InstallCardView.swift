@@ -99,10 +99,10 @@ private struct InstallStatusView: View {
 				.padding()
 				.compatTransition()
 				.alert(.localized("Install Failed"), isPresented: $_isShowingError) {
-					Button(.localized("Copy")) { UIPasteboard.general.string = failure.message }
+					Button(.localized("Copy")) { UIPasteboard.general.string = InstallFailureDiagnostics.report(app: app, message: failure.message) }
 					Button(.localized("OK"), role: .cancel) {}
 				} message: {
-					Text(failure.message)
+					Text(InstallFailureDiagnostics.report(app: app, message: failure.message))
 				}
 			} else if viewModel.isCompleted {
 				Button {

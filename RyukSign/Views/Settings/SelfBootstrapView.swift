@@ -13,6 +13,7 @@ struct SelfBootstrapView: View {
 
 	var body: some View {
 		Form {
+            LocalTunnelModeCard()
 			if #available(iOS 27.0, *) {
                 OnDevicePairingSection(hasPairingFile: $hasPairingFile)
             }
