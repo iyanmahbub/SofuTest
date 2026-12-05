@@ -36,6 +36,7 @@ UPDATER_EDITS = [('\tlet isSemver: Bool\n'
   '        let identifier = Bundle.main.bundleIdentifier ?? ""\n'
   '        if identifier.hasSuffix(".nightly") { return "nightly" }\n'
   '        if identifier.hasSuffix(".dev") { return "dev" }\n'
+  '        if identifier.hasSuffix(".beta") { return "beta" }\n'
   '        return "stable"\n'
   '    }\n'
   '\n'
@@ -98,7 +99,7 @@ UPDATER_EDITS = [('\tlet isSemver: Bool\n'
   '        }\n'
   '        guard (json["draft"] as? Bool) != true else { return nil }\n'
   '        let filename = releaseChannel == "stable" ? "SofuTest.ipa" :\n'
-  '            (releaseChannel == "nightly" ? "SofuTest-Nightly.ipa" : "SofuTest-Dev.ipa")\n'
+  '            (releaseChannel == "nightly" ? "SofuTest-Nightly.ipa" : releaseChannel == "beta" ? "SofuTest-Beta.ipa" : "SofuTest-Dev.ipa")\n'
   '        let assets = json["assets"] as? [[String: Any]] ?? []\n'
   '        // Keep legacy stable downloads available without mixing channels or OTA packages.\n'
   '        let ipa = assets.first { ($0["name"] as? String) == filename } ??\n'
@@ -127,13 +128,13 @@ def configure(root, channel, version=None, build_number=None):
             if not path.is_file() or path.suffix not in ('.swift', '.m', '.h', '.plist', '.entitlements', '.pbxproj'):
                 continue
             source = path.read_text()
-            result = re.sub(re.escape(BASE)+r'(?:\.(?:nightly|dev))?', config['bundle_id'], source)
-            result = re.sub(r'sofutest(?:-nightly|-dev)?(?=://|["<]|%3A)', config['scheme'], result)
-            result = re.sub(r'(?<=scheme=)sofutest(?:-nightly|-dev)?', config['scheme'], result)
+            result = re.sub(re.escape(BASE)+r'(?:\.(?:nightly|dev|beta))?', config['bundle_id'], source)
+            result = re.sub(r'sofutest(?:-nightly|-dev|-beta)?(?=://|["<]|%3A)', config['scheme'], result)
+            result = re.sub(r'(?<=scheme=)sofutest(?:-nightly|-dev|-beta)?', config['scheme'], result)
             if path.suffix == '.pbxproj':
-                result = re.sub(r'INFOPLIST_KEY_CFBundleDisplayName = (?:"?SofuTest(?: Nightly| Dev)?"?|RyukSign);',
+                result = re.sub(r'INFOPLIST_KEY_CFBundleDisplayName = (?:"?SofuTest(?: Nightly| Dev| Beta)?"?|RyukSign);',
                                 'INFOPLIST_KEY_CFBundleDisplayName = "'+config['display_name']+'";', result)
-                result = re.sub(r'INFOPLIST_KEY_CFBundleDisplayName = (?:RyukSignWidgetExtension|"SofuTest(?: Nightly| Dev)? Widget");', 'INFOPLIST_KEY_CFBundleDisplayName = "'+config['display_name']+' Widget";', result)
+                result = re.sub(r'INFOPLIST_KEY_CFBundleDisplayName = (?:RyukSignWidgetExtension|"SofuTest(?: Nightly| Dev| Beta)? Widget");', 'INFOPLIST_KEY_CFBundleDisplayName = "'+config['display_name']+' Widget";', result)
                 if version:
                     result = re.sub(r'MARKETING_VERSION = [^;]+;', 'MARKETING_VERSION = '+version+';', result)
                 if build_number:
@@ -153,7 +154,7 @@ def configure(root, channel, version=None, build_number=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--channel', choices=['stable','nightly','dev','test-only'], required=True)
+    parser.add_argument('--channel', choices=['stable','nightly','dev','beta','test-only'], required=True)
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--version')
     parser.add_argument('--build-number', type=int)

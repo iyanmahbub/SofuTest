@@ -11,7 +11,7 @@ from release_common import CHANNELS, identity, package_info
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def update(root, ipa, channel, url, date=None):
+def update(root, ipa, channel, url, date=None, mirror_website=True):
     config=identity(channel);info=package_info(ipa,channel)
     target=urlsplit(url)
     if target.scheme!='https' or target.netloc!='github.com' or not target.path.startswith('/iyanmahbub/SofuTest/releases/download/') or target.query or target.fragment:
@@ -30,7 +30,7 @@ def update(root, ipa, channel, url, date=None):
                 headerURL='https://iyanmahbub.github.io/SofuTest/assets/release-banner.svg')
     entry=next((a for a in feed['apps'] if a.get('bundleIdentifier')==config['bundle_id']),None)
     if entry is None:entry={};feed['apps'].append(entry)
-    version=dict(version=info['version'],date=stamp,size=info['size'],sha256=info['sha256'],downloadURL=url)
+    version=dict(version=info['version'],buildVersion=info['buildVersion'],date=stamp,size=info['size'],sha256=info['sha256'],downloadURL=url)
     entry.update(name=config['display_name'],bundleIdentifier=config['bundle_id'],developerName='iyanmahbub',
                  iconURL=feed['iconURL'],subtitle='SofuTest by Iyan Mahbub',localizedDescription='On-device signing and installation tools.',
                  version=info['version'],versionDate=stamp,size=info['size'],sha256=info['sha256'],downloadURL=url,channel=channel)
@@ -38,7 +38,8 @@ def update(root, ipa, channel, url, date=None):
     entry['versions']=[version]+[copy.deepcopy(v) for v in previous if v.get('version')!=version['version']][:19]
     text=json.dumps(feed,indent=2,ensure_ascii=False)+'\n'
     # Write both snapshots only after every package and metadata check succeeded.
-    for destination in [path,root/'Docs/website/app-repo.json']:
+    destinations = [path] + ([root/'Docs/website/app-repo.json'] if mirror_website else [])
+    for destination in destinations:
         destination.parent.mkdir(parents=True,exist_ok=True)
         temp=destination.with_suffix('.json.tmp');temp.write_text(text);temp.replace(destination)
     return info
@@ -47,5 +48,5 @@ def update(root, ipa, channel, url, date=None):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--ipa',type=Path,required=True)
-    p.add_argument('--channel',choices=CHANNELS,required=True);p.add_argument('--url',required=True);p.add_argument('--date')
-    a=p.parse_args();print(json.dumps(update(a.root,a.ipa,a.channel,a.url,a.date),indent=2))
+    p.add_argument('--channel',choices=CHANNELS,required=True);p.add_argument('--url',required=True);p.add_argument('--date');p.add_argument('--no-website',action='store_true')
+    a=p.parse_args();print(json.dumps(update(a.root,a.ipa,a.channel,a.url,a.date,mirror_website=not a.no_website),indent=2))

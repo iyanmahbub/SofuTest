@@ -38,7 +38,7 @@ class ReleaseTrainTests(unittest.TestCase):
                          'RyukSign/Backend/AppIntents/SofuTestURLHandler.swift','RyukSignWidgetExtension/ExpiryWidgetSnapshot.swift',
                          'RyukSign/Backend/Observable/SelfUpdateManager.swift']:
                 dest=root/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/name,dest)
-            for channel in ['nightly','dev','stable','test-only']:
+            for channel in ['nightly','dev','beta','stable','test-only']:
                 c=configure(root,channel,'4.3.2',42)
                 info=plistlib.loads((root/'RyukSign/Resources/Info.plist').read_bytes())
                 self.assertEqual(info['CFBundleDisplayName'],c['display_name'])
@@ -104,21 +104,37 @@ class ReleaseTrainTests(unittest.TestCase):
         rows += [dict(tag_name='v4.3.2',prerelease=False),dict(tag_name='nightly-draft',prerelease=True,draft=True)]
         self.assertEqual(candidates(rows),['nightly-2','nightly-1','nightly-0'])
 
-    def test_workflow_train_is_manual_and_six_stages(self):
-        workflow=(ROOT/'.github/workflows/auto-heal-release.yml').read_text()
-        names=['preflight-and-channel','build-and-self-heal','publish-release','sign-ota-package','sync-feeds-and-main','deploy-portal']
-        import re
-        self.assertEqual(re.findall(r'^  ([a-z][a-z-]+):\n',workflow,re.M),names)
-        self.assertNotRegex(workflow,r'(?m)^  (push|workflow_run|schedule):')
-        for i in range(1,len(names)):
-            section=workflow.split('  '+names[i]+':\n')[1].split('\n  '+names[i+1]+':\n')[0] if i+1<len(names) else workflow.split('  '+names[i]+':\n')[1]
-            self.assertIn(names[i-1],section.split('runs-on:')[0])
-        for file in ['auto-heal-release.yml','auto-sign-ota.yml','pages.yml','auto-maintenance.yml']:
-            s=(ROOT/'.github/workflows'/file).read_text()
-            self.assertIn('group: sofutest-release-pipeline-${{ github.ref }}',s)
-            self.assertIn('cancel-in-progress: false',s)
-        self.assertIn('[skip ci] [skip actions]',workflow)
-        self.assertNotIn('--force',workflow)
+    def test_four_channel_train_is_gated_and_leaves_website_alone(self):
+        train=(ROOT/'.github/workflows/auto-heal-release.yml').read_text()
+        entry=(ROOT/'.github/workflows/release.yml').read_text()
+        ci=(ROOT/'.github/workflows/ci-test-build.yml').read_text()
+        for channel in ['dev','nightly','beta','stable']:
+            self.assertIn(channel,entry)
+            self.assertIn(channel,train)
+        self.assertIn('schedule:',entry)
+        self.assertIn("channel = 'nightly'",entry)
+        self.assertIn('needs: verify',train)
+        self.assertIn('needs: build',train)
+        self.assertIn('--no-website',train)
+        self.assertNotIn('Docs/',train)
+        self.assertNotIn('refs/heads/main',train)
+        self.assertNotIn('--allow-ai',train)
+        self.assertNotIn('[skip ci]',train)
+        self.assertIn('CODE_SIGNING_ALLOWED=NO',ci)
+        self.assertIn('-workspace RyukSign.xcworkspace',ci)
+        self.assertIn('-scheme RyukSignTests',ci)
+        self.assertIn('runs-on: macos-latest',ci)
+        self.assertNotIn('--force',train)
+
+    def test_root_only_feed_sync_preserves_website(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);path=ipa(root,'beta')
+            (root/'app-repo.json').write_text('{"apps":[]}')
+            website=root/'Docs/website/app-repo.json'
+            website.parent.mkdir(parents=True);website.write_text('untouched')
+            result=update(root,path,'beta','https://github.com/iyanmahbub/SofuTest/releases/download/beta-4.3.2-42/'+path.name,mirror_website=False)
+            self.assertEqual(result['size'],path.stat().st_size)
+            self.assertEqual(website.read_text(),'untouched')
 
     def test_native_audit_inventory_and_local_submodule_warning(self):
         result=audit(ROOT)

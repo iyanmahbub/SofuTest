@@ -1,50 +1,46 @@
-name: Create New Release
-
+name: Four-channel release
 on:
   workflow_dispatch:
-
+    inputs:
+      channel:
+        type: choice
+        options: [dev, nightly, beta, stable]
+        default: dev
+        required: true
+      version:
+        description: Numeric marketing version; empty uses the project version
+        type: string
+  schedule:
+    - cron: '23 2 * * *'
 permissions:
   contents: write
-
-concurrency:
-  group: sofutest-release-pipeline-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  build:
-    runs-on: xcode-27
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.release.outputs.channel }}
+      version: ${{ steps.release.outputs.version }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      
-      - name: Use Xcode 27.1
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
-
-      - name: Compile RyukSign
-        run: | 
-          agvtool new-version -all $(git rev-parse HEAD)
-          make
-          mkdir upload
-          mv packages/* upload/
-
-      - name: Get Version
-        id: get_version
-        run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Payload/*.app/Info.plist)
-          echo "VERSION=${VERSION}" >> $GITHUB_ENV
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: RyukSign v${{ env.VERSION }}
-          tag_name: v${{ env.VERSION }}
-          files: |
-            upload/*ipa
-          generate_release_notes: true
-          fail_on_unmatched_files: true
-          draft: false
+      - id: release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_CHANNEL: ${{ inputs.channel }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          channel = 'nightly' if os.environ['GITHUB_EVENT_NAME'] == 'schedule' else os.environ['REQUESTED_CHANNEL']
+          version = os.environ['REQUESTED_VERSION'] or re.search(r'MARKETING_VERSION = ([0-9.]+);', Path('RyukSign.xcodeproj/project.pbxproj').read_text())[1]
+          if channel not in ('dev','nightly','beta','stable') or not re.fullmatch(r'\d+(?:\.\d+){0,2}',version): raise SystemExit('Invalid release identity')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write(f'channel={channel}\nversion={version}\n')
+          PY
+  release:
+    needs: prepare
+    uses: ./.github/workflows/auto-heal-release.yml
+    with:
+      channel: ${{ needs.prepare.outputs.channel }}
+      version: ${{ needs.prepare.outputs.version }}
+    secrets: inherit

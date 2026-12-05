@@ -14,7 +14,7 @@ from release_common import identity, package_info
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--ipa',type=Path,required=True)
     p.add_argument('--channel',required=True);p.add_argument('--zsign',type=Path,required=True)
-    p.add_argument('--output',type=Path,default=Path('SofuTest-Signed.ipa'));p.add_argument('--tag',required=True)
+    p.add_argument('--output',type=Path,default=Path('SofuTest-Signed.ipa'));p.add_argument('--tag',required=True);p.add_argument('--status-output',type=Path,default=Path('cert-status.json'))
     a=p.parse_args()
     required=['PUBLIC_CERT_P12_BASE64','PUBLIC_CERT_PROV_BASE64','PUBLIC_CERT_PASSWORD']
     if any(k not in os.environ for k in required):raise SystemExit('Public signing secrets are required; no signed asset was produced.')
@@ -34,7 +34,7 @@ if __name__=='__main__':
         if result.returncode:raise SystemExit('Signing failed; sensitive tool output suppressed')
     info=package_info(a.output,a.channel)
     # Keep discovery/OCSP fail-closed. A successful zsign exit is not an OCSP check.
-    path=Path('Docs/methods/cert-status.json');status=json.loads(path.read_text())
+    path=a.status_output;status=json.loads(path.read_text()) if path.exists() else {'schemaVersion':2,'certificate':None}
     status['status']='unknown';status['updatedAt']=datetime.now(timezone.utc).isoformat()
     status['ocsp']={'status':'unknown','signatureVerified':False,'checkedAt':None,'nextUpdate':None}
     status['ota']={'metadataVerified':False,'releaseTag':a.tag,'bundleIdentifier':info['bundleIdentifier'],'bundleVersion':info['version']}

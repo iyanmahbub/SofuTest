@@ -1,34 +1,46 @@
-name: Update Repository
-
+name: Sync verified release metadata
 on:
   release:
     types: [published]
-
 permissions:
   contents: write
-
 concurrency:
   group: sofutest-release-pipeline-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  build:
-    # The sequential train owns its own feed sync after signing, never at publish time.
+  sync:
     if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
-
-      - name: Update app-repo.json
+      - name: Resolve channel and exact asset
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          ./scripts/update-repo.sh
-
-      - name: Commit changes
-        uses: EndBug/add-and-commit@v9
-        with:
-          default_author: github_actions
-          message: "chore: update repo"
-          add: app-repo.json
+          python3 - <<'PY'
+          import os,re,sys
+          sys.path.insert(0,'scripts')
+          from release_common import identity
+          tag=os.environ['TAG']
+          match=re.fullmatch(r'(dev|nightly|beta)-\d+(?:\.\d+){0,2}-\d+',tag)
+          channel=match[1] if match else 'stable' if re.fullmatch(r'v\d+(?:\.\d+){0,2}',tag) else None
+          if not channel: raise SystemExit('Unsupported release tag; no metadata changed')
+          with open(os.environ['GITHUB_ENV'],'a') as out:out.write('CHANNEL='+channel+'\nFILENAME='+identity(channel)['filename']+'\n')
+          PY
+      - name: Verify package and update root feed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --pattern "$FILENAME" --dir packages
+          python3 scripts/update_app_repo.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILENAME" --no-website
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add app-repo.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update verified $CHANNEL release metadata"
+            git push origin "HEAD:refs/heads/$(git branch --show-current)"
+          fi

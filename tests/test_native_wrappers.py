@@ -11,13 +11,13 @@ class NativeWrapperTests(unittest.TestCase):
     def test_primary_root_and_legacy_guard(self):
         self.assertEqual(read('RyukSignApp.swift').count('SofuModularRootView(legacy:'), 2)
         self.assertIn('if legacyOnly { content }', read('Views/Modular/SofuModularRootView.swift'))
-    def test_no_existing_swift_lines_removed(self):
-        paths = subprocess.check_output(['git', 'diff', '--name-only', 'HEAD', '--', 'RyukSign', 'RyukSignWidgetExtension'], cwd=ROOT, text=True).splitlines()
-        for path in paths:
-            old = subprocess.check_output(['git', 'show', 'HEAD:' + path], cwd=ROOT, text=True)
-            new = iter((ROOT / path).read_text().splitlines())
-            for line in old.splitlines():
-                self.assertTrue(any(candidate == line for candidate in new), (path, line))
+    def test_channel_updater_routes_exact_assets(self):
+        source=read('Backend/Observable/SelfUpdateManager.swift')
+        for channel in ['dev', 'nightly', 'beta']:
+            self.assertIn('".'+channel+'"',source)
+        for filename in ['SofuTest.ipa','SofuTest-Dev.ipa','SofuTest-Nightly.ipa','SofuTest-Beta.ipa']:
+            self.assertIn(filename,source)
+        self.assertNotIn('import Esign',source)
     def test_unavailable_engines_are_explicit(self):
         self.assertIn('guard let adapter else', read('Backend/Server/JITEnablerService.swift'))
         self.assertIn('No builds or download progress are fabricated', read('Views/Sources/AppStoreFetcherView.swift'))

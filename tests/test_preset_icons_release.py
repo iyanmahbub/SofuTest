@@ -14,7 +14,7 @@ class PresetIconsReleaseTests(unittest.TestCase):
         paths = list((ROOT / 'RyukSign').rglob('*.swift'))
         owners = [p for p in paths if re.search(r'\b(?:class|struct|enum)\s+SigningPresetManager\b', p.read_text())]
         self.assertEqual(owners, [ROOT / 'RyukSign/Backend/Observable/SigningPresetManager.swift'])
-        secondary = (ROOT / 'RyukSign/Backend/Signing/SigningPresetManager.swift').read_text()
+        secondary = (ROOT / 'RyukSign/Backend/Signing/QuickSigningPreset.swift').read_text()
         self.assertIn('extension SigningPresetManager', secondary)
         self.assertIn('QuickSigningPreset.allCases', secondary)
         self.assertIn('enum QuickSigningPreset:', secondary)

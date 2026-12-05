@@ -1,256 +1,127 @@
-name: SofuTest Sequential Release Train
+name: Verified native release train
 on:
+  workflow_call:
+    inputs:
+      channel:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       channel:
         type: choice
-        options: [nightly, dev, stable, test-only]
-        default: nightly
+        options: [dev, nightly, beta, stable, test-only]
+        default: test-only
         required: true
       version:
-        description: Numeric marketing version (required, e.g. 4.3.2)
+        description: Numeric marketing version
         required: true
         type: string
 permissions:
   contents: write
-  issues: write
-  models: read
-  actions: write
-  pages: write
-  id-token: write
 concurrency:
   group: sofutest-release-pipeline-${{ github.ref }}
   cancel-in-progress: false
-
-env:
-  CHANNEL: ${{ inputs.channel }}
-  VERSION: ${{ inputs.version }}
-
 jobs:
-  preflight-and-channel:
-    runs-on: macos-15
+  verify:
+    uses: ./.github/workflows/ci-test-build.yml
+  build:
+    needs: verify
+    runs-on: macos-latest
+    timeout-minutes: 60
     outputs:
       filename: ${{ steps.identity.outputs.filename }}
-      effective: ${{ steps.identity.outputs.effective }}
+      channel: ${{ steps.identity.outputs.channel }}
       tag: ${{ steps.identity.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-          fetch-depth: 0
-      - run: python3 scripts/preflight_audit.py --require-submodules --compiler-parse --output preflight.json
-      - name: Configure isolated channel identity
+      - name: Configure channel
         id: identity
-        shell: bash
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          test "$GITHUB_REF_TYPE" = branch
+          python3 scripts/preflight_audit.py --require-submodules --output preflight.json
           python3 scripts/configure_channel.py --channel "$CHANNEL" --version "$VERSION" --build-number "$GITHUB_RUN_NUMBER"
           python3 - <<'PY'
           import json, os
           c=json.load(open('channel.json'))
-          tag=('v'+os.environ['VERSION']) if c['requested_channel']=='stable' else c['channel']+'-'+os.environ['VERSION']+'-'+os.environ['GITHUB_RUN_NUMBER']
+          tag='v'+os.environ['VERSION'] if c['channel']=='stable' else c['channel']+'-'+os.environ['VERSION']+'-'+os.environ['GITHUB_RUN_NUMBER']
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
-              for k,v in dict(filename=c['filename'],effective=c['channel'],tag=tag).items():out.write(k+'='+v+'\n')
+              for k,v in dict(filename=c['filename'],channel=c['channel'],tag=tag).items():out.write(k+'='+v+'\n')
           PY
-          git diff --binary > channel.patch
-      - uses: actions/upload-artifact@v4
-        with:
-          name: channel-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            channel.patch
-            channel.json
-            preflight.json
-
-  build-and-self-heal:
-    needs: preflight-and-channel
-    runs-on: macos-15
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          name: channel-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Build and bounded diagnostic repairs
+      - name: Build unsigned device application
+        run: |
+          set -o pipefail
+          xcodebuild -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ReleaseBuild" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee xcodebuild.log
+      - name: Package and verify
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_MODELS_MODEL: ${{ vars.GITHUB_MODELS_MODEL }}
-        shell: bash
+          CHANNEL: ${{ inputs.channel }}
         run: |
           set -euo pipefail
-          git config user.name iyanmahbub
-          git config user.email iyanmahbub@users.noreply.github.com
-          git apply channel.patch
-          git add RyukSign RyukSignWidgetExtension RyukSign.xcodeproj
-          git diff --cached --quiet || git commit -m 'Configure isolated build identity [skip ci] [skip actions]'
-          baseline=$(git rev-parse HEAD)
-          green=false
-          for attempt in 0 1 2 3; do
-            if xcodebuild -project RyukSign.xcodeproj -scheme RyukSign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/sofu-build" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build > xcodebuild.log 2>&1; then
-              green=true
-              break
-            fi
-            cp xcodebuild.log "xcodebuild-attempt-${attempt}.log"
-            if [ "$attempt" -lt 3 ]; then
-              python3 scripts/ai_auto_healer.py --log xcodebuild.log --allow-ai --commit || true
-            fi
-          done
-          if [ "$green" != true ]; then exit 1; fi
-          python3 -m venv "$RUNNER_TEMP/release-tests"
-          "$RUNNER_TEMP/release-tests/bin/pip" install 'cryptography==51.0.1'
-          "$RUNNER_TEMP/release-tests/bin/python" -m unittest discover -s tests -q
-          python3 scripts/package_release.py --channel "$CHANNEL" --products "$RUNNER_TEMP/sofu-build/Build/Products/Release-iphoneos"
-          git diff --binary "$baseline" HEAD -- RyukSign RyukSignWidgetExtension > repairs.patch
-          printf '%s\n' "$GITHUB_SHA" > source-sha.txt
-      - name: Open build failure diagnostics
-        if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "Build Failure Diagnostics: $CHANNEL run $GITHUB_RUN_ID" --body "Build or validation failed after bounded repair attempts. Review private runner logs and run artifacts: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID . No source or secrets are included in this issue."
-      - uses: actions/upload-artifact@v4
+          lipo -verify_arch arm64 "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos/RyukSign.app/RyukSign"
+          plutil -lint "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos/RyukSign.app/PrivacyInfo.xcprivacy"
+          python3 scripts/package_release.py --channel "$CHANNEL" --products "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos"
+          (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
+      - if: failure()
+        run: python3 scripts/report_xcode_errors.py xcodebuild.log
+      - uses: actions/upload-artifact@v7
         if: success()
         with:
-          name: verified-build-${{ github.run_id }}-${{ github.run_attempt }}
+          name: unsigned-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            packages/*.ipa
-            repairs.patch
-            source-sha.txt
+            packages/
+            channel.json
           if-no-files-found: error
-
-  publish-release:
-    needs: [preflight-and-channel, build-and-self-heal]
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: release-errors-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            xcodebuild.log
+            preflight.json
+  publish:
+    if: inputs.channel != 'test-only'
+    needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
-          name: verified-build-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Generate notes and publish channel release
-        if: inputs.channel != 'test-only'
+          name: unsigned-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish verified package and root feed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.preflight-and-channel.outputs.tag }}
-          FILENAME: ${{ needs.preflight-and-channel.outputs.filename }}
+          CHANNEL: ${{ needs.build.outputs.channel }}
+          TAG: ${{ needs.build.outputs.tag }}
+          FILENAME: ${{ needs.build.outputs.filename }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/generate_release_notes.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --title "$TAG"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          (cd packages && sha256sum -c SHA256SUMS)
+          python3 scripts/generate_release_notes.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --title "$TAG" --output "$RUNNER_TEMP/notes.md"
           prerelease=()
           if [ "$CHANNEL" != stable ]; then prerelease+=(--prerelease); fi
-          gh release create "$TAG" "packages/$FILENAME" repairs.patch source-sha.txt --target "$GITHUB_SHA" --title "SofuTest $TAG" --notes-file RELEASE_NOTES.md "${prerelease[@]}"
-
-  sign-ota-package:
-    needs: [preflight-and-channel, publish-release]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-build-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Sign and attach the public OTA package
-        if: inputs.channel != 'test-only'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PUBLIC_CERT_P12_BASE64: ${{ secrets.PUBLIC_CERT_P12_BASE64 }}
-          PUBLIC_CERT_PROV_BASE64: ${{ secrets.PUBLIC_CERT_PROV_BASE64 }}
-          PUBLIC_CERT_PASSWORD: ${{ secrets.PUBLIC_CERT_PASSWORD }}
-          ZSIGN_COMMIT: ${{ vars.ZSIGN_COMMIT }}
-          TAG: ${{ needs.preflight-and-channel.outputs.tag }}
-          FILENAME: ${{ needs.preflight-and-channel.outputs.filename }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$PUBLIC_CERT_P12_BASE64" && test -n "$PUBLIC_CERT_PROV_BASE64"
-          [[ "$ZSIGN_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          sudo apt-get update -qq
-          sudo apt-get install -y libssl-dev zlib1g-dev
-          git init "$RUNNER_TEMP/zsign"
-          git -C "$RUNNER_TEMP/zsign" remote add origin https://github.com/zhlynn/zsign.git
-          git -C "$RUNNER_TEMP/zsign" fetch --depth 1 origin "$ZSIGN_COMMIT"
-          git -C "$RUNNER_TEMP/zsign" checkout --detach FETCH_HEAD
-          g++ "$RUNNER_TEMP"/zsign/src/*.cpp "$RUNNER_TEMP"/zsign/src/common/*.cpp -lcrypto -lssl -lz -O3 -o "$RUNNER_TEMP/zsign-bin"
-          python3 scripts/fetch_and_sign_public_cert.py
-          python3 scripts/sign_ota_package.py --ipa "packages/$FILENAME" --channel "$CHANNEL" --zsign "$RUNNER_TEMP/zsign-bin" --tag "$TAG"
-          python3 scripts/generate_release_notes.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --ipa SofuTest-Signed.ipa --title "$TAG"
-          gh release upload "$TAG" SofuTest-Signed.ipa
-          gh release edit "$TAG" --notes-file RELEASE_NOTES.md
-      - uses: actions/upload-artifact@v4
-        if: inputs.channel != 'test-only'
-        with:
-          name: signed-metadata-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            Docs/methods/cert-status.json
-            RELEASE_NOTES.md
-          if-no-files-found: error
-
-  sync-feeds-and-main:
-    needs: [preflight-and-channel, sign-ota-package]
-    runs-on: ubuntu-latest
-    outputs:
-      metadata_sha: ${{ steps.sync.outputs.metadata_sha }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: ${{ github.ref_name }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-build-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/download-artifact@v4
-        if: inputs.channel != 'test-only'
-        with:
-          name: signed-metadata-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Sync validated metadata and repairs
-        id: sync
-        if: inputs.channel != 'test-only'
-        env:
-          TAG: ${{ needs.preflight-and-channel.outputs.tag }}
-          FILENAME: ${{ needs.preflight-and-channel.outputs.filename }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Never rebase or overwrite intervening branch changes after a build.
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test ! -s repairs.patch || git apply --check repairs.patch
-          test ! -s repairs.patch || git apply repairs.patch
-          python3 scripts/update_app_repo.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILENAME"
-          git config user.name iyanmahbub
-          git config user.email iyanmahbub@users.noreply.github.com
-          git add app-repo.json Docs/website/app-repo.json Docs/methods/cert-status.json RELEASE_NOTES.md RyukSign RyukSignWidgetExtension
-          git diff --cached --quiet || git commit -m "Sync $CHANNEL release metadata [skip ci] [skip actions]"
-          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
-          if [ "$CHANNEL" = stable ] && [ "$GITHUB_REF_NAME" != main ]; then
-            git fetch origin main
-            git merge-base --is-ancestor origin/main HEAD
-            git push origin HEAD:refs/heads/main
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" --pattern SHA256SUMS --dir "$RUNNER_TEMP/published"
+            cmp packages/SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+          else
+            gh release create "$TAG" "packages/$FILENAME" packages/SHA256SUMS --target "$GITHUB_SHA" --title "SofuTest $TAG" --notes-file "$RUNNER_TEMP/notes.md" "${prerelease[@]}"
           fi
-          echo "metadata_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-  deploy-portal:
-    needs: [sync-feeds-and-main]
-    if: inputs.channel != 'test-only'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.sync-feeds-and-main.outputs.metadata_sha }}
-          persist-credentials: false
-      - run: python3 scripts/build_portal.py --output _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          name: release-pages-${{ github.run_id }}-${{ github.run_attempt }}
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: deployment
-        with:
-          artifact_name: release-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          python3 scripts/update_app_repo.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILENAME" --no-website
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add app-repo.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update $CHANNEL package integrity metadata"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          fi

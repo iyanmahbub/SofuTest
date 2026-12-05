@@ -10,6 +10,7 @@ CHANNELS = {
     'stable': ('SofuTest', '', 'SofuTest.ipa'),
     'nightly': ('SofuTest Nightly', '.nightly', 'SofuTest-Nightly.ipa'),
     'dev': ('SofuTest Dev', '.dev', 'SofuTest-Dev.ipa'),
+    'beta': ('SofuTest Beta', '.beta', 'SofuTest-Beta.ipa'),
 }
 
 
@@ -39,4 +40,4 @@ def package_info(path, channel=None):
         for block in iter(lambda: stream.read(1024*1024), b''):
             digest.update(block)
     return dict(filename=path.name, size=path.stat().st_size, sha256=digest.hexdigest(),
-                version=version, bundleIdentifier=info['CFBundleIdentifier'])
+                version=version, buildVersion=str(info.get('CFBundleVersion', '')), bundleIdentifier=info['CFBundleIdentifier'])

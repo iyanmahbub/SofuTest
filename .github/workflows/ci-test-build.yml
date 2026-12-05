@@ -1,11 +1,12 @@
 name: Native build and tests
 on:
+  workflow_call:
   push:
   pull_request:
 permissions:
   contents: read
 concurrency:
-  group: native-ci-${{ github.ref }}
+  group: native-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   simulator:
@@ -24,6 +25,10 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
+      - name: Validate bundled privacy manifest and entitlements
+        run: |
+          plutil -lint "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphonesimulator/RyukSign.app/PrivacyInfo.xcprivacy"
+          plutil -lint "RyukSign/Supporting Files/RyukSign.entitlements"
       - name: Select available iPhone simulator
         run: |
           xcrun simctl list devices available --json > devices.json
