@@ -2,6 +2,8 @@
 const $ = (selector) => document.querySelector(selector);
 const tabs = [...document.querySelectorAll('.tab-btn')];
 function selectTab(name, focus = false) {
+  if (!tabs.some(tab => tab.dataset.tab === name)) return;
+  try { localStorage.setItem('sofutest-last-method', name); } catch {}
   tabs.forEach((tab) => {
     const active = tab.dataset.tab === name;
     tab.classList.toggle('active', active);
@@ -106,3 +108,33 @@ document.querySelectorAll('[data-setup]').forEach(button => button.addEventListe
   panel?.focus({ preventScroll: true });
   $('#install-instructions')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
 }));
+
+// Remember the method only, never a private download URL or signing credential.
+const methodNames = { pc: 'Desktop Install', direct: 'Direct Install', ashell: 'a-Shell Download', ish: 'iSH Download' };
+try {
+  const lastMethod = localStorage.getItem('sofutest-last-method');
+  if (Object.hasOwn(methodNames, lastMethod) && document.getElementById('setup-resume')) {
+    document.getElementById('setup-resume').hidden = false;
+    document.getElementById('resume-description').textContent = `Last selected: ${methodNames[lastMethod]}. Continue the instructions or choose another method above.`;
+    document.getElementById('resume-setup').addEventListener('click', () => {
+      selectTab(lastMethod, true);
+      document.getElementById('install-instructions').scrollIntoView({ block: 'start' });
+    });
+  }
+} catch { /* Setup still works when browser storage is disabled. */ }
+const helpSearch = document.getElementById('help-search');
+helpSearch?.addEventListener('input', () => {
+  const query = helpSearch.value.trim().toLowerCase();
+  const answers = [...document.querySelectorAll('#help details')];
+  let matches = 0;
+  answers.forEach(answer => {
+    const visible = !query || answer.textContent.toLowerCase().includes(query);
+    answer.hidden = !visible;
+    if (visible) matches++;
+    if (query) answer.open = visible;
+    else answer.open = false;
+  });
+  document.getElementById('help-results').textContent = query
+    ? (matches ? `${matches} matching answers` : 'No matching answer. Try “install” or report an issue using the support link below.')
+    : '';
+});
