@@ -104,8 +104,11 @@ struct SigningView: View {
 					Menu {
 						ForEach(SigningPresetManager.quickPresets) { preset in
 							Button {
-								_temporaryOptions.removeAppExtensions = preset.removeAppExtensions
-								_temporaryOptions.ppqProtection = preset.ppqProtection
+								_temporaryOptions.removeFiles.removeAll { ["PlugIns", "Extensions"].contains($0) }
+                                if preset.removeAppExtensions {
+                                    _temporaryOptions.removeFiles += ["PlugIns", "Extensions"]
+                                }
+								_temporaryOptions.ppqProtection = preset.ppqProtection ? .default : .disabled
 							} label: {
 								Label(preset.rawValue, systemImage: "wand.and.stars")
 							}
