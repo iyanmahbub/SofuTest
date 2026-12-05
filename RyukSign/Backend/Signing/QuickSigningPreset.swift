@@ -1,5 +1,5 @@
 //
-//  SigningPresetManager.swift
+//  QuickSigningPreset.swift
 //  RyukSign
 //
 //  One-tap smart signing profiles inspired by Quill (NuzProjects/Quill).
@@ -37,8 +37,7 @@ enum QuickSigningPreset: String, CaseIterable, Identifiable {
 	}
 }
 
-// Keep persistence and stored state in Backend/Observable/SigningPresetManager.swift.
-// This file supplies the smart-profile catalog without redeclaring the manager.
+// Persistent presets live in Backend/Observable.
 extension SigningPresetManager {
     static var quickPresets: [QuickSigningPreset] { QuickSigningPreset.allCases }
 }

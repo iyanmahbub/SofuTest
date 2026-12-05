@@ -1,0 +1,50 @@
+name: Native build and tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: native-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Resolve workspace packages
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -resolvePackageDependencies -workspace RyukSign.xcworkspace -scheme RyukSign -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" 2>&1 | tee resolve.log
+      - name: Build simulator application
+        run: |
+          set -o pipefail
+          xcodebuild -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
+      - name: Select available iPhone simulator
+        run: |
+          xcrun simctl list devices available --json > devices.json
+          python3 - <<'PY'
+          import json, os
+          devices = json.load(open('devices.json'))['devices']
+          phones = [d for runtime, group in devices.items() if '.iOS-' in runtime for d in group if d.get('isAvailable') and d['name'].startswith('iPhone')]
+          if not phones: raise SystemExit('No available iPhone simulator runtime')
+          with open(os.environ['GITHUB_ENV'], 'a') as output: output.write('SIMULATOR_ID=' + phones[0]['udid'] + '\n')
+          PY
+      - name: Run native unit tests
+        run: |
+          set -o pipefail
+          xcodebuild -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" -resultBundlePath "$RUNNER_TEMP/NativeTests.xcresult" CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log
+      - name: Report build errors
+        if: failure()
+        run: python3 scripts/report_xcode_errors.py resolve.log build.log test.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: native-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            *.log
+            ${{ runner.temp }}/NativeTests.xcresult
