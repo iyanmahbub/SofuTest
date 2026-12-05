@@ -253,6 +253,7 @@
 	<array>
 		<string>localdevvpn</string>
 		<string>tg</string>
+		<string>livecontainer</string>
 	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
