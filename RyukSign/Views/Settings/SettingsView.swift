@@ -125,6 +125,20 @@ extension SettingsView {
             } label: {
                 Label(.localized("Auto-Update Controls"), systemImage: "arrow.triangle.2.circlepath")
             }
+            NavigationLink {
+                ActivityTimelineView()
+            } label: {
+                Label(.localized("Activity Timeline"), systemImage: "clock.arrow.circlepath")
+            }
+            Picker(.localized("Default Launch Tab"), selection: Binding(
+                get: { UserDefaults.standard.string(forKey: "SofuTest.defaultLaunchTab") ?? "discover" },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.defaultLaunchTab") }
+            )) {
+                Text(.localized("Discover")).tag("discover")
+                Text(.localized("Library")).tag("library")
+                Text(.localized("Sources")).tag("sources")
+                Text(.localized("Search")).tag("search")
+            }
             Toggle(.localized("Lock App with Face ID / Passcode"), isOn: Binding(
                 get: { AppLockManager.shared.isAppLockEnabled },
                 set: { AppLockManager.shared.isAppLockEnabled = $0 }
