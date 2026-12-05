@@ -97,7 +97,7 @@ class VIPPayloadTests(unittest.TestCase):
     def test_cli_exclusive_output_and_no_plaintext_output(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / 'payload.json'
-            args = ['--code', self.code, '--url', PUBLIC_REPO, '--token', self.pat, '--bundle-output', str(output)]
+            args = ['--code=' + self.code, '--url', PUBLIC_REPO, '--token=' + self.pat, '--bundle-output', str(output)]
             capture = io.StringIO()
             with contextlib.redirect_stdout(capture):
                 self.assertEqual(self.generator.main(args), 0)
