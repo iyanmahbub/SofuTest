@@ -106,6 +106,11 @@ extension SettingsView {
             _link(.appIcon)
             _link(.tabBar)
             _link(.notifications)
+            NavigationLink {
+                HapticsSettingsView()
+            } label: {
+                Label(.localized("Haptics"), systemImage: "iphone.radiowaves.left.and.right")
+            }
         }
 
         NBSection(.localized("Certificates")) {
