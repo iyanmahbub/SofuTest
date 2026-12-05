@@ -246,6 +246,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>feather</string>
+				<string>sofutest</string>
 			</array>
 		</dict>
 	</array>

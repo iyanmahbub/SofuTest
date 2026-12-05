@@ -3,7 +3,7 @@ name: Auto-Sign OTA (Public Cert)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 */12 * * *'
+    - cron: '0 */6 * * *'
 
 permissions:
   contents: write
@@ -20,6 +20,9 @@ jobs:
         run: |
           gh release download --pattern "*.ipa" --dir /tmp/ipa --clobber || true
           ls -la /tmp/ipa
+
+      - name: Fetch Public Cert & Update Status
+        run: python3 scripts/fetch_and_sign_public_cert.py
 
       - name: Prepare Public Certificate
         env:
