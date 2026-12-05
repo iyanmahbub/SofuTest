@@ -91,6 +91,16 @@ extension LibraryInfoView {
 				_infoCell(.localized("Date Added"), desc: date.formatted())
 			}
 
+			if let appDir = Storage.shared.getAppDirectory(for: app),
+			   let plist = NSDictionary(contentsOf: appDir.appendingPathComponent("Info.plist")) as? [String: Any] {
+				let permissions = AppPermissionItem.parse(from: plist)
+				if !permissions.isEmpty {
+					Section(.localized("Privacy Permissions")) {
+						AppPermissionsGridView(permissions: permissions)
+					}
+				}
+			}
+
 			if
 				let appDirectory = Storage.shared.getAppDirectory(for: app),
 				let minimumOS = Bundle(url: appDirectory)?.object(forInfoDictionaryKey: "MinimumOSVersion") as? String
