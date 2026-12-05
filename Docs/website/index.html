@@ -92,9 +92,10 @@
 				<div class="nav-actions">
 					<button
 						class="quick-open theme-toggle"
+						aria-keyshortcuts="Meta+K Control+K /"
 						aria-label="Quick search"
 					>
-						⌕
+						⌘K /
 					</button>
 					<div
 						class="language-switch"
@@ -116,6 +117,17 @@
 							বাংলা
 						</button>
 					</div>
+					<label class="language-picker"
+						><span class="sr-only">Language</span
+						><select id="portal-language" aria-label="Language">
+							<option value="en" lang="en">English</option>
+							<option value="bn" lang="bn">বাংলা</option>
+							<option value="es" lang="es">Español</option>
+							<option value="ar" lang="ar">العربية</option>
+							<option value="ja" lang="ja">日本語</option>
+							<option value="fr" lang="fr">Français</option>
+						</select></label
+					>
 					<button
 						class="theme-toggle"
 						id="theme-toggle"
@@ -150,9 +162,7 @@
 							directly on your iPhone and iPad.</span
 						>
 					</h1>
-					<p class="hero-sub">
-						Your apps. Your signature. Your iPhone.
-					</p>
+					<p class="hero-sub">Native · Private · Precise</p>
 					<div
 						class="channel-selector"
 						role="group"
@@ -444,7 +454,49 @@
 						>
 					</details>
 					<details class="landing-drawer">
-						<summary>SHA-256 &amp; release notes</summary>
+						<summary id="hash-verifier-title">
+							SHA-256 &amp; release notes
+						</summary>
+						<div
+							id="hash-verifier"
+							class="hash-verifier"
+							aria-labelledby="hash-verifier-title"
+						>
+							<p>
+								Verify your download locally. Your file never
+								leaves this browser.
+							</p>
+							<label class="file-drop" id="hash-drop"
+								>Choose or drop an IPA<input
+									id="hash-file"
+									type="file"
+									accept=".ipa,application/octet-stream,application/zip"
+							/></label>
+							<label for="hash-expected">Expected SHA-256</label>
+							<input
+								id="hash-expected"
+								type="text"
+								maxlength="64"
+								spellcheck="false"
+								autocapitalize="off"
+								autocomplete="off"
+								placeholder="Paste a 64-character SHA-256 digest"
+								dir="ltr"
+							/>
+							<p class="fine">
+								Use a digest from a trusted publisher. Matching
+								hashes do not prove who signed an app.
+							</p>
+							<output
+								id="hash-result"
+								aria-label="SHA-256"
+								dir="ltr"
+								data-no-i18n
+							></output>
+							<p id="hash-status" role="status">
+								Choose a file to begin.
+							</p>
+						</div>
 						<p>
 							Compare the publisher-provided digest with your
 							downloaded file. A checksum does not establish
@@ -890,6 +942,36 @@
 					<h2>Small questions.<br />Short answers.</h2>
 				</div>
 				<div class="faqs">
+					<details>
+						<summary>How does the seven-day refresh work?</summary>
+						<p>
+							Apps signed with a free Apple development account
+							generally expire after seven days. Re-sign and
+							reinstall before expiry using a valid identity. A
+							reminder does not renew a certificate; automatic
+							refresh depends on your signing setup.
+						</p>
+					</details>
+					<details>
+						<summary>Why is no computer required?</summary>
+						<p>
+							You can download an IPA with a-Shell and sign on a
+							compatible iPhone using an existing certificate and
+							provisioning profile. Downloading alone does not
+							sign or install it. Creating a signing identity or
+							initial pairing may still need another setup.
+						</p>
+					</details>
+					<details>
+						<summary>
+							Does a matching hash make an app safe?
+						</summary>
+						<p>
+							No. SHA-256 confirms that two files have the same
+							bytes. It does not establish publisher identity,
+							certificate validity or app safety.
+						</p>
+					</details>
 					<details>
 						<summary>How do I start?</summary>
 						<p>
@@ -1696,6 +1778,26 @@ Loading release notes…</pre
 			</p>
 		</dialog>
 
+		<section class="trust-strip" aria-label="Privacy and release integrity">
+			<div>
+				<strong>Local Keys</strong><span>Never Uploaded</span>
+				<p>This portal never asks for your signing keys.</p>
+			</div>
+			<div>
+				<strong>Zero Telemetry</strong><span>No Tracking</span>
+				<p>
+					No analytics scripts or tracking cookies. External services
+					receive requests when used.
+				</p>
+			</div>
+			<div>
+				<strong>Verifiable Releases</strong><span>SHA-256</span>
+				<p>
+					Compare a local hash with the publisher’s digest, when
+					available.
+				</p>
+			</div>
+		</section>
 		<footer class="directory-footer">
 			<div class="footer-inner">
 				<div class="footer-notes">
@@ -1790,7 +1892,9 @@ Loading release notes…</pre
 					✕
 				</button>
 			</div>
-			<p>Settings &amp; 12-Tab Customizer</p>
+			<p id="offline-status" class="offline-status" role="status">
+				Offline setup pending
+			</p>
 			<p class="fine">
 				Customize this preview. Native device settings stay in the app.
 			</p>

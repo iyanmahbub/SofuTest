@@ -15,7 +15,27 @@
 		setTimeout(() => URL.revokeObjectURL(u), 2000);
 	}
 	if ("serviceWorker" in navigator && location.protocol === "https:")
-		navigator.serviceWorker.register("./sw.js").catch(() => {});
+		navigator.serviceWorker
+			.register("./sw.js")
+			.then(() => navigator.serviceWorker.ready)
+			.then(() => {
+				const status = $("offline-status");
+				if (status) {
+					status.textContent =
+						"Offline Ready · portal and local tools";
+					tr(status);
+				}
+			})
+			.catch(() => {
+				const status = $("offline-status");
+				if (status) {
+					status.textContent = "Offline setup unavailable";
+					tr(status);
+				}
+			});
+	else if ($("offline-status"))
+		$("offline-status").textContent =
+			"Offline setup requires HTTPS and service worker support";
 	const quick = $("quick-dialog");
 	let opener;
 	function results() {
@@ -23,6 +43,9 @@
 			root = $("quick-results");
 		root.replaceChildren();
 		const tools = [
+			["Downloads", "./#channel-download"],
+			["Local SHA-256 Verifier", "./#hash-verifier"],
+			["Questions, answered", "./#faq"],
 			["Install", "./#install"],
 			["Catalog", "./#store"],
 			["Web Signer", "./signer.html"],
@@ -44,7 +67,75 @@
 			const a = document.createElement("a");
 			a.href = url;
 			a.textContent = label;
+			a.addEventListener("click", () => {
+				quick.close();
+				const hash = new URL(a.href).hash;
+				const target = hash && document.getElementById(hash.slice(1));
+				if (!target) return;
+				for (let node = target; node; node = node.parentElement)
+					if (node.tagName === "DETAILS") node.open = true;
+				requestAnimationFrame(() => {
+					target.scrollIntoView({ block: "center" });
+					if (
+						!target.matches(
+							"a,button,input,select,textarea,[tabindex]",
+						)
+					) {
+						target.setAttribute("tabindex", "-1");
+						target.addEventListener(
+							"blur",
+							() => target.removeAttribute("tabindex"),
+							{ once: true },
+						);
+					}
+					target.focus({ preventScroll: true });
+				});
+			});
 			root.append(a);
+		}
+		if (document.getElementById("hero-device")) {
+			const tours = {
+				native: [
+					"Import & Inspect",
+					"Select Identity",
+					"Customize App",
+					"Sign & Install",
+					"Trust & Launch",
+				],
+				terminal: [
+					"Open a-Shell",
+					"Paste & Run",
+					"Download & Verify",
+					"Saved & Ready",
+				],
+			};
+			for (const [mode, labels] of Object.entries(tours))
+				labels.forEach((label, step) => {
+					const name =
+						(window.SofuLanguage?.text(
+							mode === "native"
+								? "Native App"
+								: "Zero-PC Terminal",
+						) || mode) +
+						" · " +
+						(step + 1) +
+						" · " +
+						(window.SofuLanguage?.text(label) || label);
+					if (q && !(name + " " + label).toLowerCase().includes(q))
+						return;
+					const button = document.createElement("button");
+					button.textContent = name;
+					button.addEventListener("click", () => {
+						opener = null;
+						quick.close();
+						document.dispatchEvent(
+							new CustomEvent("sofutest:tour-jump", {
+								detail: { mode, step },
+							}),
+						);
+					});
+					root.append(button);
+				});
 		}
 		for (const app of (window.SofuCatalogItems || [])
 			.filter((a) => q && a.name.toLowerCase().includes(q))
@@ -79,6 +170,20 @@
 	$("quick-close")?.addEventListener("click", () => quick.close());
 	quick?.addEventListener("close", () => opener?.focus());
 	$("quick-input")?.addEventListener("input", results);
+	quick?.addEventListener("keydown", (event) => {
+		if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+		const items = [...$("quick-results").querySelectorAll("a,button")];
+		if (!items.length) return;
+		event.preventDefault();
+		const current = items.indexOf(document.activeElement);
+		const next =
+			event.key === "ArrowDown"
+				? (current + 1) % items.length
+				: current <= 0
+					? items.length - 1
+					: current - 1;
+		items[next].focus();
+	});
 	document.addEventListener("keydown", (e) => {
 		const typing = e.target.closest(
 			"input,textarea,select,[contenteditable=true]",

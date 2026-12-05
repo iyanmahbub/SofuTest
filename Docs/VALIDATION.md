@@ -13,11 +13,14 @@ python3 scripts/build_portal.py --output _site
 
 ## Layout and navigation
 
-- [ ] Check English and বাংলা at 320, 390, 768 and 1440 px.
+- [ ] Check English, বাংলা, Español, العربية, 日本語 and Français at 320, 390, 768 and 1440 px.
 - [ ] Confirm language and theme preferences survive reloads and page navigation.
 - [ ] Test keyboard navigation, focus indicators, Escape and dialog focus restoration.
+- [ ] Open quick jump with ⌘K, Ctrl+K and `/`; use arrow keys to jump to a tour step or hash verifier.
+- [ ] Check Arabic RTL mirroring, readable commands and English restoration.
+- [ ] Check Auto, Light and OLED True Dark appearance modes.
 - [ ] Check Tools, Settings, expandable panels and all four installation tabs.
-- [ ] Check all five native-app steps and four terminal steps in English and বাংলা.
+- [ ] Check all five native-app steps and four terminal steps in all six languages.
 - [ ] Test walkthrough controls, native preview tabs, search and accent swatches.
 - [ ] Check tilt stays within ±4° and resets on touch, scrolling and reduced motion.
 - [ ] Confirm autoplay pauses offscreen, in the background and during interaction; reduced motion disables autoplay.
@@ -49,6 +52,18 @@ python3 scripts/build_portal.py --output _site
 - [ ] Install the PWA over HTTPS, then check offline navigation and local tools.
 - [ ] Confirm certificate reports, OTA metadata, catalog feeds and private query links are not cached.
 - [ ] Confirm local file inspection makes no upload requests and source text renders as text.
+- [ ] Compare a known SHA-256, then test mismatch, malformed digest, drop, replacement and file-size rejection.
+- [ ] Confirm Offline Ready appears only after service-worker activation; distinguish it from live-data availability.
 - [ ] Keep preview labels and signing, renewal and certificate-status descriptions accurate.
 
 See [FEATURES.md](FEATURES.md) for the feature map and [RELEASE_TRAIN.md](RELEASE_TRAIN.md) for release checks.
+
+## Browser regression
+
+With Playwright available and a staged portal served locally:
+
+```sh
+SOFUTEST_BASE_URL=http://127.0.0.1:4174/ node tests/browser/engineering.cjs
+```
+
+The suite checks six-language layouts, all nine tour scenes, RTL persistence, quick jumps, local SHA-256 results and OLED appearance. Set `SOFUTEST_BROWSER_EXECUTABLE` when using a separately installed Chromium binary.

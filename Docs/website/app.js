@@ -427,13 +427,18 @@
 		};
 		if (index === 0)
 			["auto", "light", "dark"].forEach((value) =>
-				action(value, () => {
-					theme = value;
-					applyTheme();
-					try {
-						localStorage.setItem("sofutest-theme", value);
-					} catch {}
-				}),
+				action(
+					{ auto: "Auto", light: "Light", dark: "OLED True Dark" }[
+						value
+					],
+					() => {
+						theme = value;
+						applyTheme();
+						try {
+							localStorage.setItem("sofutest-theme", value);
+						} catch {}
+					},
+				),
 			);
 		else if (index === 1)
 			["#d9ecbc", "#c1d9e4", "#f2d6bd", "#b7c9ff"].forEach((color, i) =>
@@ -457,9 +462,17 @@
 				}),
 			);
 		else if (index === 3)
-			["en", "bn"].forEach((lang) =>
-				action(lang === "en" ? "English" : "বাংলা", () =>
-					document.querySelector(`[data-language="${lang}"]`).click(),
+			["en", "bn", "es", "ar", "ja", "fr"].forEach((lang) =>
+				action(
+					{
+						en: "English",
+						bn: "বাংলা",
+						es: "Español",
+						ar: "العربية",
+						ja: "日本語",
+						fr: "Français",
+					}[lang],
+					() => window.SofuLanguage.setLanguage(lang),
 				),
 			);
 		else if (index >= 4 && index <= 7)

@@ -493,6 +493,19 @@
 				schedule();
 			}),
 		);
+		document.addEventListener("sofutest:tour-jump", (event) => {
+			const target = event.detail;
+			if (!target || !modes[target.mode]?.[target.step]) return;
+			mode = target.mode;
+			step = target.step;
+			running = false;
+			paint(true);
+			schedule();
+			device.scrollIntoView({ block: "center", behavior: "instant" });
+			modeButtons
+				.find((b) => b.dataset.tourMode === mode)
+				?.focus({ preventScroll: true });
+		});
 		play.addEventListener("click", () => {
 			running = !running;
 			if (running) paint();
@@ -622,4 +635,80 @@
 	}
 	setupWalkthrough();
 	setupHardware();
+})();
+
+/* Local integrity checks; no file data is sent over the network. */
+(() => {
+	const $ = (id) => document.getElementById(id);
+	const fileInput = $("hash-file"),
+		expected = $("hash-expected"),
+		status = $("hash-status"),
+		result = $("hash-result"),
+		drop = $("hash-drop");
+	if (!fileInput) return;
+	let digest = "",
+		generation = 0;
+	function compare() {
+		if (!digest) return;
+		const value = expected.value.trim().toLowerCase();
+		status.textContent = !value
+			? "Hash ready. Add an expected digest to compare."
+			: !/^[a-f0-9]{64}$/.test(value)
+				? "Enter a valid 64-character SHA-256 digest."
+				: value === digest
+					? "Match. The file matches the expected digest."
+					: "Mismatch. Do not use this file until you confirm its source.";
+		window.SofuLanguage?.translate(status);
+	}
+	async function inspect(file) {
+		const current = ++generation;
+		digest = "";
+		result.textContent = "";
+		if (!file) {
+			status.textContent = "Choose a file to begin.";
+		} else if (!/\.ipa$/i.test(file.name)) {
+			status.textContent = "Choose an .ipa file.";
+		} else if (!file.size || file.size > 512 * 1024 * 1024) {
+			status.textContent =
+				"Choose a non-empty IPA up to 512 MB. Use a desktop hash tool for larger files.";
+		} else if (!window.crypto?.subtle) {
+			status.textContent =
+				"Local hashing requires HTTPS and Web Crypto support.";
+		} else {
+			status.textContent = "Calculating SHA-256 locally…";
+			window.SofuLanguage?.translate(status);
+			try {
+				const bytes = await file.arrayBuffer();
+				if (current !== generation) return;
+				const hash = await crypto.subtle.digest("SHA-256", bytes);
+				if (current !== generation) return;
+				digest = Array.from(new Uint8Array(hash), (b) =>
+					b.toString(16).padStart(2, "0"),
+				).join("");
+				result.textContent = digest;
+				compare();
+			} catch {
+				if (current !== generation) return;
+				status.textContent =
+					"Could not read this file. Try again or use a desktop hash tool.";
+			}
+		}
+		window.SofuLanguage?.translate(status);
+	}
+	fileInput.addEventListener("change", () => inspect(fileInput.files[0]));
+	expected.addEventListener("input", compare);
+	for (const type of ["dragenter", "dragover"])
+		drop.addEventListener(type, (e) => {
+			e.preventDefault();
+			drop.classList.add("drag-active");
+		});
+	drop.addEventListener("dragleave", () =>
+		drop.classList.remove("drag-active"),
+	);
+	drop.addEventListener("drop", (e) => {
+		e.preventDefault();
+		drop.classList.remove("drag-active");
+		fileInput.value = "";
+		inspect(e.dataTransfer.files[0]);
+	});
 })();

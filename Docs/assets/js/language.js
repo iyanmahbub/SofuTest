@@ -901,16 +901,3956 @@
 			"ফাইল আনুন। পরিচয় বেছে নিন। iPhone-এই সাইন করুন।",
 	};
 
+	Object.assign(dictionary, {
+		"Native · Private · Precise": "নেটিভ · ব্যক্তিগত · নির্ভুল",
+		Downloads: "ডাউনলোড",
+		"Local SHA-256 Verifier": "লোকাল SHA-256 যাচাই",
+		"Verify your download locally. Your file never leaves this browser.":
+			"ডাউনলোড করা ফাইল এখানেই যাচাই করুন। ফাইল এই ব্রাউজারের বাইরে যায় না।",
+		"Choose or drop an IPA": "IPA বেছে নিন বা এখানে ছেড়ে দিন",
+		"Expected SHA-256": "প্রত্যাশিত SHA-256",
+		"Paste a 64-character SHA-256 digest":
+			"৬৪ অক্ষরের SHA-256 হ্যাশ পেস্ট করুন",
+		"Use a digest from a trusted publisher. Matching hashes do not prove who signed an app.":
+			"বিশ্বস্ত প্রকাশকের হ্যাশ ব্যবহার করুন। হ্যাশ মিললেই অ্যাপের সাইনকারীর পরিচয় নিশ্চিত হয় না।",
+		"Choose a file to begin.": "শুরু করতে একটি ফাইল বেছে নিন।",
+		"Hash ready. Add an expected digest to compare.":
+			"হ্যাশ তৈরি হয়েছে। মেলাতে প্রত্যাশিত হ্যাশ দিন।",
+		"Enter a valid 64-character SHA-256 digest.":
+			"সঠিক ৬৪ অক্ষরের SHA-256 হ্যাশ দিন।",
+		"Match. The file matches the expected digest.":
+			"মিলেছে। ফাইলের হ্যাশ প্রত্যাশিত হ্যাশের সঙ্গে মেলে।",
+		"Mismatch. Do not use this file until you confirm its source.":
+			"মেলেনি। উৎস নিশ্চিত না হওয়া পর্যন্ত ফাইলটি ব্যবহার করবেন না।",
+		"Choose an .ipa file.": "একটি .ipa ফাইল বেছে নিন।",
+		"Choose a non-empty IPA up to 512 MB. Use a desktop hash tool for larger files.":
+			"৫১২ MB-এর মধ্যে খালি নয় এমন IPA বেছে নিন। বড় ফাইলের জন্য কম্পিউটারের হ্যাশ টুল ব্যবহার করুন।",
+		"Local hashing requires HTTPS and Web Crypto support.":
+			"লোকাল হ্যাশের জন্য HTTPS ও Web Crypto সমর্থন লাগবে।",
+		"Calculating SHA-256 locally…": "ব্রাউজারেই SHA-256 হিসাব হচ্ছে…",
+		"Could not read this file. Try again or use a desktop hash tool.":
+			"ফাইল পড়া যায়নি। আবার চেষ্টা করুন বা কম্পিউটারের হ্যাশ টুল ব্যবহার করুন।",
+		"Local Keys": "লোকাল কী",
+		"Never Uploaded": "কখনো আপলোড হয় না",
+		"This portal never asks for your signing keys.":
+			"এই পোর্টাল কখনো আপনার সাইনিং কী চায় না।",
+		"Zero Telemetry": "টেলিমেট্রি নেই",
+		"No Tracking": "ট্র্যাকিং নেই",
+		"No analytics scripts or tracking cookies. External services receive requests when used.":
+			"অ্যানালিটিক্স স্ক্রিপ্ট বা ট্র্যাকিং কুকি নেই। বাইরের সেবা ব্যবহার করলে সেখানে অনুরোধ পাঠানো হয়।",
+		"Verifiable Releases": "যাচাইযোগ্য রিলিজ",
+		"Compare a local hash with the publisher’s digest, when available.":
+			"প্রকাশকের হ্যাশ দেওয়া থাকলে লোকাল হ্যাশের সঙ্গে মিলিয়ে দেখুন।",
+		"Privacy and release integrity": "গোপনীয়তা ও রিলিজের অখণ্ডতা",
+		"Questions, answered": "দরকারি প্রশ্নের উত্তর",
+		"How does the seven-day refresh work?":
+			"সাত দিনের রিফ্রেশ কীভাবে কাজ করে?",
+		"Apps signed with a free Apple development account generally expire after seven days. Re-sign and reinstall before expiry using a valid identity. A reminder does not renew a certificate; automatic refresh depends on your signing setup.":
+			"বিনামূল্যের Apple ডেভেলপমেন্ট অ্যাকাউন্টে সাইন করা অ্যাপ সাধারণত সাত দিন পর মেয়াদ হারায়। তার আগে বৈধ পরিচয়ে আবার সাইন করে ইনস্টল করুন। রিমাইন্ডার সার্টিফিকেট নবায়ন করে না; স্বয়ংক্রিয় রিফ্রেশ আপনার সাইনিং সেটআপের ওপর নির্ভর করে।",
+		"Why is no computer required?": "কম্পিউটার ছাড়া কীভাবে সম্ভব?",
+		"You can download an IPA with a-Shell and sign on a compatible iPhone using an existing certificate and provisioning profile. Downloading alone does not sign or install it. Creating a signing identity or initial pairing may still need another setup.":
+			"a-Shell দিয়ে IPA ডাউনলোড করে আগে থেকে থাকা সার্টিফিকেট ও প্রভিশনিং প্রোফাইল দিয়ে সমর্থিত iPhone-এ সাইন করা যায়। শুধু ডাউনলোডে সাইন বা ইনস্টল হয় না। সাইনিং পরিচয় তৈরি বা প্রথম পেয়ারিংয়ের জন্য আলাদা সেটআপ লাগতে পারে।",
+		"Does a matching hash make an app safe?":
+			"হ্যাশ মিললেই কি অ্যাপ নিরাপদ?",
+		"No. SHA-256 confirms that two files have the same bytes. It does not establish publisher identity, certificate validity or app safety.":
+			"না। SHA-256 শুধু দুটি ফাইলের বাইট মেলে কি না জানায়। এটি প্রকাশকের পরিচয়, সার্টিফিকেটের বৈধতা বা অ্যাপের নিরাপত্তা নিশ্চিত করে না।",
+		Auto: "স্বয়ংক্রিয়",
+		Light: "হালকা",
+		"OLED True Dark": "OLED কালো",
+		"Offline setup pending": "অফলাইন সেটআপের অপেক্ষায়",
+		"Offline Ready · portal and local tools":
+			"অফলাইন প্রস্তুত · পোর্টাল ও লোকাল টুল",
+		"Offline setup unavailable": "অফলাইন সেটআপ পাওয়া যাচ্ছে না",
+		"Offline setup requires HTTPS and service worker support":
+			"অফলাইনের জন্য HTTPS ও সার্ভিস ওয়ার্কার সমর্থন লাগবে",
+	});
+	const locales = {
+		es: {
+			"Native · Private · Precise": "Nativo · Privado · Preciso",
+			Language: "Idioma",
+			Install: "Instalar",
+			Apps: "Apps",
+			Companions: "Complementos",
+			"Tools ▾": "Herramientas ▾",
+			Settings: "Ajustes",
+			Home: "Inicio",
+			Store: "Catálogo",
+			Library: "Biblioteca",
+			Certificates: "Certificados",
+			Downloads: "Descargas",
+			Download: "Descargar",
+			Copy: "Copiar",
+			Copied: "Copiado",
+			"Copy failed": "No se pudo copiar",
+			Retry: "Reintentar",
+			Search: "Buscar",
+			"All apps": "Todas las apps",
+			Utilities: "Utilidades",
+			Games: "Juegos",
+			"Native App": "App nativa",
+			"Zero-PC Terminal": "Terminal sin PC",
+			"Walkthrough mode": "Modo de recorrido",
+			"Import & Inspect": "Importar e inspeccionar",
+			"Select Identity": "Elegir identidad",
+			"Customize App": "Personalizar app",
+			"Sign & Install": "Firmar e instalar",
+			"Trust & Launch": "Confiar y abrir",
+			"Open a-Shell": "Abrir a-Shell",
+			"Paste & Run": "Pegar y ejecutar",
+			"Download & Verify": "Descargar y verificar",
+			"Saved & Ready": "Guardado y listo",
+			"Select an IPA or browse the catalog.":
+				"Elige un IPA o explora el catálogo.",
+			"Package metadata · ready to inspect":
+				"Metadatos del paquete · listos para revisar",
+			Source: "Origen",
+			"Files or catalog": "Archivos o catálogo",
+			"Attach your certificate and provisioning profile.":
+				"Añade tu certificado y perfil de aprovisionamiento.",
+			"APP DETAILS": "DATOS DE LA APP",
+			"Edit the name, icon or bundle identifier.":
+				"Cambia el nombre, icono o identificador de paquete.",
+			"My Custom App": "Mi app personalizada",
+			"App icon": "Icono de la app",
+			"Custom artwork": "Imagen personalizada",
+			"Review changes": "Revisar cambios",
+			"Preview settings do not change an installed app.":
+				"La vista previa no modifica ninguna app instalada.",
+			"ON YOUR DEVICE": "EN TU DISPOSITIVO",
+			"Sign locally in SofuTest, then install on device.":
+				"Firma localmente en SofuTest e instala en tu dispositivo.",
+			"Your signing identity": "Tu identidad de firma",
+			"Next step": "Siguiente paso",
+			"Review & sign": "Revisar y firmar",
+			"Your next launch.": "Todo listo para abrir.",
+			"Follow the iOS trust prompts, then open your app.":
+				"Sigue las indicaciones de confianza de iOS y abre la app.",
+			"Settings → General → VPN & Device Management":
+				"Ajustes → General → VPN y gestión de dispositivos",
+			"Trust profile": "Confiar en el perfil",
+			"When required": "Si es necesario",
+			"Open app": "Abrir app",
+			"Trust steps depend on your installation method.":
+				"Los pasos de confianza dependen del método de instalación.",
+			"Start on iPhone.": "Empieza en tu iPhone.",
+			"ZERO-PC SETUP": "SIN ORDENADOR",
+			"Open a-Shell or a-Shell mini on your iPhone.":
+				"Abre a-Shell o a-Shell mini en tu iPhone.",
+			"Recommended terminal": "Terminal recomendado",
+			Device: "Dispositivo",
+			"Your iPhone": "Tu iPhone",
+			"Open terminal": "Abrir terminal",
+			"Use the recommended command beside this preview.":
+				"Usa el comando recomendado junto a esta vista previa.",
+			"One line. Ready.": "Una línea. Y listo.",
+			"THE COMMAND": "EL COMANDO",
+			"Paste the portable command, then press Return.":
+				"Pega el comando y pulsa Intro.",
+			"Download Stable": "Descargar estable",
+			"No computer required": "Sin ordenador",
+			Channel: "Canal",
+			"The terminal command always downloads Stable.":
+				"El comando siempre descarga la versión estable.",
+			"Check the package.": "Revisa el paquete.",
+			"DOWNLOAD CHECK": "VERIFICACIÓN DE DESCARGA",
+			"Download the IPA and check its ZIP header.":
+				"Descarga el IPA y comprueba su cabecera ZIP.",
+			"ZIP header: PK 03 04": "Cabecera ZIP: PK 03 04",
+			"Existing files": "Archivos existentes",
+			"Never overwritten": "No se sobrescriben",
+			"A ZIP header check is not signature verification.":
+				"Comprobar la cabecera ZIP no verifica la firma.",
+			"Ready in Files.": "Listo en Archivos.",
+			"YOUR DOCUMENTS": "TUS DOCUMENTOS",
+			"Find the IPA in Documents and open your signer.":
+				"Busca el IPA en Documentos y abre tu app de firma.",
+			"Downloading does not sign, install or trust the app.":
+				"La descarga no firma, instala ni autoriza la app.",
+			"Use step buttons": "Usa los botones de paso",
+			"Pause walkthrough": "Pausar recorrido",
+			"Play walkthrough": "Reproducir recorrido",
+			"A closer look": "Más de cerca",
+			"A CLOSER LOOK": "MÁS DE CERCA",
+			"From IPA to your Home Screen.": "Del IPA a tu pantalla de inicio.",
+			"ILLUSTRATIVE PREVIEW · NO FILES PROCESSED":
+				"VISTA ILUSTRATIVA · NO PROCESA ARCHIVOS",
+			"Release channel": "Canal de versiones",
+			Stable: "Estable",
+			Nightly: "Nocturna",
+			Dev: "Desarrollo",
+			"Release details unavailable": "Detalles no disponibles",
+			"Size unavailable": "Tamaño no disponible",
+			"Browse Releases if live package details are unavailable.":
+				"Consulta las versiones si no se cargan los detalles.",
+			"Browse Releases": "Ver versiones",
+			"Download IPA": "Descargar IPA",
+			"Downloading is not signing or installation.":
+				"Descargar no equivale a firmar ni instalar.",
+			"RECOMMENDED TERMINAL": "TERMINAL RECOMENDADO",
+			"Save the latest stable IPA to Documents.":
+				"Guarda el último IPA estable en Documentos.",
+			"The terminal command downloads Stable, regardless of the selected channel.":
+				"El comando descarga la versión estable, sea cual sea el canal elegido.",
+			"More install options": "Más opciones de instalación",
+			"SofuTest for iOS": "SofuTest para iOS",
+			"Direct Install": "Instalación directa",
+			"Zero-PC Setup": "Sin ordenador",
+			Computer: "Ordenador",
+			"Anti-Revoke DNS": "DNS antirrevocación",
+			"Choose your channel and save the package.":
+				"Elige un canal y guarda el paquete.",
+			"Open Signer": "Abrir app de firma",
+			"Import it into SofuTest or your signing app.":
+				"Impórtalo en SofuTest o tu app de firma.",
+			"Install & Trust": "Instalar y autorizar",
+			"Sign with a valid identity, then follow the iOS prompts.":
+				"Firma con una identidad válida y sigue las indicaciones de iOS.",
+			"Mobile QR & Share Link": "QR y enlace para compartir",
+			"Scan with your iPhone camera to open this channel on the portal.":
+				"Escanea con la cámara del iPhone para abrir este canal.",
+			"Copy link": "Copiar enlace",
+			"Share link": "Compartir enlace",
+			"AltStore / SideStore source": "Fuente de AltStore / SideStore",
+			"Add this public SofuTest source URL in a compatible client.":
+				"Añade esta URL pública de SofuTest en un cliente compatible.",
+			"Copy source URL": "Copiar URL de la fuente",
+			"All source clients": "Todos los clientes",
+			"SHA-256 & release notes": "SHA-256 y notas de versión",
+			"Local SHA-256 Verifier": "Verificador SHA-256 local",
+			"Verify your download locally. Your file never leaves this browser.":
+				"Verifica la descarga localmente. El archivo no sale del navegador.",
+			"Choose or drop an IPA": "Elige o suelta un IPA",
+			"Expected SHA-256": "SHA-256 esperado",
+			"Paste a 64-character SHA-256 digest":
+				"Pega un hash SHA-256 de 64 caracteres",
+			"Use a digest from a trusted publisher. Matching hashes do not prove who signed an app.":
+				"Usa el hash de un editor de confianza. La coincidencia no identifica al firmante.",
+			"Choose a file to begin.": "Elige un archivo para empezar.",
+			"Hash ready. Add an expected digest to compare.":
+				"Hash listo. Añade el esperado para comparar.",
+			"Enter a valid 64-character SHA-256 digest.":
+				"Introduce un SHA-256 válido de 64 caracteres.",
+			"Match. The file matches the expected digest.":
+				"Coincide. El archivo tiene el hash esperado.",
+			"Mismatch. Do not use this file until you confirm its source.":
+				"No coincide. No uses el archivo sin confirmar su origen.",
+			"Choose an .ipa file.": "Elige un archivo .ipa.",
+			"Choose a non-empty IPA up to 512 MB. Use a desktop hash tool for larger files.":
+				"Elige un IPA no vacío de hasta 512 MB. Para archivos mayores, usa una herramienta de escritorio.",
+			"Local hashing requires HTTPS and Web Crypto support.":
+				"El cálculo local requiere HTTPS y Web Crypto.",
+			"Calculating SHA-256 locally…": "Calculando SHA-256 localmente…",
+			"Could not read this file. Try again or use a desktop hash tool.":
+				"No se pudo leer el archivo. Reintenta o usa una herramienta de escritorio.",
+			"Compare the publisher-provided digest with your downloaded file. A checksum does not establish certificate trust.":
+				"Compara el hash del editor con tu archivo. Una suma de verificación no valida la confianza del certificado.",
+			"Checksum not published for this asset.":
+				"No se ha publicado el hash de este archivo.",
+			"Copy checksum": "Copiar hash",
+			"Visit Releases for published notes.":
+				"Consulta las notas en la página de versiones.",
+			"Full release notes": "Notas de versión completas",
+			"Local Keys": "Claves locales",
+			"Never Uploaded": "Nunca se suben",
+			"This portal never asks for your signing keys.":
+				"Este portal nunca te pide tus claves de firma.",
+			"Zero Telemetry": "Sin telemetría",
+			"No Tracking": "Sin rastreo",
+			"No analytics scripts or tracking cookies. External services receive requests when used.":
+				"Sin scripts de analítica ni cookies de rastreo. Los servicios externos reciben solicitudes al usarlos.",
+			"Verifiable Releases": "Versiones verificables",
+			"Compare a local hash with the publisher’s digest, when available.":
+				"Compara el hash local con el del editor, si está disponible.",
+			"Privacy and release integrity": "Privacidad e integridad",
+			"Questions, answered": "Respuestas claras",
+			"How does the seven-day refresh work?":
+				"¿Cómo funciona la renovación de siete días?",
+			"Apps signed with a free Apple development account generally expire after seven days. Re-sign and reinstall before expiry using a valid identity. A reminder does not renew a certificate; automatic refresh depends on your signing setup.":
+				"Las apps firmadas con una cuenta gratuita de desarrollo de Apple suelen caducar a los siete días. Vuelve a firmarlas e instalarlas antes de que caduquen con una identidad válida. Un recordatorio no renueva el certificado; la renovación automática depende de tu configuración.",
+			"Why is no computer required?":
+				"¿Por qué no hace falta un ordenador?",
+			"You can download an IPA with a-Shell and sign on a compatible iPhone using an existing certificate and provisioning profile. Downloading alone does not sign or install it. Creating a signing identity or initial pairing may still need another setup.":
+				"Puedes descargar un IPA con a-Shell y firmarlo en un iPhone compatible con un certificado y perfil existentes. Descargar no firma ni instala. Crear una identidad de firma o el emparejamiento inicial puede requerir otra configuración.",
+			"Does a matching hash make an app safe?":
+				"¿Un hash coincidente garantiza la seguridad?",
+			"No. SHA-256 confirms that two files have the same bytes. It does not establish publisher identity, certificate validity or app safety.":
+				"No. SHA-256 confirma que dos archivos contienen los mismos bytes. No acredita al editor, la validez del certificado ni la seguridad de la app.",
+			Auto: "Automático",
+			Light: "Claro",
+			"OLED True Dark": "Negro OLED",
+			Appearance: "Apariencia",
+			Accent: "Acento",
+			Density: "Densidad",
+			Privacy: "Privacidad",
+			Comfortable: "Cómoda",
+			Compact: "Compacta",
+			"Offline setup pending": "Preparando el modo sin conexión",
+			"Offline Ready · portal and local tools":
+				"Sin conexión listo · portal y herramientas locales",
+			"Offline setup unavailable": "Modo sin conexión no disponible",
+			"Offline setup requires HTTPS and service worker support":
+				"El modo sin conexión requiere HTTPS y service workers",
+			"Portal Preferences": "Preferencias del portal",
+			"Customize this preview. Native device settings stay in the app.":
+				"Personaliza la vista previa. Los ajustes del dispositivo siguen en la app.",
+			"Quick search": "Acceso rápido",
+			"Search tools or apps": "Buscar herramientas o apps",
+			"Close search": "Cerrar búsqueda",
+			"Close preferences": "Cerrar preferencias",
+			"Skip to content": "Saltar al contenido",
+			"No published package": "Sin paquete publicado",
+			"No SofuTest package published in this feed yet.":
+				"Aún no hay un paquete de SofuTest en esta fuente.",
+			"Choose the setup that matches your device.":
+				"Elige la configuración para tu dispositivo.",
+			"On a computer: download an IPA, or scan an app’s QR code on your iPhone.":
+				"En ordenador: descarga un IPA o escanea el QR de una app con tu iPhone.",
+			"On iPhone or iPad: choose Direct Install or a terminal route.":
+				"En iPhone o iPad: elige instalación directa o un terminal.",
+			"On iPhone or iPad: open this page in Safari for install links.":
+				"En iPhone o iPad: abre la página en Safari para instalar.",
+			"Sign, clone, and run native iOS apps":
+				"Firma, clona y ejecuta apps nativas de iOS",
+			"directly on your iPhone and iPad.":
+				"directamente en tu iPhone y iPad.",
+			"Made for your": "Para tus apps",
+			"daily app rotation.": "de cada día.",
+			"One workspace.": "Un solo espacio.",
+			"Every IPA.": "Todos tus IPA.",
+			"01 / MADE FOR iOS": "01 / PARA iOS",
+			"Less setup. More doing.": "Menos ajustes. Más acción.",
+			"SCROLL TO EXPLORE ↓": "DESLIZA PARA EXPLORAR ↓",
+			"LET’S GET YOU SET UP": "VAMOS A EMPEZAR",
+			"Meet your next": "Tu próximo",
+			"Home Screen essential.":
+				"imprescindible en tu pantalla de inicio.",
+			"Choose your route.": "Elige cómo empezar.",
+			"We’ll keep it short.": "Sin rodeos.",
+			"ON YOUR iPHONE · NO COMPUTER": "EN TU iPHONE · SIN ORDENADOR",
+			"A tap away.": "A un toque.",
+			"Open in Safari. Install SofuTest.":
+				"Abre en Safari. Instala SofuTest.",
+			"Then trust the profile in Settings.":
+				"Después, autoriza el perfil en Ajustes.",
+			"Checking certificate…": "Comprobando certificado…",
+			"↻ Refresh": "↻ Actualizar",
+			"Checking signed release availability…":
+				"Buscando una versión firmada…",
+			"Install SofuTest": "Instalar SofuTest",
+			"Optional DNS": "DNS opcional",
+			"YOUR APPS, ON YOUR TERMS.": "TUS APPS, A TU MANERA.",
+			"DOWNLOAD ON YOUR DEVICE": "DESCARGA EN TU DISPOSITIVO",
+			"A little terminal magic.": "Una línea y listo.",
+			"Copy a command. Run it in your terminal. Open the downloaded IPA in your signing app.":
+				"Copia el comando, ejecútalo en el terminal y abre el IPA en tu app de firma.",
+			"Alternative terminals & iSH (Legacy x86)":
+				"Otros terminales e iSH (x86 heredado)",
+			"View script": "Ver script",
+			"Downloads the IPA; signing is completed in-app. iSH needs wget and ca-certificates.":
+				"Descarga el IPA; la firma se completa en la app. iSH requiere wget y ca-certificates.",
+			"A familiar connection.": "Una conexión conocida.",
+			"Save the latest SofuTest IPA to your computer.":
+				"Guarda el último IPA de SofuTest en tu ordenador.",
+			Connect: "Conectar",
+			"Connect your iPhone by USB. Unlock it and trust the computer.":
+				"Conecta el iPhone por USB, desbloquéalo y confía en el ordenador.",
+			"Sign & install": "Firmar e instalar",
+			"Use your desktop signing tool. Enable Wi-Fi sync for future connections.":
+				"Usa tu herramienta de firma de escritorio. Activa la sincronización Wi-Fi para futuras conexiones.",
+			"Latest IPA": "Último IPA",
+			"OPTIONAL NETWORK PROFILE": "PERFIL DE RED OPCIONAL",
+			"A different DNS route.": "Otra ruta DNS.",
+			"Add the profile in Settings → General → VPN & Device Management.":
+				"Añade el perfil en Ajustes → General → VPN y gestión de dispositivos.",
+			"Install DNS Profile": "Instalar perfil DNS",
+			"Routes selected domains through a third-party resolver. It cannot restore a revoked certificate.":
+				"Envía ciertos dominios a un resolvedor externo. No restaura certificados revocados.",
+			"View resolver & 13 routed domains": "Ver resolvedor y 13 dominios",
+			"BETTER TOGETHER": "MEJOR EN COMPAÑÍA",
+			"Companion Runtimes & Signers":
+				"Entornos y firmadores complementarios",
+			"Choose a channel. Keep your own signing identity.":
+				"Elige un canal. Conserva tu identidad de firma.",
+			"Checking upstream releases…": "Buscando versiones del proyecto…",
+			"Open in SofuTest": "Abrir en SofuTest",
+			"Send to iPhone (QR)": "Enviar al iPhone (QR)",
+			"Download Stable IPA": "Descargar IPA estable",
+			"Download Nightly IPA": "Descargar IPA nocturno",
+			"Companion signer": "Firmador complementario",
+			"Visit the publisher for the current release and device requirements.":
+				"Consulta al editor para ver la versión y los requisitos actuales.",
+			"Get Zeus": "Obtener Zeus",
+			"Find Zeus in catalog": "Buscar Zeus en el catálogo",
+			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
+				"Las versiones estable y nocturna deben incluir LiveContainer+SideStore.ipa. Las nocturnas pueden ser inestables. Descargar no firma, instala ni renueva una app.",
+			"THE APP COLLECTION · OMNISOURCE": "LA COLECCIÓN · OMNISOURCE",
+			"A new favorite": "Tu próxima app favorita",
+			"is waiting.": "te espera.",
+			"Browse the collection.": "Explora la colección.",
+			"Send an IPA straight to SofuTest.":
+				"Envía un IPA directamente a SofuTest.",
+			"Loading the collection…": "Cargando la colección…",
+			"More to discover": "Más por descubrir",
+			"Find an app": "Buscar una app",
+			"Search apps": "Buscar apps",
+			"GOOD TO KNOW": "INFORMACIÓN ÚTIL",
+			"Small questions.": "Preguntas sencillas.",
+			"Short answers.": "Respuestas claras.",
+			"How do I start?": "¿Por dónde empiezo?",
+			"Open this page in Safari on your iPhone and choose an installation method. Already have SofuTest? Browse the App Store above.":
+				"Abre esta página en Safari en tu iPhone y elige un método. ¿Ya tienes SofuTest? Explora el catálogo de arriba.",
+			"Does the terminal command install the app?":
+				"¿El comando instala la app?",
+			"It downloads the latest IPA to Files. Open that file in your signing app to finish.":
+				"Descarga el último IPA en Archivos. Ábrelo en tu app de firma para terminar.",
+			"Why is Direct Install unavailable?":
+				"¿Por qué no está disponible la instalación directa?",
+			"It needs a signed release, matching package metadata and a current verified certificate report. The Computer tab offers the release download.":
+				"Requiere una versión firmada, metadatos coincidentes y un informe de certificado vigente y verificado. La pestaña Ordenador permite descargarla.",
+			"Do I need the DNS profile?": "¿Necesito el perfil DNS?",
+			"No. It’s optional, affects only the listed domains, and can be removed in Settings. It does not renew certificates.":
+				"No. Es opcional, solo afecta a los dominios indicados y se elimina en Ajustes. No renueva certificados.",
+			"Can I sign in the browser?": "¿Puedo firmar en el navegador?",
+			"The web handoff sends an IPA link to SofuTest. Certificates and signing stay in the native app.":
+				"El enlace web envía la URL del IPA a SofuTest. Los certificados y la firma quedan en la app nativa.",
+			"Where can I find updates?": "¿Dónde encuentro las novedades?",
+			"The version badge and download button follow the latest GitHub release.":
+				"La versión indicada y el botón de descarga siguen la última publicación de GitHub.",
+			"More from SofuTest": "Más de SofuTest",
+			"Product story": "El producto",
+			"Source Builder": "Creador de fuentes",
+			"IPSW Firmware Explorer": "Explorador de firmware IPSW",
+			"Web IPA Signer": "Enlace de firma IPA",
+			"Profile & UDID Viewer": "Visor de perfiles y UDID",
+			"DNS Builder": "Creador de DNS",
+			"iTunes App Lookup": "Buscador de apps iTunes",
+			"Apple Shortcuts": "Atajos de Apple",
+			"Device desk & reminders": "Dispositivo y recordatorios",
+			"Sources & clients": "Fuentes y clientes",
+			"Firmware Explorer": "Explorador de firmware",
+			"Profile Inspector": "Inspector de perfiles",
+			"DNS Profile Builder": "Creador de perfiles DNS",
+			"IPA Inspector": "Inspector de IPA",
+			"Web Signer": "Firma web",
+			Catalog: "Catálogo",
+			Shortcuts: "Atajos",
+			Sources: "Fuentes",
+			"Find signed releases for your device.":
+				"Busca versiones firmadas para tu dispositivo.",
+			"Entitlements, device IDs and expiry.":
+				"Permisos, identificadores y caducidad.",
+			"Your resolver. Your domain list.": "Tu resolvedor. Tus dominios.",
+			"Publish a collection in JSON.": "Publica una colección en JSON.",
+			"YOUR DEVICE DESK": "TU DISPOSITIVO",
+			"One place.": "Un solo lugar.",
+			"All the useful tools.": "Todas las herramientas útiles.",
+			"Checking connection…": "Comprobando conexión…",
+			"Certificate report pending": "Informe de certificado pendiente",
+			"Next scheduled check: —": "Próxima comprobación: —",
+			"Firmware signing": "Firma de firmware",
+			"Choose a device in the explorer to check signing status.":
+				"Elige un dispositivo para ver el estado de firma.",
+			"Open explorer": "Abrir explorador",
+			"Renewal reminder": "Recordatorio de renovación",
+			"A calendar reminder, seven days from your chosen signing date.":
+				"Un recordatorio siete días después de la fecha de firma elegida.",
+			"Signing date": "Fecha de firma",
+			"Add to Calendar": "Añadir al calendario",
+			"A reminder—not automatic renewal. Actual profile expiry may differ.":
+				"Es un recordatorio, no una renovación automática. La caducidad real puede variar.",
+			"ONE SOURCE. YOUR CLIENT.": "UNA FUENTE. TU CLIENTE.",
+			"Bring the collection.": "Llévate la colección.",
+			"OmniSource · use a compatible client to add the feed.":
+				"OmniSource · añade la fuente con un cliente compatible.",
+			"Release notes": "Notas de versión",
+			"LATEST RELEASE": "ÚLTIMA VERSIÓN",
+			"What changed.": "Qué ha cambiado.",
+			"Loading release notes…": "Cargando notas de versión…",
+			Troubleshooting: "Solución de problemas",
+			"A USEFUL NEXT STEP": "EL SIGUIENTE PASO",
+			"Let’s narrow it down.": "Busquemos la causa.",
+			"What stopped working?": "¿Qué ha fallado?",
+			"Choose an issue": "Elige un problema",
+			"Install does nothing": "La instalación no responde",
+			"App will not open": "La app no se abre",
+			"Signing failed": "La firma ha fallado",
+			"Source or app download failed":
+				"Falló la descarga de la fuente o app",
+			"JIT is unavailable": "JIT no está disponible",
+			Compatibility: "Compatibilidad",
+			"FIND YOUR FIT": "ENCUENTRA TU OPCIÓN",
+			"Your iPhone.": "Tu iPhone.",
+			"Your way in.": "Tu forma de empezar.",
+			"Signing support depends on your":
+				"La compatibilidad de firma depende de la",
+			"build, certificate and device.":
+				"versión, el certificado y el dispositivo.",
+			System: "Sistema",
+			Method: "Método",
+			Requirements: "Requisitos",
+			"On-device signing": "Firma en el dispositivo",
+			"Check pairing support": "Comprobar emparejamiento",
+			"Check build requirements": "Consultar requisitos",
+			"Device-dependent": "Según el dispositivo",
+			"Import a signing identity. Automatic self-pairing is not included.":
+				"Importa una identidad de firma. No incluye autoemparejamiento.",
+			"Remote pairing requires a compatible native transport and record.":
+				"El emparejamiento remoto requiere transporte nativo y registro compatibles.",
+			"Use a compatible release and signing identity. Pairing varies by build.":
+				"Usa una versión y una identidad compatibles. El emparejamiento varía según la versión.",
+			"Enterprise needs a valid certificate. Persistent installs require an eligible OS.":
+				"Enterprise requiere un certificado válido. Las instalaciones persistentes necesitan un sistema compatible.",
+			"Get SofuTest": "Obtener SofuTest",
+			"Make room for": "Haz sitio para",
+			"something good.": "algo bueno.",
+			"Made by Iyan Mahbub.": "Creado por Iyan Mahbub.",
+			"Install & Setup": "Instalación y configuración",
+			"Catalog & Sources": "Catálogo y fuentes",
+			"Browser Tools": "Herramientas del navegador",
+			"Compatibility & Help": "Compatibilidad y ayuda",
+			"SofuTest & Developer": "SofuTest y su creador",
+			"Source hub": "Centro de fuentes",
+			"Certificate status": "Estado del certificado",
+			"Copyright © 2026 Iyan Mahbub. All rights reserved.":
+				"Copyright © 2026 Iyan Mahbub. Todos los derechos reservados.",
+			"SofuTest by Iyan Mahbub. Independent tools for your iPhone and iPad.":
+				"SofuTest, de Iyan Mahbub. Herramientas independientes para iPhone y iPad.",
+			"Installation requires a compatible device and valid signing identity. Catalog entries are provided by their publishers, not independently verified. Interface previews are illustrative, not device screenshots.":
+				"La instalación requiere un dispositivo compatible y una identidad válida. Las fichas del catálogo proceden de sus editores y no se verifican de forma independiente. Las vistas previas son ilustraciones, no capturas reales.",
+			"Firmware availability and certificate reports can change. Profile inspection does not verify trust. Browser IPA signing and automatic renewal are not implemented.":
+				"La disponibilidad del firmware y los informes pueden cambiar. Inspeccionar perfiles no valida su confianza. No se implementan la firma IPA en navegador ni la renovación automática.",
+			"SOFUTEST BY IYAN MAHBUB": "SOFUTEST, DE IYAN MAHBUB",
+			"YOUR FILES": "TUS ARCHIVOS",
+			"Import an IPA.": "Importa un IPA.",
+			"Illustrative preview. No file is opened.":
+				"Vista ilustrativa. No se abre ningún archivo.",
+			"SOFUTEST. ON YOUR TERMS.": "SOFUTEST. A TU MANERA.",
+			"A place for every app.": "Un lugar para cada app.",
+			"From your first install to your next favorite.":
+				"De tu primera instalación a tu próxima favorita.",
+			"Explore the Store": "Explorar el catálogo",
+			"Explore the tools": "Explorar herramientas",
+			"Explore SofuTest": "Explorar SofuTest",
+			"YOUR SIGNATURE": "TU FIRMA",
+			"Made personal.": "A tu medida.",
+			"Signed on device.": "Firmado en tu dispositivo.",
+			"Apple ID & .p12 signing in the native app.":
+				"Firma con Apple ID y .p12 en la app nativa.",
+			"Learn more": "Más información",
+			Open: "Abrir",
+			"Browser tools inspect metadata. Signing happens in the app.":
+				"Las herramientas web inspeccionan metadatos. La firma se hace en la app.",
+			"A whole world": "Todo un mundo",
+			"of apps.": "de apps.",
+			"Original icons. One live catalog.":
+				"Iconos originales. Un catálogo actualizado.",
+			"Source-reported metadata. Review publishers before installing.":
+				"Metadatos de la fuente. Revisa al editor antes de instalar.",
+			"More room.": "Más espacio.",
+			"Less routine.": "Menos rutina.",
+			"Your companion apps and renewal reminders.":
+				"Tus apps complementarias y recordatorios de renovación.",
+			"0 MB reminders. No automatic renewal engine is bundled.":
+				"Recordatorios de 0 MB. No incluye renovación automática.",
+			"FIRMWARE & UTILITIES": "FIRMWARE Y UTILIDADES",
+			"Your device.": "Tu dispositivo.",
+			"In better detail.": "Al detalle.",
+			"Find firmware. Inspect profiles. Build your setup.":
+				"Busca firmware. Inspecciona perfiles. Prepara tu entorno.",
+			"Live signing status from ipsw.me, when available.":
+				"Estado de firma de ipsw.me, cuando está disponible.",
+			"Apps & utilities carousel": "Carrusel de apps y herramientas",
+			"Find your next favorite.": "Encuentra tu próxima favorita.",
+			"Interactive showcase": "Vista interactiva",
+			"THE EVERYDAY ESSENTIALS": "TUS IMPRESCINDIBLES",
+			"Feels right.": "Todo encaja.",
+			"Right at your fingertips.": "Al alcance de tus dedos.",
+			"A place to discover.": "Un lugar para descubrir.",
+			"A library to make your own.": "Una biblioteca a tu medida.",
+			"And the tools to keep it all together.":
+				"Y las herramientas para organizarlo todo.",
+			"Pause motion Ⅱ": "Pausar animación Ⅱ",
+			"Featured Store": "Catálogo destacado",
+			"DISCOVER SOMETHING NEW": "DESCUBRE ALGO NUEVO",
+			"The Store.": "El catálogo.",
+			Today: "Hoy",
+			"THE DAILY COLLECTION": "LA SELECCIÓN DEL DÍA",
+			"Small apps.": "Apps pequeñas.",
+			"Big possibilities.": "Grandes posibilidades.",
+			"Curate a Home Screen that’s yours.":
+				"Crea una pantalla de inicio muy tuya.",
+			"Explore the collection": "Explorar la colección",
+			"Made for your everyday": "Para tu día a día",
+			"See all": "Ver todo",
+			"Explore your sources": "Explora tus fuentes",
+			"Fresh picks from your catalog": "Novedades de tu catálogo",
+			GET: "OBTENER",
+			"A place to play": "Un lugar para jugar",
+			"Your games, collected": "Todos tus juegos juntos",
+			"A little utility": "Una pequeña ayuda",
+			"Something for every day": "Algo para cada día",
+			"On-Device Signing": "Firma en el dispositivo",
+			"Make it yours. Sign it here.": "Hazla tuya. Fírmala aquí.",
+			"ON-DEVICE SIGNING": "FIRMA EN EL DISPOSITIVO",
+			"Make it yours.": "Hazla tuya.",
+			"Your next app.ipa": "Tu próxima app.ipa",
+			"Signing identity": "Identidad de firma",
+			"Choose a certificate": "Elegir certificado",
+			SELECT: "ELEGIR",
+			"Bundle settings": "Ajustes del paquete",
+			"Name, identifier & icon": "Nombre, identificador e icono",
+			EDIT: "EDITAR",
+			"Signing preset": "Preajuste de firma",
+			"Your preferred options": "Tus opciones preferidas",
+			VIEW: "VER",
+			"Sign IPA": "Firmar IPA",
+			"Import a file. Choose your identity. Sign on your iPhone.":
+				"Importa un archivo, elige tu identidad y firma en tu iPhone.",
+			"My Apps & LiveContainer": "Mis apps y LiveContainer",
+			"Everything in its place.": "Todo en su sitio.",
+			"YOUR COLLECTION": "TU COLECCIÓN",
+			"My Apps.": "Mis apps.",
+			"⌕ Search your library": "⌕ Buscar en tu biblioteca",
+			Signed: "Firmadas",
+			Imported: "Importadas",
+			"In your library": "En tu biblioteca",
+			"12 apps": "12 apps",
+			"Your everyday workspace": "Tu espacio de cada día",
+			OPEN: "ABRIR",
+			"Daily collection": "Selección diaria",
+			"Imported · ready to sign": "Importada · lista para firmar",
+			"Weekend sounds": "Sonidos del fin de semana",
+			"Personal library": "Biblioteca personal",
+			"Pocket arcade": "Arcade de bolsillo",
+			"More ways to launch": "Más formas de abrir",
+			"YOUR APPS, ORGANIZED": "TUS APPS, ORGANIZADAS",
+			"Room for": "Sitio para",
+			"your favorites.": "tus favoritas.",
+			"Import. Sign. Make it your own.": "Importa. Firma. Personaliza.",
+			"Certificates & OCSP": "Certificados y OCSP",
+			"Your identities, at a glance.": "Tus identidades de un vistazo.",
+			"SIGNING & IDENTITIES": "FIRMA E IDENTIDADES",
+			"Certificates.": "Certificados.",
+			"PERSONAL SIGNING IDENTITY": "IDENTIDAD DE FIRMA PERSONAL",
+			"Your certificate.": "Tu certificado.",
+			"Manage identities on your device":
+				"Gestiona identidades en tu dispositivo",
+			"Identity workspace": "Espacio de identidades",
+			"Your signing setup": "Tu configuración de firma",
+			Manage: "Gestionar",
+			"Developer signing account": "Cuenta de firma de desarrollador",
+			"Import certificate": "Importar certificado",
+			ADD: "AÑADIR",
+			"Check the published report": "Consulta el informe publicado",
+			"Signing identities, profiles and certificate details. Together in one place.":
+				"Identidades, perfiles y certificados. Todo en un solo lugar.",
+			"Designed UI previews, not device captures. Select a screen to explore.":
+				"Vistas de diseño, no capturas reales. Elige una pantalla.",
+			"APPLE SHORTCUTS": "ATAJOS DE APPLE",
+			"A shorter way": "Un camino más corto",
+			"to your next app.": "a tu próxima app.",
+			"Your routine. Fewer taps.": "Tu rutina, con menos toques.",
+			"Get Shortcut": "Crear atajo",
+			"Reminder workflow": "Rutina de recordatorio",
+			"Background 7-Day Auto-Refresh": "Recordatorio cada siete días",
+			"Set a weekly signing reminder and open the app’s update check. Profile renewal still happens in your signing tool.":
+				"Crea un recordatorio semanal y abre la comprobación de actualizaciones. El perfil se renueva en tu herramienta de firma.",
+			"Set up a routine": "Configurar rutina",
+			"Download handoff": "Enlace de descarga",
+			"1-Tap Quick Sign IPA": "Acceso rápido a la firma IPA",
+			"Send an IPA URL to SofuTest, then choose your identity and sign on your iPhone.":
+				"Envía una URL de IPA a SofuTest, elige tu identidad y firma en tu iPhone.",
+			"Build your shortcut": "Crear tu atajo",
+			"Files & links": "Archivos y enlaces",
+			"Share Sheet IPA Import": "Importar IPA al compartir",
+			"Collect an IPA link in Shortcuts, or share a local IPA from Files to the native app.":
+				"Recoge un enlace en Atajos o comparte un IPA local desde Archivos a la app.",
+			"See the steps": "Ver los pasos",
+			"Native adapter required": "Requiere adaptador nativo",
+			"Launch with JIT": "Abrir con JIT",
+			"Prepare a bundle-ID request. This build has no linked debugger adapter, so it cannot enable JIT.":
+				"Prepara una solicitud por ID de paquete. Esta versión no integra un adaptador de depuración y no puede activar JIT.",
+			"View requirements": "Ver requisitos",
+			"Browser online": "Navegador conectado",
+			"Browser offline": "Navegador sin conexión",
+			"Client URL handlers vary by version. If a handoff fails, paste the source URL in the client. LiveContainer has no universal source-import URL; use its companion installer.":
+				"Los enlaces de cliente varían según la versión. Si fallan, pega la URL de la fuente en el cliente. LiveContainer no tiene un enlace universal de importación; usa su instalador.",
+			"Installation compatibility by iOS version and method":
+				"Compatibilidad por versión de iOS y método",
+			"Build once in Shortcuts. No profile or account needed for setup.":
+				"Créalo una vez en Atajos. No necesitas perfil ni cuenta para configurarlo.",
+			"IPA download URL": "URL de descarga del IPA",
+			"Prepare action URL": "Preparar URL de acción",
+			"Copy action URL": "Copiar URL de acción",
+			"Open Shortcuts": "Abrir Atajos",
+			"Browse Gallery": "Explorar galería",
+			"After setup, say “Siri, SofuTest” or add the shortcut to your Home Screen.":
+				"Después, di «Siri, SofuTest» o añade el atajo a tu pantalla de inicio.",
+			"Product preview": "Vista del producto",
+			"SofuTest · interactive UI concept":
+				"SofuTest · concepto interactivo",
+			"FROM YOUR CATALOG": "DE TU CATÁLOGO",
+			"Send to iPhone": "Enviar al iPhone",
+			"Pick it up on your iPhone.": "Continúa en tu iPhone.",
+			"Scan with Camera, open the link, then tap Open SofuTest.":
+				"Escanea con Cámara, abre el enlace y toca Abrir SofuTest.",
+			"Handoff link": "Enlace de transferencia",
+			"Copy handoff link": "Copiar enlace de transferencia",
+			"Generated on your device. No QR service receives this link.":
+				"Generado en tu dispositivo. Ningún servicio QR recibe el enlace.",
+			"About this app": "Acerca de esta app",
+			"What’s new": "Novedades",
+			"App details come from the source. Review the publisher before installing.":
+				"Los datos proceden de la fuente. Revisa al editor antes de instalar.",
+			Firmware: "Firmware",
+			"Published package. Signing is a separate step.":
+				"Paquete publicado. La firma es un paso aparte.",
+			"Live feed unavailable. Browse Releases or try again later.":
+				"Fuente no disponible. Consulta las versiones o reintenta más tarde.",
+			"No package published for this channel yet.":
+				"Aún no hay paquete para este canal.",
+			"Link shared.": "Enlace compartido.",
+			"Link copied.": "Enlace copiado.",
+			"Copy the link above to share.":
+				"Copia el enlace de arriba para compartirlo.",
+			"Sharing cancelled.": "Se canceló el envío.",
+			"Sharing unavailable. Copy the link instead.":
+				"No se puede compartir. Copia el enlace.",
+			"QR unavailable. Copy the link instead.":
+				"QR no disponible. Copia el enlace.",
+			Files: "Archivos",
+			Import: "Importar",
+			"YOUR IDENTITY": "TU IDENTIDAD",
+			"Select a certificate.": "Elige un certificado.",
+			"Personal identity": "Identidad personal",
+			Profile: "Perfil",
+			Selected: "Seleccionado",
+			"Use this identity": "Usar esta identidad",
+			"Example only. This is not a live certificate check.":
+				"Solo un ejemplo. No comprueba un certificado real.",
+			"YOUR HOME SCREEN": "TU PANTALLA DE INICIO",
+			"Sign. Then install.": "Firma. Luego instala.",
+			Review: "Revisar",
+			"No signing or installation happens in this preview.":
+				"Esta vista previa no firma ni instala nada.",
+			"Combined IPA unavailable for this channel. Check upstream releases.":
+				"No hay IPA combinado en este canal. Consulta el proyecto original.",
+			"Release service unavailable. Retry or visit upstream.":
+				"Servicio de versiones no disponible. Reintenta o visita el proyecto.",
+			"Show preview": "Mostrar vista previa",
+			Sage: "Salvia",
+			Sky: "Cielo",
+			Sand: "Arena",
+			Blue: "Azul",
+			"Files are inspected locally. Theme, language and layout preferences are stored in this browser. Live catalogs and firmware require network access.":
+				"Los archivos se inspeccionan localmente. El tema, idioma y diseño se guardan en este navegador. Los catálogos y el firmware necesitan conexión.",
+			"Search the catalog": "Buscar en el catálogo",
+			"Source URL copied.": "URL de fuente copiada.",
+			"LiveContainer · copy for companion":
+				"LiveContainer · copiar para el complemento",
+			"Release API unavailable. Open the release notes link.":
+				"API de versiones no disponible. Abre las notas de versión.",
+			"No release notes published.": "No hay notas publicadas.",
+			"Offline · saved tools available":
+				"Sin conexión · herramientas guardadas disponibles",
+			Theme: "Tema",
+			"Choose a preview accent": "Elegir color de vista previa",
+			"Preview only. Device settings stay in the native app.":
+				"Solo vista previa. Los ajustes del dispositivo quedan en la app.",
+			"Preview settings": "Ajustes de vista previa",
+			"Icon unavailable": "Icono no disponible",
+			"Firmware API unavailable. Open explorer to retry.":
+				"API de firmware no disponible. Abre el explorador para reintentar.",
+			"Open in Safari. If Direct Install is not ready, use the Computer tab to download the IPA.":
+				"Abre en Safari. Si la instalación directa no está lista, descarga el IPA desde Ordenador.",
+			"Review trust in Settings → General → VPN & Device Management. Expired or revoked signing needs a valid identity; DNS cannot repair it.":
+				"Revisa la confianza en Ajustes → General → VPN y gestión de dispositivos. Una firma caducada o revocada requiere una identidad válida; el DNS no la repara.",
+			"Check certificate expiry, the provisioning profile, bundle identifier and signing tool’s error. Do not share private keys in support requests.":
+				"Revisa la caducidad, el perfil, el identificador y el error de la herramienta. No compartas claves privadas en solicitudes de ayuda.",
+			"Refresh the catalog, check the publisher’s URL and try Download IPA. A network failure does not establish app availability.":
+				"Actualiza el catálogo, comprueba la URL del editor y prueba Descargar IPA. Un fallo de red no confirma la disponibilidad.",
+			"This build has no native debugger adapter. A VPN or shortcut alone cannot enable JIT.":
+				"Esta versión no tiene adaptador de depuración nativo. Una VPN o un atajo no activa JIT por sí solo.",
+			Version: "Versión",
+			"Copy URL prefix": "Copiar prefijo de URL",
+			"HOME COMMAND CENTER": "CENTRO DE CONTROL",
+			"by Iyan Mahbub": "por Iyan Mahbub",
+			"Change theme": "Cambiar tema",
+			"Change color theme": "Cambiar tema de color",
+			"Resume motion ↗": "Reanudar animación ↗",
+			"Target bundle identifier": "Identificador de paquete de destino",
+			utilities: "utilidades",
+			games: "juegos",
+			"YOUR WORKSPACE": "TU ESPACIO",
+			"Create a weekly reminder to review signing expiry.":
+				"Crea un recordatorio semanal para revisar la caducidad.",
+			"In Shortcuts, add a URL action with sofutest://refresh, followed by Open URLs.":
+				"En Atajos, añade una acción URL con sofutest://refresh y después Abrir URL.",
+			"Use a Time of Day personal automation to run the shortcut. This checks source updates; it does not renew signing profiles.":
+				"Ejecuta el atajo con una automatización personal de hora del día. Comprueba actualizaciones de fuentes, no renueva perfiles.",
+			"Paste a direct HTTPS IPA link below and copy the action URL.":
+				"Pega un enlace HTTPS directo al IPA y copia la URL de acción.",
+			"In Shortcuts, add URL and Open URLs actions. Paste the copied URL.":
+				"En Atajos, añade URL y Abrir URL. Pega la URL copiada.",
+			"Name it SofuTest. Run it, then complete signing inside the app.":
+				"Llámalo SofuTest. Ejecútalo y completa la firma en la app.",
+			"Create a shortcut and enable Show in Share Sheet. Accept URLs.":
+				"Crea un atajo, activa Mostrar al compartir y acepta URL.",
+			"Add URL Encode for Shortcut Input, then Text: sofutest://install?url= followed by the encoded input. Finish with Open URLs.":
+				"Codifica la entrada como URL, añade Texto: sofutest://install?url= seguido de la entrada codificada y termina con Abrir URL.",
+			"For a local IPA, use Files → Share → SofuTest, or import it in Library.":
+				"Para un IPA local, usa Archivos → Compartir → SofuTest o impórtalo en Biblioteca.",
+			"JIT needs a compatible running app, signing identity, pairing and debugger transport.":
+				"JIT requiere una app compatible en ejecución, identidad, emparejamiento y transporte de depuración.",
+			"No native debugger adapter is linked in this build. This request will not enable JIT.":
+				"Esta versión no integra adaptador de depuración nativo. La solicitud no activará JIT.",
+			"A bundle-ID URL only opens the app’s confirmation flow. It does not launch or debug a process by itself.":
+				"La URL del ID solo abre la confirmación de la app. No inicia ni depura procesos por sí sola.",
+			"Enter a valid bundle identifier.":
+				"Introduce un identificador válido.",
+			"Enter an HTTPS link without credentials.":
+				"Introduce un enlace HTTPS sin credenciales.",
+			"Action ready. Add it to URL → Open URLs in Shortcuts.":
+				"Acción lista. Añádela a URL → Abrir URL en Atajos.",
+			"Action URL copied.": "URL de acción copiada.",
+			"Copy is unavailable in this browser.":
+				"Este navegador no permite copiar.",
+			"Command copied.": "Comando copiado.",
+			"Copy the command from the terminal card.":
+				"Copia el comando de la tarjeta del terminal.",
+			"Explore the latest release": "Ver la última versión",
+			"Signed release ready. Continue in Safari.":
+				"Versión firmada lista. Continúa en Safari.",
+			"Direct Install is not ready. Use the Computer tab for the latest release.":
+				"La instalación directa no está lista. Ve a Ordenador para descargar la última versión.",
+			"No matches. Try another name or category.":
+				"Sin resultados. Prueba otro nombre o categoría.",
+			"The collection is offline. Please try again shortly.":
+				"La colección no está disponible. Reintenta en breve.",
+			Latest: "Última",
+			"Local collection": "Colección local",
+			"Good morning.": "Buenos días.",
+			"YOUR iPHONE": "TU iPHONE",
+			"MADE FOR YOUR iPHONE": "PARA TU iPHONE",
+			"A little more": "Un poco más",
+			"possibility.": "de posibilidades.",
+			"Find something worth installing.":
+				"Encuentra algo que merezca la pena.",
+			"YOUR LIBRARY": "TU BIBLIOTECA",
+			"apps, all together": "apps, todas juntas",
+			"SIGNING IDENTITY": "IDENTIDAD DE FIRMA",
+			"ready for your next IPA": "lista para tu próximo IPA",
+			"Quick actions": "Acciones rápidas",
+			"Import an IPA": "Importar un IPA",
+			"Choose from Files": "Elegir desde Archivos",
+			"Manage your identities": "Gestionar tus identidades",
+			".p12 + provisioning profile": ".p12 y perfil de aprovisionamiento",
+			Unknown: "Desconocido",
+			Unavailable: "No disponible",
+			"Stale / unverified": "Antiguo / sin verificar",
+			"Reported valid": "Válido según informe",
+			"Reported revoked": "Revocado según informe",
+			Certificate: "Certificado",
+			"Scheduled check in": "Próxima comprobación en",
+			"timing is not guaranteed": "el horario no está garantizado",
+			"Main navigation": "Navegación principal",
+			"Signing walkthrough": "Guía de firma",
+			"Interactive app preview": "Vista interactiva de la app",
+			"Search preview": "Buscar en la vista previa",
+			"Sage accent": "Acento salvia",
+			"Sky accent": "Acento cielo",
+			"Sand accent": "Acento arena",
+			"QR code for the SofuTest portal": "Código QR del portal SofuTest",
+			"Installation method": "Método de instalación",
+			"Filter apps": "Filtrar apps",
+			"Discover SofuTest": "Descubrir SofuTest",
+			"Previous apps": "Apps anteriores",
+			"Next apps": "Apps siguientes",
+			"Apps and browser utilities": "Apps y herramientas web",
+			"App preview gallery": "Galería de vistas previas",
+			"Expand Featured Store product preview":
+				"Ampliar catálogo destacado",
+			"Expand On-Device Signing product preview":
+				"Ampliar firma en dispositivo",
+			"Expand My Apps & LiveContainer product preview":
+				"Ampliar Mis apps y LiveContainer",
+			"Expand Certificates & OCSP product preview":
+				"Ampliar certificados y OCSP",
+			"Close setup": "Cerrar configuración",
+			"Close preview": "Cerrar vista previa",
+			"Close app details": "Cerrar detalles",
+			"QR code for this app’s SofuTest handoff":
+				"QR para enviar esta app a SofuTest",
+			"Preview customizer": "Personalizador de vista previa",
+			"Start with an app you trust.": "Empieza con una app de confianza.",
+			"Example package · ready to import":
+				"Paquete de ejemplo · listo para importar",
+			"Bring your own signing identity.":
+				"Usa tu propia identidad de firma.",
+			"Complete the steps in the native app.":
+				"Completa los pasos en la app nativa.",
+			"Ready for your next step": "Listo para el siguiente paso",
+			"Preview complete": "Vista previa completada",
+			"Look up public App Store metadata by numeric app ID.":
+				"Consulta los datos públicos con el ID numérico de la app.",
+			"App Store ID": "ID de App Store",
+			"Store region": "Región de la tienda",
+			"United States": "Estados Unidos",
+			Bangladesh: "Bangladés",
+			"United Kingdom": "Reino Unido",
+			"Look up app": "Buscar app",
+			"Looking up app…": "Buscando app…",
+			"No app found in this region.":
+				"No se encontró la app en esta región.",
+			"View in App Store": "Ver en App Store",
+			"Public App Store metadata.": "Datos públicos de App Store.",
+			"Lookup unavailable. Check your connection and try again.":
+				"Búsqueda no disponible. Comprueba la conexión y reintenta.",
+			"Public metadata only. This tool does not download an App Store IPA. Requires access to Apple’s lookup API.":
+				"Solo datos públicos. No descarga IPA de App Store. Requiere la API de búsqueda de Apple.",
+			"SOFUTEST TOOLS": "HERRAMIENTAS SOFUTEST",
+			"Read entitlements, signing expiry and included device IDs. Files stay in this browser.":
+				"Lee permisos, caducidad y dispositivos incluidos. Los archivos no salen del navegador.",
+			"Provisioning profile · up to 5 MB":
+				"Perfil de aprovisionamiento · hasta 5 MB",
+			"Metadata only. CMS signatures and device eligibility are not verified.":
+				"Solo metadatos. No verifica firmas CMS ni compatibilidad del dispositivo.",
+			"Choose a resolver and the domains it should handle.":
+				"Elige un resolvedor y los dominios que gestionará.",
+			"HTTPS DNS resolver": "Resolvedor DNS HTTPS",
+			"Domains · one per line": "Dominios · uno por línea",
+			"Download profile": "Descargar perfil",
+			"Only listed domains use this resolver. This creates an unsigned, removable DNS profile—not an MDM enrollment or certificate repair.":
+				"Solo los dominios indicados usan este resolvedor. Crea un perfil DNS sin firmar y eliminable; no inscribe en MDM ni repara certificados.",
+			"Profile ready. Review it in Settings before installation.":
+				"Perfil listo. Revísalo en Ajustes antes de instalar.",
+			"Create a compatible app source. No account or upload needed.":
+				"Crea una fuente compatible. Sin cuenta ni subidas.",
+			"Source name": "Nombre de la fuente",
+			"App name": "Nombre de la app",
+			"Bundle identifier": "Identificador de paquete",
+			"Original app icon URL": "URL del icono original",
+			"Download source JSON": "Descargar JSON de la fuente",
+			"My collection": "Mi colección",
+			"My app": "Mi app",
+			"Find a device. Check the latest reported signing status. Download from the original firmware host.":
+				"Busca un dispositivo, consulta su firma y descarga desde el servidor original.",
+			"Find an iPhone or iPad": "Buscar iPhone o iPad",
+			"Search name or identifier": "Buscar nombre o identificador",
+			"Loading devices…": "Cargando dispositivos…",
+			"Signed only": "Solo firmados",
+			"Refresh status ↻": "Actualizar estado ↻",
+			"Connecting to firmware API…": "Conectando con la API…",
+			"Status is reported by the IPSW API at fetch time and may change. A signed release is not a guarantee that your device can restore or downgrade.":
+				"El estado procede de la API IPSW al consultar y puede cambiar. Una firma activa no garantiza la restauración ni el regreso a una versión anterior.",
+			"Choose a device": "Elegir dispositivo",
+			"Choose a device.": "Elige un dispositivo.",
+			"Checking live firmware status…":
+				"Comprobando el estado del firmware…",
+			"Reported signed": "Firmado según informe",
+			"Reported unsigned": "Sin firmar según informe",
+			"Status unknown": "Estado desconocido",
+			"Download IPSW": "Descargar IPSW",
+			"Firmware API unavailable. Reconnect and refresh; no signing status is inferred.":
+				"API no disponible. Reconecta y actualiza; no se presupone ningún estado de firma.",
+			"Inspect an IPA": "Inspeccionar un IPA",
+			"Read the app’s name, bundle ID, minimum iOS and privacy keys locally.":
+				"Lee localmente el nombre, ID, iOS mínimo y claves de privacidad.",
+			"IPA file · up to 64 MB": "Archivo IPA · hasta 64 MB",
+			"This browser tool inspects metadata; it does not sign an IPA or verify its code signature. Complete signing in SofuTest.":
+				"Esta herramienta inspecciona metadatos; no firma ni verifica firmas de código. Completa la firma en SofuTest.",
+			"Reading IPA metadata…": "Leyendo metadatos…",
+			Category: "Categoría",
+			Publisher: "Editor",
+			"Minimum iOS": "iOS mínimo",
+			"Download size": "Tamaño de descarga",
+			"Download host": "Servidor de descarga",
+			"QR unavailable. Copy the handoff link instead.":
+				"QR no disponible. Copia el enlace de transferencia.",
+			"Select and copy the handoff link.":
+				"Selecciona y copia el enlace.",
+			"Your apps. Your signature. — SofuTest":
+				"Tus apps. Tu firma. — SofuTest",
+			"Your apps. Your signature. Your iPhone.":
+				"Tus apps. Tu firma. Tu iPhone.",
+			"INTERACTIVE PRODUCT PREVIEW · TAP A TAB":
+				"VISTA INTERACTIVA · ELIGE UNA PESTAÑA",
+			"SofuTest app icon": "Icono de SofuTest",
+			"SIRI & SHORTCUTS": "SIRI Y ATAJOS",
+			"SofuTest • Developed by Iyan Mahbub":
+				"SofuTest • Desarrollado por Iyan Mahbub",
+			"Open your app — SofuTest": "Abre tu app — SofuTest",
+			"CONTINUE ON YOUR iPHONE": "CONTINÚA EN TU iPHONE",
+			"Ready when": "Listo cuando",
+			"you are.": "tú lo estés.",
+			"Open in SofuTest.": "Abre en SofuTest.",
+			"Preparing your IPA link…": "Preparando el enlace del IPA…",
+			"Web Signer — SofuTest": "Firma web — SofuTest",
+			"WEB SIGNER / NATIVE HANDOFF": "FIRMA WEB / ENVÍO A LA APP",
+			"Your IPA.": "Tu IPA.",
+			"Your signature.": "Tu firma.",
+			"Start with a link. Finish in SofuTest.":
+				"Empieza con un enlace. Termina en SofuTest.",
+			"Signing and certificates stay on your iPhone.":
+				"La firma y los certificados quedan en tu iPhone.",
+			"01 / CHOOSE AN IPA": "01 / ELIGE UN IPA",
+			Continue: "Continuar",
+			"Use a direct HTTPS link to an IPA you want to install.":
+				"Usa un enlace HTTPS directo al IPA que quieras instalar.",
+			"02 / OPEN ON YOUR iPHONE": "02 / ABRE EN TU iPHONE",
+			"Open SofuTest": "Abrir SofuTest",
+			"Already have the file?": "¿Ya tienes el archivo?",
+			"In Files, share your IPA to SofuTest or import it from Library.":
+				"En Archivos, comparte el IPA con SofuTest o impórtalo desde Biblioteca.",
+			"Need SofuTest first?": "¿Necesitas SofuTest?",
+			"Workspace — SofuTest": "Tu espacio — SofuTest",
+			"A good start.": "Un buen comienzo.",
+			"All together.": "Todo junto.",
+			"Get set up. Bring an IPA. Add a source.":
+				"Configura, trae un IPA y añade una fuente.",
+			"YOUR SETUP / SAVED IN THIS BROWSER":
+				"TU CONFIGURACIÓN / GUARDADA AQUÍ",
+			"Check your release’s device requirements":
+				"Consulta los requisitos de la versión",
+			"Prepare your signing identity": "Prepara tu identidad de firma",
+			"Check pairing and network requirements":
+				"Revisa el emparejamiento y la red",
+			"Keep a backup and a renewal plan":
+				"Guarda una copia y un plan de renovación",
+			"Reset checklist ↺": "Restablecer lista ↺",
+			"CONTINUE IN THE APP": "CONTINÚA EN LA APP",
+			"What would you like to open?": "¿Qué quieres abrir?",
+			"IPA download link": "Enlace de descarga IPA",
+			"App source URL": "URL de la fuente",
+			"HTTPS URL": "URL HTTPS",
+			"Prepare link": "Preparar enlace",
+			"Back to installation": "Volver a la instalación",
+			"Ready. SofuTest will open the download for signing.":
+				"Listo. SofuTest abrirá la descarga para firmarla.",
+			"Handoff link copied.": "Enlace de transferencia copiado.",
+			"Tap below to send this IPA to your iPhone workspace.":
+				"Toca abajo para enviar el IPA a tu espacio del iPhone.",
+			"This link needs a valid HTTPS download URL.":
+				"Este enlace requiere una URL HTTPS válida.",
+			"Open your workspace to import an IPA.":
+				"Abre tu espacio para importar un IPA.",
+			"Your link is ready. Tap below to continue in SofuTest.":
+				"Enlace listo. Toca abajo para continuar en SofuTest.",
+		},
+		ar: {
+			"Native · Private · Precise": "أصيل · خاص · دقيق",
+			Language: "اللغة",
+			Install: "التثبيت",
+			Apps: "التطبيقات",
+			Companions: "التطبيقات المكمّلة",
+			"Tools ▾": "الأدوات ▾",
+			Settings: "الإعدادات",
+			Home: "الرئيسية",
+			Store: "المتجر",
+			Library: "المكتبة",
+			Certificates: "الشهادات",
+			Downloads: "التنزيلات",
+			Download: "تنزيل",
+			Copy: "نسخ",
+			Copied: "تم النسخ",
+			"Copy failed": "تعذّر النسخ",
+			Retry: "إعادة المحاولة",
+			Search: "بحث",
+			"All apps": "كل التطبيقات",
+			Utilities: "أدوات",
+			Games: "ألعاب",
+			"Native App": "التطبيق الأصلي",
+			"Zero-PC Terminal": "الطرفية دون كمبيوتر",
+			"Walkthrough mode": "وضع العرض",
+			"Import & Inspect": "الاستيراد والفحص",
+			"Select Identity": "اختيار الهوية",
+			"Customize App": "تخصيص التطبيق",
+			"Sign & Install": "التوقيع والتثبيت",
+			"Trust & Launch": "الوثوق والتشغيل",
+			"Open a-Shell": "فتح a-Shell",
+			"Paste & Run": "اللصق والتشغيل",
+			"Download & Verify": "التنزيل والفحص",
+			"Saved & Ready": "محفوظ وجاهز",
+			"Select an IPA or browse the catalog.":
+				"اختر ملف IPA أو تصفّح الكتالوج.",
+			"Package metadata · ready to inspect":
+				"بيانات الحزمة · جاهزة للفحص",
+			Source: "المصدر",
+			"Files or catalog": "الملفات أو الكتالوج",
+			"Attach your certificate and provisioning profile.":
+				"أضف شهادتك وملف التزويد.",
+			"APP DETAILS": "تفاصيل التطبيق",
+			"Edit the name, icon or bundle identifier.":
+				"عدّل الاسم أو الأيقونة أو معرّف الحزمة.",
+			"My Custom App": "تطبيقي المخصّص",
+			"App icon": "أيقونة التطبيق",
+			"Custom artwork": "صورة مخصّصة",
+			"Review changes": "مراجعة التغييرات",
+			"Preview settings do not change an installed app.":
+				"إعدادات المعاينة لا تغيّر أي تطبيق مثبّت.",
+			"ON YOUR DEVICE": "على جهازك",
+			"Sign locally in SofuTest, then install on device.":
+				"وقّع محليًا في SofuTest، ثم ثبّت على جهازك.",
+			"Your signing identity": "هوية التوقيع الخاصة بك",
+			"Next step": "الخطوة التالية",
+			"Review & sign": "المراجعة والتوقيع",
+			"Your next launch.": "جاهز للتشغيل.",
+			"Follow the iOS trust prompts, then open your app.":
+				"اتبع تعليمات الوثوق في iOS، ثم افتح تطبيقك.",
+			"Settings → General → VPN & Device Management":
+				"الإعدادات ← عام ← VPN وإدارة الجهاز",
+			"Trust profile": "الوثوق بالملف",
+			"When required": "عند الحاجة",
+			"Open app": "فتح التطبيق",
+			"Trust steps depend on your installation method.":
+				"تختلف خطوات الوثوق حسب طريقة التثبيت.",
+			"Start on iPhone.": "ابدأ من iPhone.",
+			"ZERO-PC SETUP": "الإعداد دون كمبيوتر",
+			"Open a-Shell or a-Shell mini on your iPhone.":
+				"افتح a-Shell أو a-Shell mini على iPhone.",
+			"Recommended terminal": "الطرفية الموصى بها",
+			Device: "الجهاز",
+			"Your iPhone": "جهاز iPhone الخاص بك",
+			"Open terminal": "فتح الطرفية",
+			"Use the recommended command beside this preview.":
+				"استخدم الأمر الموصى به بجانب هذه المعاينة.",
+			"One line. Ready.": "سطر واحد. وانتهيت.",
+			"THE COMMAND": "الأمر",
+			"Paste the portable command, then press Return.":
+				"الصق الأمر، ثم اضغط إدخال.",
+			"Download Stable": "تنزيل المستقر",
+			"No computer required": "دون كمبيوتر",
+			Channel: "القناة",
+			"The terminal command always downloads Stable.":
+				"ينزّل الأمر دائمًا الإصدار المستقر.",
+			"Check the package.": "افحص الحزمة.",
+			"DOWNLOAD CHECK": "فحص التنزيل",
+			"Download the IPA and check its ZIP header.":
+				"نزّل IPA وافحص ترويسة ZIP.",
+			"ZIP header: PK 03 04": "ترويسة ZIP: PK 03 04",
+			"Existing files": "الملفات الموجودة",
+			"Never overwritten": "لا تُستبدل أبدًا",
+			"A ZIP header check is not signature verification.":
+				"فحص ترويسة ZIP لا يتحقّق من التوقيع.",
+			"Ready in Files.": "جاهز في «الملفات».",
+			"YOUR DOCUMENTS": "مستنداتك",
+			"Find the IPA in Documents and open your signer.":
+				"ابحث عن IPA في المستندات وافتح تطبيق التوقيع.",
+			"Downloading does not sign, install or trust the app.":
+				"التنزيل لا يوقّع التطبيق أو يثبّته أو يمنحه الثقة.",
+			"Use step buttons": "استخدم أزرار الخطوات",
+			"Pause walkthrough": "إيقاف العرض مؤقتًا",
+			"Play walkthrough": "تشغيل العرض",
+			"A closer look": "نظرة أقرب",
+			"A CLOSER LOOK": "نظرة أقرب",
+			"From IPA to your Home Screen.": "من IPA إلى شاشتك الرئيسية.",
+			"ILLUSTRATIVE PREVIEW · NO FILES PROCESSED":
+				"معاينة توضيحية · لا تُعالج ملفات",
+			"Release channel": "قناة الإصدارات",
+			Stable: "مستقر",
+			Nightly: "ليلي",
+			Dev: "تطوير",
+			"Release details unavailable": "تفاصيل الإصدار غير متاحة",
+			"Size unavailable": "الحجم غير متاح",
+			"Browse Releases if live package details are unavailable.":
+				"تصفّح الإصدارات إذا تعذّر جلب تفاصيل الحزمة.",
+			"Browse Releases": "تصفّح الإصدارات",
+			"Download IPA": "تنزيل IPA",
+			"Downloading is not signing or installation.":
+				"التنزيل ليس توقيعًا أو تثبيتًا.",
+			"RECOMMENDED TERMINAL": "الطرفية الموصى بها",
+			"Save the latest stable IPA to Documents.":
+				"احفظ أحدث IPA مستقر في المستندات.",
+			"The terminal command downloads Stable, regardless of the selected channel.":
+				"ينزّل الأمر الإصدار المستقر مهما كانت القناة المحدّدة.",
+			"More install options": "خيارات تثبيت أخرى",
+			"SofuTest for iOS": "SofuTest لنظام iOS",
+			"Direct Install": "التثبيت المباشر",
+			"Zero-PC Setup": "الإعداد دون كمبيوتر",
+			Computer: "كمبيوتر",
+			"Anti-Revoke DNS": "DNS للحدّ من الإبطال",
+			"Choose your channel and save the package.":
+				"اختر القناة واحفظ الحزمة.",
+			"Open Signer": "فتح تطبيق التوقيع",
+			"Import it into SofuTest or your signing app.":
+				"استورده إلى SofuTest أو تطبيق التوقيع.",
+			"Install & Trust": "التثبيت والوثوق",
+			"Sign with a valid identity, then follow the iOS prompts.":
+				"وقّع بهوية صالحة، ثم اتبع تعليمات iOS.",
+			"Mobile QR & Share Link": "رمز QR ورابط المشاركة",
+			"Scan with your iPhone camera to open this channel on the portal.":
+				"امسح بكاميرا iPhone لفتح هذه القناة في البوابة.",
+			"Copy link": "نسخ الرابط",
+			"Share link": "مشاركة الرابط",
+			"AltStore / SideStore source": "مصدر AltStore / SideStore",
+			"Add this public SofuTest source URL in a compatible client.":
+				"أضف رابط مصدر SofuTest العام إلى عميل متوافق.",
+			"Copy source URL": "نسخ رابط المصدر",
+			"All source clients": "كل عملاء المصادر",
+			"SHA-256 & release notes": "SHA-256 وملاحظات الإصدار",
+			"Local SHA-256 Verifier": "فاحص SHA-256 محلي",
+			"Verify your download locally. Your file never leaves this browser.":
+				"افحص تنزيلك محليًا. ملفك لا يغادر المتصفّح.",
+			"Choose or drop an IPA": "اختر ملف IPA أو أفلته",
+			"Expected SHA-256": "قيمة SHA-256 المتوقعة",
+			"Paste a 64-character SHA-256 digest":
+				"الصق قيمة SHA-256 من 64 محرفًا",
+			"Use a digest from a trusted publisher. Matching hashes do not prove who signed an app.":
+				"استخدم قيمة من ناشر موثوق. تطابق القيم لا يثبت هوية الموقّع.",
+			"Choose a file to begin.": "اختر ملفًا للبدء.",
+			"Hash ready. Add an expected digest to compare.":
+				"القيمة جاهزة. أضف القيمة المتوقعة للمقارنة.",
+			"Enter a valid 64-character SHA-256 digest.":
+				"أدخل قيمة SHA-256 صالحة من 64 محرفًا.",
+			"Match. The file matches the expected digest.":
+				"متطابق. يطابق الملف القيمة المتوقعة.",
+			"Mismatch. Do not use this file until you confirm its source.":
+				"غير متطابق. لا تستخدم الملف قبل التأكّد من مصدره.",
+			"Choose an .ipa file.": "اختر ملفًا بامتداد .ipa.",
+			"Choose a non-empty IPA up to 512 MB. Use a desktop hash tool for larger files.":
+				"اختر ملف IPA غير فارغ بحجم لا يتجاوز 512 MB. للملفات الأكبر، استخدم أداة حاسوب.",
+			"Local hashing requires HTTPS and Web Crypto support.":
+				"يتطلّب الحساب المحلي HTTPS ودعم Web Crypto.",
+			"Calculating SHA-256 locally…": "جارٍ حساب SHA-256 محليًا…",
+			"Could not read this file. Try again or use a desktop hash tool.":
+				"تعذّرت قراءة الملف. أعد المحاولة أو استخدم أداة حاسوب.",
+			"Compare the publisher-provided digest with your downloaded file. A checksum does not establish certificate trust.":
+				"قارن قيمة الناشر بملفك المنزّل. المجموع الاختباري لا يثبت الثقة بالشهادة.",
+			"Checksum not published for this asset.":
+				"لم تُنشر قيمة تحقق لهذا الملف.",
+			"Copy checksum": "نسخ قيمة التحقق",
+			"Visit Releases for published notes.":
+				"راجع صفحة الإصدارات للاطّلاع على الملاحظات.",
+			"Full release notes": "ملاحظات الإصدار الكاملة",
+			"Local Keys": "مفاتيح محلية",
+			"Never Uploaded": "لا تُرفع أبدًا",
+			"This portal never asks for your signing keys.":
+				"لا تطلب هذه البوابة مفاتيح توقيعك أبدًا.",
+			"Zero Telemetry": "دون قياس عن بُعد",
+			"No Tracking": "دون تتبّع",
+			"No analytics scripts or tracking cookies. External services receive requests when used.":
+				"لا نصوص تحليل أو ملفات تتبّع. تتلقّى الخدمات الخارجية طلبات عند استخدامها.",
+			"Verifiable Releases": "إصدارات قابلة للتحقّق",
+			"Compare a local hash with the publisher’s digest, when available.":
+				"قارن القيمة المحلية بقيمة الناشر، إن توفّرت.",
+			"Privacy and release integrity": "الخصوصية وسلامة الإصدارات",
+			"Questions, answered": "أسئلة وإجابات",
+			"How does the seven-day refresh work?":
+				"كيف يعمل التجديد كل سبعة أيام؟",
+			"Apps signed with a free Apple development account generally expire after seven days. Re-sign and reinstall before expiry using a valid identity. A reminder does not renew a certificate; automatic refresh depends on your signing setup.":
+				"تنتهي صلاحية التطبيقات الموقّعة بحساب تطوير Apple مجاني عادةً بعد سبعة أيام. أعد التوقيع والتثبيت بهوية صالحة قبل الانتهاء. التذكير لا يجدّد الشهادة؛ والتجديد التلقائي يعتمد على إعداد التوقيع لديك.",
+			"Why is no computer required?": "لماذا لا يلزم كمبيوتر؟",
+			"You can download an IPA with a-Shell and sign on a compatible iPhone using an existing certificate and provisioning profile. Downloading alone does not sign or install it. Creating a signing identity or initial pairing may still need another setup.":
+				"يمكنك تنزيل IPA باستخدام a-Shell والتوقيع على iPhone متوافق بشهادة وملف تزويد موجودين. التنزيل وحده لا يوقّع أو يثبّت. قد يتطلّب إنشاء هوية توقيع أو الاقتران الأولي إعدادًا آخر.",
+			"Does a matching hash make an app safe?":
+				"هل تطابق القيمة يعني أن التطبيق آمن؟",
+			"No. SHA-256 confirms that two files have the same bytes. It does not establish publisher identity, certificate validity or app safety.":
+				"لا. يؤكّد SHA-256 تطابق بايتات ملفين. لكنه لا يثبت هوية الناشر أو صلاحية الشهادة أو أمان التطبيق.",
+			Auto: "تلقائي",
+			Light: "فاتح",
+			"OLED True Dark": "أسود OLED",
+			Appearance: "المظهر",
+			Accent: "اللون المميّز",
+			Density: "الكثافة",
+			Privacy: "الخصوصية",
+			Comfortable: "مريح",
+			Compact: "مكثّف",
+			"Offline setup pending": "إعداد العمل دون اتصال قيد الانتظار",
+			"Offline Ready · portal and local tools":
+				"جاهز دون اتصال · البوابة والأدوات المحلية",
+			"Offline setup unavailable": "العمل دون اتصال غير متاح",
+			"Offline setup requires HTTPS and service worker support":
+				"يتطلّب العمل دون اتصال HTTPS ودعم عامل الخدمة",
+			"Portal Preferences": "تفضيلات البوابة",
+			"Customize this preview. Native device settings stay in the app.":
+				"خصّص هذه المعاينة. تبقى إعدادات الجهاز داخل التطبيق.",
+			"Quick search": "انتقال سريع",
+			"Search tools or apps": "ابحث عن أدوات أو تطبيقات",
+			"Close search": "إغلاق البحث",
+			"Close preferences": "إغلاق التفضيلات",
+			"Skip to content": "تخطَّ إلى المحتوى",
+			"No published package": "لا توجد حزمة منشورة",
+			"No SofuTest package published in this feed yet.":
+				"لم تُنشر حزمة SofuTest في هذا المصدر بعد.",
+			"Choose the setup that matches your device.":
+				"اختر الإعداد المناسب لجهازك.",
+			"On a computer: download an IPA, or scan an app’s QR code on your iPhone.":
+				"على الكمبيوتر: نزّل IPA، أو امسح رمز QR للتطبيق بهاتف iPhone.",
+			"On iPhone or iPad: choose Direct Install or a terminal route.":
+				"على iPhone أو iPad: اختر التثبيت المباشر أو الطرفية.",
+			"On iPhone or iPad: open this page in Safari for install links.":
+				"على iPhone أو iPad: افتح هذه الصفحة في Safari لروابط التثبيت.",
+			"Sign, clone, and run native iOS apps":
+				"وقّع تطبيقات iOS الأصلية واستنسخها وشغّلها",
+			"directly on your iPhone and iPad.": "مباشرةً على iPhone وiPad.",
+			"Made for your": "مصمّم لتطبيقاتك",
+			"daily app rotation.": "اليومية.",
+			"One workspace.": "مساحة عمل واحدة.",
+			"Every IPA.": "لكل ملفات IPA.",
+			"01 / MADE FOR iOS": "01 / مصمّم لنظام iOS",
+			"Less setup. More doing.": "إعداد أقل. إنجاز أكثر.",
+			"SCROLL TO EXPLORE ↓": "مرّر للاستكشاف ↓",
+			"LET’S GET YOU SET UP": "لنبدأ الإعداد",
+			"Meet your next": "إضافتك القادمة إلى",
+			"Home Screen essential.": "الشاشة الرئيسية.",
+			"Choose your route.": "اختر طريقتك.",
+			"We’ll keep it short.": "بخطوات مختصرة.",
+			"ON YOUR iPHONE · NO COMPUTER": "على iPhone · دون كمبيوتر",
+			"A tap away.": "بلمسة واحدة.",
+			"Open in Safari. Install SofuTest.":
+				"افتح في Safari. ثبّت SofuTest.",
+			"Then trust the profile in Settings.":
+				"ثم امنح الملف الثقة في الإعدادات.",
+			"Checking certificate…": "جارٍ فحص الشهادة…",
+			"↻ Refresh": "↻ تحديث",
+			"Checking signed release availability…":
+				"جارٍ التحقّق من توفّر إصدار موقّع…",
+			"Install SofuTest": "تثبيت SofuTest",
+			"Optional DNS": "DNS اختياري",
+			"YOUR APPS, ON YOUR TERMS.": "تطبيقاتك، بشروطك.",
+			"DOWNLOAD ON YOUR DEVICE": "نزّل على جهازك",
+			"A little terminal magic.": "أمر بسيط في الطرفية.",
+			"Copy a command. Run it in your terminal. Open the downloaded IPA in your signing app.":
+				"انسخ الأمر وشغّله في الطرفية، ثم افتح IPA المنزّل في تطبيق التوقيع.",
+			"Alternative terminals & iSH (Legacy x86)":
+				"طرفيات بديلة وiSH ‏(x86 قديم)",
+			"View script": "عرض النص البرمجي",
+			"Downloads the IPA; signing is completed in-app. iSH needs wget and ca-certificates.":
+				"ينزّل IPA؛ ويكتمل التوقيع داخل التطبيق. يحتاج iSH إلى wget وca-certificates.",
+			"A familiar connection.": "اتصال مألوف.",
+			"Save the latest SofuTest IPA to your computer.":
+				"احفظ أحدث IPA من SofuTest على الكمبيوتر.",
+			Connect: "توصيل",
+			"Connect your iPhone by USB. Unlock it and trust the computer.":
+				"وصّل iPhone عبر USB. افتحه وامنح الكمبيوتر الثقة.",
+			"Sign & install": "التوقيع والتثبيت",
+			"Use your desktop signing tool. Enable Wi-Fi sync for future connections.":
+				"استخدم أداة التوقيع على الكمبيوتر. فعّل مزامنة Wi-Fi للاتصالات القادمة.",
+			"Latest IPA": "أحدث IPA",
+			"OPTIONAL NETWORK PROFILE": "ملف شبكة اختياري",
+			"A different DNS route.": "مسار DNS مختلف.",
+			"Add the profile in Settings → General → VPN & Device Management.":
+				"أضف الملف من الإعدادات ← عام ← VPN وإدارة الجهاز.",
+			"Install DNS Profile": "تثبيت ملف DNS",
+			"Routes selected domains through a third-party resolver. It cannot restore a revoked certificate.":
+				"يوجّه نطاقات محدّدة عبر محلّل خارجي. لا يستعيد شهادة أُبطلت.",
+			"View resolver & 13 routed domains":
+				"عرض المحلّل و13 نطاقًا موجّهًا",
+			"BETTER TOGETHER": "أفضل معًا",
+			"Companion Runtimes & Signers": "بيئات تشغيل وتطبيقات توقيع مكمّلة",
+			"Choose a channel. Keep your own signing identity.":
+				"اختر قناة. واحتفظ بهوية توقيعك.",
+			"Checking upstream releases…": "جارٍ فحص إصدارات المشروع…",
+			"Open in SofuTest": "فتح في SofuTest",
+			"Send to iPhone (QR)": "إرسال إلى iPhone ‏(QR)",
+			"Download Stable IPA": "تنزيل IPA المستقر",
+			"Download Nightly IPA": "تنزيل IPA الليلي",
+			"Companion signer": "تطبيق توقيع مكمّل",
+			"Visit the publisher for the current release and device requirements.":
+				"زر موقع الناشر للإصدار الحالي ومتطلّبات الجهاز.",
+			"Get Zeus": "الحصول على Zeus",
+			"Find Zeus in catalog": "ابحث عن Zeus في الكتالوج",
+			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
+				"يجب أن يتضمّن الإصداران المستقر والليلي ملف LiveContainer+SideStore.ipa المدمج. قد لا تكون الإصدارات الليلية مستقرة. التنزيل لا يوقّع التطبيق أو يثبّته أو يجدّده.",
+			"THE APP COLLECTION · OMNISOURCE": "مجموعة التطبيقات · OMNISOURCE",
+			"A new favorite": "تطبيقك المفضّل القادم",
+			"is waiting.": "بانتظارك.",
+			"Browse the collection.": "تصفّح المجموعة.",
+			"Send an IPA straight to SofuTest.":
+				"أرسل IPA مباشرةً إلى SofuTest.",
+			"Loading the collection…": "جارٍ تحميل المجموعة…",
+			"More to discover": "المزيد لاكتشافه",
+			"Find an app": "ابحث عن تطبيق",
+			"Search apps": "بحث في التطبيقات",
+			"GOOD TO KNOW": "من المفيد معرفته",
+			"Small questions.": "أسئلة بسيطة.",
+			"Short answers.": "إجابات مختصرة.",
+			"How do I start?": "كيف أبدأ؟",
+			"Open this page in Safari on your iPhone and choose an installation method. Already have SofuTest? Browse the App Store above.":
+				"افتح الصفحة في Safari على iPhone واختر طريقة تثبيت. لديك SofuTest بالفعل؟ تصفّح المتجر أعلاه.",
+			"Does the terminal command install the app?":
+				"هل يثبّت أمر الطرفية التطبيق؟",
+			"It downloads the latest IPA to Files. Open that file in your signing app to finish.":
+				"ينزّل أحدث IPA إلى «الملفات». افتحه في تطبيق التوقيع لإكمال العملية.",
+			"Why is Direct Install unavailable?":
+				"لماذا لا يتوفّر التثبيت المباشر؟",
+			"It needs a signed release, matching package metadata and a current verified certificate report. The Computer tab offers the release download.":
+				"يتطلّب إصدارًا موقّعًا وبيانات حزمة متطابقة وتقرير شهادة حديثًا ومتحقّقًا منه. التنزيل متاح في تبويب الكمبيوتر.",
+			"Do I need the DNS profile?": "هل أحتاج إلى ملف DNS؟",
+			"No. It’s optional, affects only the listed domains, and can be removed in Settings. It does not renew certificates.":
+				"لا. هو اختياري ويؤثّر في النطاقات المذكورة فقط ويمكن إزالته من الإعدادات. لا يجدّد الشهادات.",
+			"Can I sign in the browser?": "هل يمكنني التوقيع في المتصفّح؟",
+			"The web handoff sends an IPA link to SofuTest. Certificates and signing stay in the native app.":
+				"يرسل التسليم عبر الويب رابط IPA إلى SofuTest. تبقى الشهادات والتوقيع داخل التطبيق الأصلي.",
+			"Where can I find updates?": "أين أجد التحديثات؟",
+			"The version badge and download button follow the latest GitHub release.":
+				"تتبع شارة الإصدار وزر التنزيل أحدث إصدار على GitHub.",
+			"More from SofuTest": "المزيد من SofuTest",
+			"Product story": "عن المنتج",
+			"Source Builder": "منشئ المصادر",
+			"IPSW Firmware Explorer": "مستكشف البرامج الثابتة IPSW",
+			"Web IPA Signer": "تسليم IPA للتوقيع",
+			"Profile & UDID Viewer": "عارض الملفات وUDID",
+			"DNS Builder": "منشئ DNS",
+			"iTunes App Lookup": "البحث عن تطبيقات iTunes",
+			"Apple Shortcuts": "اختصارات Apple",
+			"Device desk & reminders": "الجهاز والتذكيرات",
+			"Sources & clients": "المصادر والعملاء",
+			"Firmware Explorer": "مستكشف البرامج الثابتة",
+			"Profile Inspector": "فاحص الملفات",
+			"DNS Profile Builder": "منشئ ملفات DNS",
+			"IPA Inspector": "فاحص IPA",
+			"Web Signer": "التوقيع عبر الويب",
+			Catalog: "الكتالوج",
+			Shortcuts: "الاختصارات",
+			Sources: "المصادر",
+			"Find signed releases for your device.":
+				"ابحث عن إصدارات موقّعة لجهازك.",
+			"Entitlements, device IDs and expiry.":
+				"الأذونات ومعرّفات الجهاز والصلاحية.",
+			"Your resolver. Your domain list.": "محلّلك. وقائمة نطاقاتك.",
+			"Publish a collection in JSON.": "انشر مجموعة بصيغة JSON.",
+			"YOUR DEVICE DESK": "مساحة جهازك",
+			"One place.": "مكان واحد.",
+			"All the useful tools.": "كل الأدوات المفيدة.",
+			"Checking connection…": "جارٍ فحص الاتصال…",
+			"Certificate report pending": "تقرير الشهادة قيد الانتظار",
+			"Next scheduled check: —": "الفحص القادم: —",
+			"Firmware signing": "توقيع البرامج الثابتة",
+			"Choose a device in the explorer to check signing status.":
+				"اختر جهازًا في المستكشف لفحص حالة التوقيع.",
+			"Open explorer": "فتح المستكشف",
+			"Renewal reminder": "تذكير بالتجديد",
+			"A calendar reminder, seven days from your chosen signing date.":
+				"تذكير بعد سبعة أيام من تاريخ التوقيع المحدّد.",
+			"Signing date": "تاريخ التوقيع",
+			"Add to Calendar": "إضافة إلى التقويم",
+			"A reminder—not automatic renewal. Actual profile expiry may differ.":
+				"تذكير وليس تجديدًا تلقائيًا. قد يختلف تاريخ انتهاء الملف الفعلي.",
+			"ONE SOURCE. YOUR CLIENT.": "مصدر واحد. عميلك المفضّل.",
+			"Bring the collection.": "أضف المجموعة.",
+			"OmniSource · use a compatible client to add the feed.":
+				"OmniSource · أضف المصدر بعميل متوافق.",
+			"Release notes": "ملاحظات الإصدار",
+			"LATEST RELEASE": "أحدث إصدار",
+			"What changed.": "ما الجديد.",
+			"Loading release notes…": "جارٍ تحميل ملاحظات الإصدار…",
+			Troubleshooting: "استكشاف الأخطاء",
+			"A USEFUL NEXT STEP": "الخطوة التالية",
+			"Let’s narrow it down.": "لنحدّد المشكلة.",
+			"What stopped working?": "ما الذي توقّف عن العمل؟",
+			"Choose an issue": "اختر مشكلة",
+			"Install does nothing": "التثبيت لا يستجيب",
+			"App will not open": "التطبيق لا يفتح",
+			"Signing failed": "فشل التوقيع",
+			"Source or app download failed": "فشل تنزيل المصدر أو التطبيق",
+			"JIT is unavailable": "JIT غير متاح",
+			Compatibility: "التوافق",
+			"FIND YOUR FIT": "اختر ما يناسبك",
+			"Your iPhone.": "جهاز iPhone الخاص بك.",
+			"Your way in.": "وطريقتك.",
+			"Signing support depends on your": "يعتمد دعم التوقيع على",
+			"build, certificate and device.": "الإصدار والشهادة والجهاز.",
+			System: "النظام",
+			Method: "الطريقة",
+			Requirements: "المتطلّبات",
+			"On-device signing": "التوقيع على الجهاز",
+			"Check pairing support": "فحص دعم الاقتران",
+			"Check build requirements": "فحص متطلّبات الإصدار",
+			"Device-dependent": "حسب الجهاز",
+			"Import a signing identity. Automatic self-pairing is not included.":
+				"استورد هوية توقيع. الاقتران الذاتي التلقائي غير مضمّن.",
+			"Remote pairing requires a compatible native transport and record.":
+				"يتطلّب الاقتران البعيد وسيلة نقل أصلية وسجلًا متوافقين.",
+			"Use a compatible release and signing identity. Pairing varies by build.":
+				"استخدم إصدارًا وهوية توقيع متوافقين. يختلف الاقتران حسب الإصدار.",
+			"Enterprise needs a valid certificate. Persistent installs require an eligible OS.":
+				"يتطلّب Enterprise شهادة صالحة. التثبيت الدائم يحتاج نظامًا مؤهّلًا.",
+			"Get SofuTest": "الحصول على SofuTest",
+			"Make room for": "أفسح المجال",
+			"something good.": "لشيء مفيد.",
+			"Made by Iyan Mahbub.": "من تطوير Iyan Mahbub.",
+			"Install & Setup": "التثبيت والإعداد",
+			"Catalog & Sources": "الكتالوج والمصادر",
+			"Browser Tools": "أدوات المتصفّح",
+			"Compatibility & Help": "التوافق والمساعدة",
+			"SofuTest & Developer": "SofuTest والمطوّر",
+			"Source hub": "مركز المصادر",
+			"Certificate status": "حالة الشهادة",
+			"Copyright © 2026 Iyan Mahbub. All rights reserved.":
+				"حقوق النشر © 2026 Iyan Mahbub. جميع الحقوق محفوظة.",
+			"SofuTest by Iyan Mahbub. Independent tools for your iPhone and iPad.":
+				"SofuTest من Iyan Mahbub. أدوات مستقلة لجهازي iPhone وiPad.",
+			"Installation requires a compatible device and valid signing identity. Catalog entries are provided by their publishers, not independently verified. Interface previews are illustrative, not device screenshots.":
+				"يتطلّب التثبيت جهازًا متوافقًا وهوية توقيع صالحة. يقدّم الناشرون بيانات الكتالوج دون تحقّق مستقل. المعاينات توضيحية وليست لقطات جهاز.",
+			"Firmware availability and certificate reports can change. Profile inspection does not verify trust. Browser IPA signing and automatic renewal are not implemented.":
+				"قد تتغيّر إتاحة البرامج الثابتة وتقارير الشهادات. فحص الملف لا يثبت الثقة. لا يتوفّر توقيع IPA في المتصفّح أو التجديد التلقائي.",
+			"SOFUTEST BY IYAN MAHBUB": "SOFUTEST من IYAN MAHBUB",
+			"YOUR FILES": "ملفاتك",
+			"Import an IPA.": "استورد IPA.",
+			"Illustrative preview. No file is opened.":
+				"معاينة توضيحية. لا يُفتح أي ملف.",
+			"SOFUTEST. ON YOUR TERMS.": "SOFUTEST. بشروطك.",
+			"A place for every app.": "مكان لكل تطبيق.",
+			"From your first install to your next favorite.":
+				"من أول تثبيت إلى تطبيقك المفضّل القادم.",
+			"Explore the Store": "استكشف المتجر",
+			"Explore the tools": "استكشف الأدوات",
+			"Explore SofuTest": "استكشف SofuTest",
+			"YOUR SIGNATURE": "توقيعك",
+			"Made personal.": "على ذوقك.",
+			"Signed on device.": "موقّع على جهازك.",
+			"Apple ID & .p12 signing in the native app.":
+				"التوقيع بـ Apple ID و.p12 داخل التطبيق الأصلي.",
+			"Learn more": "معرفة المزيد",
+			Open: "فتح",
+			"Browser tools inspect metadata. Signing happens in the app.":
+				"تفحص أدوات المتصفّح البيانات الوصفية. التوقيع داخل التطبيق.",
+			"A whole world": "عالم كامل",
+			"of apps.": "من التطبيقات.",
+			"Original icons. One live catalog.":
+				"أيقونات أصلية. كتالوج متجدّد.",
+			"Source-reported metadata. Review publishers before installing.":
+				"البيانات من المصدر. راجع الناشر قبل التثبيت.",
+			"More room.": "مساحة أكبر.",
+			"Less routine.": "خطوات أقل.",
+			"Your companion apps and renewal reminders.":
+				"تطبيقاتك المكمّلة وتذكيرات التجديد.",
+			"0 MB reminders. No automatic renewal engine is bundled.":
+				"تذكيرات بحجم 0 MB. لا يتضمّن محرّك تجديد تلقائي.",
+			"FIRMWARE & UTILITIES": "البرامج الثابتة والأدوات",
+			"Your device.": "جهازك.",
+			"In better detail.": "بتفاصيل أوضح.",
+			"Find firmware. Inspect profiles. Build your setup.":
+				"ابحث عن البرامج الثابتة. افحص الملفات. جهّز إعدادك.",
+			"Live signing status from ipsw.me, when available.":
+				"حالة التوقيع المباشرة من ipsw.me، عند توفّرها.",
+			"Apps & utilities carousel": "عارض التطبيقات والأدوات",
+			"Find your next favorite.": "اعثر على تطبيقك المفضّل القادم.",
+			"Interactive showcase": "عرض تفاعلي",
+			"THE EVERYDAY ESSENTIALS": "أساسيات يومك",
+			"Feels right.": "تجربة مريحة.",
+			"Right at your fingertips.": "بين يديك.",
+			"A place to discover.": "مساحة للاكتشاف.",
+			"A library to make your own.": "مكتبة على ذوقك.",
+			"And the tools to keep it all together.": "وأدوات تجمع كل شيء.",
+			"Pause motion Ⅱ": "إيقاف الحركة Ⅱ",
+			"Featured Store": "مختارات المتجر",
+			"DISCOVER SOMETHING NEW": "اكتشف شيئًا جديدًا",
+			"The Store.": "المتجر.",
+			Today: "اليوم",
+			"THE DAILY COLLECTION": "مجموعة اليوم",
+			"Small apps.": "تطبيقات صغيرة.",
+			"Big possibilities.": "إمكانات كبيرة.",
+			"Curate a Home Screen that’s yours.": "رتّب شاشة رئيسية تعبّر عنك.",
+			"Explore the collection": "استكشف المجموعة",
+			"Made for your everyday": "ليومك المعتاد",
+			"See all": "عرض الكل",
+			"Explore your sources": "استكشف مصادرك",
+			"Fresh picks from your catalog": "مختارات جديدة من كتالوجك",
+			GET: "تنزيل",
+			"A place to play": "مساحة للّعب",
+			"Your games, collected": "ألعابك مجتمعة",
+			"A little utility": "أداة صغيرة",
+			"Something for every day": "شيء لكل يوم",
+			"On-Device Signing": "التوقيع على الجهاز",
+			"Make it yours. Sign it here.": "اجعله لك. وقّعه هنا.",
+			"ON-DEVICE SIGNING": "التوقيع على الجهاز",
+			"Make it yours.": "اجعله لك.",
+			"Your next app.ipa": "تطبيقك القادم.ipa",
+			"Signing identity": "هوية التوقيع",
+			"Choose a certificate": "اختر شهادة",
+			SELECT: "اختيار",
+			"Bundle settings": "إعدادات الحزمة",
+			"Name, identifier & icon": "الاسم والمعرّف والأيقونة",
+			EDIT: "تعديل",
+			"Signing preset": "إعداد توقيع مسبق",
+			"Your preferred options": "خياراتك المفضّلة",
+			VIEW: "عرض",
+			"Sign IPA": "توقيع IPA",
+			"Import a file. Choose your identity. Sign on your iPhone.":
+				"استورد ملفًا. اختر هويتك. وقّع على iPhone.",
+			"My Apps & LiveContainer": "تطبيقاتي وLiveContainer",
+			"Everything in its place.": "كل شيء في مكانه.",
+			"YOUR COLLECTION": "مجموعتك",
+			"My Apps.": "تطبيقاتي.",
+			"⌕ Search your library": "⌕ ابحث في مكتبتك",
+			Signed: "موقّع",
+			Imported: "مستورد",
+			"In your library": "في مكتبتك",
+			"12 apps": "12 تطبيقًا",
+			"Your everyday workspace": "مساحة عملك اليومية",
+			OPEN: "فتح",
+			"Daily collection": "مجموعة يومية",
+			"Imported · ready to sign": "مستورد · جاهز للتوقيع",
+			"Weekend sounds": "أصوات العطلة",
+			"Personal library": "مكتبة شخصية",
+			"Pocket arcade": "ألعاب الجيب",
+			"More ways to launch": "طرق أخرى للتشغيل",
+			"YOUR APPS, ORGANIZED": "تطبيقاتك، منظّمة",
+			"Room for": "مساحة",
+			"your favorites.": "لمفضّلاتك.",
+			"Import. Sign. Make it your own.": "استورد. وقّع. خصّص.",
+			"Certificates & OCSP": "الشهادات وOCSP",
+			"Your identities, at a glance.": "هوياتك بلمحة.",
+			"SIGNING & IDENTITIES": "التوقيع والهويات",
+			"Certificates.": "الشهادات.",
+			"PERSONAL SIGNING IDENTITY": "هوية توقيع شخصية",
+			"Your certificate.": "شهادتك.",
+			"Manage identities on your device": "أدر الهويات على جهازك",
+			"Identity workspace": "مساحة الهويات",
+			"Your signing setup": "إعداد التوقيع لديك",
+			Manage: "إدارة",
+			"Developer signing account": "حساب توقيع المطوّر",
+			"Import certificate": "استيراد شهادة",
+			ADD: "إضافة",
+			"Check the published report": "راجع التقرير المنشور",
+			"Signing identities, profiles and certificate details. Together in one place.":
+				"هويات التوقيع والملفات وتفاصيل الشهادات. في مكان واحد.",
+			"Designed UI previews, not device captures. Select a screen to explore.":
+				"معاينات مصمّمة، وليست لقطات جهاز. اختر شاشة للاستكشاف.",
+			"APPLE SHORTCUTS": "اختصارات APPLE",
+			"A shorter way": "طريق أقصر",
+			"to your next app.": "إلى تطبيقك القادم.",
+			"Your routine. Fewer taps.": "روتينك بلمسات أقل.",
+			"Get Shortcut": "إنشاء اختصار",
+			"Reminder workflow": "سير عمل التذكير",
+			"Background 7-Day Auto-Refresh": "تذكير كل سبعة أيام",
+			"Set a weekly signing reminder and open the app’s update check. Profile renewal still happens in your signing tool.":
+				"اضبط تذكير توقيع أسبوعيًا وافتح فحص التحديثات. يبقى تجديد الملف في أداة التوقيع.",
+			"Set up a routine": "إعداد روتين",
+			"Download handoff": "تسليم التنزيل",
+			"1-Tap Quick Sign IPA": "وصول سريع لتوقيع IPA",
+			"Send an IPA URL to SofuTest, then choose your identity and sign on your iPhone.":
+				"أرسل رابط IPA إلى SofuTest، ثم اختر هويتك ووقّع على iPhone.",
+			"Build your shortcut": "أنشئ اختصارك",
+			"Files & links": "الملفات والروابط",
+			"Share Sheet IPA Import": "استيراد IPA عبر المشاركة",
+			"Collect an IPA link in Shortcuts, or share a local IPA from Files to the native app.":
+				"اجمع رابط IPA في الاختصارات أو شارك IPA محليًا من «الملفات» إلى التطبيق.",
+			"See the steps": "عرض الخطوات",
+			"Native adapter required": "يلزم محوّل أصلي",
+			"Launch with JIT": "التشغيل مع JIT",
+			"Prepare a bundle-ID request. This build has no linked debugger adapter, so it cannot enable JIT.":
+				"جهّز طلب معرّف حزمة. لا يتضمّن هذا الإصدار محوّل مصحّح أخطاء، فلا يمكنه تفعيل JIT.",
+			"View requirements": "عرض المتطلّبات",
+			"Browser online": "المتصفّح متصل",
+			"Browser offline": "المتصفّح غير متصل",
+			"Client URL handlers vary by version. If a handoff fails, paste the source URL in the client. LiveContainer has no universal source-import URL; use its companion installer.":
+				"تختلف روابط العملاء حسب الإصدار. إذا فشل التسليم، الصق رابط المصدر في العميل. لا يملك LiveContainer رابط استيراد عامًا؛ استخدم مثبّته المكمّل.",
+			"Installation compatibility by iOS version and method":
+				"توافق التثبيت حسب إصدار iOS والطريقة",
+			"Build once in Shortcuts. No profile or account needed for setup.":
+				"أنشئه مرة في الاختصارات. لا يلزم ملف أو حساب للإعداد.",
+			"IPA download URL": "رابط تنزيل IPA",
+			"Prepare action URL": "تجهيز رابط الإجراء",
+			"Copy action URL": "نسخ رابط الإجراء",
+			"Open Shortcuts": "فتح الاختصارات",
+			"Browse Gallery": "تصفّح المعرض",
+			"After setup, say “Siri, SofuTest” or add the shortcut to your Home Screen.":
+				"بعد الإعداد، قل «Siri، SofuTest» أو أضف الاختصار إلى الشاشة الرئيسية.",
+			"Product preview": "معاينة المنتج",
+			"SofuTest · interactive UI concept":
+				"SofuTest · تصوّر تفاعلي للواجهة",
+			"FROM YOUR CATALOG": "من كتالوجك",
+			"Send to iPhone": "إرسال إلى iPhone",
+			"Pick it up on your iPhone.": "تابع على iPhone.",
+			"Scan with Camera, open the link, then tap Open SofuTest.":
+				"امسح بالكاميرا وافتح الرابط، ثم اضغط فتح SofuTest.",
+			"Handoff link": "رابط التسليم",
+			"Copy handoff link": "نسخ رابط التسليم",
+			"Generated on your device. No QR service receives this link.":
+				"يُنشأ على جهازك. لا تتلقّى أي خدمة QR هذا الرابط.",
+			"About this app": "حول هذا التطبيق",
+			"What’s new": "ما الجديد",
+			"App details come from the source. Review the publisher before installing.":
+				"تفاصيل التطبيق من المصدر. راجع الناشر قبل التثبيت.",
+			Firmware: "البرامج الثابتة",
+			"Published package. Signing is a separate step.":
+				"حزمة منشورة. التوقيع خطوة منفصلة.",
+			"Live feed unavailable. Browse Releases or try again later.":
+				"المصدر غير متاح. تصفّح الإصدارات أو حاول لاحقًا.",
+			"No package published for this channel yet.":
+				"لا توجد حزمة لهذه القناة بعد.",
+			"Link shared.": "تمت مشاركة الرابط.",
+			"Link copied.": "نُسخ الرابط.",
+			"Copy the link above to share.": "انسخ الرابط أعلاه للمشاركة.",
+			"Sharing cancelled.": "أُلغيت المشاركة.",
+			"Sharing unavailable. Copy the link instead.":
+				"المشاركة غير متاحة. انسخ الرابط بدلًا من ذلك.",
+			"QR unavailable. Copy the link instead.":
+				"رمز QR غير متاح. انسخ الرابط.",
+			Files: "الملفات",
+			Import: "استيراد",
+			"YOUR IDENTITY": "هويتك",
+			"Select a certificate.": "اختر شهادة.",
+			"Personal identity": "هوية شخصية",
+			Profile: "ملف التزويد",
+			Selected: "محدّد",
+			"Use this identity": "استخدام هذه الهوية",
+			"Example only. This is not a live certificate check.":
+				"مثال فقط. ليس فحصًا مباشرًا للشهادة.",
+			"YOUR HOME SCREEN": "شاشتك الرئيسية",
+			"Sign. Then install.": "وقّع. ثم ثبّت.",
+			Review: "مراجعة",
+			"No signing or installation happens in this preview.":
+				"لا يحدث توقيع أو تثبيت في هذه المعاينة.",
+			"Combined IPA unavailable for this channel. Check upstream releases.":
+				"IPA المدمج غير متاح لهذه القناة. راجع إصدارات المشروع.",
+			"Release service unavailable. Retry or visit upstream.":
+				"خدمة الإصدارات غير متاحة. أعد المحاولة أو زر المشروع.",
+			"Show preview": "عرض المعاينة",
+			Sage: "مريمي",
+			Sky: "سماوي",
+			Sand: "رملي",
+			Blue: "أزرق",
+			"Files are inspected locally. Theme, language and layout preferences are stored in this browser. Live catalogs and firmware require network access.":
+				"تُفحص الملفات محليًا. تُحفظ تفضيلات المظهر واللغة والتخطيط في المتصفّح. يتطلّب الكتالوج المباشر والبرامج الثابتة اتصالًا.",
+			"Search the catalog": "ابحث في الكتالوج",
+			"Source URL copied.": "نُسخ رابط المصدر.",
+			"LiveContainer · copy for companion":
+				"LiveContainer · نسخ للتطبيق المكمّل",
+			"Release API unavailable. Open the release notes link.":
+				"واجهة الإصدارات غير متاحة. افتح رابط الملاحظات.",
+			"No release notes published.": "لا توجد ملاحظات إصدار منشورة.",
+			"Offline · saved tools available":
+				"دون اتصال · الأدوات المحفوظة متاحة",
+			Theme: "المظهر",
+			"Choose a preview accent": "اختر لون المعاينة",
+			"Preview only. Device settings stay in the native app.":
+				"معاينة فقط. تبقى إعدادات الجهاز في التطبيق.",
+			"Preview settings": "إعدادات المعاينة",
+			"Icon unavailable": "الأيقونة غير متاحة",
+			"Firmware API unavailable. Open explorer to retry.":
+				"واجهة البرامج الثابتة غير متاحة. افتح المستكشف لإعادة المحاولة.",
+			"Open in Safari. If Direct Install is not ready, use the Computer tab to download the IPA.":
+				"افتح في Safari. إذا لم يجهز التثبيت المباشر، نزّل IPA من تبويب الكمبيوتر.",
+			"Review trust in Settings → General → VPN & Device Management. Expired or revoked signing needs a valid identity; DNS cannot repair it.":
+				"راجع الوثوق في الإعدادات ← عام ← VPN وإدارة الجهاز. التوقيع المنتهي أو المُبطَل يحتاج هوية صالحة؛ لا يصلحه DNS.",
+			"Check certificate expiry, the provisioning profile, bundle identifier and signing tool’s error. Do not share private keys in support requests.":
+				"راجع انتهاء الشهادة وملف التزويد ومعرّف الحزمة وخطأ أداة التوقيع. لا تشارك مفاتيحك الخاصة عند طلب الدعم.",
+			"Refresh the catalog, check the publisher’s URL and try Download IPA. A network failure does not establish app availability.":
+				"حدّث الكتالوج وراجع رابط الناشر وجرّب تنزيل IPA. فشل الشبكة لا يثبت توفّر التطبيق.",
+			"This build has no native debugger adapter. A VPN or shortcut alone cannot enable JIT.":
+				"لا يتضمّن هذا الإصدار محوّل مصحّح أخطاء أصليًا. لا يكفي VPN أو اختصار لتفعيل JIT.",
+			Version: "الإصدار",
+			"Copy URL prefix": "نسخ بادئة الرابط",
+			"HOME COMMAND CENTER": "مركز التحكم",
+			"by Iyan Mahbub": "من Iyan Mahbub",
+			"Change theme": "تغيير المظهر",
+			"Change color theme": "تغيير الألوان",
+			"Resume motion ↗": "استئناف الحركة ↗",
+			"Target bundle identifier": "معرّف الحزمة المستهدفة",
+			utilities: "أدوات",
+			games: "ألعاب",
+			"YOUR WORKSPACE": "مساحة عملك",
+			"Create a weekly reminder to review signing expiry.":
+				"أنشئ تذكيرًا أسبوعيًا لمراجعة انتهاء التوقيع.",
+			"In Shortcuts, add a URL action with sofutest://refresh, followed by Open URLs.":
+				"في الاختصارات، أضف إجراء URL بقيمة sofutest://refresh ثم فتح عناوين URL.",
+			"Use a Time of Day personal automation to run the shortcut. This checks source updates; it does not renew signing profiles.":
+				"شغّل الاختصار بأتمتة شخصية حسب الوقت. يفحص تحديثات المصادر ولا يجدّد ملفات التوقيع.",
+			"Paste a direct HTTPS IPA link below and copy the action URL.":
+				"الصق رابط HTTPS مباشرًا لملف IPA وانسخ رابط الإجراء.",
+			"In Shortcuts, add URL and Open URLs actions. Paste the copied URL.":
+				"في الاختصارات، أضف URL وفتح عناوين URL. الصق الرابط المنسوخ.",
+			"Name it SofuTest. Run it, then complete signing inside the app.":
+				"سمّه SofuTest وشغّله، ثم أكمل التوقيع داخل التطبيق.",
+			"Create a shortcut and enable Show in Share Sheet. Accept URLs.":
+				"أنشئ اختصارًا وفعّل إظهاره في ورقة المشاركة. اقبل عناوين URL.",
+			"Add URL Encode for Shortcut Input, then Text: sofutest://install?url= followed by the encoded input. Finish with Open URLs.":
+				"أضف ترميز URL لمدخل الاختصار، ثم نصًا: sofutest://install?url= متبوعًا بالمدخل المرمّز، ثم فتح عناوين URL.",
+			"For a local IPA, use Files → Share → SofuTest, or import it in Library.":
+				"لملف IPA محلي، استخدم الملفات ← مشاركة ← SofuTest أو استورده في المكتبة.",
+			"JIT needs a compatible running app, signing identity, pairing and debugger transport.":
+				"يتطلّب JIT تطبيقًا متوافقًا قيد التشغيل وهوية توقيع واقترانًا ووسيلة نقل للتنقيح.",
+			"No native debugger adapter is linked in this build. This request will not enable JIT.":
+				"لا يرتبط هذا الإصدار بمحوّل تنقيح أصلي. لن يفعّل الطلب JIT.",
+			"A bundle-ID URL only opens the app’s confirmation flow. It does not launch or debug a process by itself.":
+				"يفتح رابط معرّف الحزمة مسار التأكيد فقط. لا يشغّل عملية أو ينقّحها بمفرده.",
+			"Enter a valid bundle identifier.": "أدخل معرّف حزمة صالحًا.",
+			"Enter an HTTPS link without credentials.":
+				"أدخل رابط HTTPS دون بيانات اعتماد.",
+			"Action ready. Add it to URL → Open URLs in Shortcuts.":
+				"الإجراء جاهز. أضفه إلى URL ← فتح عناوين URL في الاختصارات.",
+			"Action URL copied.": "نُسخ رابط الإجراء.",
+			"Copy is unavailable in this browser.":
+				"النسخ غير متاح في هذا المتصفّح.",
+			"Command copied.": "نُسخ الأمر.",
+			"Copy the command from the terminal card.":
+				"انسخ الأمر من بطاقة الطرفية.",
+			"Explore the latest release": "استكشف أحدث إصدار",
+			"Signed release ready. Continue in Safari.":
+				"الإصدار الموقّع جاهز. تابع في Safari.",
+			"Direct Install is not ready. Use the Computer tab for the latest release.":
+				"التثبيت المباشر غير جاهز. استخدم تبويب الكمبيوتر لأحدث إصدار.",
+			"No matches. Try another name or category.":
+				"لا توجد نتائج. جرّب اسمًا أو فئة أخرى.",
+			"The collection is offline. Please try again shortly.":
+				"المجموعة غير متاحة. حاول مجددًا قريبًا.",
+			Latest: "الأحدث",
+			"Local collection": "مجموعة محلية",
+			"Good morning.": "صباح الخير.",
+			"YOUR iPHONE": "جهاز iPHONE الخاص بك",
+			"MADE FOR YOUR iPHONE": "مصمّم لجهاز iPHONE الخاص بك",
+			"A little more": "المزيد من",
+			"possibility.": "الإمكانات.",
+			"Find something worth installing.": "اعثر على تطبيق يستحق التثبيت.",
+			"YOUR LIBRARY": "مكتبتك",
+			"apps, all together": "تطبيقاتك معًا",
+			"SIGNING IDENTITY": "هوية التوقيع",
+			"ready for your next IPA": "جاهزة لملف IPA القادم",
+			"Quick actions": "إجراءات سريعة",
+			"Import an IPA": "استيراد IPA",
+			"Choose from Files": "اختر من الملفات",
+			"Manage your identities": "إدارة هوياتك",
+			".p12 + provisioning profile": ".p12 وملف التزويد",
+			Unknown: "غير معروف",
+			Unavailable: "غير متاح",
+			"Stale / unverified": "قديم / غير متحقّق منه",
+			"Reported valid": "صالح حسب التقرير",
+			"Reported revoked": "مُبطَل حسب التقرير",
+			Certificate: "الشهادة",
+			"Scheduled check in": "الفحص القادم خلال",
+			"timing is not guaranteed": "التوقيت غير مضمون",
+			"Main navigation": "التنقّل الرئيسي",
+			"Signing walkthrough": "دليل التوقيع",
+			"Interactive app preview": "معاينة تفاعلية للتطبيق",
+			"Search preview": "بحث في المعاينة",
+			"Sage accent": "لون مريمي",
+			"Sky accent": "لون سماوي",
+			"Sand accent": "لون رملي",
+			"QR code for the SofuTest portal": "رمز QR لبوابة SofuTest",
+			"Installation method": "طريقة التثبيت",
+			"Filter apps": "تصفية التطبيقات",
+			"Discover SofuTest": "اكتشف SofuTest",
+			"Previous apps": "التطبيقات السابقة",
+			"Next apps": "التطبيقات التالية",
+			"Apps and browser utilities": "التطبيقات وأدوات المتصفّح",
+			"App preview gallery": "معرض معاينات التطبيقات",
+			"Expand Featured Store product preview":
+				"توسيع معاينة مختارات المتجر",
+			"Expand On-Device Signing product preview":
+				"توسيع معاينة التوقيع على الجهاز",
+			"Expand My Apps & LiveContainer product preview":
+				"توسيع معاينة تطبيقاتي وLiveContainer",
+			"Expand Certificates & OCSP product preview":
+				"توسيع معاينة الشهادات وOCSP",
+			"Close setup": "إغلاق الإعداد",
+			"Close preview": "إغلاق المعاينة",
+			"Close app details": "إغلاق تفاصيل التطبيق",
+			"QR code for this app’s SofuTest handoff":
+				"رمز QR لتسليم التطبيق إلى SofuTest",
+			"Preview customizer": "تخصيص المعاينة",
+			"Start with an app you trust.": "ابدأ بتطبيق تثق به.",
+			"Example package · ready to import":
+				"حزمة نموذجية · جاهزة للاستيراد",
+			"Bring your own signing identity.": "استخدم هوية توقيعك الخاصة.",
+			"Complete the steps in the native app.":
+				"أكمل الخطوات في التطبيق الأصلي.",
+			"Ready for your next step": "جاهز للخطوة التالية",
+			"Preview complete": "اكتملت المعاينة",
+			"Look up public App Store metadata by numeric app ID.":
+				"ابحث عن بيانات App Store العامة بمعرّف التطبيق الرقمي.",
+			"App Store ID": "معرّف App Store",
+			"Store region": "منطقة المتجر",
+			"United States": "الولايات المتحدة",
+			Bangladesh: "بنغلاديش",
+			"United Kingdom": "المملكة المتحدة",
+			"Look up app": "البحث عن التطبيق",
+			"Looking up app…": "جارٍ البحث عن التطبيق…",
+			"No app found in this region.":
+				"لم يُعثر على التطبيق في هذه المنطقة.",
+			"View in App Store": "عرض في App Store",
+			"Public App Store metadata.": "بيانات App Store العامة.",
+			"Lookup unavailable. Check your connection and try again.":
+				"البحث غير متاح. افحص الاتصال وحاول مجددًا.",
+			"Public metadata only. This tool does not download an App Store IPA. Requires access to Apple’s lookup API.":
+				"بيانات عامة فقط. لا تنزّل الأداة IPA من App Store. يلزم الوصول إلى واجهة بحث Apple.",
+			"SOFUTEST TOOLS": "أدوات SOFUTEST",
+			"Read entitlements, signing expiry and included device IDs. Files stay in this browser.":
+				"اقرأ الأذونات وانتهاء التوقيع ومعرّفات الأجهزة. تبقى الملفات في المتصفّح.",
+			"Provisioning profile · up to 5 MB": "ملف تزويد · حتى 5 MB",
+			"Metadata only. CMS signatures and device eligibility are not verified.":
+				"بيانات وصفية فقط. لا تُفحص توقيعات CMS أو أهلية الجهاز.",
+			"Choose a resolver and the domains it should handle.":
+				"اختر محلّلًا والنطاقات التي سيعالجها.",
+			"HTTPS DNS resolver": "محلّل DNS عبر HTTPS",
+			"Domains · one per line": "النطاقات · نطاق في كل سطر",
+			"Download profile": "تنزيل الملف",
+			"Only listed domains use this resolver. This creates an unsigned, removable DNS profile—not an MDM enrollment or certificate repair.":
+				"يستخدم المحلّل النطاقات المذكورة فقط. يُنشئ ملف DNS غير موقّع وقابلًا للإزالة، لا تسجيل MDM أو إصلاح شهادة.",
+			"Profile ready. Review it in Settings before installation.":
+				"الملف جاهز. راجعه في الإعدادات قبل التثبيت.",
+			"Create a compatible app source. No account or upload needed.":
+				"أنشئ مصدر تطبيقات متوافقًا. دون حساب أو رفع.",
+			"Source name": "اسم المصدر",
+			"App name": "اسم التطبيق",
+			"Bundle identifier": "معرّف الحزمة",
+			"Original app icon URL": "رابط أيقونة التطبيق الأصلية",
+			"Download source JSON": "تنزيل JSON للمصدر",
+			"My collection": "مجموعتي",
+			"My app": "تطبيقي",
+			"Find a device. Check the latest reported signing status. Download from the original firmware host.":
+				"ابحث عن جهاز وافحص أحدث حالة توقيع منشورة ونزّل من المضيف الأصلي.",
+			"Find an iPhone or iPad": "البحث عن iPhone أو iPad",
+			"Search name or identifier": "ابحث بالاسم أو المعرّف",
+			"Loading devices…": "جارٍ تحميل الأجهزة…",
+			"Signed only": "الموقّع فقط",
+			"Refresh status ↻": "تحديث الحالة ↻",
+			"Connecting to firmware API…":
+				"جارٍ الاتصال بواجهة البرامج الثابتة…",
+			"Status is reported by the IPSW API at fetch time and may change. A signed release is not a guarantee that your device can restore or downgrade.":
+				"الحالة من واجهة IPSW عند الجلب وقد تتغيّر. الإصدار الموقّع لا يضمن استعادة جهازك أو الرجوع لإصدار أقدم.",
+			"Choose a device": "اختر جهازًا",
+			"Choose a device.": "اختر جهازًا.",
+			"Checking live firmware status…": "جارٍ فحص حالة البرامج الثابتة…",
+			"Reported signed": "موقّع حسب التقرير",
+			"Reported unsigned": "غير موقّع حسب التقرير",
+			"Status unknown": "الحالة غير معروفة",
+			"Download IPSW": "تنزيل IPSW",
+			"Firmware API unavailable. Reconnect and refresh; no signing status is inferred.":
+				"واجهة البرامج الثابتة غير متاحة. أعد الاتصال وحدّث؛ لا تُستنتج حالة التوقيع.",
+			"Inspect an IPA": "فحص IPA",
+			"Read the app’s name, bundle ID, minimum iOS and privacy keys locally.":
+				"اقرأ محليًا اسم التطبيق ومعرّف الحزمة وأدنى iOS ومفاتيح الخصوصية.",
+			"IPA file · up to 64 MB": "ملف IPA · حتى 64 MB",
+			"This browser tool inspects metadata; it does not sign an IPA or verify its code signature. Complete signing in SofuTest.":
+				"تفحص الأداة البيانات الوصفية، ولا توقّع IPA أو تتحقّق من توقيع الكود. أكمل التوقيع في SofuTest.",
+			"Reading IPA metadata…": "جارٍ قراءة بيانات IPA…",
+			Category: "الفئة",
+			Publisher: "الناشر",
+			"Minimum iOS": "أدنى إصدار iOS",
+			"Download size": "حجم التنزيل",
+			"Download host": "مضيف التنزيل",
+			"QR unavailable. Copy the handoff link instead.":
+				"رمز QR غير متاح. انسخ رابط التسليم.",
+			"Select and copy the handoff link.": "حدّد رابط التسليم وانسخه.",
+			"Your apps. Your signature. — SofuTest":
+				"تطبيقاتك. توقيعك. — SofuTest",
+			"Your apps. Your signature. Your iPhone.":
+				"تطبيقاتك. توقيعك. جهاز iPhone الخاص بك.",
+			"INTERACTIVE PRODUCT PREVIEW · TAP A TAB":
+				"معاينة تفاعلية · اختر تبويبًا",
+			"SofuTest app icon": "أيقونة SofuTest",
+			"SIRI & SHORTCUTS": "SIRI والاختصارات",
+			"SofuTest • Developed by Iyan Mahbub":
+				"SofuTest • من تطوير Iyan Mahbub",
+			"Open your app — SofuTest": "افتح تطبيقك — SofuTest",
+			"CONTINUE ON YOUR iPHONE": "تابع على iPHONE",
+			"Ready when": "جاهز عندما",
+			"you are.": "تكون جاهزًا.",
+			"Open in SofuTest.": "افتح في SofuTest.",
+			"Preparing your IPA link…": "جارٍ تجهيز رابط IPA…",
+			"Web Signer — SofuTest": "التوقيع عبر الويب — SofuTest",
+			"WEB SIGNER / NATIVE HANDOFF": "توقيع ويب / تسليم للتطبيق",
+			"Your IPA.": "ملف IPA الخاص بك.",
+			"Your signature.": "توقيعك.",
+			"Start with a link. Finish in SofuTest.":
+				"ابدأ برابط. وأكمل في SofuTest.",
+			"Signing and certificates stay on your iPhone.":
+				"يبقى التوقيع والشهادات على iPhone.",
+			"01 / CHOOSE AN IPA": "01 / اختر IPA",
+			Continue: "متابعة",
+			"Use a direct HTTPS link to an IPA you want to install.":
+				"استخدم رابط HTTPS مباشرًا لملف IPA المراد تثبيته.",
+			"02 / OPEN ON YOUR iPHONE": "02 / افتح على iPHONE",
+			"Open SofuTest": "فتح SofuTest",
+			"Already have the file?": "لديك الملف بالفعل؟",
+			"In Files, share your IPA to SofuTest or import it from Library.":
+				"شارك IPA من «الملفات» إلى SofuTest أو استورده من المكتبة.",
+			"Need SofuTest first?": "تحتاج SofuTest أولًا؟",
+			"Workspace — SofuTest": "مساحة العمل — SofuTest",
+			"A good start.": "بداية موفّقة.",
+			"All together.": "كل شيء معًا.",
+			"Get set up. Bring an IPA. Add a source.":
+				"جهّز إعدادك. أضف IPA ومصدرًا.",
+			"YOUR SETUP / SAVED IN THIS BROWSER":
+				"إعدادك / محفوظ في هذا المتصفّح",
+			"Check your release’s device requirements":
+				"راجع متطلّبات جهازك للإصدار",
+			"Prepare your signing identity": "جهّز هوية توقيعك",
+			"Check pairing and network requirements":
+				"راجع متطلّبات الاقتران والشبكة",
+			"Keep a backup and a renewal plan":
+				"احتفظ بنسخة احتياطية وخطة تجديد",
+			"Reset checklist ↺": "إعادة ضبط القائمة ↺",
+			"CONTINUE IN THE APP": "تابع في التطبيق",
+			"What would you like to open?": "ماذا تريد أن تفتح؟",
+			"IPA download link": "رابط تنزيل IPA",
+			"App source URL": "رابط مصدر التطبيقات",
+			"HTTPS URL": "رابط HTTPS",
+			"Prepare link": "تجهيز الرابط",
+			"Back to installation": "العودة للتثبيت",
+			"Ready. SofuTest will open the download for signing.":
+				"جاهز. سيفتح SofuTest التنزيل للتوقيع.",
+			"Handoff link copied.": "نُسخ رابط التسليم.",
+			"Tap below to send this IPA to your iPhone workspace.":
+				"اضغط أدناه لإرسال IPA إلى مساحة iPhone.",
+			"This link needs a valid HTTPS download URL.":
+				"يحتاج الرابط إلى عنوان تنزيل HTTPS صالح.",
+			"Open your workspace to import an IPA.":
+				"افتح مساحة العمل لاستيراد IPA.",
+			"Your link is ready. Tap below to continue in SofuTest.":
+				"رابطك جاهز. اضغط أدناه للمتابعة في SofuTest.",
+		},
+		ja: {
+			"Native · Private · Precise":
+				"ネイティブ。プライバシー。確かな操作。",
+			Language: "言語",
+			Install: "インストール",
+			Apps: "アプリ",
+			Companions: "連携アプリ",
+			"Tools ▾": "ツール ▾",
+			Settings: "設定",
+			Home: "ホーム",
+			Store: "ストア",
+			Library: "ライブラリ",
+			Certificates: "証明書",
+			Downloads: "ダウンロード",
+			Download: "ダウンロード",
+			Copy: "コピー",
+			Copied: "コピーしました",
+			"Copy failed": "コピーできませんでした",
+			Retry: "再試行",
+			Search: "検索",
+			"All apps": "すべてのアプリ",
+			Utilities: "ユーティリティ",
+			Games: "ゲーム",
+			"Native App": "ネイティブアプリ",
+			"Zero-PC Terminal": "PC不要のターミナル",
+			"Walkthrough mode": "ガイドのモード",
+			"Import & Inspect": "読み込みと確認",
+			"Select Identity": "署名情報を選択",
+			"Customize App": "アプリをカスタマイズ",
+			"Sign & Install": "署名とインストール",
+			"Trust & Launch": "信頼して起動",
+			"Open a-Shell": "a-Shellを開く",
+			"Paste & Run": "貼り付けて実行",
+			"Download & Verify": "ダウンロードと確認",
+			"Saved & Ready": "保存完了",
+			"Select an IPA or browse the catalog.":
+				"IPAを選択するか、カタログから探します。",
+			"Package metadata · ready to inspect":
+				"パッケージ情報 · 確認できます",
+			Source: "提供元",
+			"Files or catalog": "ファイルまたはカタログ",
+			"Attach your certificate and provisioning profile.":
+				"証明書とプロビジョニングプロファイルを追加します。",
+			"APP DETAILS": "アプリの詳細",
+			"Edit the name, icon or bundle identifier.":
+				"名前、アイコン、バンドルIDを変更します。",
+			"My Custom App": "カスタムアプリ",
+			"App icon": "アプリアイコン",
+			"Custom artwork": "カスタム画像",
+			"Review changes": "変更を確認",
+			"Preview settings do not change an installed app.":
+				"プレビューの設定でインストール済みアプリが変わることはありません。",
+			"ON YOUR DEVICE": "デバイス上で",
+			"Sign locally in SofuTest, then install on device.":
+				"SofuTestでローカルに署名し、デバイスにインストールします。",
+			"Your signing identity": "使用する署名情報",
+			"Next step": "次のステップ",
+			"Review & sign": "確認して署名",
+			"Your next launch.": "いよいよ起動。",
+			"Follow the iOS trust prompts, then open your app.":
+				"iOSの信頼設定の案内に従って、アプリを開きます。",
+			"Settings → General → VPN & Device Management":
+				"設定 → 一般 → VPNとデバイス管理",
+			"Trust profile": "プロファイルを信頼",
+			"When required": "必要な場合",
+			"Open app": "アプリを開く",
+			"Trust steps depend on your installation method.":
+				"信頼設定の手順はインストール方法によって異なります。",
+			"Start on iPhone.": "iPhoneから始めよう。",
+			"ZERO-PC SETUP": "PCなしでセットアップ",
+			"Open a-Shell or a-Shell mini on your iPhone.":
+				"iPhoneでa-Shellまたはa-Shell miniを開きます。",
+			"Recommended terminal": "推奨ターミナル",
+			Device: "デバイス",
+			"Your iPhone": "お使いのiPhone",
+			"Open terminal": "ターミナルを開く",
+			"Use the recommended command beside this preview.":
+				"プレビュー横の推奨コマンドを使います。",
+			"One line. Ready.": "1行で、準備完了。",
+			"THE COMMAND": "実行するコマンド",
+			"Paste the portable command, then press Return.":
+				"コマンドを貼り付けて、Returnキーを押します。",
+			"Download Stable": "安定版をダウンロード",
+			"No computer required": "PCは不要",
+			Channel: "チャンネル",
+			"The terminal command always downloads Stable.":
+				"このコマンドは常に安定版をダウンロードします。",
+			"Check the package.": "パッケージを確認。",
+			"DOWNLOAD CHECK": "ダウンロードの確認",
+			"Download the IPA and check its ZIP header.":
+				"IPAをダウンロードし、ZIPヘッダーを確認します。",
+			"ZIP header: PK 03 04": "ZIPヘッダー: PK 03 04",
+			"Existing files": "既存のファイル",
+			"Never overwritten": "上書きしません",
+			"A ZIP header check is not signature verification.":
+				"ZIPヘッダーの確認は署名の検証ではありません。",
+			"Ready in Files.": "「ファイル」に保存完了。",
+			"YOUR DOCUMENTS": "書類フォルダ",
+			"Find the IPA in Documents and open your signer.":
+				"Documents内のIPAを探し、署名アプリを開きます。",
+			"Downloading does not sign, install or trust the app.":
+				"ダウンロードだけでは署名、インストール、信頼設定は行われません。",
+			"Use step buttons": "ステップボタンを使用",
+			"Pause walkthrough": "ガイドを一時停止",
+			"Play walkthrough": "ガイドを再生",
+			"A closer look": "詳しく見る",
+			"A CLOSER LOOK": "詳しく見る",
+			"From IPA to your Home Screen.": "IPAからホーム画面へ。",
+			"ILLUSTRATIVE PREVIEW · NO FILES PROCESSED":
+				"イメージプレビュー · ファイルは処理されません",
+			"Release channel": "リリースチャンネル",
+			Stable: "安定版",
+			Nightly: "ナイトリー",
+			Dev: "開発版",
+			"Release details unavailable": "リリース情報を取得できません",
+			"Size unavailable": "サイズ不明",
+			"Browse Releases if live package details are unavailable.":
+				"パッケージ情報が表示されない場合はリリースページをご覧ください。",
+			"Browse Releases": "リリースを見る",
+			"Download IPA": "IPAをダウンロード",
+			"Downloading is not signing or installation.":
+				"ダウンロードは署名やインストールとは異なります。",
+			"RECOMMENDED TERMINAL": "推奨ターミナル",
+			"Save the latest stable IPA to Documents.":
+				"最新の安定版IPAをDocumentsに保存します。",
+			"The terminal command downloads Stable, regardless of the selected channel.":
+				"選択したチャンネルに関係なく、コマンドは安定版をダウンロードします。",
+			"More install options": "その他のインストール方法",
+			"SofuTest for iOS": "iOS向けSofuTest",
+			"Direct Install": "直接インストール",
+			"Zero-PC Setup": "PCなしでセットアップ",
+			Computer: "コンピュータ",
+			"Anti-Revoke DNS": "失効対策DNS",
+			"Choose your channel and save the package.":
+				"チャンネルを選んでパッケージを保存。",
+			"Open Signer": "署名アプリを開く",
+			"Import it into SofuTest or your signing app.":
+				"SofuTestまたは署名アプリに読み込みます。",
+			"Install & Trust": "インストールして信頼",
+			"Sign with a valid identity, then follow the iOS prompts.":
+				"有効な署名情報で署名し、iOSの案内に従います。",
+			"Mobile QR & Share Link": "モバイルQRと共有リンク",
+			"Scan with your iPhone camera to open this channel on the portal.":
+				"iPhoneのカメラで読み取ると、このチャンネルを開けます。",
+			"Copy link": "リンクをコピー",
+			"Share link": "リンクを共有",
+			"AltStore / SideStore source": "AltStore / SideStoreのソース",
+			"Add this public SofuTest source URL in a compatible client.":
+				"対応クライアントにこの公開ソースURLを追加します。",
+			"Copy source URL": "ソースURLをコピー",
+			"All source clients": "対応クライアント一覧",
+			"SHA-256 & release notes": "SHA-256とリリースノート",
+			"Local SHA-256 Verifier": "ローカルSHA-256検証",
+			"Verify your download locally. Your file never leaves this browser.":
+				"ブラウザ内でダウンロードを検証。ファイルは送信されません。",
+			"Choose or drop an IPA": "IPAを選択またはドロップ",
+			"Expected SHA-256": "期待するSHA-256",
+			"Paste a 64-character SHA-256 digest":
+				"64文字のSHA-256ハッシュを貼り付け",
+			"Use a digest from a trusted publisher. Matching hashes do not prove who signed an app.":
+				"信頼できる配布元のハッシュを使用してください。一致しても署名者の身元は証明されません。",
+			"Choose a file to begin.": "ファイルを選択してください。",
+			"Hash ready. Add an expected digest to compare.":
+				"計算完了。比較するハッシュを入力してください。",
+			"Enter a valid 64-character SHA-256 digest.":
+				"有効な64文字のSHA-256を入力してください。",
+			"Match. The file matches the expected digest.":
+				"一致しました。期待するハッシュと同じです。",
+			"Mismatch. Do not use this file until you confirm its source.":
+				"不一致です。提供元を確認するまで使用しないでください。",
+			"Choose an .ipa file.": ".ipaファイルを選択してください。",
+			"Choose a non-empty IPA up to 512 MB. Use a desktop hash tool for larger files.":
+				"空でない512 MB以下のIPAを選択してください。より大きなファイルにはデスクトップツールをご利用ください。",
+			"Local hashing requires HTTPS and Web Crypto support.":
+				"ローカルでの計算にはHTTPSとWeb Cryptoが必要です。",
+			"Calculating SHA-256 locally…": "ブラウザ内でSHA-256を計算中…",
+			"Could not read this file. Try again or use a desktop hash tool.":
+				"ファイルを読み込めません。再試行するかデスクトップツールをご利用ください。",
+			"Compare the publisher-provided digest with your downloaded file. A checksum does not establish certificate trust.":
+				"配布元のハッシュと比較してください。チェックサムは証明書の信頼性を保証しません。",
+			"Checksum not published for this asset.":
+				"このファイルのハッシュは未公開です。",
+			"Copy checksum": "ハッシュをコピー",
+			"Visit Releases for published notes.":
+				"リリースページで公開ノートをご覧ください。",
+			"Full release notes": "すべてのリリースノート",
+			"Local Keys": "鍵はローカルに",
+			"Never Uploaded": "アップロードなし",
+			"This portal never asks for your signing keys.":
+				"このポータルが署名鍵を求めることはありません。",
+			"Zero Telemetry": "テレメトリなし",
+			"No Tracking": "トラッキングなし",
+			"No analytics scripts or tracking cookies. External services receive requests when used.":
+				"解析スクリプトや追跡Cookieは使用しません。外部サービスの利用時にはリクエストが送信されます。",
+			"Verifiable Releases": "検証できるリリース",
+			"Compare a local hash with the publisher’s digest, when available.":
+				"公開されている場合は、配布元のハッシュと比較できます。",
+			"Privacy and release integrity": "プライバシーとリリースの整合性",
+			"Questions, answered": "よくある質問",
+			"How does the seven-day refresh work?": "7日ごとの更新とは？",
+			"Apps signed with a free Apple development account generally expire after seven days. Re-sign and reinstall before expiry using a valid identity. A reminder does not renew a certificate; automatic refresh depends on your signing setup.":
+				"無料のApple開発用アカウントで署名したアプリは、通常7日で有効期限が切れます。期限前に有効な署名情報で再署名し、再インストールしてください。リマインダーは証明書を更新しません。自動更新の可否は署名環境によります。",
+			"Why is no computer required?": "なぜPCなしで使えるの？",
+			"You can download an IPA with a-Shell and sign on a compatible iPhone using an existing certificate and provisioning profile. Downloading alone does not sign or install it. Creating a signing identity or initial pairing may still need another setup.":
+				"a-ShellでIPAをダウンロードし、既存の証明書とプロファイルがあれば対応iPhone上で署名できます。ダウンロードだけでは署名やインストールはされません。署名情報の作成や初回ペアリングには別の環境が必要な場合があります。",
+			"Does a matching hash make an app safe?":
+				"ハッシュが一致すれば安全？",
+			"No. SHA-256 confirms that two files have the same bytes. It does not establish publisher identity, certificate validity or app safety.":
+				"いいえ。SHA-256が確認するのはファイルの内容が同じかどうかです。配布元の身元、証明書の有効性、アプリの安全性は保証しません。",
+			Auto: "自動",
+			Light: "ライト",
+			"OLED True Dark": "OLEDブラック",
+			Appearance: "外観",
+			Accent: "アクセントカラー",
+			Density: "表示密度",
+			Privacy: "プライバシー",
+			Comfortable: "標準",
+			Compact: "コンパクト",
+			"Offline setup pending": "オフライン機能を準備中",
+			"Offline Ready · portal and local tools":
+				"オフライン対応 · ポータルとローカルツール",
+			"Offline setup unavailable": "オフライン機能を利用できません",
+			"Offline setup requires HTTPS and service worker support":
+				"オフライン機能にはHTTPSとService Workerが必要です",
+			"Portal Preferences": "ポータルの設定",
+			"Customize this preview. Native device settings stay in the app.":
+				"プレビューをカスタマイズ。デバイスの設定はアプリ内で行います。",
+			"Quick search": "クイックジャンプ",
+			"Search tools or apps": "ツールやアプリを検索",
+			"Close search": "検索を閉じる",
+			"Close preferences": "設定を閉じる",
+			"Skip to content": "本文へスキップ",
+			"No published package": "パッケージ未公開",
+			"No SofuTest package published in this feed yet.":
+				"このフィードにはSofuTestのパッケージがまだありません。",
+			"Choose the setup that matches your device.":
+				"お使いのデバイスに合う方法を選んでください。",
+			"On a computer: download an IPA, or scan an app’s QR code on your iPhone.":
+				"PCではIPAをダウンロード。iPhoneではアプリのQRコードを読み取れます。",
+			"On iPhone or iPad: choose Direct Install or a terminal route.":
+				"iPhoneまたはiPadでは、直接インストールかターミナルを選びます。",
+			"On iPhone or iPad: open this page in Safari for install links.":
+				"iPhoneまたはiPadでは、インストールリンクをSafariで開いてください。",
+			"Sign, clone, and run native iOS apps":
+				"iOSアプリを署名・複製・実行",
+			"directly on your iPhone and iPad.": "iPhoneとiPadで直接。",
+			"Made for your": "毎日使う",
+			"daily app rotation.": "アプリのために。",
+			"One workspace.": "ひとつの場所で。",
+			"Every IPA.": "すべてのIPAを。",
+			"01 / MADE FOR iOS": "01 / iOSのために",
+			"Less setup. More doing.": "設定は少なく、できることは多く。",
+			"SCROLL TO EXPLORE ↓": "スクロールして見る ↓",
+			"LET’S GET YOU SET UP": "さあ、セットアップ",
+			"Meet your next": "ホーム画面に、",
+			"Home Screen essential.": "新しい定番を。",
+			"Choose your route.": "自分に合う方法を。",
+			"We’ll keep it short.": "手順はシンプル。",
+			"ON YOUR iPHONE · NO COMPUTER": "iPhoneで完結 · PC不要",
+			"A tap away.": "タップで、すぐそこに。",
+			"Open in Safari. Install SofuTest.":
+				"Safariで開いてSofuTestをインストール。",
+			"Then trust the profile in Settings.":
+				"次に「設定」でプロファイルを信頼します。",
+			"Checking certificate…": "証明書を確認中…",
+			"↻ Refresh": "↻ 更新",
+			"Checking signed release availability…":
+				"署名済みリリースを確認中…",
+			"Install SofuTest": "SofuTestをインストール",
+			"Optional DNS": "任意のDNS",
+			"YOUR APPS, ON YOUR TERMS.": "アプリを、自分らしく。",
+			"DOWNLOAD ON YOUR DEVICE": "デバイスに直接ダウンロード",
+			"A little terminal magic.": "ターミナルで、シンプルに。",
+			"Copy a command. Run it in your terminal. Open the downloaded IPA in your signing app.":
+				"コマンドをコピーして実行。ダウンロードしたIPAを署名アプリで開きます。",
+			"Alternative terminals & iSH (Legacy x86)":
+				"その他のターミナルとiSH（旧x86環境）",
+			"View script": "スクリプトを見る",
+			"Downloads the IPA; signing is completed in-app. iSH needs wget and ca-certificates.":
+				"IPAをダウンロードします。署名はアプリ内で行います。iSHにはwgetとca-certificatesが必要です。",
+			"A familiar connection.": "いつもの接続で。",
+			"Save the latest SofuTest IPA to your computer.":
+				"最新のSofuTest IPAをPCに保存します。",
+			Connect: "接続",
+			"Connect your iPhone by USB. Unlock it and trust the computer.":
+				"iPhoneをUSBで接続し、ロックを解除してPCを信頼します。",
+			"Sign & install": "署名してインストール",
+			"Use your desktop signing tool. Enable Wi-Fi sync for future connections.":
+				"PCの署名ツールを使用します。次回以降はWi-Fi同期も利用できます。",
+			"Latest IPA": "最新のIPA",
+			"OPTIONAL NETWORK PROFILE": "任意のネットワークプロファイル",
+			"A different DNS route.": "DNSに、別の選択肢。",
+			"Add the profile in Settings → General → VPN & Device Management.":
+				"「設定 → 一般 → VPNとデバイス管理」でプロファイルを追加します。",
+			"Install DNS Profile": "DNSプロファイルをインストール",
+			"Routes selected domains through a third-party resolver. It cannot restore a revoked certificate.":
+				"指定ドメインを外部DNSに送信します。失効した証明書は復元できません。",
+			"View resolver & 13 routed domains": "DNSと13の対象ドメインを表示",
+			"BETTER TOGETHER": "組み合わせて、もっと便利に",
+			"Companion Runtimes & Signers": "連携ランタイムと署名アプリ",
+			"Choose a channel. Keep your own signing identity.":
+				"チャンネルを選択。署名情報は自分のものを。",
+			"Checking upstream releases…": "配布元のリリースを確認中…",
+			"Open in SofuTest": "SofuTestで開く",
+			"Send to iPhone (QR)": "iPhoneに送る（QR）",
+			"Download Stable IPA": "安定版IPAをダウンロード",
+			"Download Nightly IPA": "ナイトリーIPAをダウンロード",
+			"Companion signer": "連携用署名アプリ",
+			"Visit the publisher for the current release and device requirements.":
+				"最新版と対応デバイスは配布元をご確認ください。",
+			"Get Zeus": "Zeusを入手",
+			"Find Zeus in catalog": "カタログでZeusを探す",
+			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
+				"安定版・ナイトリーともに統合版LiveContainer+SideStore.ipaが必要です。ナイトリー版は不安定な場合があります。ダウンロードでは署名・インストール・更新は行われません。",
+			"THE APP COLLECTION · OMNISOURCE":
+				"アプリコレクション · OMNISOURCE",
+			"A new favorite": "次のお気に入りが、",
+			"is waiting.": "待っています。",
+			"Browse the collection.": "コレクションから見つけよう。",
+			"Send an IPA straight to SofuTest.": "IPAをSofuTestへ直接送信。",
+			"Loading the collection…": "コレクションを読み込み中…",
+			"More to discover": "もっと見る",
+			"Find an app": "アプリを検索",
+			"Search apps": "アプリを検索",
+			"GOOD TO KNOW": "知っておきたいこと",
+			"Small questions.": "気になることに、",
+			"Short answers.": "わかりやすい答えを。",
+			"How do I start?": "どうやって始める？",
+			"Open this page in Safari on your iPhone and choose an installation method. Already have SofuTest? Browse the App Store above.":
+				"iPhoneのSafariでこのページを開き、方法を選びます。SofuTestをお使いなら上のカタログへ。",
+			"Does the terminal command install the app?":
+				"コマンドでアプリがインストールされる？",
+			"It downloads the latest IPA to Files. Open that file in your signing app to finish.":
+				"最新のIPAを「ファイル」に保存します。署名アプリで開いて続けてください。",
+			"Why is Direct Install unavailable?":
+				"直接インストールが使えないのは？",
+			"It needs a signed release, matching package metadata and a current verified certificate report. The Computer tab offers the release download.":
+				"署名済みリリース、対応するメタデータ、最新の検証済み証明書レポートが必要です。「コンピュータ」からダウンロードできます。",
+			"Do I need the DNS profile?": "DNSプロファイルは必要？",
+			"No. It’s optional, affects only the listed domains, and can be removed in Settings. It does not renew certificates.":
+				"いいえ。対象ドメインのみの任意設定で、「設定」から削除できます。証明書は更新しません。",
+			"Can I sign in the browser?": "ブラウザで署名できる？",
+			"The web handoff sends an IPA link to SofuTest. Certificates and signing stay in the native app.":
+				"WebからはIPAリンクをSofuTestに送ります。証明書と署名処理はネイティブアプリ内で扱います。",
+			"Where can I find updates?": "更新情報はどこ？",
+			"The version badge and download button follow the latest GitHub release.":
+				"バージョン表示とダウンロードボタンはGitHubの最新リリースに連動します。",
+			"More from SofuTest": "SofuTestをもっと見る",
+			"Product story": "プロダクトについて",
+			"Source Builder": "ソースビルダー",
+			"IPSW Firmware Explorer": "IPSWファームウェア検索",
+			"Web IPA Signer": "Web IPA署名への引き渡し",
+			"Profile & UDID Viewer": "プロファイル・UDIDビューア",
+			"DNS Builder": "DNSビルダー",
+			"iTunes App Lookup": "iTunesアプリ検索",
+			"Apple Shortcuts": "Appleショートカット",
+			"Device desk & reminders": "デバイスとリマインダー",
+			"Sources & clients": "ソースとクライアント",
+			"Firmware Explorer": "ファームウェア検索",
+			"Profile Inspector": "プロファイル検査",
+			"DNS Profile Builder": "DNSプロファイルビルダー",
+			"IPA Inspector": "IPA検査",
+			"Web Signer": "Web署名",
+			Catalog: "カタログ",
+			Shortcuts: "ショートカット",
+			Sources: "ソース",
+			"Find signed releases for your device.":
+				"デバイスに対応する署名中のリリースを検索。",
+			"Entitlements, device IDs and expiry.":
+				"権限、デバイスID、有効期限を確認。",
+			"Your resolver. Your domain list.": "DNSも対象ドメインも、自分で。",
+			"Publish a collection in JSON.": "JSON形式でコレクションを公開。",
+			"YOUR DEVICE DESK": "デバイスのツールボックス",
+			"One place.": "ひとつの場所に。",
+			"All the useful tools.": "役立つツールを、まとめて。",
+			"Checking connection…": "接続を確認中…",
+			"Certificate report pending": "証明書レポートを待機中",
+			"Next scheduled check: —": "次の確認予定: —",
+			"Firmware signing": "ファームウェアの署名状況",
+			"Choose a device in the explorer to check signing status.":
+				"検索でデバイスを選ぶと署名状況を確認できます。",
+			"Open explorer": "検索を開く",
+			"Renewal reminder": "更新リマインダー",
+			"A calendar reminder, seven days from your chosen signing date.":
+				"選択した署名日から7日後のカレンダー通知。",
+			"Signing date": "署名日",
+			"Add to Calendar": "カレンダーに追加",
+			"A reminder—not automatic renewal. Actual profile expiry may differ.":
+				"自動更新ではなくリマインダーです。実際の有効期限は異なる場合があります。",
+			"ONE SOURCE. YOUR CLIENT.":
+				"ひとつのソースを、お好きなクライアントで。",
+			"Bring the collection.": "コレクションを持ち込もう。",
+			"OmniSource · use a compatible client to add the feed.":
+				"OmniSource · 対応クライアントでフィードを追加できます。",
+			"Release notes": "リリースノート",
+			"LATEST RELEASE": "最新リリース",
+			"What changed.": "今回の変更点。",
+			"Loading release notes…": "リリースノートを読み込み中…",
+			Troubleshooting: "トラブルシューティング",
+			"A USEFUL NEXT STEP": "次にできること",
+			"Let’s narrow it down.": "原因を絞り込もう。",
+			"What stopped working?": "何がうまくいきませんか？",
+			"Choose an issue": "問題を選択",
+			"Install does nothing": "インストールが反応しない",
+			"App will not open": "アプリが開かない",
+			"Signing failed": "署名に失敗した",
+			"Source or app download failed":
+				"ソースやアプリのダウンロードに失敗",
+			"JIT is unavailable": "JITを利用できない",
+			Compatibility: "互換性",
+			"FIND YOUR FIT": "自分に合う方法を",
+			"Your iPhone.": "あなたのiPhoneに。",
+			"Your way in.": "あなたの方法で。",
+			"Signing support depends on your": "署名の対応状況は、",
+			"build, certificate and device.":
+				"ビルド・証明書・デバイスによって異なります。",
+			System: "システム",
+			Method: "方法",
+			Requirements: "要件",
+			"On-device signing": "デバイス上で署名",
+			"Check pairing support": "ペアリング対応を確認",
+			"Check build requirements": "ビルド要件を確認",
+			"Device-dependent": "デバイスによる",
+			"Import a signing identity. Automatic self-pairing is not included.":
+				"署名情報を読み込みます。自動セルフペアリングは含まれません。",
+			"Remote pairing requires a compatible native transport and record.":
+				"リモートペアリングには対応するネイティブ通信とレコードが必要です。",
+			"Use a compatible release and signing identity. Pairing varies by build.":
+				"対応リリースと署名情報を使用します。ペアリングはビルドによって異なります。",
+			"Enterprise needs a valid certificate. Persistent installs require an eligible OS.":
+				"Enterpriseには有効な証明書が必要です。永続インストールには対象OSが必要です。",
+			"Get SofuTest": "SofuTestを入手",
+			"Make room for": "新しい可能性に、",
+			"something good.": "場所をあけよう。",
+			"Made by Iyan Mahbub.": "Iyan Mahbubが制作。",
+			"Install & Setup": "インストールと設定",
+			"Catalog & Sources": "カタログとソース",
+			"Browser Tools": "ブラウザツール",
+			"Compatibility & Help": "互換性とヘルプ",
+			"SofuTest & Developer": "SofuTestと開発者",
+			"Source hub": "ソース一覧",
+			"Certificate status": "証明書の状態",
+			"Copyright © 2026 Iyan Mahbub. All rights reserved.":
+				"Copyright © 2026 Iyan Mahbub. All rights reserved.",
+			"SofuTest by Iyan Mahbub. Independent tools for your iPhone and iPad.":
+				"Iyan MahbubによるSofuTest。iPhoneとiPadのための独立系ツール。",
+			"Installation requires a compatible device and valid signing identity. Catalog entries are provided by their publishers, not independently verified. Interface previews are illustrative, not device screenshots.":
+				"インストールには対応デバイスと有効な署名情報が必要です。カタログ情報は配布元の提供で、独自検証は行っていません。プレビューは実機のスクリーンショットではありません。",
+			"Firmware availability and certificate reports can change. Profile inspection does not verify trust. Browser IPA signing and automatic renewal are not implemented.":
+				"ファームウェアの提供状況と証明書レポートは変わる場合があります。プロファイル検査では信頼性を検証しません。ブラウザ内IPA署名や自動更新は実装していません。",
+			"SOFUTEST BY IYAN MAHBUB": "IYAN MAHBUBによるSOFUTEST",
+			"YOUR FILES": "ファイル",
+			"Import an IPA.": "IPAを読み込む。",
+			"Illustrative preview. No file is opened.":
+				"イメージです。ファイルは開きません。",
+			"SOFUTEST. ON YOUR TERMS.": "SOFUTEST。自分らしく。",
+			"A place for every app.": "すべてのアプリに、居場所を。",
+			"From your first install to your next favorite.":
+				"初めてのインストールから、次のお気に入りまで。",
+			"Explore the Store": "ストアを見る",
+			"Explore the tools": "ツールを見る",
+			"Explore SofuTest": "SofuTestを見る",
+			"YOUR SIGNATURE": "あなたの署名",
+			"Made personal.": "自分好みに。",
+			"Signed on device.": "署名はデバイスで。",
+			"Apple ID & .p12 signing in the native app.":
+				"ネイティブアプリでApple IDと.p12による署名。",
+			"Learn more": "詳しく見る",
+			Open: "開く",
+			"Browser tools inspect metadata. Signing happens in the app.":
+				"ブラウザツールは情報を検査。署名はアプリ内で。",
+			"A whole world": "広がる、",
+			"of apps.": "アプリの世界。",
+			"Original icons. One live catalog.":
+				"オリジナルアイコン。ひとつのライブカタログ。",
+			"Source-reported metadata. Review publishers before installing.":
+				"情報はソース提供です。インストール前に配布元を確認してください。",
+			"More room.": "もっと自由に。",
+			"Less routine.": "手間は少なく。",
+			"Your companion apps and renewal reminders.":
+				"連携アプリと更新リマインダー。",
+			"0 MB reminders. No automatic renewal engine is bundled.":
+				"0 MBのリマインダー。自動更新機能は含みません。",
+			"FIRMWARE & UTILITIES": "ファームウェアとツール",
+			"Your device.": "デバイスを、",
+			"In better detail.": "より詳しく。",
+			"Find firmware. Inspect profiles. Build your setup.":
+				"ファームウェアの検索も、プロファイル検査も、設定の作成も。",
+			"Live signing status from ipsw.me, when available.":
+				"署名状況はipsw.meから取得します（利用可能な場合）。",
+			"Apps & utilities carousel": "アプリとツールの一覧",
+			"Find your next favorite.": "次のお気に入りを見つけよう。",
+			"Interactive showcase": "インタラクティブプレビュー",
+			"THE EVERYDAY ESSENTIALS": "毎日の定番",
+			"Feels right.": "しっくりくる使い心地。",
+			"Right at your fingertips.": "指先で、思いのままに。",
+			"A place to discover.": "新しい発見を。",
+			"A library to make your own.": "自分だけのライブラリを。",
+			"And the tools to keep it all together.":
+				"すべてをまとめるツールを。",
+			"Pause motion Ⅱ": "動きを一時停止 Ⅱ",
+			"Featured Store": "おすすめストア",
+			"DISCOVER SOMETHING NEW": "新しい発見を",
+			"The Store.": "ストア。",
+			Today: "今日",
+			"THE DAILY COLLECTION": "今日のコレクション",
+			"Small apps.": "小さなアプリに、",
+			"Big possibilities.": "大きな可能性。",
+			"Curate a Home Screen that’s yours.": "ホーム画面を、自分らしく。",
+			"Explore the collection": "コレクションを見る",
+			"Made for your everyday": "毎日のために",
+			"See all": "すべて表示",
+			"Explore your sources": "ソースを探す",
+			"Fresh picks from your catalog": "カタログの新しいおすすめ",
+			GET: "入手",
+			"A place to play": "ゲームの時間に",
+			"Your games, collected": "ゲームを、ひとつに",
+			"A little utility": "ちょっと役立つツール",
+			"Something for every day": "毎日に役立つもの",
+			"On-Device Signing": "デバイス上で署名",
+			"Make it yours. Sign it here.": "自分らしく。この場で署名。",
+			"ON-DEVICE SIGNING": "デバイス上で署名",
+			"Make it yours.": "自分らしく。",
+			"Your next app.ipa": "次のアプリ.ipa",
+			"Signing identity": "署名情報",
+			"Choose a certificate": "証明書を選択",
+			SELECT: "選択",
+			"Bundle settings": "バンドル設定",
+			"Name, identifier & icon": "名前・ID・アイコン",
+			EDIT: "編集",
+			"Signing preset": "署名プリセット",
+			"Your preferred options": "お好みの設定",
+			VIEW: "表示",
+			"Sign IPA": "IPAに署名",
+			"Import a file. Choose your identity. Sign on your iPhone.":
+				"ファイルを読み込み、署名情報を選択。iPhoneで署名できます。",
+			"My Apps & LiveContainer": "マイアプリとLiveContainer",
+			"Everything in its place.": "すべて、あるべき場所に。",
+			"YOUR COLLECTION": "コレクション",
+			"My Apps.": "マイアプリ。",
+			"⌕ Search your library": "⌕ ライブラリを検索",
+			Signed: "署名済み",
+			Imported: "読み込み済み",
+			"In your library": "ライブラリ内",
+			"12 apps": "12個のアプリ",
+			"Your everyday workspace": "毎日のワークスペース",
+			OPEN: "開く",
+			"Daily collection": "今日のコレクション",
+			"Imported · ready to sign": "読み込み済み · 署名できます",
+			"Weekend sounds": "週末の音楽",
+			"Personal library": "マイライブラリ",
+			"Pocket arcade": "ポケットアーケード",
+			"More ways to launch": "もっと多彩な起動方法",
+			"YOUR APPS, ORGANIZED": "アプリを、すっきりと",
+			"Room for": "お気に入りに、",
+			"your favorites.": "もっと居場所を。",
+			"Import. Sign. Make it your own.":
+				"読み込んで、署名して、自分らしく。",
+			"Certificates & OCSP": "証明書とOCSP",
+			"Your identities, at a glance.": "署名情報を、ひと目で。",
+			"SIGNING & IDENTITIES": "署名と署名情報",
+			"Certificates.": "証明書。",
+			"PERSONAL SIGNING IDENTITY": "自分の署名情報",
+			"Your certificate.": "あなたの証明書。",
+			"Manage identities on your device": "デバイス上で署名情報を管理",
+			"Identity workspace": "署名情報ワークスペース",
+			"Your signing setup": "署名の設定",
+			Manage: "管理",
+			"Developer signing account": "開発用署名アカウント",
+			"Import certificate": "証明書を読み込む",
+			ADD: "追加",
+			"Check the published report": "公開レポートを確認",
+			"Signing identities, profiles and certificate details. Together in one place.":
+				"署名情報、プロファイル、証明書の詳細をひとつの場所で。",
+			"Designed UI previews, not device captures. Select a screen to explore.":
+				"実機の画像ではなくデザインプレビューです。画面を選んでご覧ください。",
+			"APPLE SHORTCUTS": "APPLEショートカット",
+			"A shorter way": "次のアプリへ、",
+			"to your next app.": "もっと近道を。",
+			"Your routine. Fewer taps.": "いつもの操作を、少ないタップで。",
+			"Get Shortcut": "ショートカットを作成",
+			"Reminder workflow": "リマインダーの手順",
+			"Background 7-Day Auto-Refresh": "7日ごとの更新リマインダー",
+			"Set a weekly signing reminder and open the app’s update check. Profile renewal still happens in your signing tool.":
+				"毎週の署名リマインダーと更新確認を設定。プロファイルの更新は署名ツールで行います。",
+			"Set up a routine": "ルーチンを設定",
+			"Download handoff": "ダウンロードの引き渡し",
+			"1-Tap Quick Sign IPA": "IPA署名へのショートカット",
+			"Send an IPA URL to SofuTest, then choose your identity and sign on your iPhone.":
+				"IPAのURLをSofuTestに送り、署名情報を選んでiPhoneで署名します。",
+			"Build your shortcut": "ショートカットを作成",
+			"Files & links": "ファイルとリンク",
+			"Share Sheet IPA Import": "共有シートからIPAを読み込み",
+			"Collect an IPA link in Shortcuts, or share a local IPA from Files to the native app.":
+				"ショートカットでIPAリンクを集めるか、「ファイル」からアプリに共有できます。",
+			"See the steps": "手順を見る",
+			"Native adapter required": "ネイティブアダプターが必要",
+			"Launch with JIT": "JITで起動",
+			"Prepare a bundle-ID request. This build has no linked debugger adapter, so it cannot enable JIT.":
+				"バンドルIDのリクエストを準備します。このビルドにはデバッガー連携がなく、JITを有効化できません。",
+			"View requirements": "要件を見る",
+			"Browser online": "ブラウザはオンライン",
+			"Browser offline": "ブラウザはオフライン",
+			"Client URL handlers vary by version. If a handoff fails, paste the source URL in the client. LiveContainer has no universal source-import URL; use its companion installer.":
+				"クライアントのURL対応はバージョンによって異なります。失敗する場合はソースURLを貼り付けてください。LiveContainerに共通のソース追加URLはありません。連携インストーラをご利用ください。",
+			"Installation compatibility by iOS version and method":
+				"iOSバージョンと方法別の対応状況",
+			"Build once in Shortcuts. No profile or account needed for setup.":
+				"ショートカットで一度作成するだけ。設定にプロファイルやアカウントは不要です。",
+			"IPA download URL": "IPAダウンロードURL",
+			"Prepare action URL": "アクションURLを作成",
+			"Copy action URL": "アクションURLをコピー",
+			"Open Shortcuts": "ショートカットを開く",
+			"Browse Gallery": "ギャラリーを見る",
+			"After setup, say “Siri, SofuTest” or add the shortcut to your Home Screen.":
+				"設定後は「Siri、SofuTest」と話しかけるかホーム画面に追加できます。",
+			"Product preview": "プロダクトプレビュー",
+			"SofuTest · interactive UI concept":
+				"SofuTest · 操作できるUIコンセプト",
+			"FROM YOUR CATALOG": "カタログから",
+			"Send to iPhone": "iPhoneに送る",
+			"Pick it up on your iPhone.": "続きはiPhoneで。",
+			"Scan with Camera, open the link, then tap Open SofuTest.":
+				"カメラで読み取り、リンクを開いて「SofuTestで開く」をタップ。",
+			"Handoff link": "引き渡しリンク",
+			"Copy handoff link": "引き渡しリンクをコピー",
+			"Generated on your device. No QR service receives this link.":
+				"デバイス上で生成します。QRサービスにリンクは送信されません。",
+			"About this app": "このアプリについて",
+			"What’s new": "新機能",
+			"App details come from the source. Review the publisher before installing.":
+				"アプリ情報はソース提供です。インストール前に配布元を確認してください。",
+			Firmware: "ファームウェア",
+			"Published package. Signing is a separate step.":
+				"公開済みパッケージ。署名は別の手順です。",
+			"Live feed unavailable. Browse Releases or try again later.":
+				"フィードを取得できません。リリースページを確認するか、後ほど再試行してください。",
+			"No package published for this channel yet.":
+				"このチャンネルのパッケージはまだありません。",
+			"Link shared.": "リンクを共有しました。",
+			"Link copied.": "リンクをコピーしました。",
+			"Copy the link above to share.":
+				"上のリンクをコピーして共有してください。",
+			"Sharing cancelled.": "共有をキャンセルしました。",
+			"Sharing unavailable. Copy the link instead.":
+				"共有できません。リンクをコピーしてください。",
+			"QR unavailable. Copy the link instead.":
+				"QRを表示できません。リンクをコピーしてください。",
+			Files: "ファイル",
+			Import: "読み込む",
+			"YOUR IDENTITY": "署名情報",
+			"Select a certificate.": "証明書を選択。",
+			"Personal identity": "個人の署名情報",
+			Profile: "プロファイル",
+			Selected: "選択済み",
+			"Use this identity": "この署名情報を使用",
+			"Example only. This is not a live certificate check.":
+				"サンプルです。実際の証明書確認ではありません。",
+			"YOUR HOME SCREEN": "ホーム画面",
+			"Sign. Then install.": "署名して、インストール。",
+			Review: "確認",
+			"No signing or installation happens in this preview.":
+				"このプレビューでは署名・インストールは行いません。",
+			"Combined IPA unavailable for this channel. Check upstream releases.":
+				"このチャンネルには統合IPAがありません。配布元をご確認ください。",
+			"Release service unavailable. Retry or visit upstream.":
+				"リリース情報を取得できません。再試行するか配布元をご覧ください。",
+			"Show preview": "プレビューを表示",
+			Sage: "セージ",
+			Sky: "スカイ",
+			Sand: "サンド",
+			Blue: "ブルー",
+			"Files are inspected locally. Theme, language and layout preferences are stored in this browser. Live catalogs and firmware require network access.":
+				"ファイルはローカルで検査します。テーマ・言語・レイアウトはこのブラウザに保存します。カタログやファームウェア情報には通信が必要です。",
+			"Search the catalog": "カタログを検索",
+			"Source URL copied.": "ソースURLをコピーしました。",
+			"LiveContainer · copy for companion":
+				"LiveContainer · 連携アプリ用にコピー",
+			"Release API unavailable. Open the release notes link.":
+				"リリースAPIを取得できません。リリースノートのリンクをご利用ください。",
+			"No release notes published.": "リリースノートは未公開です。",
+			"Offline · saved tools available":
+				"オフライン · 保存済みツールを利用できます",
+			Theme: "テーマ",
+			"Choose a preview accent": "プレビューの色を選択",
+			"Preview only. Device settings stay in the native app.":
+				"プレビュー専用です。デバイス設定はアプリ内で行います。",
+			"Preview settings": "プレビュー設定",
+			"Icon unavailable": "アイコンを表示できません",
+			"Firmware API unavailable. Open explorer to retry.":
+				"ファームウェアAPIを取得できません。検索画面で再試行してください。",
+			"Open in Safari. If Direct Install is not ready, use the Computer tab to download the IPA.":
+				"Safariで開いてください。直接インストールが使えない場合は「コンピュータ」からIPAをダウンロードできます。",
+			"Review trust in Settings → General → VPN & Device Management. Expired or revoked signing needs a valid identity; DNS cannot repair it.":
+				"「設定 → 一般 → VPNとデバイス管理」で信頼を確認。期限切れや失効には有効な署名情報が必要です。DNSでは修復できません。",
+			"Check certificate expiry, the provisioning profile, bundle identifier and signing tool’s error. Do not share private keys in support requests.":
+				"証明書の期限、プロファイル、バンドルID、署名ツールのエラーを確認してください。サポート依頼で秘密鍵を共有しないでください。",
+			"Refresh the catalog, check the publisher’s URL and try Download IPA. A network failure does not establish app availability.":
+				"カタログを更新し、配布元URLを確認してIPAのダウンロードを試してください。通信エラーでは提供状況を判断できません。",
+			"This build has no native debugger adapter. A VPN or shortcut alone cannot enable JIT.":
+				"このビルドにはネイティブデバッガー連携がありません。VPNやショートカットだけではJITを有効化できません。",
+			Version: "バージョン",
+			"Copy URL prefix": "URLプレフィックスをコピー",
+			"HOME COMMAND CENTER": "ホームコントロール",
+			"by Iyan Mahbub": "Iyan Mahbub制作",
+			"Change theme": "テーマを変更",
+			"Change color theme": "カラーテーマを変更",
+			"Resume motion ↗": "動きを再開 ↗",
+			"Target bundle identifier": "対象バンドルID",
+			utilities: "ユーティリティ",
+			games: "ゲーム",
+			"YOUR WORKSPACE": "ワークスペース",
+			"Create a weekly reminder to review signing expiry.":
+				"署名の期限を確認する毎週のリマインダーを作成します。",
+			"In Shortcuts, add a URL action with sofutest://refresh, followed by Open URLs.":
+				"ショートカットでURLアクションにsofutest://refreshを設定し、「URLを開く」を追加します。",
+			"Use a Time of Day personal automation to run the shortcut. This checks source updates; it does not renew signing profiles.":
+				"時刻のオートメーションで実行します。ソース更新の確認であり、署名プロファイルは更新しません。",
+			"Paste a direct HTTPS IPA link below and copy the action URL.":
+				"IPAの直接HTTPSリンクを貼り付け、アクションURLをコピーします。",
+			"In Shortcuts, add URL and Open URLs actions. Paste the copied URL.":
+				"ショートカットに「URL」と「URLを開く」を追加し、コピーしたURLを貼り付けます。",
+			"Name it SofuTest. Run it, then complete signing inside the app.":
+				"SofuTestと名付けて実行し、アプリ内で署名を完了します。",
+			"Create a shortcut and enable Show in Share Sheet. Accept URLs.":
+				"ショートカットを作り「共有シートに表示」を有効にし、URLを受け入れます。",
+			"Add URL Encode for Shortcut Input, then Text: sofutest://install?url= followed by the encoded input. Finish with Open URLs.":
+				"入力をURLエンコードし、テキスト「sofutest://install?url=」の後に追加。「URLを開く」で終了します。",
+			"For a local IPA, use Files → Share → SofuTest, or import it in Library.":
+				"ローカルIPAは「ファイル → 共有 → SofuTest」またはライブラリから読み込みます。",
+			"JIT needs a compatible running app, signing identity, pairing and debugger transport.":
+				"JITには対応する実行中アプリ、署名情報、ペアリング、デバッガー通信が必要です。",
+			"No native debugger adapter is linked in this build. This request will not enable JIT.":
+				"このビルドにはネイティブデバッガー連携がありません。このリクエストでJITは有効になりません。",
+			"A bundle-ID URL only opens the app’s confirmation flow. It does not launch or debug a process by itself.":
+				"バンドルIDのURLは確認画面を開くだけです。単独でプロセスの起動やデバッグは行いません。",
+			"Enter a valid bundle identifier.":
+				"有効なバンドルIDを入力してください。",
+			"Enter an HTTPS link without credentials.":
+				"認証情報を含まないHTTPSリンクを入力してください。",
+			"Action ready. Add it to URL → Open URLs in Shortcuts.":
+				"準備完了。ショートカットの「URL → URLを開く」に追加してください。",
+			"Action URL copied.": "アクションURLをコピーしました。",
+			"Copy is unavailable in this browser.":
+				"このブラウザではコピーできません。",
+			"Command copied.": "コマンドをコピーしました。",
+			"Copy the command from the terminal card.":
+				"ターミナルカードのコマンドをコピーしてください。",
+			"Explore the latest release": "最新リリースを見る",
+			"Signed release ready. Continue in Safari.":
+				"署名済みリリースの準備完了。Safariで続けてください。",
+			"Direct Install is not ready. Use the Computer tab for the latest release.":
+				"直接インストールは未準備です。「コンピュータ」から最新版を入手できます。",
+			"No matches. Try another name or category.":
+				"一致するものがありません。別の名前やカテゴリをお試しください。",
+			"The collection is offline. Please try again shortly.":
+				"コレクションを取得できません。しばらくしてから再試行してください。",
+			Latest: "最新",
+			"Local collection": "ローカルコレクション",
+			"Good morning.": "おはようございます。",
+			"YOUR iPHONE": "あなたのiPHONE",
+			"MADE FOR YOUR iPHONE": "あなたのiPHONEのために",
+			"A little more": "可能性を、",
+			"possibility.": "もう少し。",
+			"Find something worth installing.":
+				"入れたくなるアプリを見つけよう。",
+			"YOUR LIBRARY": "ライブラリ",
+			"apps, all together": "アプリを、ひとつに",
+			"SIGNING IDENTITY": "署名情報",
+			"ready for your next IPA": "次のIPAを待っています",
+			"Quick actions": "クイックアクション",
+			"Import an IPA": "IPAを読み込む",
+			"Choose from Files": "ファイルから選択",
+			"Manage your identities": "署名情報を管理",
+			".p12 + provisioning profile": ".p12とプロビジョニングプロファイル",
+			Unknown: "不明",
+			Unavailable: "利用不可",
+			"Stale / unverified": "古い情報 / 未検証",
+			"Reported valid": "レポート上は有効",
+			"Reported revoked": "レポート上は失効",
+			Certificate: "証明書",
+			"Scheduled check in": "次の確認まで",
+			"timing is not guaranteed": "時刻は確約されません",
+			"Main navigation": "メインナビゲーション",
+			"Signing walkthrough": "署名ガイド",
+			"Interactive app preview": "アプリの操作プレビュー",
+			"Search preview": "プレビューを検索",
+			"Sage accent": "セージのアクセント",
+			"Sky accent": "スカイのアクセント",
+			"Sand accent": "サンドのアクセント",
+			"QR code for the SofuTest portal": "SofuTestポータルのQRコード",
+			"Installation method": "インストール方法",
+			"Filter apps": "アプリを絞り込み",
+			"Discover SofuTest": "SofuTestについて",
+			"Previous apps": "前のアプリ",
+			"Next apps": "次のアプリ",
+			"Apps and browser utilities": "アプリとブラウザツール",
+			"App preview gallery": "アプリプレビュー一覧",
+			"Expand Featured Store product preview":
+				"おすすめストアのプレビューを拡大",
+			"Expand On-Device Signing product preview":
+				"デバイス上の署名プレビューを拡大",
+			"Expand My Apps & LiveContainer product preview":
+				"マイアプリとLiveContainerのプレビューを拡大",
+			"Expand Certificates & OCSP product preview":
+				"証明書とOCSPのプレビューを拡大",
+			"Close setup": "セットアップを閉じる",
+			"Close preview": "プレビューを閉じる",
+			"Close app details": "アプリ詳細を閉じる",
+			"QR code for this app’s SofuTest handoff":
+				"このアプリをSofuTestに渡すQRコード",
+			"Preview customizer": "プレビューのカスタマイズ",
+			"Start with an app you trust.":
+				"信頼できるアプリから始めましょう。",
+			"Example package · ready to import":
+				"サンプルパッケージ · 読み込み可能",
+			"Bring your own signing identity.":
+				"ご自身の署名情報をお使いください。",
+			"Complete the steps in the native app.":
+				"ネイティブアプリで手順を完了してください。",
+			"Ready for your next step": "次のステップへ",
+			"Preview complete": "プレビュー完了",
+			"Look up public App Store metadata by numeric app ID.":
+				"アプリの数値IDでApp Storeの公開情報を検索します。",
+			"App Store ID": "App Store ID",
+			"Store region": "ストアの地域",
+			"United States": "アメリカ合衆国",
+			Bangladesh: "バングラデシュ",
+			"United Kingdom": "イギリス",
+			"Look up app": "アプリを検索",
+			"Looking up app…": "アプリを検索中…",
+			"No app found in this region.":
+				"この地域では見つかりませんでした。",
+			"View in App Store": "App Storeで表示",
+			"Public App Store metadata.": "App Storeの公開情報。",
+			"Lookup unavailable. Check your connection and try again.":
+				"検索できません。接続を確認して再試行してください。",
+			"Public metadata only. This tool does not download an App Store IPA. Requires access to Apple’s lookup API.":
+				"公開情報のみです。App StoreのIPAはダウンロードしません。Appleの検索APIへの接続が必要です。",
+			"SOFUTEST TOOLS": "SOFUTESTツール",
+			"Read entitlements, signing expiry and included device IDs. Files stay in this browser.":
+				"権限、署名期限、対象デバイスIDを確認。ファイルはブラウザ内に留まります。",
+			"Provisioning profile · up to 5 MB":
+				"プロビジョニングプロファイル · 5 MBまで",
+			"Metadata only. CMS signatures and device eligibility are not verified.":
+				"情報の確認のみ。CMS署名やデバイスの適合性は検証しません。",
+			"Choose a resolver and the domains it should handle.":
+				"DNSと対象ドメインを選択します。",
+			"HTTPS DNS resolver": "HTTPS DNSリゾルバー",
+			"Domains · one per line": "ドメイン · 1行に1件",
+			"Download profile": "プロファイルをダウンロード",
+			"Only listed domains use this resolver. This creates an unsigned, removable DNS profile—not an MDM enrollment or certificate repair.":
+				"対象ドメインのみで使用する、未署名で削除可能なDNSプロファイルを作ります。MDM登録や証明書の修復ではありません。",
+			"Profile ready. Review it in Settings before installation.":
+				"準備完了。インストール前に「設定」で確認してください。",
+			"Create a compatible app source. No account or upload needed.":
+				"対応ソースを作成。アカウントもアップロードも不要です。",
+			"Source name": "ソース名",
+			"App name": "アプリ名",
+			"Bundle identifier": "バンドルID",
+			"Original app icon URL": "オリジナルアイコンのURL",
+			"Download source JSON": "ソースJSONをダウンロード",
+			"My collection": "マイコレクション",
+			"My app": "マイアプリ",
+			"Find a device. Check the latest reported signing status. Download from the original firmware host.":
+				"デバイスを探し、報告された署名状況を確認。公式ホストからダウンロード。",
+			"Find an iPhone or iPad": "iPhoneまたはiPadを検索",
+			"Search name or identifier": "名前またはIDで検索",
+			"Loading devices…": "デバイスを読み込み中…",
+			"Signed only": "署名中のみ",
+			"Refresh status ↻": "状態を更新 ↻",
+			"Connecting to firmware API…": "ファームウェアAPIに接続中…",
+			"Status is reported by the IPSW API at fetch time and may change. A signed release is not a guarantee that your device can restore or downgrade.":
+				"状態は取得時のIPSW APIの報告で、変わる場合があります。署名中でも復元やダウングレードは保証されません。",
+			"Choose a device": "デバイスを選択",
+			"Choose a device.": "デバイスを選択してください。",
+			"Checking live firmware status…": "ファームウェアの状態を確認中…",
+			"Reported signed": "報告上は署名中",
+			"Reported unsigned": "報告上は署名終了",
+			"Status unknown": "状態不明",
+			"Download IPSW": "IPSWをダウンロード",
+			"Firmware API unavailable. Reconnect and refresh; no signing status is inferred.":
+				"APIを利用できません。再接続して更新してください。署名状況の推測は行いません。",
+			"Inspect an IPA": "IPAを検査",
+			"Read the app’s name, bundle ID, minimum iOS and privacy keys locally.":
+				"アプリ名、バンドルID、最小iOS、プライバシーキーをローカルで確認。",
+			"IPA file · up to 64 MB": "IPAファイル · 64 MBまで",
+			"This browser tool inspects metadata; it does not sign an IPA or verify its code signature. Complete signing in SofuTest.":
+				"情報を検査するツールです。IPAの署名やコード署名の検証は行いません。署名はSofuTestで行ってください。",
+			"Reading IPA metadata…": "IPA情報を読み取り中…",
+			Category: "カテゴリ",
+			Publisher: "配布元",
+			"Minimum iOS": "最小iOS",
+			"Download size": "ダウンロードサイズ",
+			"Download host": "ダウンロード先",
+			"QR unavailable. Copy the handoff link instead.":
+				"QRを表示できません。引き渡しリンクをコピーしてください。",
+			"Select and copy the handoff link.":
+				"引き渡しリンクを選択してコピーしてください。",
+			"Your apps. Your signature. — SofuTest":
+				"あなたのアプリ。あなたの署名。— SofuTest",
+			"Your apps. Your signature. Your iPhone.":
+				"あなたのアプリ。あなたの署名。あなたのiPhone。",
+			"INTERACTIVE PRODUCT PREVIEW · TAP A TAB":
+				"操作できるプレビュー · タブを選択",
+			"SofuTest app icon": "SofuTestアイコン",
+			"SIRI & SHORTCUTS": "SIRIとショートカット",
+			"SofuTest • Developed by Iyan Mahbub":
+				"SofuTest • 開発: Iyan Mahbub",
+			"Open your app — SofuTest": "アプリを開く — SofuTest",
+			"CONTINUE ON YOUR iPHONE": "続きはiPHONEで",
+			"Ready when": "準備ができたら、",
+			"you are.": "いつでも。",
+			"Open in SofuTest.": "SofuTestで開く。",
+			"Preparing your IPA link…": "IPAリンクを準備中…",
+			"Web Signer — SofuTest": "Web署名 — SofuTest",
+			"WEB SIGNER / NATIVE HANDOFF": "WEB署名 / アプリへの引き渡し",
+			"Your IPA.": "あなたのIPA。",
+			"Your signature.": "あなたの署名。",
+			"Start with a link. Finish in SofuTest.":
+				"リンクから始めて、SofuTestで完了。",
+			"Signing and certificates stay on your iPhone.":
+				"署名と証明書はiPhone内に留まります。",
+			"01 / CHOOSE AN IPA": "01 / IPAを選択",
+			Continue: "続ける",
+			"Use a direct HTTPS link to an IPA you want to install.":
+				"インストールするIPAの直接HTTPSリンクを使用してください。",
+			"02 / OPEN ON YOUR iPHONE": "02 / iPHONEで開く",
+			"Open SofuTest": "SofuTestを開く",
+			"Already have the file?": "ファイルをお持ちですか？",
+			"In Files, share your IPA to SofuTest or import it from Library.":
+				"「ファイル」からSofuTestに共有するかライブラリで読み込みます。",
+			"Need SofuTest first?": "SofuTestをまだお持ちでない方へ",
+			"Workspace — SofuTest": "ワークスペース — SofuTest",
+			"A good start.": "いいスタートを。",
+			"All together.": "すべて、ひとつに。",
+			"Get set up. Bring an IPA. Add a source.":
+				"設定して、IPAを読み込み、ソースを追加。",
+			"YOUR SETUP / SAVED IN THIS BROWSER": "設定 / このブラウザに保存",
+			"Check your release’s device requirements":
+				"リリースの対応デバイスを確認",
+			"Prepare your signing identity": "署名情報を準備",
+			"Check pairing and network requirements":
+				"ペアリングと通信要件を確認",
+			"Keep a backup and a renewal plan": "バックアップと更新計画を準備",
+			"Reset checklist ↺": "チェックリストをリセット ↺",
+			"CONTINUE IN THE APP": "続きはアプリで",
+			"What would you like to open?": "何を開きますか？",
+			"IPA download link": "IPAダウンロードリンク",
+			"App source URL": "アプリソースURL",
+			"HTTPS URL": "HTTPS URL",
+			"Prepare link": "リンクを作成",
+			"Back to installation": "インストールに戻る",
+			"Ready. SofuTest will open the download for signing.":
+				"準備完了。SofuTestでダウンロードを開いて署名します。",
+			"Handoff link copied.": "引き渡しリンクをコピーしました。",
+			"Tap below to send this IPA to your iPhone workspace.":
+				"下をタップしてiPhoneのワークスペースへ送信します。",
+			"This link needs a valid HTTPS download URL.":
+				"有効なHTTPSダウンロードURLが必要です。",
+			"Open your workspace to import an IPA.":
+				"ワークスペースを開いてIPAを読み込みます。",
+			"Your link is ready. Tap below to continue in SofuTest.":
+				"リンクの準備完了。下をタップしてSofuTestで続けます。",
+		},
+		fr: {
+			"Native · Private · Precise": "Natif · Privé · Précis",
+			Language: "Langue",
+			Install: "Installer",
+			Apps: "Apps",
+			Companions: "Apps complémentaires",
+			"Tools ▾": "Outils ▾",
+			Settings: "Réglages",
+			Home: "Accueil",
+			Store: "Catalogue",
+			Library: "Bibliothèque",
+			Certificates: "Certificats",
+			Downloads: "Téléchargements",
+			Download: "Télécharger",
+			Copy: "Copier",
+			Copied: "Copié",
+			"Copy failed": "Échec de la copie",
+			Retry: "Réessayer",
+			Search: "Rechercher",
+			"All apps": "Toutes les apps",
+			Utilities: "Utilitaires",
+			Games: "Jeux",
+			"Native App": "App native",
+			"Zero-PC Terminal": "Terminal sans PC",
+			"Walkthrough mode": "Mode du guide",
+			"Import & Inspect": "Importer et inspecter",
+			"Select Identity": "Choisir une identité",
+			"Customize App": "Personnaliser l’app",
+			"Sign & Install": "Signer et installer",
+			"Trust & Launch": "Autoriser et ouvrir",
+			"Open a-Shell": "Ouvrir a-Shell",
+			"Paste & Run": "Coller et exécuter",
+			"Download & Verify": "Télécharger et vérifier",
+			"Saved & Ready": "Enregistré, prêt à ouvrir",
+			"Select an IPA or browse the catalog.":
+				"Choisissez un IPA ou parcourez le catalogue.",
+			"Package metadata · ready to inspect":
+				"Métadonnées du paquet · prêtes à examiner",
+			Source: "Source",
+			"Files or catalog": "Fichiers ou catalogue",
+			"Attach your certificate and provisioning profile.":
+				"Ajoutez votre certificat et votre profil de provisionnement.",
+			"APP DETAILS": "DÉTAILS DE L’APP",
+			"Edit the name, icon or bundle identifier.":
+				"Modifiez le nom, l’icône ou l’identifiant de bundle.",
+			"My Custom App": "Mon app personnalisée",
+			"App icon": "Icône de l’app",
+			"Custom artwork": "Image personnalisée",
+			"Review changes": "Vérifier les modifications",
+			"Preview settings do not change an installed app.":
+				"Les réglages de l’aperçu ne modifient pas les apps installées.",
+			"ON YOUR DEVICE": "SUR VOTRE APPAREIL",
+			"Sign locally in SofuTest, then install on device.":
+				"Signez en local dans SofuTest, puis installez sur votre appareil.",
+			"Your signing identity": "Votre identité de signature",
+			"Next step": "Étape suivante",
+			"Review & sign": "Vérifier et signer",
+			"Your next launch.": "Prêt à ouvrir.",
+			"Follow the iOS trust prompts, then open your app.":
+				"Suivez les instructions de confiance d’iOS, puis ouvrez l’app.",
+			"Settings → General → VPN & Device Management":
+				"Réglages → Général → VPN et gestion de l’appareil",
+			"Trust profile": "Approuver le profil",
+			"When required": "Si nécessaire",
+			"Open app": "Ouvrir l’app",
+			"Trust steps depend on your installation method.":
+				"Les étapes de confiance dépendent du mode d’installation.",
+			"Start on iPhone.": "Tout commence sur iPhone.",
+			"ZERO-PC SETUP": "SANS ORDINATEUR",
+			"Open a-Shell or a-Shell mini on your iPhone.":
+				"Ouvrez a-Shell ou a-Shell mini sur votre iPhone.",
+			"Recommended terminal": "Terminal recommandé",
+			Device: "Appareil",
+			"Your iPhone": "Votre iPhone",
+			"Open terminal": "Ouvrir le terminal",
+			"Use the recommended command beside this preview.":
+				"Utilisez la commande recommandée à côté de cet aperçu.",
+			"One line. Ready.": "Une ligne. C’est prêt.",
+			"THE COMMAND": "LA COMMANDE",
+			"Paste the portable command, then press Return.":
+				"Collez la commande, puis appuyez sur Entrée.",
+			"Download Stable": "Télécharger la version stable",
+			"No computer required": "Sans ordinateur",
+			Channel: "Canal",
+			"The terminal command always downloads Stable.":
+				"La commande télécharge toujours la version stable.",
+			"Check the package.": "Vérifiez le paquet.",
+			"DOWNLOAD CHECK": "VÉRIFICATION DU FICHIER",
+			"Download the IPA and check its ZIP header.":
+				"Téléchargez l’IPA et vérifiez son en-tête ZIP.",
+			"ZIP header: PK 03 04": "En-tête ZIP : PK 03 04",
+			"Existing files": "Fichiers existants",
+			"Never overwritten": "Jamais écrasés",
+			"A ZIP header check is not signature verification.":
+				"Vérifier l’en-tête ZIP ne vérifie pas la signature.",
+			"Ready in Files.": "Prêt dans Fichiers.",
+			"YOUR DOCUMENTS": "VOS DOCUMENTS",
+			"Find the IPA in Documents and open your signer.":
+				"Retrouvez l’IPA dans Documents et ouvrez votre app de signature.",
+			"Downloading does not sign, install or trust the app.":
+				"Le téléchargement ne signe pas l’app, ne l’installe pas et ne l’approuve pas.",
+			"Use step buttons": "Utilisez les boutons d’étape",
+			"Pause walkthrough": "Mettre le guide en pause",
+			"Play walkthrough": "Lancer le guide",
+			"A closer look": "Voir de plus près",
+			"A CLOSER LOOK": "DE PLUS PRÈS",
+			"From IPA to your Home Screen.":
+				"De l’IPA à votre écran d’accueil.",
+			"ILLUSTRATIVE PREVIEW · NO FILES PROCESSED":
+				"APERÇU ILLUSTRATIF · AUCUN FICHIER TRAITÉ",
+			"Release channel": "Canal de publication",
+			Stable: "Stable",
+			Nightly: "Nightly",
+			Dev: "Développement",
+			"Release details unavailable": "Détails de version indisponibles",
+			"Size unavailable": "Taille indisponible",
+			"Browse Releases if live package details are unavailable.":
+				"Consultez les versions si les détails du paquet ne se chargent pas.",
+			"Browse Releases": "Voir les versions",
+			"Download IPA": "Télécharger l’IPA",
+			"Downloading is not signing or installation.":
+				"Télécharger ne signifie pas signer ou installer.",
+			"RECOMMENDED TERMINAL": "TERMINAL RECOMMANDÉ",
+			"Save the latest stable IPA to Documents.":
+				"Enregistrez le dernier IPA stable dans Documents.",
+			"The terminal command downloads Stable, regardless of the selected channel.":
+				"La commande télécharge la version stable, quel que soit le canal choisi.",
+			"More install options": "Autres options d’installation",
+			"SofuTest for iOS": "SofuTest pour iOS",
+			"Direct Install": "Installation directe",
+			"Zero-PC Setup": "Configuration sans PC",
+			Computer: "Ordinateur",
+			"Anti-Revoke DNS": "DNS anti-révocation",
+			"Choose your channel and save the package.":
+				"Choisissez un canal et enregistrez le paquet.",
+			"Open Signer": "Ouvrir l’app de signature",
+			"Import it into SofuTest or your signing app.":
+				"Importez-le dans SofuTest ou votre app de signature.",
+			"Install & Trust": "Installer et approuver",
+			"Sign with a valid identity, then follow the iOS prompts.":
+				"Signez avec une identité valide, puis suivez les instructions d’iOS.",
+			"Mobile QR & Share Link": "QR mobile et lien de partage",
+			"Scan with your iPhone camera to open this channel on the portal.":
+				"Scannez avec l’appareil photo de l’iPhone pour ouvrir ce canal.",
+			"Copy link": "Copier le lien",
+			"Share link": "Partager le lien",
+			"AltStore / SideStore source": "Source AltStore / SideStore",
+			"Add this public SofuTest source URL in a compatible client.":
+				"Ajoutez cette URL publique de SofuTest dans un client compatible.",
+			"Copy source URL": "Copier l’URL de la source",
+			"All source clients": "Tous les clients",
+			"SHA-256 & release notes": "SHA-256 et notes de version",
+			"Local SHA-256 Verifier": "Vérification SHA-256 locale",
+			"Verify your download locally. Your file never leaves this browser.":
+				"Vérifiez votre téléchargement en local. Le fichier ne quitte pas le navigateur.",
+			"Choose or drop an IPA": "Choisissez ou déposez un IPA",
+			"Expected SHA-256": "SHA-256 attendu",
+			"Paste a 64-character SHA-256 digest":
+				"Collez une empreinte SHA-256 de 64 caractères",
+			"Use a digest from a trusted publisher. Matching hashes do not prove who signed an app.":
+				"Utilisez l’empreinte d’un éditeur de confiance. Une correspondance ne prouve pas l’identité du signataire.",
+			"Choose a file to begin.": "Choisissez un fichier pour commencer.",
+			"Hash ready. Add an expected digest to compare.":
+				"Empreinte calculée. Ajoutez l’empreinte attendue pour comparer.",
+			"Enter a valid 64-character SHA-256 digest.":
+				"Saisissez une empreinte SHA-256 valide de 64 caractères.",
+			"Match. The file matches the expected digest.":
+				"Correspondance. Le fichier a l’empreinte attendue.",
+			"Mismatch. Do not use this file until you confirm its source.":
+				"Différence détectée. N’utilisez pas ce fichier sans en confirmer la source.",
+			"Choose an .ipa file.": "Choisissez un fichier .ipa.",
+			"Choose a non-empty IPA up to 512 MB. Use a desktop hash tool for larger files.":
+				"Choisissez un IPA non vide de 512 Mo maximum. Au-delà, utilisez un outil de bureau.",
+			"Local hashing requires HTTPS and Web Crypto support.":
+				"Le calcul local nécessite HTTPS et Web Crypto.",
+			"Calculating SHA-256 locally…": "Calcul du SHA-256 en local…",
+			"Could not read this file. Try again or use a desktop hash tool.":
+				"Lecture impossible. Réessayez ou utilisez un outil de bureau.",
+			"Compare the publisher-provided digest with your downloaded file. A checksum does not establish certificate trust.":
+				"Comparez l’empreinte de l’éditeur à votre fichier. Une somme de contrôle ne valide pas le certificat.",
+			"Checksum not published for this asset.":
+				"Aucune empreinte publiée pour ce fichier.",
+			"Copy checksum": "Copier l’empreinte",
+			"Visit Releases for published notes.":
+				"Consultez les notes sur la page des versions.",
+			"Full release notes": "Notes de version complètes",
+			"Local Keys": "Clés locales",
+			"Never Uploaded": "Jamais envoyées",
+			"This portal never asks for your signing keys.":
+				"Ce portail ne vous demande jamais vos clés de signature.",
+			"Zero Telemetry": "Zéro télémétrie",
+			"No Tracking": "Sans suivi",
+			"No analytics scripts or tracking cookies. External services receive requests when used.":
+				"Aucun script d’analyse ni cookie de suivi. Les services externes reçoivent des requêtes lorsque vous les utilisez.",
+			"Verifiable Releases": "Versions vérifiables",
+			"Compare a local hash with the publisher’s digest, when available.":
+				"Comparez votre empreinte locale à celle de l’éditeur, si elle est disponible.",
+			"Privacy and release integrity": "Confidentialité et intégrité",
+			"Questions, answered": "Vos questions, nos réponses",
+			"How does the seven-day refresh work?":
+				"Comment fonctionne le renouvellement tous les sept jours ?",
+			"Apps signed with a free Apple development account generally expire after seven days. Re-sign and reinstall before expiry using a valid identity. A reminder does not renew a certificate; automatic refresh depends on your signing setup.":
+				"Les apps signées avec un compte de développement Apple gratuit expirent généralement après sept jours. Signez-les et réinstallez-les avant l’expiration avec une identité valide. Un rappel ne renouvelle pas le certificat ; le renouvellement automatique dépend de votre configuration.",
+			"Why is no computer required?":
+				"Pourquoi aucun ordinateur n’est-il nécessaire ?",
+			"You can download an IPA with a-Shell and sign on a compatible iPhone using an existing certificate and provisioning profile. Downloading alone does not sign or install it. Creating a signing identity or initial pairing may still need another setup.":
+				"Vous pouvez télécharger un IPA avec a-Shell et le signer sur un iPhone compatible avec un certificat et un profil existants. Le téléchargement seul ne signe ni n’installe l’app. Créer une identité ou effectuer le premier jumelage peut nécessiter une autre configuration.",
+			"Does a matching hash make an app safe?":
+				"Une empreinte identique garantit-elle la sécurité ?",
+			"No. SHA-256 confirms that two files have the same bytes. It does not establish publisher identity, certificate validity or app safety.":
+				"Non. SHA-256 confirme que deux fichiers contiennent les mêmes octets. Il ne garantit ni l’identité de l’éditeur, ni la validité du certificat, ni la sécurité de l’app.",
+			Auto: "Automatique",
+			Light: "Clair",
+			"OLED True Dark": "Noir OLED",
+			Appearance: "Apparence",
+			Accent: "Couleur d’accent",
+			Density: "Densité",
+			Privacy: "Confidentialité",
+			Comfortable: "Confortable",
+			Compact: "Compacte",
+			"Offline setup pending": "Préparation du mode hors ligne",
+			"Offline Ready · portal and local tools":
+				"Prêt hors ligne · portail et outils locaux",
+			"Offline setup unavailable": "Mode hors ligne indisponible",
+			"Offline setup requires HTTPS and service worker support":
+				"Le mode hors ligne nécessite HTTPS et les service workers",
+			"Portal Preferences": "Préférences du portail",
+			"Customize this preview. Native device settings stay in the app.":
+				"Personnalisez l’aperçu. Les réglages de l’appareil restent dans l’app.",
+			"Quick search": "Accès rapide",
+			"Search tools or apps": "Rechercher un outil ou une app",
+			"Close search": "Fermer la recherche",
+			"Close preferences": "Fermer les préférences",
+			"Skip to content": "Aller au contenu",
+			"No published package": "Aucun paquet publié",
+			"No SofuTest package published in this feed yet.":
+				"Aucun paquet SofuTest publié dans ce flux pour le moment.",
+			"Choose the setup that matches your device.":
+				"Choisissez la configuration adaptée à votre appareil.",
+			"On a computer: download an IPA, or scan an app’s QR code on your iPhone.":
+				"Sur ordinateur : téléchargez un IPA, ou scannez le QR d’une app avec votre iPhone.",
+			"On iPhone or iPad: choose Direct Install or a terminal route.":
+				"Sur iPhone ou iPad : choisissez l’installation directe ou le terminal.",
+			"On iPhone or iPad: open this page in Safari for install links.":
+				"Sur iPhone ou iPad : ouvrez cette page dans Safari pour les liens d’installation.",
+			"Sign, clone, and run native iOS apps":
+				"Signez, clonez et lancez des apps iOS natives",
+			"directly on your iPhone and iPad.":
+				"directement sur votre iPhone et votre iPad.",
+			"Made for your": "Pour vos apps",
+			"daily app rotation.": "du quotidien.",
+			"One workspace.": "Un seul espace.",
+			"Every IPA.": "Tous vos IPA.",
+			"01 / MADE FOR iOS": "01 / CONÇU POUR iOS",
+			"Less setup. More doing.": "Moins de réglages. Plus d’action.",
+			"SCROLL TO EXPLORE ↓": "FAITES DÉFILER POUR EXPLORER ↓",
+			"LET’S GET YOU SET UP": "PLACE À LA CONFIGURATION",
+			"Meet your next": "Votre prochain",
+			"Home Screen essential.": "essentiel sur l’écran d’accueil.",
+			"Choose your route.": "Choisissez votre méthode.",
+			"We’ll keep it short.": "Allons à l’essentiel.",
+			"ON YOUR iPHONE · NO COMPUTER":
+				"SUR VOTRE iPHONE · SANS ORDINATEUR",
+			"A tap away.": "À portée de doigt.",
+			"Open in Safari. Install SofuTest.":
+				"Ouvrez dans Safari. Installez SofuTest.",
+			"Then trust the profile in Settings.":
+				"Puis approuvez le profil dans Réglages.",
+			"Checking certificate…": "Vérification du certificat…",
+			"↻ Refresh": "↻ Actualiser",
+			"Checking signed release availability…":
+				"Recherche d’une version signée…",
+			"Install SofuTest": "Installer SofuTest",
+			"Optional DNS": "DNS facultatif",
+			"YOUR APPS, ON YOUR TERMS.": "VOS APPS, À VOTRE FAÇON.",
+			"DOWNLOAD ON YOUR DEVICE": "TÉLÉCHARGEZ SUR VOTRE APPAREIL",
+			"A little terminal magic.": "Une commande suffit.",
+			"Copy a command. Run it in your terminal. Open the downloaded IPA in your signing app.":
+				"Copiez la commande, exécutez-la dans le terminal, puis ouvrez l’IPA dans votre app de signature.",
+			"Alternative terminals & iSH (Legacy x86)":
+				"Autres terminaux et iSH (ancien x86)",
+			"View script": "Voir le script",
+			"Downloads the IPA; signing is completed in-app. iSH needs wget and ca-certificates.":
+				"Télécharge l’IPA ; la signature se fait dans l’app. iSH nécessite wget et ca-certificates.",
+			"A familiar connection.": "Une connexion familière.",
+			"Save the latest SofuTest IPA to your computer.":
+				"Enregistrez le dernier IPA de SofuTest sur votre ordinateur.",
+			Connect: "Connecter",
+			"Connect your iPhone by USB. Unlock it and trust the computer.":
+				"Branchez l’iPhone en USB, déverrouillez-le et autorisez l’ordinateur.",
+			"Sign & install": "Signer et installer",
+			"Use your desktop signing tool. Enable Wi-Fi sync for future connections.":
+				"Utilisez votre outil de signature de bureau. Activez la synchronisation Wi-Fi pour les prochaines connexions.",
+			"Latest IPA": "Dernier IPA",
+			"OPTIONAL NETWORK PROFILE": "PROFIL RÉSEAU FACULTATIF",
+			"A different DNS route.": "Un autre chemin DNS.",
+			"Add the profile in Settings → General → VPN & Device Management.":
+				"Ajoutez le profil dans Réglages → Général → VPN et gestion de l’appareil.",
+			"Install DNS Profile": "Installer le profil DNS",
+			"Routes selected domains through a third-party resolver. It cannot restore a revoked certificate.":
+				"Achemine certains domaines via un résolveur tiers. Ne restaure pas les certificats révoqués.",
+			"View resolver & 13 routed domains":
+				"Voir le résolveur et les 13 domaines",
+			"BETTER TOGETHER": "ENCORE MIEUX ENSEMBLE",
+			"Companion Runtimes & Signers":
+				"Environnements et apps de signature",
+			"Choose a channel. Keep your own signing identity.":
+				"Choisissez un canal. Gardez votre propre identité de signature.",
+			"Checking upstream releases…": "Recherche des versions du projet…",
+			"Open in SofuTest": "Ouvrir dans SofuTest",
+			"Send to iPhone (QR)": "Envoyer à l’iPhone (QR)",
+			"Download Stable IPA": "Télécharger l’IPA stable",
+			"Download Nightly IPA": "Télécharger l’IPA nightly",
+			"Companion signer": "App de signature complémentaire",
+			"Visit the publisher for the current release and device requirements.":
+				"Consultez l’éditeur pour la version actuelle et les appareils compatibles.",
+			"Get Zeus": "Obtenir Zeus",
+			"Find Zeus in catalog": "Trouver Zeus dans le catalogue",
+			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
+				"Les versions stable et nightly doivent inclure LiveContainer+SideStore.ipa. Les nightly peuvent être instables. Télécharger ne signe, n’installe ni ne renouvelle une app.",
+			"THE APP COLLECTION · OMNISOURCE": "LA COLLECTION · OMNISOURCE",
+			"A new favorite": "Votre prochaine app préférée",
+			"is waiting.": "vous attend.",
+			"Browse the collection.": "Parcourez la collection.",
+			"Send an IPA straight to SofuTest.":
+				"Envoyez un IPA directement dans SofuTest.",
+			"Loading the collection…": "Chargement de la collection…",
+			"More to discover": "Encore à découvrir",
+			"Find an app": "Trouver une app",
+			"Search apps": "Rechercher des apps",
+			"GOOD TO KNOW": "BON À SAVOIR",
+			"Small questions.": "Des questions simples.",
+			"Short answers.": "Des réponses claires.",
+			"How do I start?": "Par où commencer ?",
+			"Open this page in Safari on your iPhone and choose an installation method. Already have SofuTest? Browse the App Store above.":
+				"Ouvrez cette page dans Safari sur iPhone et choisissez une méthode. Vous avez déjà SofuTest ? Parcourez le catalogue ci-dessus.",
+			"Does the terminal command install the app?":
+				"La commande installe-t-elle l’app ?",
+			"It downloads the latest IPA to Files. Open that file in your signing app to finish.":
+				"Elle télécharge le dernier IPA dans Fichiers. Ouvrez-le dans votre app de signature pour terminer.",
+			"Why is Direct Install unavailable?":
+				"Pourquoi l’installation directe est-elle indisponible ?",
+			"It needs a signed release, matching package metadata and a current verified certificate report. The Computer tab offers the release download.":
+				"Il faut une version signée, des métadonnées concordantes et un rapport de certificat récent et vérifié. Le téléchargement est disponible dans l’onglet Ordinateur.",
+			"Do I need the DNS profile?": "Ai-je besoin du profil DNS ?",
+			"No. It’s optional, affects only the listed domains, and can be removed in Settings. It does not renew certificates.":
+				"Non. Il est facultatif, ne concerne que les domaines listés et se supprime dans Réglages. Il ne renouvelle pas les certificats.",
+			"Can I sign in the browser?": "Puis-je signer dans le navigateur ?",
+			"The web handoff sends an IPA link to SofuTest. Certificates and signing stay in the native app.":
+				"Le transfert web envoie un lien IPA à SofuTest. Les certificats et la signature restent dans l’app native.",
+			"Where can I find updates?": "Où trouver les mises à jour ?",
+			"The version badge and download button follow the latest GitHub release.":
+				"Le badge de version et le bouton de téléchargement suivent la dernière version GitHub.",
+			"More from SofuTest": "Plus de SofuTest",
+			"Product story": "Le produit",
+			"Source Builder": "Créateur de sources",
+			"IPSW Firmware Explorer": "Explorateur de firmwares IPSW",
+			"Web IPA Signer": "Transfert IPA pour signature",
+			"Profile & UDID Viewer": "Lecteur de profils et d’UDID",
+			"DNS Builder": "Créateur DNS",
+			"iTunes App Lookup": "Recherche d’apps iTunes",
+			"Apple Shortcuts": "Raccourcis Apple",
+			"Device desk & reminders": "Appareil et rappels",
+			"Sources & clients": "Sources et clients",
+			"Firmware Explorer": "Explorateur de firmwares",
+			"Profile Inspector": "Inspecteur de profils",
+			"DNS Profile Builder": "Créateur de profils DNS",
+			"IPA Inspector": "Inspecteur d’IPA",
+			"Web Signer": "Signature web",
+			Catalog: "Catalogue",
+			Shortcuts: "Raccourcis",
+			Sources: "Sources",
+			"Find signed releases for your device.":
+				"Trouvez les versions signées pour votre appareil.",
+			"Entitlements, device IDs and expiry.":
+				"Droits, identifiants et expiration.",
+			"Your resolver. Your domain list.":
+				"Votre résolveur. Vos domaines.",
+			"Publish a collection in JSON.": "Publiez une collection en JSON.",
+			"YOUR DEVICE DESK": "VOTRE ESPACE APPAREIL",
+			"One place.": "Un seul endroit.",
+			"All the useful tools.": "Tous les outils utiles.",
+			"Checking connection…": "Vérification de la connexion…",
+			"Certificate report pending": "Rapport de certificat en attente",
+			"Next scheduled check: —": "Prochaine vérification : —",
+			"Firmware signing": "Signature des firmwares",
+			"Choose a device in the explorer to check signing status.":
+				"Choisissez un appareil dans l’explorateur pour vérifier sa signature.",
+			"Open explorer": "Ouvrir l’explorateur",
+			"Renewal reminder": "Rappel de renouvellement",
+			"A calendar reminder, seven days from your chosen signing date.":
+				"Un rappel sept jours après la date de signature choisie.",
+			"Signing date": "Date de signature",
+			"Add to Calendar": "Ajouter au calendrier",
+			"A reminder—not automatic renewal. Actual profile expiry may differ.":
+				"C’est un rappel, pas un renouvellement automatique. L’expiration réelle du profil peut différer.",
+			"ONE SOURCE. YOUR CLIENT.": "UNE SOURCE. VOTRE CLIENT.",
+			"Bring the collection.": "Emportez la collection.",
+			"OmniSource · use a compatible client to add the feed.":
+				"OmniSource · ajoutez le flux avec un client compatible.",
+			"Release notes": "Notes de version",
+			"LATEST RELEASE": "DERNIÈRE VERSION",
+			"What changed.": "Les nouveautés.",
+			"Loading release notes…": "Chargement des notes de version…",
+			Troubleshooting: "Dépannage",
+			"A USEFUL NEXT STEP": "LA PROCHAINE ÉTAPE",
+			"Let’s narrow it down.": "Cernons le problème.",
+			"What stopped working?": "Qu’est-ce qui ne fonctionne plus ?",
+			"Choose an issue": "Choisissez un problème",
+			"Install does nothing": "L’installation ne répond pas",
+			"App will not open": "L’app ne s’ouvre pas",
+			"Signing failed": "Échec de la signature",
+			"Source or app download failed":
+				"Échec du téléchargement de la source ou de l’app",
+			"JIT is unavailable": "JIT indisponible",
+			Compatibility: "Compatibilité",
+			"FIND YOUR FIT": "TROUVEZ VOTRE CONFIGURATION",
+			"Your iPhone.": "Votre iPhone.",
+			"Your way in.": "Votre méthode.",
+			"Signing support depends on your": "La signature dépend de votre",
+			"build, certificate and device.":
+				"version, de votre certificat et de votre appareil.",
+			System: "Système",
+			Method: "Méthode",
+			Requirements: "Conditions",
+			"On-device signing": "Signature sur l’appareil",
+			"Check pairing support": "Vérifier le jumelage",
+			"Check build requirements": "Vérifier les prérequis",
+			"Device-dependent": "Selon l’appareil",
+			"Import a signing identity. Automatic self-pairing is not included.":
+				"Importez une identité de signature. Le jumelage automatique n’est pas inclus.",
+			"Remote pairing requires a compatible native transport and record.":
+				"Le jumelage distant nécessite un transport natif et un enregistrement compatibles.",
+			"Use a compatible release and signing identity. Pairing varies by build.":
+				"Utilisez une version et une identité compatibles. Le jumelage varie selon la version.",
+			"Enterprise needs a valid certificate. Persistent installs require an eligible OS.":
+				"Enterprise nécessite un certificat valide. Les installations persistantes exigent un OS éligible.",
+			"Get SofuTest": "Obtenir SofuTest",
+			"Make room for": "Faites place à",
+			"something good.": "quelque chose de bien.",
+			"Made by Iyan Mahbub.": "Créé par Iyan Mahbub.",
+			"Install & Setup": "Installation et configuration",
+			"Catalog & Sources": "Catalogue et sources",
+			"Browser Tools": "Outils du navigateur",
+			"Compatibility & Help": "Compatibilité et aide",
+			"SofuTest & Developer": "SofuTest et son développeur",
+			"Source hub": "Centre des sources",
+			"Certificate status": "État du certificat",
+			"Copyright © 2026 Iyan Mahbub. All rights reserved.":
+				"Copyright © 2026 Iyan Mahbub. Tous droits réservés.",
+			"SofuTest by Iyan Mahbub. Independent tools for your iPhone and iPad.":
+				"SofuTest par Iyan Mahbub. Des outils indépendants pour iPhone et iPad.",
+			"Installation requires a compatible device and valid signing identity. Catalog entries are provided by their publishers, not independently verified. Interface previews are illustrative, not device screenshots.":
+				"L’installation nécessite un appareil compatible et une identité valide. Les fiches proviennent des éditeurs, sans vérification indépendante. Les aperçus sont illustratifs, pas des captures d’appareil.",
+			"Firmware availability and certificate reports can change. Profile inspection does not verify trust. Browser IPA signing and automatic renewal are not implemented.":
+				"La disponibilité des firmwares et les rapports peuvent changer. L’inspection d’un profil ne vérifie pas sa fiabilité. La signature IPA dans le navigateur et le renouvellement automatique ne sont pas implémentés.",
+			"SOFUTEST BY IYAN MAHBUB": "SOFUTEST PAR IYAN MAHBUB",
+			"YOUR FILES": "VOS FICHIERS",
+			"Import an IPA.": "Importez un IPA.",
+			"Illustrative preview. No file is opened.":
+				"Aperçu illustratif. Aucun fichier n’est ouvert.",
+			"SOFUTEST. ON YOUR TERMS.": "SOFUTEST. À VOTRE FAÇON.",
+			"A place for every app.": "Une place pour chaque app.",
+			"From your first install to your next favorite.":
+				"De votre première installation à votre prochaine app préférée.",
+			"Explore the Store": "Explorer le catalogue",
+			"Explore the tools": "Explorer les outils",
+			"Explore SofuTest": "Explorer SofuTest",
+			"YOUR SIGNATURE": "VOTRE SIGNATURE",
+			"Made personal.": "À votre image.",
+			"Signed on device.": "Signé sur l’appareil.",
+			"Apple ID & .p12 signing in the native app.":
+				"Signature Apple ID et .p12 dans l’app native.",
+			"Learn more": "En savoir plus",
+			Open: "Ouvrir",
+			"Browser tools inspect metadata. Signing happens in the app.":
+				"Les outils web inspectent les métadonnées. La signature se fait dans l’app.",
+			"A whole world": "Tout un monde",
+			"of apps.": "d’apps.",
+			"Original icons. One live catalog.":
+				"Icônes d’origine. Un catalogue à jour.",
+			"Source-reported metadata. Review publishers before installing.":
+				"Métadonnées fournies par la source. Vérifiez l’éditeur avant d’installer.",
+			"More room.": "Plus de place.",
+			"Less routine.": "Moins de routine.",
+			"Your companion apps and renewal reminders.":
+				"Vos apps complémentaires et rappels de renouvellement.",
+			"0 MB reminders. No automatic renewal engine is bundled.":
+				"Rappels de 0 Mo. Aucun moteur de renouvellement automatique inclus.",
+			"FIRMWARE & UTILITIES": "FIRMWARES ET UTILITAIRES",
+			"Your device.": "Votre appareil.",
+			"In better detail.": "Dans les moindres détails.",
+			"Find firmware. Inspect profiles. Build your setup.":
+				"Trouvez un firmware. Inspectez des profils. Préparez votre configuration.",
+			"Live signing status from ipsw.me, when available.":
+				"État de signature depuis ipsw.me, lorsqu’il est disponible.",
+			"Apps & utilities carousel": "Carrousel d’apps et d’outils",
+			"Find your next favorite.": "Trouvez votre prochaine app préférée.",
+			"Interactive showcase": "Aperçu interactif",
+			"THE EVERYDAY ESSENTIALS": "LES ESSENTIELS DU QUOTIDIEN",
+			"Feels right.": "Tout simplement juste.",
+			"Right at your fingertips.": "Au bout des doigts.",
+			"A place to discover.": "Un espace pour découvrir.",
+			"A library to make your own.": "Une bibliothèque à votre image.",
+			"And the tools to keep it all together.":
+				"Et les outils pour tout rassembler.",
+			"Pause motion Ⅱ": "Mettre l’animation en pause Ⅱ",
+			"Featured Store": "Sélection du catalogue",
+			"DISCOVER SOMETHING NEW": "DÉCOUVREZ DU NOUVEAU",
+			"The Store.": "Le catalogue.",
+			Today: "Aujourd’hui",
+			"THE DAILY COLLECTION": "LA COLLECTION DU JOUR",
+			"Small apps.": "Petites apps.",
+			"Big possibilities.": "Grandes possibilités.",
+			"Curate a Home Screen that’s yours.":
+				"Composez un écran d’accueil qui vous ressemble.",
+			"Explore the collection": "Explorer la collection",
+			"Made for your everyday": "Pour votre quotidien",
+			"See all": "Tout voir",
+			"Explore your sources": "Explorez vos sources",
+			"Fresh picks from your catalog": "Nouveautés de votre catalogue",
+			GET: "OBTENIR",
+			"A place to play": "Un espace pour jouer",
+			"Your games, collected": "Vos jeux réunis",
+			"A little utility": "Un petit utilitaire",
+			"Something for every day": "Utile au quotidien",
+			"On-Device Signing": "Signature sur l’appareil",
+			"Make it yours. Sign it here.": "Personnalisez. Signez ici.",
+			"ON-DEVICE SIGNING": "SIGNATURE SUR L’APPAREIL",
+			"Make it yours.": "À votre image.",
+			"Your next app.ipa": "Votre prochaine app.ipa",
+			"Signing identity": "Identité de signature",
+			"Choose a certificate": "Choisir un certificat",
+			SELECT: "CHOISIR",
+			"Bundle settings": "Réglages du bundle",
+			"Name, identifier & icon": "Nom, identifiant et icône",
+			EDIT: "MODIFIER",
+			"Signing preset": "Préréglage de signature",
+			"Your preferred options": "Vos options préférées",
+			VIEW: "VOIR",
+			"Sign IPA": "Signer l’IPA",
+			"Import a file. Choose your identity. Sign on your iPhone.":
+				"Importez un fichier. Choisissez votre identité. Signez sur iPhone.",
+			"My Apps & LiveContainer": "Mes apps et LiveContainer",
+			"Everything in its place.": "Chaque chose à sa place.",
+			"YOUR COLLECTION": "VOTRE COLLECTION",
+			"My Apps.": "Mes apps.",
+			"⌕ Search your library": "⌕ Rechercher dans la bibliothèque",
+			Signed: "Signées",
+			Imported: "Importées",
+			"In your library": "Dans votre bibliothèque",
+			"12 apps": "12 apps",
+			"Your everyday workspace": "Votre espace du quotidien",
+			OPEN: "OUVRIR",
+			"Daily collection": "Collection du jour",
+			"Imported · ready to sign": "Importée · prête à signer",
+			"Weekend sounds": "Sons du week-end",
+			"Personal library": "Bibliothèque personnelle",
+			"Pocket arcade": "Arcade de poche",
+			"More ways to launch": "D’autres façons de lancer",
+			"YOUR APPS, ORGANIZED": "VOS APPS, ORGANISÉES",
+			"Room for": "De la place pour",
+			"your favorites.": "vos préférées.",
+			"Import. Sign. Make it your own.":
+				"Importez. Signez. Personnalisez.",
+			"Certificates & OCSP": "Certificats et OCSP",
+			"Your identities, at a glance.": "Vos identités, en un regard.",
+			"SIGNING & IDENTITIES": "SIGNATURE ET IDENTITÉS",
+			"Certificates.": "Certificats.",
+			"PERSONAL SIGNING IDENTITY": "IDENTITÉ DE SIGNATURE PERSONNELLE",
+			"Your certificate.": "Votre certificat.",
+			"Manage identities on your device":
+				"Gérez les identités sur votre appareil",
+			"Identity workspace": "Espace des identités",
+			"Your signing setup": "Votre configuration de signature",
+			Manage: "Gérer",
+			"Developer signing account": "Compte de signature développeur",
+			"Import certificate": "Importer un certificat",
+			ADD: "AJOUTER",
+			"Check the published report": "Consulter le rapport publié",
+			"Signing identities, profiles and certificate details. Together in one place.":
+				"Identités, profils et certificats. Réunis au même endroit.",
+			"Designed UI previews, not device captures. Select a screen to explore.":
+				"Aperçus de conception, pas des captures d’appareil. Choisissez un écran.",
+			"APPLE SHORTCUTS": "RACCOURCIS APPLE",
+			"A shorter way": "Un chemin plus court",
+			"to your next app.": "vers votre prochaine app.",
+			"Your routine. Fewer taps.": "Votre routine. Moins de gestes.",
+			"Get Shortcut": "Créer un raccourci",
+			"Reminder workflow": "Routine de rappel",
+			"Background 7-Day Auto-Refresh": "Rappel tous les sept jours",
+			"Set a weekly signing reminder and open the app’s update check. Profile renewal still happens in your signing tool.":
+				"Créez un rappel hebdomadaire et ouvrez la vérification des mises à jour. Le profil se renouvelle dans votre outil de signature.",
+			"Set up a routine": "Créer une routine",
+			"Download handoff": "Transfert de téléchargement",
+			"1-Tap Quick Sign IPA": "Accès rapide à la signature IPA",
+			"Send an IPA URL to SofuTest, then choose your identity and sign on your iPhone.":
+				"Envoyez une URL d’IPA à SofuTest, choisissez votre identité et signez sur iPhone.",
+			"Build your shortcut": "Créer votre raccourci",
+			"Files & links": "Fichiers et liens",
+			"Share Sheet IPA Import": "Importer un IPA via le partage",
+			"Collect an IPA link in Shortcuts, or share a local IPA from Files to the native app.":
+				"Récupérez un lien IPA dans Raccourcis ou partagez un IPA local depuis Fichiers vers l’app.",
+			"See the steps": "Voir les étapes",
+			"Native adapter required": "Adaptateur natif requis",
+			"Launch with JIT": "Lancer avec JIT",
+			"Prepare a bundle-ID request. This build has no linked debugger adapter, so it cannot enable JIT.":
+				"Préparez une demande par identifiant de bundle. Cette version n’intègre aucun adaptateur de débogage et ne peut pas activer JIT.",
+			"View requirements": "Voir les conditions",
+			"Browser online": "Navigateur en ligne",
+			"Browser offline": "Navigateur hors ligne",
+			"Client URL handlers vary by version. If a handoff fails, paste the source URL in the client. LiveContainer has no universal source-import URL; use its companion installer.":
+				"Les liens des clients varient selon la version. En cas d’échec, collez l’URL dans le client. LiveContainer n’a pas d’URL universelle d’importation ; utilisez son installateur.",
+			"Installation compatibility by iOS version and method":
+				"Compatibilité selon iOS et la méthode",
+			"Build once in Shortcuts. No profile or account needed for setup.":
+				"Créez-le une fois dans Raccourcis. Aucun profil ni compte requis pour la configuration.",
+			"IPA download URL": "URL de téléchargement de l’IPA",
+			"Prepare action URL": "Préparer l’URL d’action",
+			"Copy action URL": "Copier l’URL d’action",
+			"Open Shortcuts": "Ouvrir Raccourcis",
+			"Browse Gallery": "Parcourir la galerie",
+			"After setup, say “Siri, SofuTest” or add the shortcut to your Home Screen.":
+				"Ensuite, dites « Siri, SofuTest » ou ajoutez le raccourci à votre écran d’accueil.",
+			"Product preview": "Aperçu du produit",
+			"SofuTest · interactive UI concept":
+				"SofuTest · concept d’interface interactif",
+			"FROM YOUR CATALOG": "DE VOTRE CATALOGUE",
+			"Send to iPhone": "Envoyer à l’iPhone",
+			"Pick it up on your iPhone.": "Reprenez sur votre iPhone.",
+			"Scan with Camera, open the link, then tap Open SofuTest.":
+				"Scannez avec Appareil photo, ouvrez le lien et touchez Ouvrir SofuTest.",
+			"Handoff link": "Lien de transfert",
+			"Copy handoff link": "Copier le lien de transfert",
+			"Generated on your device. No QR service receives this link.":
+				"Généré sur votre appareil. Aucun service QR ne reçoit ce lien.",
+			"About this app": "À propos de cette app",
+			"What’s new": "Nouveautés",
+			"App details come from the source. Review the publisher before installing.":
+				"Les détails proviennent de la source. Vérifiez l’éditeur avant d’installer.",
+			Firmware: "Firmware",
+			"Published package. Signing is a separate step.":
+				"Paquet publié. La signature est une étape distincte.",
+			"Live feed unavailable. Browse Releases or try again later.":
+				"Flux indisponible. Consultez les versions ou réessayez plus tard.",
+			"No package published for this channel yet.":
+				"Aucun paquet publié sur ce canal pour le moment.",
+			"Link shared.": "Lien partagé.",
+			"Link copied.": "Lien copié.",
+			"Copy the link above to share.":
+				"Copiez le lien ci-dessus pour le partager.",
+			"Sharing cancelled.": "Partage annulé.",
+			"Sharing unavailable. Copy the link instead.":
+				"Partage indisponible. Copiez le lien.",
+			"QR unavailable. Copy the link instead.":
+				"QR indisponible. Copiez le lien.",
+			Files: "Fichiers",
+			Import: "Importer",
+			"YOUR IDENTITY": "VOTRE IDENTITÉ",
+			"Select a certificate.": "Choisissez un certificat.",
+			"Personal identity": "Identité personnelle",
+			Profile: "Profil",
+			Selected: "Sélectionné",
+			"Use this identity": "Utiliser cette identité",
+			"Example only. This is not a live certificate check.":
+				"Exemple uniquement. Ce n’est pas une vérification réelle du certificat.",
+			"YOUR HOME SCREEN": "VOTRE ÉCRAN D’ACCUEIL",
+			"Sign. Then install.": "Signez. Puis installez.",
+			Review: "Vérifier",
+			"No signing or installation happens in this preview.":
+				"Cet aperçu ne signe ni n’installe rien.",
+			"Combined IPA unavailable for this channel. Check upstream releases.":
+				"IPA combiné indisponible sur ce canal. Consultez le projet d’origine.",
+			"Release service unavailable. Retry or visit upstream.":
+				"Service de versions indisponible. Réessayez ou consultez le projet.",
+			"Show preview": "Afficher l’aperçu",
+			Sage: "Sauge",
+			Sky: "Ciel",
+			Sand: "Sable",
+			Blue: "Bleu",
+			"Files are inspected locally. Theme, language and layout preferences are stored in this browser. Live catalogs and firmware require network access.":
+				"Les fichiers sont inspectés en local. Le thème, la langue et la disposition sont conservés dans ce navigateur. Les catalogues et firmwares nécessitent le réseau.",
+			"Search the catalog": "Rechercher dans le catalogue",
+			"Source URL copied.": "URL de source copiée.",
+			"LiveContainer · copy for companion":
+				"LiveContainer · copier pour l’app complémentaire",
+			"Release API unavailable. Open the release notes link.":
+				"API des versions indisponible. Ouvrez le lien des notes de version.",
+			"No release notes published.": "Aucune note de version publiée.",
+			"Offline · saved tools available":
+				"Hors ligne · outils enregistrés disponibles",
+			Theme: "Thème",
+			"Choose a preview accent": "Choisir une couleur d’aperçu",
+			"Preview only. Device settings stay in the native app.":
+				"Aperçu uniquement. Les réglages de l’appareil restent dans l’app.",
+			"Preview settings": "Réglages de l’aperçu",
+			"Icon unavailable": "Icône indisponible",
+			"Firmware API unavailable. Open explorer to retry.":
+				"API des firmwares indisponible. Ouvrez l’explorateur pour réessayer.",
+			"Open in Safari. If Direct Install is not ready, use the Computer tab to download the IPA.":
+				"Ouvrez dans Safari. Si l’installation directe n’est pas prête, téléchargez l’IPA dans l’onglet Ordinateur.",
+			"Review trust in Settings → General → VPN & Device Management. Expired or revoked signing needs a valid identity; DNS cannot repair it.":
+				"Vérifiez la confiance dans Réglages → Général → VPN et gestion de l’appareil. Une signature expirée ou révoquée nécessite une identité valide ; le DNS ne la répare pas.",
+			"Check certificate expiry, the provisioning profile, bundle identifier and signing tool’s error. Do not share private keys in support requests.":
+				"Vérifiez l’expiration, le profil, l’identifiant de bundle et l’erreur de l’outil. Ne partagez pas de clés privées dans vos demandes d’aide.",
+			"Refresh the catalog, check the publisher’s URL and try Download IPA. A network failure does not establish app availability.":
+				"Actualisez le catalogue, vérifiez l’URL de l’éditeur et essayez Télécharger l’IPA. Une erreur réseau ne confirme pas la disponibilité.",
+			"This build has no native debugger adapter. A VPN or shortcut alone cannot enable JIT.":
+				"Cette version n’a pas d’adaptateur de débogage natif. Un VPN ou un raccourci seul ne peut pas activer JIT.",
+			Version: "Version",
+			"Copy URL prefix": "Copier le préfixe d’URL",
+			"HOME COMMAND CENTER": "CENTRE DE CONTRÔLE",
+			"by Iyan Mahbub": "par Iyan Mahbub",
+			"Change theme": "Changer le thème",
+			"Change color theme": "Changer le thème de couleur",
+			"Resume motion ↗": "Reprendre l’animation ↗",
+			"Target bundle identifier": "Identifiant de bundle cible",
+			utilities: "utilitaires",
+			games: "jeux",
+			"YOUR WORKSPACE": "VOTRE ESPACE",
+			"Create a weekly reminder to review signing expiry.":
+				"Créez un rappel hebdomadaire pour vérifier l’expiration de la signature.",
+			"In Shortcuts, add a URL action with sofutest://refresh, followed by Open URLs.":
+				"Dans Raccourcis, ajoutez une action URL contenant sofutest://refresh, puis Ouvrir les URL.",
+			"Use a Time of Day personal automation to run the shortcut. This checks source updates; it does not renew signing profiles.":
+				"Utilisez une automatisation personnelle à une heure donnée. Elle vérifie les mises à jour des sources, sans renouveler les profils.",
+			"Paste a direct HTTPS IPA link below and copy the action URL.":
+				"Collez un lien HTTPS direct vers l’IPA et copiez l’URL d’action.",
+			"In Shortcuts, add URL and Open URLs actions. Paste the copied URL.":
+				"Dans Raccourcis, ajoutez URL et Ouvrir les URL. Collez l’URL copiée.",
+			"Name it SofuTest. Run it, then complete signing inside the app.":
+				"Nommez-le SofuTest. Exécutez-le, puis terminez la signature dans l’app.",
+			"Create a shortcut and enable Show in Share Sheet. Accept URLs.":
+				"Créez un raccourci, activez son affichage dans la feuille de partage et acceptez les URL.",
+			"Add URL Encode for Shortcut Input, then Text: sofutest://install?url= followed by the encoded input. Finish with Open URLs.":
+				"Encodez l’entrée en URL, ajoutez le texte sofutest://install?url= suivi de l’entrée encodée, puis Ouvrir les URL.",
+			"For a local IPA, use Files → Share → SofuTest, or import it in Library.":
+				"Pour un IPA local, utilisez Fichiers → Partager → SofuTest, ou importez-le dans Bibliothèque.",
+			"JIT needs a compatible running app, signing identity, pairing and debugger transport.":
+				"JIT nécessite une app compatible en cours d’exécution, une identité, un jumelage et un transport de débogage.",
+			"No native debugger adapter is linked in this build. This request will not enable JIT.":
+				"Aucun adaptateur de débogage natif n’est lié à cette version. Cette demande n’activera pas JIT.",
+			"A bundle-ID URL only opens the app’s confirmation flow. It does not launch or debug a process by itself.":
+				"L’URL d’identifiant ouvre seulement la confirmation dans l’app. Elle ne lance ni ne débogue un processus à elle seule.",
+			"Enter a valid bundle identifier.":
+				"Saisissez un identifiant de bundle valide.",
+			"Enter an HTTPS link without credentials.":
+				"Saisissez un lien HTTPS sans identifiants.",
+			"Action ready. Add it to URL → Open URLs in Shortcuts.":
+				"Action prête. Ajoutez-la à URL → Ouvrir les URL dans Raccourcis.",
+			"Action URL copied.": "URL d’action copiée.",
+			"Copy is unavailable in this browser.":
+				"Copie indisponible dans ce navigateur.",
+			"Command copied.": "Commande copiée.",
+			"Copy the command from the terminal card.":
+				"Copiez la commande depuis la carte du terminal.",
+			"Explore the latest release": "Voir la dernière version",
+			"Signed release ready. Continue in Safari.":
+				"Version signée prête. Continuez dans Safari.",
+			"Direct Install is not ready. Use the Computer tab for the latest release.":
+				"L’installation directe n’est pas prête. Utilisez l’onglet Ordinateur pour la dernière version.",
+			"No matches. Try another name or category.":
+				"Aucun résultat. Essayez un autre nom ou une autre catégorie.",
+			"The collection is offline. Please try again shortly.":
+				"La collection est indisponible. Réessayez dans un instant.",
+			Latest: "Dernière",
+			"Local collection": "Collection locale",
+			"Good morning.": "Bonjour.",
+			"YOUR iPHONE": "VOTRE iPHONE",
+			"MADE FOR YOUR iPHONE": "POUR VOTRE iPHONE",
+			"A little more": "Un peu plus de",
+			"possibility.": "possibilités.",
+			"Find something worth installing.":
+				"Trouvez une app qui vaut le détour.",
+			"YOUR LIBRARY": "VOTRE BIBLIOTHÈQUE",
+			"apps, all together": "apps réunies",
+			"SIGNING IDENTITY": "IDENTITÉ DE SIGNATURE",
+			"ready for your next IPA": "prête pour votre prochain IPA",
+			"Quick actions": "Actions rapides",
+			"Import an IPA": "Importer un IPA",
+			"Choose from Files": "Choisir dans Fichiers",
+			"Manage your identities": "Gérer vos identités",
+			".p12 + provisioning profile": ".p12 et profil de provisionnement",
+			Unknown: "Inconnu",
+			Unavailable: "Indisponible",
+			"Stale / unverified": "Ancien / non vérifié",
+			"Reported valid": "Valide selon le rapport",
+			"Reported revoked": "Révoqué selon le rapport",
+			Certificate: "Certificat",
+			"Scheduled check in": "Prochaine vérification dans",
+			"timing is not guaranteed": "horaire non garanti",
+			"Main navigation": "Navigation principale",
+			"Signing walkthrough": "Guide de signature",
+			"Interactive app preview": "Aperçu interactif de l’app",
+			"Search preview": "Rechercher dans l’aperçu",
+			"Sage accent": "Accent sauge",
+			"Sky accent": "Accent ciel",
+			"Sand accent": "Accent sable",
+			"QR code for the SofuTest portal": "Code QR du portail SofuTest",
+			"Installation method": "Méthode d’installation",
+			"Filter apps": "Filtrer les apps",
+			"Discover SofuTest": "Découvrir SofuTest",
+			"Previous apps": "Apps précédentes",
+			"Next apps": "Apps suivantes",
+			"Apps and browser utilities": "Apps et outils web",
+			"App preview gallery": "Galerie d’aperçus",
+			"Expand Featured Store product preview":
+				"Agrandir l’aperçu du catalogue",
+			"Expand On-Device Signing product preview":
+				"Agrandir l’aperçu de signature",
+			"Expand My Apps & LiveContainer product preview":
+				"Agrandir l’aperçu Mes apps et LiveContainer",
+			"Expand Certificates & OCSP product preview":
+				"Agrandir l’aperçu des certificats et OCSP",
+			"Close setup": "Fermer la configuration",
+			"Close preview": "Fermer l’aperçu",
+			"Close app details": "Fermer les détails de l’app",
+			"QR code for this app’s SofuTest handoff":
+				"QR de transfert de cette app vers SofuTest",
+			"Preview customizer": "Personnalisation de l’aperçu",
+			"Start with an app you trust.":
+				"Commencez par une app de confiance.",
+			"Example package · ready to import":
+				"Paquet d’exemple · prêt à importer",
+			"Bring your own signing identity.":
+				"Utilisez votre propre identité de signature.",
+			"Complete the steps in the native app.":
+				"Terminez les étapes dans l’app native.",
+			"Ready for your next step": "Prêt pour la suite",
+			"Preview complete": "Aperçu terminé",
+			"Look up public App Store metadata by numeric app ID.":
+				"Consultez les données publiques de l’App Store avec l’identifiant numérique de l’app.",
+			"App Store ID": "Identifiant App Store",
+			"Store region": "Région du Store",
+			"United States": "États-Unis",
+			Bangladesh: "Bangladesh",
+			"United Kingdom": "Royaume-Uni",
+			"Look up app": "Rechercher l’app",
+			"Looking up app…": "Recherche de l’app…",
+			"No app found in this region.":
+				"Aucune app trouvée dans cette région.",
+			"View in App Store": "Voir dans l’App Store",
+			"Public App Store metadata.": "Données publiques de l’App Store.",
+			"Lookup unavailable. Check your connection and try again.":
+				"Recherche indisponible. Vérifiez votre connexion et réessayez.",
+			"Public metadata only. This tool does not download an App Store IPA. Requires access to Apple’s lookup API.":
+				"Données publiques uniquement. Cet outil ne télécharge pas d’IPA de l’App Store. Il nécessite l’API de recherche Apple.",
+			"SOFUTEST TOOLS": "OUTILS SOFUTEST",
+			"Read entitlements, signing expiry and included device IDs. Files stay in this browser.":
+				"Consultez les droits, l’expiration et les appareils inclus. Les fichiers restent dans le navigateur.",
+			"Provisioning profile · up to 5 MB":
+				"Profil de provisionnement · 5 Mo maximum",
+			"Metadata only. CMS signatures and device eligibility are not verified.":
+				"Métadonnées uniquement. Les signatures CMS et l’éligibilité de l’appareil ne sont pas vérifiées.",
+			"Choose a resolver and the domains it should handle.":
+				"Choisissez un résolveur et les domaines à traiter.",
+			"HTTPS DNS resolver": "Résolveur DNS HTTPS",
+			"Domains · one per line": "Domaines · un par ligne",
+			"Download profile": "Télécharger le profil",
+			"Only listed domains use this resolver. This creates an unsigned, removable DNS profile—not an MDM enrollment or certificate repair.":
+				"Seuls les domaines listés utilisent ce résolveur. Le profil DNS est non signé et supprimable ; ce n’est ni un enrôlement MDM ni une réparation de certificat.",
+			"Profile ready. Review it in Settings before installation.":
+				"Profil prêt. Vérifiez-le dans Réglages avant de l’installer.",
+			"Create a compatible app source. No account or upload needed.":
+				"Créez une source compatible. Aucun compte ni envoi requis.",
+			"Source name": "Nom de la source",
+			"App name": "Nom de l’app",
+			"Bundle identifier": "Identifiant de bundle",
+			"Original app icon URL": "URL de l’icône d’origine",
+			"Download source JSON": "Télécharger le JSON de la source",
+			"My collection": "Ma collection",
+			"My app": "Mon app",
+			"Find a device. Check the latest reported signing status. Download from the original firmware host.":
+				"Trouvez un appareil, vérifiez la signature signalée et téléchargez depuis l’hôte d’origine.",
+			"Find an iPhone or iPad": "Trouver un iPhone ou iPad",
+			"Search name or identifier": "Rechercher un nom ou identifiant",
+			"Loading devices…": "Chargement des appareils…",
+			"Signed only": "Signés uniquement",
+			"Refresh status ↻": "Actualiser l’état ↻",
+			"Connecting to firmware API…": "Connexion à l’API des firmwares…",
+			"Status is reported by the IPSW API at fetch time and may change. A signed release is not a guarantee that your device can restore or downgrade.":
+				"L’état provient de l’API IPSW au moment de la requête et peut changer. Une version signée ne garantit pas la restauration ou le retour à une version antérieure.",
+			"Choose a device": "Choisir un appareil",
+			"Choose a device.": "Choisissez un appareil.",
+			"Checking live firmware status…":
+				"Vérification de l’état du firmware…",
+			"Reported signed": "Signé selon le rapport",
+			"Reported unsigned": "Non signé selon le rapport",
+			"Status unknown": "État inconnu",
+			"Download IPSW": "Télécharger l’IPSW",
+			"Firmware API unavailable. Reconnect and refresh; no signing status is inferred.":
+				"API indisponible. Reconnectez-vous et actualisez ; aucun état de signature n’est déduit.",
+			"Inspect an IPA": "Inspecter un IPA",
+			"Read the app’s name, bundle ID, minimum iOS and privacy keys locally.":
+				"Lisez en local le nom, l’identifiant, l’iOS minimum et les clés de confidentialité.",
+			"IPA file · up to 64 MB": "Fichier IPA · 64 Mo maximum",
+			"This browser tool inspects metadata; it does not sign an IPA or verify its code signature. Complete signing in SofuTest.":
+				"Cet outil inspecte les métadonnées ; il ne signe pas l’IPA et ne vérifie pas sa signature de code. Signez dans SofuTest.",
+			"Reading IPA metadata…": "Lecture des métadonnées de l’IPA…",
+			Category: "Catégorie",
+			Publisher: "Éditeur",
+			"Minimum iOS": "iOS minimum",
+			"Download size": "Taille du téléchargement",
+			"Download host": "Hôte de téléchargement",
+			"QR unavailable. Copy the handoff link instead.":
+				"QR indisponible. Copiez le lien de transfert.",
+			"Select and copy the handoff link.":
+				"Sélectionnez et copiez le lien de transfert.",
+			"Your apps. Your signature. — SofuTest":
+				"Vos apps. Votre signature. — SofuTest",
+			"Your apps. Your signature. Your iPhone.":
+				"Vos apps. Votre signature. Votre iPhone.",
+			"INTERACTIVE PRODUCT PREVIEW · TAP A TAB":
+				"APERÇU INTERACTIF · CHOISISSEZ UN ONGLET",
+			"SofuTest app icon": "Icône de SofuTest",
+			"SIRI & SHORTCUTS": "SIRI ET RACCOURCIS",
+			"SofuTest • Developed by Iyan Mahbub":
+				"SofuTest • Développé par Iyan Mahbub",
+			"Open your app — SofuTest": "Ouvrez votre app — SofuTest",
+			"CONTINUE ON YOUR iPHONE": "CONTINUEZ SUR VOTRE iPHONE",
+			"Ready when": "Prêt quand",
+			"you are.": "vous l’êtes.",
+			"Open in SofuTest.": "Ouvrez dans SofuTest.",
+			"Preparing your IPA link…": "Préparation du lien IPA…",
+			"Web Signer — SofuTest": "Signature web — SofuTest",
+			"WEB SIGNER / NATIVE HANDOFF": "SIGNATURE WEB / TRANSFERT NATIF",
+			"Your IPA.": "Votre IPA.",
+			"Your signature.": "Votre signature.",
+			"Start with a link. Finish in SofuTest.":
+				"Commencez par un lien. Terminez dans SofuTest.",
+			"Signing and certificates stay on your iPhone.":
+				"La signature et les certificats restent sur votre iPhone.",
+			"01 / CHOOSE AN IPA": "01 / CHOISISSEZ UN IPA",
+			Continue: "Continuer",
+			"Use a direct HTTPS link to an IPA you want to install.":
+				"Utilisez un lien HTTPS direct vers l’IPA à installer.",
+			"02 / OPEN ON YOUR iPHONE": "02 / OUVREZ SUR VOTRE iPHONE",
+			"Open SofuTest": "Ouvrir SofuTest",
+			"Already have the file?": "Vous avez déjà le fichier ?",
+			"In Files, share your IPA to SofuTest or import it from Library.":
+				"Dans Fichiers, partagez l’IPA vers SofuTest ou importez-le depuis Bibliothèque.",
+			"Need SofuTest first?": "Besoin de SofuTest d’abord ?",
+			"Workspace — SofuTest": "Espace de travail — SofuTest",
+			"A good start.": "Un bon départ.",
+			"All together.": "Tout est réuni.",
+			"Get set up. Bring an IPA. Add a source.":
+				"Configurez. Importez un IPA. Ajoutez une source.",
+			"YOUR SETUP / SAVED IN THIS BROWSER":
+				"VOTRE CONFIGURATION / ENREGISTRÉE ICI",
+			"Check your release’s device requirements":
+				"Vérifiez les appareils compatibles",
+			"Prepare your signing identity":
+				"Préparez votre identité de signature",
+			"Check pairing and network requirements":
+				"Vérifiez le jumelage et le réseau",
+			"Keep a backup and a renewal plan":
+				"Gardez une sauvegarde et un plan de renouvellement",
+			"Reset checklist ↺": "Réinitialiser la liste ↺",
+			"CONTINUE IN THE APP": "CONTINUEZ DANS L’APP",
+			"What would you like to open?": "Que souhaitez-vous ouvrir ?",
+			"IPA download link": "Lien de téléchargement IPA",
+			"App source URL": "URL de source d’apps",
+			"HTTPS URL": "URL HTTPS",
+			"Prepare link": "Préparer le lien",
+			"Back to installation": "Retour à l’installation",
+			"Ready. SofuTest will open the download for signing.":
+				"Prêt. SofuTest ouvrira le téléchargement pour le signer.",
+			"Handoff link copied.": "Lien de transfert copié.",
+			"Tap below to send this IPA to your iPhone workspace.":
+				"Touchez ci-dessous pour envoyer cet IPA sur votre iPhone.",
+			"This link needs a valid HTTPS download URL.":
+				"Ce lien nécessite une URL de téléchargement HTTPS valide.",
+			"Open your workspace to import an IPA.":
+				"Ouvrez votre espace pour importer un IPA.",
+			"Your link is ready. Tap below to continue in SofuTest.":
+				"Votre lien est prêt. Touchez ci-dessous pour continuer dans SofuTest.",
+		},
+	};
+	const supported = ["en", "bn", "es", "ar", "ja", "fr"];
+
 	const reverse = new Map(
-		Object.entries(dictionary).map(([en, bn]) => [bn, en]),
+		[dictionary, ...Object.values(locales)].flatMap((table) =>
+			Object.entries(table).map(([en, value]) => [value, en]),
+		),
 	);
 	const texts = new WeakMap(),
 		attributes = new WeakMap();
 	const normalize = (value) => value.replace(/\s+/g, " ").trim();
 	let language = "en";
 	try {
-		language =
-			localStorage.getItem("sofutest-language") === "bn" ? "bn" : "en";
+		language = localStorage.getItem("sofutest-language") || "en";
+		if (!supported.includes(language)) language = "en";
 	} catch {}
 	const digits = (value) =>
 		String(value).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
@@ -918,6 +4858,43 @@
 		return reverse.get(normalize(value)) || value;
 	}
 	function translated(value) {
+		if (language === "en") return value;
+		const table = language === "bn" ? dictionary : locales[language];
+		const keyText = normalize(value);
+		if (table[keyText]) return value.replace(value.trim(), table[keyText]);
+		const numbered = keyText.match(/^(\d+)\. (.+)$/);
+		if (numbered && table[numbered[2]])
+			return `${numbered[1]}. ${table[numbered[2]]}`;
+		const arrow = keyText.match(/^(.+?)(\s*[↗↓→↺›])$/);
+		if (arrow && table[arrow[1]]) return table[arrow[1]] + arrow[2];
+		if (language !== "bn") {
+			let match;
+			if ((match = keyText.match(/^(Certificate|OCSP) · (.+)$/)))
+				return `${table[match[1]] || match[1]} · ${table[match[2]] || match[2]}`;
+			if (
+				(match = keyText.match(
+					/^Scheduled check in (.+) · timing is not guaranteed$/,
+				))
+			)
+				return `${table["Scheduled check in"]} ${match[1]} · ${table["timing is not guaranteed"]}`;
+			if (
+				(match = keyText.match(
+					/^Theme: (auto|light|dark)(\. Change theme)?$/,
+				))
+			)
+				return `${table.Theme}: ${table[{ auto: "Auto", light: "Light", dark: "OLED True Dark" }[match[1]]]}${match[2] ? ". " + table["Change theme"] : ""}`;
+			if ((match = keyText.match(/^(\d+) apps?( · (.+))?$/))) {
+				const counts = {
+					es: ["app", "apps"],
+					ar: ["تطبيق", "تطبيقات"],
+					ja: ["個のアプリ", "個のアプリ"],
+					fr: ["app", "apps"],
+				};
+				return `${new Intl.NumberFormat(language).format(Number(match[1]))}${language === "ja" ? "" : " "}${counts[language][Number(match[1]) === 1 ? 0 : 1]}${match[3] ? " · " + (table[match[3]] || match[3]) : ""}`;
+			}
+			return value;
+		}
+
 		if (language === "bn") {
 			const plain = normalize(value);
 			if (plain.startsWith("Scheduled check in "))
@@ -979,12 +4956,12 @@
 			if (
 				!node.nodeValue.trim() ||
 				node.parentElement?.closest(
-					"script,style,code,pre,[data-language],[data-no-i18n]",
+					"script,style,code,pre,option,[data-language],[data-no-i18n]",
 				)
 			)
 				continue;
 			const source = remember(node.nodeValue, texts.get(node));
-			const result = language === "bn" ? translated(source) : source;
+			const result = translated(source);
 			texts.set(node, { source, last: result });
 			if (node.nodeValue !== result) node.nodeValue = result;
 		}
@@ -1005,15 +4982,18 @@
 				if (!element.hasAttribute(key)) continue;
 				const current = element.getAttribute(key),
 					source = remember(current, saved.get(key));
-				const result = language === "bn" ? translated(source) : source;
+				const result = translated(source);
 				saved.set(key, { source, last: result });
 				if (current !== result) element.setAttribute(key, result);
 			}
 		}
 	}
 	function setLanguage(value) {
-		language = value === "bn" ? "bn" : "en";
+		language = supported.includes(value) ? value : "en";
 		document.documentElement.lang = language;
+		document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+		const selector = document.getElementById("portal-language");
+		if (selector) selector.value = language;
 		document
 			.querySelectorAll("[data-language]")
 			.forEach((button) =>
@@ -1031,7 +5011,7 @@
 		);
 	}
 	window.SofuLanguage = {
-		text: (value) => (language === "bn" ? translated(value) : value),
+		text: (value) => translated(value),
 		translate,
 		setLanguage,
 		get language() {
@@ -1044,6 +5024,39 @@
 			button.addEventListener("click", () =>
 				setLanguage(button.dataset.language),
 			),
+		);
+	if (!document.getElementById("portal-language")) {
+		const shortcuts = document.querySelector(
+			".nav-actions .language-switch",
+		);
+		if (shortcuts) {
+			const label = document.createElement("label");
+			label.className = "language-picker";
+			const selector = document.createElement("select");
+			selector.id = "portal-language";
+			selector.setAttribute("aria-label", "Language");
+			for (const [code, name] of Object.entries({
+				en: "English",
+				bn: "বাংলা",
+				es: "Español",
+				ar: "العربية",
+				ja: "日本語",
+				fr: "Français",
+			})) {
+				const option = document.createElement("option");
+				option.value = code;
+				option.lang = code;
+				option.textContent = name;
+				selector.append(option);
+			}
+			label.append(selector);
+			shortcuts.after(label);
+		}
+	}
+	document
+		.getElementById("portal-language")
+		?.addEventListener("change", (event) =>
+			setLanguage(event.target.value),
 		);
 	setLanguage(language);
 	let pending = new Set(),
