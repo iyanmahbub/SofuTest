@@ -43,6 +43,19 @@ jobs:
         run: |
           plutil -lint "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphonesimulator/RyukSign.app/PrivacyInfo.xcprivacy"
           plutil -lint "RyukSign/Supporting Files/RyukSign.entitlements"
+      - name: Build device test application
+        if: (github.event_name == 'push' || github.event_name == 'pull_request')
+        run: |
+          set -o pipefail
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee device.log
+      - name: Package downloadable device IPA
+        if: (github.event_name == 'push' || github.event_name == 'pull_request')
+        run: |
+          set -euo pipefail
+          lipo -verify_arch arm64 "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos/RyukSign.app/RyukSign"
+          python3 scripts/package_release.py --channel stable --products "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos" 2>&1 | tee package.log
+          (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
+          printf '%s\n' 'Unsigned arm64 device test build. Sign the IPA with your own valid certificate and provisioning profile before installation. Simulator builds cannot be installed on devices.' > packages/INSTALL.txt
       - name: Select available iPhone simulator
         run: |
           xcrun simctl list devices available --json > devices.json
@@ -62,19 +75,6 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" -resultBundlePath "$RUNNER_TEMP/NativeTests.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log
-      - name: Build device test application
-        if: (github.event_name == 'push' || github.event_name == 'pull_request')
-        run: |
-          set -o pipefail
-          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee device.log
-      - name: Package downloadable device IPA
-        if: (github.event_name == 'push' || github.event_name == 'pull_request')
-        run: |
-          set -euo pipefail
-          lipo -verify_arch arm64 "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos/RyukSign.app/RyukSign"
-          python3 scripts/package_release.py --channel stable --products "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos"
-          (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
-          printf '%s\n' 'Unsigned arm64 device test build. Sign the IPA with your own valid certificate and provisioning profile before installation. Simulator builds cannot be installed on devices.' > packages/INSTALL.txt
       - uses: actions/upload-artifact@v7
         if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
         with:
@@ -93,7 +93,7 @@ jobs:
           key: ${{ steps.build-cache.outputs.cache-primary-key }}
       - name: Report build errors
         if: failure()
-        run: python3 scripts/report_xcode_errors.py resolve.log build.log test.log device.log
+        run: python3 scripts/report_xcode_errors.py resolve.log build.log device.log package.log test.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:

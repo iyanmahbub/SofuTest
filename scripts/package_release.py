@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 from release_common import identity, package_info
 
-if __name__=='__main__':
+def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--channel',required=True)
     p.add_argument('--products',type=Path,required=True);p.add_argument('--output',type=Path,default=Path('packages'))
     a=p.parse_args();config=identity('dev' if a.channel=='test-only' else a.channel)
@@ -22,6 +22,15 @@ if __name__=='__main__':
     a.output.mkdir(parents=True,exist_ok=True);target=a.output/config['filename']
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(app.rglob('*')):
-            if path.is_symlink():raise SystemExit('Unexpected symlink in iOS build; inspect before packaging')
+            if path.is_symlink():raise SystemExit('Unexpected symlink in iOS build: '+str(path.relative_to(app)))
             if path.is_file():archive.write(path,'Payload/'+str(path.relative_to(app.parent)))
     print(json.dumps(package_info(target,config['channel']),indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (Exception, SystemExit) as error:
+        if str(error) not in ('0', ''):
+            print('::error::Device packaging: ' + str(error).replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D'), flush=True)
+        raise
