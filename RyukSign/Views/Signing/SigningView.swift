@@ -101,6 +101,20 @@ struct SigningView: View {
 					appIcon = nil
 				}
 				ToolbarItem(placement: .topBarTrailing) {
+					Menu {
+						ForEach(QuickSigningPreset.allCases) { preset in
+							Button {
+								_temporaryOptions.removeAppExtensions = preset.removeAppExtensions
+								_temporaryOptions.ppqProtection = preset.ppqProtection
+							} label: {
+								Label(preset.rawValue, systemImage: "wand.and.stars")
+							}
+						}
+					} label: {
+						Image(systemName: "wand.and.stars")
+					}
+				}
+				ToolbarItem(placement: .topBarTrailing) {
 					SigningPresetsMenu(options: _temporaryOptions, icon: appIcon) { preset in
 						_temporaryOptions = preset.options
 						appIcon = preset.icon
