@@ -14,5 +14,8 @@ struct RyukSignWidgetExtensionBundle: WidgetBundle {
         DownloadLiveActivity()
         PairingCodeLiveActivity()
         ExpiryStatusWidget()
+        if #available(iOSApplicationExtension 18.0, *) {
+            SofuWorkspaceControl()
+        }
     }
 }

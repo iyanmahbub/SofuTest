@@ -1,0 +1,93 @@
+"""Offline structural checks for the additive modular layer; not an iOS build."""
+import pathlib
+import plistlib
+import re
+import subprocess
+import unittest
+from collections import defaultdict
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BASE = '6d250bc3e39df9b596534ca6dd80d6a67161f20d'
+ADDED_DIRS = ['RyukSign/Backend/Modular', 'RyukSign/Views/Modular']
+ADDED_FILES = ['RyukSign/Utilities/AppImageCache.swift',
+               'RyukSign/Views/Sources/AppStoreDiscoverView.swift',
+               'RyukSignWidgetExtension/SofuWorkspaceControl.swift',
+               'RyukSignTests/SofuModularTests.swift']
+EXISTING = ['RyukSign/Views/Library/LibraryAppMenu.swift',
+            'RyukSign/Views/Settings/SettingsView.swift',
+            'RyukSign/Views/TabView/VariedTabbarView.swift',
+            'RyukSignWidgetExtension/RyukSignWidgetExtensionBundle.swift',
+            'RyukSign/Resources/Info.plist']
+
+def added():
+    return [ROOT / p for p in ADDED_FILES] + [f for d in ADDED_DIRS for f in (ROOT / d).glob('*.swift')]
+
+class ModularAdditionsTests(unittest.TestCase):
+    def test_existing_lines_preserved_in_order(self):
+        for path in EXISTING:
+            original = subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT).splitlines(keepends=True)
+            index = 0
+            for line in (ROOT / path).read_bytes().splitlines(keepends=True):
+                if index < len(original) and line == original[index]:
+                    index += 1
+            self.assertEqual(index, len(original), path)
+
+    def test_no_new_type_collisions_anywhere_in_repository(self):
+        declaration = re.compile(r'^(?:(?:public|internal|private|fileprivate|final|indirect)\s+)*(?:struct|class|enum|protocol|typealias)\s+(\w+)', re.M)
+        declarations = defaultdict(list)
+        for path in ROOT.rglob('*.swift'):
+            if '.git' in path.parts:
+                continue
+            for name in declaration.findall(path.read_text()):
+                declarations[name].append(str(path.relative_to(ROOT)))
+        for path in added():
+            for name in declaration.findall(path.read_text()):
+                self.assertEqual(len(declarations[name]), 1, (name, declarations[name]))
+
+    def test_twelve_tab_catalog_and_settings_recovery(self):
+        text = (ROOT / 'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        self.assertIn('case home, store, library, certificates, settings, games, sources, files, updates, liveContainer, cloner, tools', text)
+        self.assertIn('order.filter { !hidden.contains($0) }', text)
+        root = (ROOT / 'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
+        self.assertLess(root.index('circle("Search everything"'), root.index('circle("Settings"'))
+        self.assertIn('tabs.visible.first ?? .home', root)
+        self.assertIn('GlobalSearchSheet()', root)
+
+    def test_store_pinned_switcher_search_and_legacy_routes(self):
+        text = (ROOT / 'RyukSign/Views/Sources/AppStoreDiscoverView.swift').read_text()
+        self.assertLess(text.index('Picker("Store category"'), text.index('ScrollView {'))
+        for token in ['Search Store', 'LazyHGrid', 'count: 3', 'ODDiscoverView(showsSearch: true)', 'BariStoreDirectoryView()', 'SourcesView()', 'ODAppPageView(entry: entry)', 'ODGetButton(app: entry.app)']:
+            self.assertIn(token, text)
+
+    def test_archive_and_restore_resource_boundaries(self):
+        explorer = (ROOT / 'RyukSign/Views/Modular/IPAExplorerView.swift').read_text()
+        restore = (ROOT / 'RyukSign/Backend/Modular/SofuDocumentsSnapshotManager.swift').read_text()
+        for token in ['20_000', '2 * 1024 * 1024', 'entry.type == .file']:
+            self.assertIn(token, explorer)
+        for token in ['entry.type != .symlink', 'names.insert(entry.path.lowercased()).inserted', 'Restored-\\(UUID()', 'password.count', 'isSymbolicLink']:
+            if token == 'password.count':
+                token = 'sessionPassword.count >= 8'
+            self.assertIn(token, restore)
+
+    def test_vault_fails_closed_and_clears_on_background(self):
+        text = (ROOT / 'RyukSign/Views/Modular/HiddenAppsVaultView.swift').read_text()
+        for token in ['.deviceOwnerAuthentication', 'Vault remains locked', 'phase == .background', 'context === candidate', 'FileProtectionType.complete', 'Original Library entries']:
+            self.assertIn(token, text)
+        info = plistlib.loads((ROOT / 'RyukSign/Resources/Info.plist').read_bytes())
+        self.assertTrue(info['NSFaceIDUsageDescription'])
+        self.assertTrue(info['UIFileSharingEnabled'])
+        self.assertTrue(info['LSSupportsOpeningDocumentsInPlace'])
+
+    def test_no_new_appstorage_owners_or_workflow_docs_changes(self):
+        for path in added():
+            self.assertNotIn('@AppStorage', path.read_text(), str(path))
+        result = subprocess.check_output(['git', 'diff', BASE, '--name-only', '--', 'docs', '.github/workflows'], cwd=ROOT, text=True)
+        self.assertFalse(result.strip(), result)
+
+    def test_clone_preserves_source_and_admits_one_wizard(self):
+        text = (ROOT / 'RyukSign/Views/Modular/SofuMultiCloneWizard.swift').read_text()
+        for token in ['in: 1...20', 'FR.signPackageFile', 'post_deleteAppAfterSigned = false', 'post_installAppAfterSigned = false', 'ppqProtection = .disabled', 'SofuCloneAdmission.shared', 'already exists. Nothing was overwritten.']:
+            self.assertIn(token, text)
+
+if __name__ == '__main__':
+    unittest.main()

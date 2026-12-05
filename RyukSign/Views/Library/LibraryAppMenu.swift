@@ -21,6 +21,9 @@ struct LibraryAppMenu: View {
 
 	var body: some View {
 		_infoActions
+        Button("Inspect IPA archive", systemImage: "doc.text.magnifyingglass") {
+            SofuExplorerPresenter.present()
+        }
 		Divider()
 		_appActions
 		Divider()

@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import SwiftUI
+import CoreData
+
+struct GlobalSearchSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var store = ODCatalogStore.shared
+    @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var certificates: FetchedResults<CertificatePair>
+    @FetchRequest(entity: AltSource.entity(), sortDescriptors: [NSSortDescriptor(keyPath: \AltSource.name, ascending: true)]) private var sources: FetchedResults<AltSource>
+    @State private var query = ""
+    @State private var revision = 0
+    private var library: [AppInfoPresentable] {
+        Storage.shared.getAllApps().filter { query.isEmpty || ($0.name ?? "").localizedCaseInsensitiveContains(query) || ($0.identifier ?? "").localizedCaseInsensitiveContains(query) }
+    }
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Store apps & games") {
+                    ForEach(Array((query.isEmpty ? store.catalog.apps : store.catalog.search(query)).prefix(50))) { entry in
+                        NavigationLink(entry.app.currentName) { ODAppPageView(entry: entry) }
+                    }
+                }
+                Section("Library") {
+                    ForEach(Array(library.enumerated()), id: \.offset) { _, app in
+                        NavigationLink(app.name ?? "App") { LibraryInfoView(app: app) }
+                    }
+                }
+                Section("Sources") {
+                    ForEach(sources.filter { query.isEmpty || ($0.name ?? "").localizedCaseInsensitiveContains(query) || ($0.sourceURL?.absoluteString ?? "").localizedCaseInsensitiveContains(query) }, id: \.objectID) { source in
+                        NavigationLink(source.name ?? source.sourceURL?.host ?? "Source") { SourcesView() }
+                    }
+                    NavigationLink("Manage sources, including unloaded repositories") { SourcesView() }
+                }
+                Section("Certificates") {
+                    ForEach(certificates.filter { query.isEmpty || ($0.nickname ?? "Certificate").localizedCaseInsensitiveContains(query) }, id: \.objectID) { cert in
+                        NavigationLink(cert.nickname ?? "Certificate") { CertificatesView() }
+                    }
+                }
+                Section("Settings") {
+                    ForEach(SettingsPage.allCases.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.settings.contains(where: { $0.localizedCaseInsensitiveContains(query) }) }, id: \.self) { page in
+                        NavigationLink(page.title) { SettingsView() }
+                    }
+                    if query.isEmpty || "Customize Tabs Theme App Icon Cellular Backup Vault".localizedCaseInsensitiveContains(query) {
+                        NavigationLink("Customize Tabs") { SofuTabCustomizationView() }
+                        NavigationLink("Theme & App Icon") { SofuThemeSettingsView() }
+                        NavigationLink("Documents snapshots") { SofuDocumentsBackupView() }
+                    }
+                }
+            }
+            .navigationTitle("Global Search")
+            .searchable(text: $query, prompt: "Apps, games, IPAs, sources, certificates, settings")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .task { await store.load() }
+            .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange, object: Storage.shared.context)) { _ in revision += 1 }
+            // Ensure library snapshots are re-read when storage changes.
+            .id(revision)
+        }
+    }
+}

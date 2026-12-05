@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Original cards inspired by VexSign/SayoSign/Quill; existing views remain intact.
+import SwiftUI
+import CoreData
+
+struct SofuActiveIdentityCard: View {
+    @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var certificates: FetchedResults<CertificatePair>
+    @ObservedObject private var appleID = ODAppleIDManager.shared
+    @ObservedObject private var status = ODCertificateStatusStore.shared
+    @State private var preferencesRevision = 0
+    @State private var switching = false
+    private var selected: CertificatePair? {
+        switch ODSignPipeline.shared.defaultIdentity {
+        case .certificate(let cert): return cert
+        case .appleID: return nil
+        }
+    }
+    private var expiry: Date? { selected == nil ? appleID.certificate?.expiration : selected?.expiration }
+    private var days: Int? { expiry.map { max(0, Int(ceil($0.timeIntervalSinceNow / 86400))) } }
+    private var result: ODOCSPResult? { selected.flatMap { status.result(for: $0) } ?? (selected == nil ? status.results[ODCertificateStatusStore.appleIDKey] : nil) }
+    private var fresh: Bool {
+        guard let result else { return false }
+        return result.signatureVerified && result.checkedAt <= Date() && Date().timeIntervalSince(result.checkedAt) < 21600 && (result.nextUpdate ?? result.checkedAt.addingTimeInterval(21600)) > Date()
+    }
+    var body: some View {
+        SofuGlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack { Label("Store signing identity", systemImage: "person.crop.circle.badge.checkmark").font(.headline); Spacer(); Button("Switch") { switching = true } }
+                Text(selected.map { $0.nickname ?? "Imported .p12" } ?? (appleID.isSignedIn ? "\(appleID.account?.displayName ?? "Apple ID") · SideSign" : "Choose a signing identity")).font(.title3.bold())
+                if let days {
+                    Text("\(days) days remaining · profile/certificate expiry")
+                    ProgressView(value: min(Double(days), 365), total: 365).tint(days < 3 ? .red : days < 8 ? .orange : .green)
+                } else { Text("No expiry available").foregroundStyle(.secondary) }
+                Label(fresh ? "OCSP · \(result?.title ?? "Unknown")" : "OCSP · Unknown / stale", systemImage: fresh ? (result?.icon ?? "questionmark.circle") : "questionmark.circle")
+                    .foregroundStyle(fresh && result?.status == .valid ? Color.green : fresh && result?.status == .revoked ? Color.red : Color.secondary)
+                if let result { Text("Last checked \(result.checkedAt.formatted())").font(.caption).foregroundStyle(.secondary) }
+                Button("Check OCSP now") { Task { await status.checkAllIfNeeded(force: true) } }
+                    .disabled(!status.checking.isEmpty)
+                Text("Library signing can use a separately selected .p12. Expiry and OCSP do not establish device eligibility or profile matching.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in preferencesRevision &+= 1 }
+        .sheet(isPresented: $switching) {
+            NavigationStack {
+                List {
+                    Picker("Store identity", selection: Binding(
+                        get: { ODPrefs.signingIdentityKind },
+                        set: { UserDefaults.standard.set($0.rawValue, forKey: ODPrefs.signingIdentity) }
+                    )) { ForEach(ODPrefs.SigningIdentityKind.allCases) { Text($0.title).tag($0) } }
+                    ForEach(Array(certificates.enumerated()), id: \.element.objectID) { index, cert in
+                        Button(cert.nickname ?? "Certificate") {
+                            UserDefaults.standard.set(index, forKey: ODPrefs.defaultCertificate)
+                            UserDefaults.standard.set(ODPrefs.SigningIdentityKind.certificate.rawValue, forKey: ODPrefs.signingIdentity)
+                        }
+                    }
+                    NavigationLink("Manage .p12 identities") { CertificatesView() }
+                    NavigationLink("Manage Apple ID accounts") { ODAppleIDView() }
+                }.navigationTitle("Switch Identity")
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { switching = false } } }
+            }
+        }
+    }
+}
+
+struct HomeDashboardView: View {
+    @ObservedObject private var tunnel = LocalLoopbackTunnelManager.shared
+    @State private var importing = false
+    @State private var route: SofuQuickImportRoute?
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    SofuActiveIdentityCard()
+                    SofuGlassCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label(tunnel.mode.rawValue, systemImage: "network.badge.shield.half.filled")
+                            Text(tunnel.status).font(.caption).foregroundStyle(.secondary)
+                            Button("Review / connect tunnel") { Task { await tunnel.connect() } }.disabled(tunnel.busy)
+                            DNSProtectionBannerView()
+                            Text("Free account quota: installed-app occupancy unavailable. The signed library is not a live 3-app slot counter.").font(.caption)
+                        }
+                    }
+                    HStack { Spacer(); Button { importing = true } label: {
+                        Image(systemName: "plus").font(.largeTitle).frame(width: 70, height: 70).background(.ultraThinMaterial, in: Circle())
+                    }.accessibilityLabel("Quick Import"); Spacer() }
+                    SofuGlassCard {
+                        VStack(alignment: .leading, spacing: 14) {
+                            NavigationLink("Discover apps & games") { AppStoreDiscoverView() }
+                            NavigationLink("Library · existing signing and batch actions") { SofuLibraryWorkspaceView() }
+                            NavigationLink("Source directory") { BariStoreDirectoryView() }
+                            NavigationLink("Backup & migration") { SofuDocumentsBackupView() }
+                            NavigationLink("Utilities") { SofuToolsHubView() }
+                        }
+                    }
+                }.padding(20)
+            }.navigationTitle("Home")
+                .task { await tunnel.refresh() }
+                .confirmationDialog("Quick Import", isPresented: $importing, titleVisibility: .visible) {
+                    Button("Import .ipa from Files") {
+                        DocumentPicker.open([.ipa, .tipa], multiple: true, folder: .apps) { urls in
+                            for url in urls { DownloadManager.shared.startArchive(from: url, id: "FeatherManualDownload_\(UUID().uuidString)") }
+                        }
+                    }
+                    Button("Import .p12 & .mobileprovision") { route = .certificates }
+                    Button("Download IPA from URL / GitHub / Telegram") { route = .download }
+                    Button("Add Repo / Scan QR") { route = .sources }
+                }
+                .sheet(item: $route) { item in
+                    NavigationStack {
+                        Group {
+                            switch item {
+                            case .certificates: CertificatesView()
+                            case .download: SofuDownloadImportView()
+                            case .sources: SourcesView()
+                            }
+                        }.toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { route = nil } } }
+                    }
+                }
+        }
+    }
+}
+private enum SofuQuickImportRoute: String, Identifiable { case certificates, download, sources; var id: String { rawValue } }
+
+struct CertificatesHubView: View {
+    @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var pairs: FetchedResults<CertificatePair>
+    var body: some View {
+        NavigationStack {
+            List {
+                Section { SofuActiveIdentityCard() }
+                Section("Signing identities") {
+                    NavigationLink("Apple ID · accounts & anisette failover") { ODAppleIDView() }
+                    NavigationLink(".p12 certificates · profiles & feed importer") { CertificatesView() }
+                    Text("Use certificate details to review profile membership. No pair-match badge is asserted without cryptographic verification.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Certificate / profile membership") {
+                    ForEach(pairs, id: \.objectID) { SofuPairMembershipRow(certificate: $0) }
+                    Text("Membership compares the .p12 identity's DER certificate with the profile's certificate list. Profile signature, trust chain and device eligibility are not validated by this badge.").font(.caption)
+                }
+                Section("Network & trust") {
+                    DNSProtectionBannerView()
+                    Text("A detected VPN interface is not proof of DNS filtering or protection against certificate revocation.").font(.caption)
+                }
+            }.navigationTitle("Certificates")
+        }
+    }
+}
+
+private struct SofuPairMembershipRow: View {
+    @ObservedObject var certificate: CertificatePair
+    @State private var result = "Not reviewed"
+    @State private var busy = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(certificate.nickname ?? "Certificate").font(.headline)
+            Text(result).font(.caption)
+            Button("Review pair membership") {
+                guard let p12 = Storage.shared.getFile(.certificate, from: certificate),
+                      let profile = Storage.shared.getFile(.provision, from: certificate) else { result = "Unknown · file missing"; return }
+                busy = true
+                let password = certificate.password ?? ""
+                Task {
+                    result = await Task.detached { SofuCertificatePairReview.membership(p12: p12, profile: profile, password: password) }.value
+                    busy = false
+                }
+            }.disabled(busy)
+        }
+    }
+}
