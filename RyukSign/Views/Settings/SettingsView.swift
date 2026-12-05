@@ -144,6 +144,15 @@ extension SettingsView {
                 }
             }
             TextField(
+                .localized("Custom HTTPS Server (My Server)"),
+                text: Binding(
+                    get: { S3BucketInstallService.customHTTPSServerURL },
+                    set: { S3BucketInstallService.customHTTPSServerURL = $0 }
+                )
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            TextField(
                 .localized("Custom Plist Server URL"),
                 text: Binding(
                     get: { UserDefaults.standard.string(forKey: "SofuTest.customPlistServerURL") ?? "https://api.palera.in" },
