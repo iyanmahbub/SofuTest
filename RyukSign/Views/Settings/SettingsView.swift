@@ -135,6 +135,16 @@ extension SettingsView {
             } label: {
                 Label(.localized("In-App File Browser"), systemImage: "folder.fill")
             }
+            NavigationLink {
+                SelfBootstrapView()
+            } label: {
+                Label(.localized("Self-Bootstrap & Pairing"), systemImage: "iphone.and.arrow.forward")
+            }
+            NavigationLink {
+                LocationSpooferView()
+            } label: {
+                Label(.localized("Location Spoofer"), systemImage: "location.fill")
+            }
             Picker(.localized("Revoked Certificate Policy"), selection: Binding(
                 get: { ODRevocationPolicy.current },
                 set: { ODRevocationPolicy.current = $0 }
