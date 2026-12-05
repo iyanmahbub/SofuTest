@@ -67,12 +67,6 @@ struct LibraryAppMenu: View {
 		Button(.localized("Clone App"), systemImage: "doc.on.doc") {
 			isCloningPresenting = true
 		}
-		if let appDir = Storage.shared.getAppDirectory(for: app),
-		   let shareURL = FileExporter.shareableURL(for: appDir) {
-			ShareLink(item: shareURL) {
-				Label(.localized("Share App"), systemImage: "square.and.arrow.up")
-			}
-		}
 		.sheet(isPresented: $isCloningPresenting) {
 			AppClonerView(
 				originalName: app.name ?? "App",
@@ -81,6 +75,13 @@ struct LibraryAppMenu: View {
 				Presentation.afterDismiss { selectedSigningAppPresenting = AnyApp(base: app) }
 			}
 		}
+		if let appDir = Storage.shared.getAppDirectory(for: app),
+		   let shareURL = FileExporter.shareableURL(for: appDir) {
+			ShareLink(item: shareURL) {
+				Label(.localized("Share App"), systemImage: "square.and.arrow.up")
+			}
+		}
+
 
 		if let bundleId = app.originalIdentifier ?? app.identifier {
 			Button(.localized("View on App Store"), systemImage: "bag") {
