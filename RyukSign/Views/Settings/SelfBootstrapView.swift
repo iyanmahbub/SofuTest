@@ -8,14 +8,16 @@
 import SwiftUI
 
 struct SelfBootstrapView: View {
-	@State private var pairingCode = ""
+	@State private var hasPairingFile = FileManager.default.fileExists(atPath: URL.documentsDirectory.appendingPathComponent("pairingFile.plist").path)
 	@State private var statusMessage = String.localized("Ready for on-device pairing over LocalDevVPN.")
 
 	var body: some View {
 		Form {
-			Section(.localized("iOS 27+ On-Device Pairing")) {
-				TextField(.localized("6-Digit Pairing Code"), text: $pairingCode)
-					.keyboardType(.numberPad)
+			if #available(iOS 27.0, *) {
+                OnDevicePairingSection(hasPairingFile: $hasPairingFile)
+            }
+            Section(.localized("Pairing Information")) {
+				Text("On iOS 27+, start pairing above. The device-generated code also appears in a Live Activity when allowed. Older iOS versions require an imported pairing record.")
 				Text(statusMessage)
 					.font(.footnote)
 					.foregroundStyle(.secondary)
@@ -23,7 +25,7 @@ struct SelfBootstrapView: View {
 
 			Section(.localized("Self-Sign SofuTest")) {
 				Button(.localized("Renew SofuTest Profile In-Place")) {
-					statusMessage = String.localized("Profile renewal queued.")
+					statusMessage = String.localized("No profile was changed. Renew through the Apple ID signing flow with a freshly issued matching profile; replacing a file alone does not renew an installed app.")
 				}
 			}
 		}

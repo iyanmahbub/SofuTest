@@ -17,6 +17,7 @@ struct LibraryAppMenu: View {
 	var onUpdate: ((AppUpdate) -> Void)?
 	var onSelectMore: (() -> Void)?
 	@State private var isCloningPresenting = false
+    @ObservedObject private var liveContainer = LiveContainerManager.shared
 
 	var body: some View {
 		_infoActions
@@ -46,6 +47,16 @@ struct LibraryAppMenu: View {
 				certificate: Storage.shared.getCertificate(for: UserDefaults.standard.integer(forKey: Storage.selectedCertificateKey))
 			) { _ in }
 		}
+        Menu {
+            ForEach(LiveContainerManager.Slot.allCases) { slot in
+                Button(slot.title) { Task { await liveContainer.send(app, to: slot) } }
+                    .disabled(liveContainer.isExporting)
+            }
+        } label: { Label("Send to LiveContainer", systemImage: "shippingbox") }
+        .alert("LiveContainer export", isPresented: Binding(
+            get: { liveContainer.errorMessage != nil },
+            set: { if !$0 { liveContainer.errorMessage = nil } }
+        )) { Button("OK", role: .cancel) {} } message: { Text(liveContainer.errorMessage ?? "") }
 		Button(.localized("Clone App"), systemImage: "doc.on.doc") {
 			isCloningPresenting = true
 		}

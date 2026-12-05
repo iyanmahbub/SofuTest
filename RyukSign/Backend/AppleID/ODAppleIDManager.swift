@@ -561,6 +561,21 @@ final class ODAppleIDManager: ObservableObject {
 		await ODCertificateStatusStore.shared.check(der: certificate.der, key: ODCertificateStatusStore.appleIDKey, name: certificate.name)
 	}
 
+    /// Reuses a key already issued to this team. Never creates or revokes a portal certificate.
+    func reuseCertificate(p12: Data, password: String) async throws {
+        guard !isSigningOperationActive else { throw ODAppleIDError.noCertificate }
+        let imported = try KeyStore(p12Data: p12, password: password)
+        try await _withSession { session, team in
+            let issued = try await _portal.fetchCertificates(for: team, session: session)
+            guard issued.contains(where: { $0.serialNumberHex.caseInsensitiveCompare(imported.certificate.serialNumberHex) == .orderedSame }) else {
+                throw ODAppleIDError.noCertificate
+            }
+            guard !isSigningOperationActive, account?.teamID == team.id else { throw ODAppleIDError.noCertificate }
+            try _store(keyStore: imported, machineName: "Imported shared certificate")
+        }
+        await checkCertificateStatus(force: true)
+    }
+
 	// MARK: Export
 	/// Writes the certificate + private key as a password protected .p12.
 	func exportP12(password: String) throws -> URL {

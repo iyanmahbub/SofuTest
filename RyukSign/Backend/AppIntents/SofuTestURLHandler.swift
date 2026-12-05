@@ -21,11 +21,11 @@ enum SofuTestURLHandler {
 		guard url.scheme?.lowercased() == "sofutest" else { return nil }
 		let host = url.host?.lowercased() ?? ""
 		let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-		let query = Dictionary(
-			uniqueKeysWithValues: (components?.queryItems ?? []).compactMap { item in
-				item.value.map { (item.name, $0) }
-			}
-		)
+        guard url.absoluteString.utf8.count <= 512 * 1024 else { return nil }
+        var query: [String: String] = [:]
+        for item in components?.queryItems ?? [] where query[item.name] == nil {
+            query[item.name] = item.value
+        }
 
 		switch host {
 		case "install":

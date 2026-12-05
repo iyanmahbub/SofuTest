@@ -105,10 +105,12 @@ final class OnDevicePairing: ObservableObject {
 	fileprivate func _showPin(_ pin: String) {
 		guard state.isActive else { return }
 		state = .pin(pin)
+		PairingCodeActivityController.shared.show(code: pin)
 		_post(title: .localized("Pairing PIN"), body: pin, timeSensitive: true)
 	}
 
 	private func _endAttempt() {
+		PairingCodeActivityController.shared.end()
 		_closeConnection()
 		guard case .pin = state else { return }
 		state = .waiting
@@ -139,6 +141,7 @@ final class OnDevicePairing: ObservableObject {
 	}
 
 	private func _teardown() {
+		PairingCodeActivityController.shared.end()
 		if let service = _service {
 			DNSServiceRefDeallocate(service)
 			_service = nil

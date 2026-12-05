@@ -135,6 +135,8 @@ extension SettingsView {
             } label: {
                 Label(.localized("In-App File Browser"), systemImage: "folder.fill")
             }
+            NavigationLink("Set Up a Friend") { PeerWiFiInstallView() }
+            NavigationLink("Device UDID") { DeviceUDIDSheet() }
             NavigationLink {
                 SelfBootstrapView()
             } label: {

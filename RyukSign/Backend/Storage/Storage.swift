@@ -44,6 +44,7 @@ final class Storage: ObservableObject {
 			if context.hasChanges {
 				do {
 					try context.save()
+                    Task { @MainActor in ExpiryWidgetPublisher.publish() }
 				} catch {
 					Logger.misc.error("CoreData save failed: \(error.localizedDescription)")
 				}
@@ -53,6 +54,7 @@ final class Storage: ObservableObject {
 				if self.context.hasChanges {
 					do {
 						try self.context.save()
+                        Task { @MainActor in ExpiryWidgetPublisher.publish() }
 					} catch {
 						Logger.misc.error("CoreData save failed: \(error.localizedDescription)")
 					}

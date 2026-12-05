@@ -24,6 +24,7 @@ final class LiveContainerManager: ObservableObject {
     @Published private(set) var guestApps: [LiveContainerGuestApp] = []
     @Published private(set) var isScanning = false
     @Published var errorMessage: String?
+    @Published private(set) var isExporting = false
 
     private static let bookmarkKey = "SofuTest.liveContainer.bookmark"
 
@@ -90,5 +91,35 @@ final class LiveContainerManager: ObservableObject {
         if let url = URL(string: "livecontainer://livecontainer-launch?bundle-id=\(encoded)") {
             UIApplication.shared.open(url)
         }
+    }
+}
+
+// MARK: - Multi-slot export (does not guarantee compatibility or unlimited iOS resources)
+extension LiveContainerManager {
+    enum Slot: String, CaseIterable, Identifiable {
+        case primary = "livecontainer", second = "livecontainer2", third = "livecontainer3"
+        var id: String { rawValue }
+        var title: String {
+            switch self { case .primary: return "LiveContainer"; case .second: return "LiveContainer2"; case .third: return "LiveContainer3" }
+        }
+    }
+
+    func send(_ app: AppInfoPresentable, to slot: Slot) async {
+        guard !isExporting else { return }
+        isExporting = true
+        defer { isExporting = false }
+        do {
+            let ipa = try await LocalIPAHandoff.shared.prepare(app: app)
+            var components = URLComponents()
+            components.scheme = slot.rawValue
+            components.host = "install"
+            components.queryItems = [URLQueryItem(name: "url", value: ipa.absoluteString)]
+            guard let url = components.url, await UIApplication.shared.open(url) else {
+                LocalIPAHandoff.shared.stop()
+                errorMessage = "Could not open \(slot.title). Install and trust that slot first, or export the IPA using Files."
+                return
+            }
+            errorMessage = nil
+        } catch { errorMessage = error.localizedDescription }
     }
 }

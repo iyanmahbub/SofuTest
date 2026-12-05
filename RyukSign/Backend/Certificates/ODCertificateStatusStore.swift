@@ -147,6 +147,7 @@ final class ODCertificateStatusStore: ObservableObject {
 	}
 
 	private func _save() {
+        Task { @MainActor in ExpiryWidgetPublisher.publish() }
 		let encoder = JSONEncoder()
 		encoder.dateEncodingStrategy = .iso8601
 		if let data = try? encoder.encode(results) {

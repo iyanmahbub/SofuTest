@@ -103,7 +103,7 @@ struct LibraryView: View {
                                 }
                             }
                         } else {
-                            Button("Edit") {
+                            Button("Batch Sign / Select") {
                                 withAnimation {
                                     _editMode = .active
                                 }
@@ -171,7 +171,7 @@ struct LibraryView: View {
                     LibraryInfoView(app: app.base)
                 }
                 .fullScreenCover(item: $_batchRequest, onDismiss: InstallCleanup.flush) { request in
-                    BatchSignView(apps: request.apps, mode: request.mode)
+                    BatchSigningView(apps: request.apps, mode: request.mode)
                 }
                 .fullScreenCover(item: $_selectedSigningAppPresenting) { app in
                     SigningView(app: app.base)

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>ryuk.app.Feather.background.download</string>
@@ -255,6 +257,9 @@
 		<string>localdevvpn</string>
 		<string>tg</string>
 		<string>livecontainer</string>
+        <string>livecontainer2</string>
+        <string>livecontainer3</string>
+        <string>sidestore</string>
 	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
@@ -263,10 +268,13 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>SofuTest uses your local network for nearby IPA sharing, pairing and device installation. Accept connections only from devices you trust.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp</string>
 		<string>_webdav._tcp</string>
+        <string>_sofutest-ipa._tcp</string>
 		<string>_remotepairing-pairable-host._tcp</string>
 		<string>_remotepairing._tcp</string>
 	</array>

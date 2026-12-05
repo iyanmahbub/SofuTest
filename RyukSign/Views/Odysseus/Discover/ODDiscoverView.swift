@@ -51,6 +51,9 @@ struct ODDiscoverView: View {
 			.odPageBackground()
 			.navigationTitle(.localized("Discover"))
 			.toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink { BariStoreDirectoryView() } label: { Label("Directory", systemImage: "books.vertical") }
+                }
 				OSTopRightToolbar(
 					showUpdatesSheet: $_showUpdatesSheet,
 					showAccountSheet: $_showAccountSheet

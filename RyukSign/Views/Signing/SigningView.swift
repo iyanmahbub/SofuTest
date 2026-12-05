@@ -145,6 +145,9 @@ extension SigningView {
 			appIcon: $appIcon,
 			identifierSuggestion: _provisioningIdentifier()
 		)
+        NavigationLink {
+            SigningPlistEditorView(app: app, options: $_temporaryOptions)
+        } label: { Label("Visual Info.plist Editor", systemImage: "slider.horizontal.3") }
 		_cert()
 	}
 

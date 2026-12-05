@@ -146,6 +146,7 @@ struct SourcesAddView: View {
 	@ViewBuilder
 	var formContent: some View {
 		Form {
+            NavigationLink("Curated Directory") { BariStoreDirectoryView() }
 			sourceURLSection
 			importExportSection
 			premiumRyukSignSection

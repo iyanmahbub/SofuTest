@@ -41,6 +41,14 @@ struct ODAppleIDView: View {
 			} else {
 				_signedOutSection
 			}
+            Section("Cross-App Certificate") {
+                Button("Use SideStore Certificate") {
+                    if let url = URL(string: "sidestore://certificate") { UIApplication.shared.open(url) }
+                }
+                Button("Share Existing Certificate…") { _isExportWarningPresented = true }
+                    .disabled(_manager.certificate == nil)
+                Text("Reuse an existing certificate instead of creating or revoking one. Export remains password-protected and requires device authentication. SideStore URL support depends on its installed version; use its export controls if needed. Import returned .p12 and profile files in Settings → Certificates.").font(.footnote)
+            }
 			_deviceSection
 			_anisetteSection
 			if _manager.isSignedIn {
