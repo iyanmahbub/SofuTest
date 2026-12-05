@@ -18,6 +18,10 @@ class NativeBuildTests(unittest.TestCase):
                 declarations[name].append(str(path.relative_to(ROOT)))
         self.assertEqual({name:paths for name,paths in declarations.items() if len(paths)>1},{})
 
+    def test_app_swift_basenames_are_unique(self):
+        names=collections.Counter(path.name for path in (ROOT/"RyukSign").rglob("*.swift"))
+        self.assertEqual({name:count for name,count in names.items() if count>1},{})
+
     def test_privacy_manifest_is_an_automatic_app_resource(self):
         manifest=plistlib.loads((ROOT/'RyukSign/Resources/PrivacyInfo.xcprivacy').read_bytes())
         self.assertFalse(manifest['NSPrivacyTracking'])

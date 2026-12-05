@@ -135,7 +135,7 @@ class VIPPayloadTests(unittest.TestCase):
         swift = list((ROOT / 'RyukSign').rglob('*.swift'))
         count = sum(len(re.findall(r'\bstruct\s+UpdatesSettingsView\b', f.read_text())) for f in swift)
         self.assertEqual(count, 1)
-        sections = (ROOT / 'RyukSign/Views/Settings/UpdatesSettingsView.swift').read_text()
+        sections = (ROOT / 'RyukSign/Views/Settings/UpdateSchedulingControlsSections.swift').read_text()
         for setting in ('wifiOnly', 'nightOnlyWindow', 'holdAll', 'pinCertificate'):
             self.assertIn('SofuTest.updates.' + setting, sections)
         primary = (ROOT / 'RyukSign/Views/Settings/Updates/UpdatesSettingsView.swift').read_text()
