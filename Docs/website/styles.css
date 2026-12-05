@@ -4808,3 +4808,172 @@ html[lang="bn"] .hybrid-hero .tour-lead {
 		white-space: normal;
 	}
 }
+
+.hero-install-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+.install-wizard {
+	width: min(1080px, calc(100% - 24px));
+	max-width: 1080px;
+	max-height: 92dvh;
+	padding: 24px;
+	overflow: auto;
+	text-align: start;
+}
+.wizard-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+	gap: 32px;
+	align-items: start;
+}
+.wizard-workspace {
+	min-width: 0;
+}
+.wizard-tracks {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-block: 12px 20px;
+}
+.wizard-tracks button,
+.wizard-steps button {
+	text-align: start;
+	color: var(--muted);
+	background: var(--soft);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	padding: 10px;
+	font: inherit;
+	font-size: 12px;
+}
+.wizard-tracks [aria-pressed="true"],
+.wizard-steps [aria-current="step"] {
+	border-color: var(--ink);
+	color: var(--ink);
+	background: var(--surface);
+}
+.wizard-steps {
+	list-style: none;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block: 20px;
+}
+.wizard-steps button {
+	font-size: 11px;
+	padding: 8px;
+}
+.wizard-controls {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-block: 24px 12px;
+}
+.wizard-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	font-size: 12px;
+	margin-block: 16px;
+}
+#wizard-channel {
+	display: block;
+	max-width: 100%;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--line);
+	padding: 8px 12px;
+	border-radius: 10px;
+	margin-top: 6px;
+}
+#wizard-command-box {
+	margin-block: 20px;
+}
+#wizard-command {
+	overflow-wrap: anywhere;
+	white-space: normal;
+	direction: ltr;
+	text-align: left;
+	unicode-bidi: isolate;
+}
+#wizard-panel h3 {
+	font-size: 26px;
+	line-height: 1.2;
+	letter-spacing: -0.6px;
+}
+#wizard-panel p {
+	font-size: 14px;
+	line-height: 1.65;
+}
+#wizard-panel .fine,
+.wizard-workspace > .fine {
+	font-size: 12px;
+	color: var(--muted);
+}
+#wizard-verifier {
+	margin-block: 16px;
+}
+#wizard-handoff[aria-disabled="true"] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.wizard-device-host.hybrid-hero {
+	display: block;
+	padding: 0;
+	background: none;
+	overflow: visible;
+}
+.wizard-preview > summary {
+	color: var(--muted);
+	font-size: 12px;
+	cursor: pointer;
+	margin-block: 16px;
+}
+.wizard-device-host .hardware-stage {
+	width: 320px;
+}
+.catalog-icon,
+.app-card img,
+.rail-card img,
+.companion-symbol,
+.companion-symbol img,
+.companion-symbol > svg {
+	border-radius: 22.5%;
+}
+.catalog-fallback {
+	overflow: hidden;
+	padding: 0;
+}
+.catalog-fallback svg,
+.rail-symbol svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.companion-symbol img,
+.companion-symbol > svg {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.companion-symbol {
+	overflow: hidden;
+	padding: 0;
+	background: transparent;
+}
+@media (max-width: 820px) {
+	.wizard-layout {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+	}
+	.install-wizard {
+		padding: 18px;
+	}
+	.wizard-tracks {
+		grid-template-columns: 1fr;
+	}
+}

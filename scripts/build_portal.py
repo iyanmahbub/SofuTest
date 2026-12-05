@@ -55,7 +55,7 @@ def build(output):
         plistlib.loads((output/name).read_bytes())
     files = sorted(p for p in output.rglob('*') if p.is_file() and not p.name.startswith('.'))
     offline = ['./'] + ['./'+str(p.relative_to(output)) for p in files
-                       if p.suffix in ('.html','.js','.css','.svg','.png','.woff2','.webmanifest')
+                       if p.suffix in ('.html','.js','.css','.svg','.png','.webp','.woff2','.webmanifest')
                        and p.name != 'sw.js']
     digest = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
     sw = (WEB/'sw.js').read_text().replace('__BUILD_ID__',digest).replace('"__PRECACHE__"',json.dumps(offline))

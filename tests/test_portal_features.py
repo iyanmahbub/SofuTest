@@ -80,7 +80,7 @@ class PortalFeaturesTests(unittest.TestCase):
     def test_original_icons_and_inline_qr(self):
         app=(WEB/'app.js').read_text()
         self.assertIn('icon: P.httpsURL(app.iconURL)',app)
-        self.assertIn('img.src = app.icon',app)
+        self.assertIn('window.SofuIcons.load',app)
         self.assertIn('catalog-fallback',app)
         details=(JS/'catalog-details.js').read_text()
         self.assertIn('createElementNS',details)

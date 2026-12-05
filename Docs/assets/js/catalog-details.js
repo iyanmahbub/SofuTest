@@ -31,17 +31,11 @@
 			const tile = document.createElement("span");
 			tile.className =
 				"catalog-icon catalog-fallback detail-icon-fallback";
-			tile.textContent = app.name.slice(0, 2).toUpperCase();
+			tile.replaceChildren(window.SofuIcons.monogram(app.name));
 			tile.setAttribute("aria-label", "Icon unavailable");
 			icon.after(tile);
 		};
-		icon.onerror = fallback;
-		const iconURL = window.SofuPortal.httpsURL(app.icon);
-		if (iconURL) icon.src = iconURL.href;
-		else {
-			icon.removeAttribute("src");
-			fallback();
-		}
+		window.SofuIcons.load(icon, app, fallback);
 		$("app-detail-facts").replaceChildren();
 		fact("Version", app.version, true);
 		fact("Category", app.category);

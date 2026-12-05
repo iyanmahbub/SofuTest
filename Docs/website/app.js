@@ -361,6 +361,7 @@
 				"Direct Install is not ready. Use the Computer tab for the latest release.";
 		$("#refresh-status").disabled = false;
 		statusBusy = false;
+		document.dispatchEvent(new CustomEvent("sofutest:ota-status"));
 	}
 	$("#refresh-status")?.addEventListener("click", loadStatus);
 	loadStatus();
@@ -573,17 +574,16 @@
 			card.setAttribute("data-no-i18n", "");
 			const fallback = document.createElement("span");
 			fallback.className = "rail-symbol";
-			fallback.textContent = app.name.slice(0, 2).toUpperCase();
+			fallback.replaceChildren(window.SofuIcons.monogram(app.name));
 			if (app.icon) {
 				const img = document.createElement("img");
-				img.src = app.icon;
 				img.alt = "";
 				img.loading = "lazy";
 				img.referrerPolicy = "no-referrer";
-				img.addEventListener("error", () => img.replaceWith(fallback), {
-					once: true,
-				});
 				card.append(img);
+				window.SofuIcons.load(img, app, () =>
+					img.replaceWith(fallback),
+				);
 			} else card.append(fallback);
 			const h = document.createElement("h3");
 			h.textContent = app.name;
@@ -730,10 +730,10 @@
 					app.name.slice(0, 2).toUpperCase(),
 				);
 				tile.setAttribute("aria-label", "Icon unavailable");
+				tile.replaceChildren(window.SofuIcons.monogram(app.name));
 				img.replaceWith(tile);
 			};
-			if (app.icon) img.src = app.icon;
-			img.addEventListener("error", fallback, { once: true });
+
 			const title = element("div");
 			title.append(
 				element("h3", "", app.name),
@@ -741,7 +741,7 @@
 			);
 			title.setAttribute("data-no-i18n", "");
 			top.append(img, title);
-			if (!app.icon) fallback();
+			window.SofuIcons.load(img, app, fallback);
 			const tags = element("div", "app-card-tags");
 			tags.append(
 				element("span", "", app.category),

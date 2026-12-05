@@ -4837,6 +4837,288 @@
 				"Votre lien est prêt. Touchez ci-dessous pour continuer dans SofuTest.",
 		},
 	};
+	Object.assign(dictionary, {
+		"GUIDED SETUP": "ধাপে ধাপে সেটআপ",
+		"One step at a time.": "এক ধাপ করে এগোন।",
+		"Installation track": "ইনস্টল পদ্ধতি",
+		"PC-Free · iPhone Only": "কম্পিউটার ছাড়া · শুধু iPhone",
+		"Companion Pairing · USB / Wi-Fi":
+			"কম্প্যানিয়ন পেয়ারিং · USB / Wi-Fi",
+		"Setup progress": "সেটআপের অগ্রগতি",
+		"Prepare Environment": "পরিবেশ প্রস্তুত করুন",
+		"Device Pairing & Tunnel Setup": "ডিভাইস পেয়ারিং ও টানেল",
+		"Verify & Sign Package": "প্যাকেজ যাচাই ও সাইন",
+		"Direct Install to Home Screen": "হোম স্ক্রিনে ইনস্টল",
+		"Trust Profile & Launch": "প্রোফাইল ট্রাস্ট করে খুলুন",
+		Back: "আগের ধাপ",
+		Next: "পরের ধাপ",
+		Done: "শেষ",
+		"Hardware preview": "ডিভাইস প্রিভিউ",
+		"Install via Safari": "Safari দিয়ে ইনস্টল",
+		"Progress is a guide, not a device check. Pairing and signing finish in your native tools.":
+			"এই ধাপগুলো নির্দেশনা, ডিভাইস পরীক্ষা নয়। পেয়ারিং ও সাইনিং আপনার নেটিভ টুলে শেষ করতে হবে।",
+		"Choose your channel. Use Safari for verified OTA, or install a-Shell to download the IPA.":
+			"চ্যানেল বেছে নিন। যাচাইকৃত OTA-এর জন্য Safari ব্যবহার করুন, বা IPA ডাউনলোডে a-Shell ইনস্টল করুন।",
+		"If your setup needs a tunnel, connect LocalDevVPN in loopback mode. Import an existing pairing record through Files in SofuTest when required.":
+			"টানেল লাগলে LocalDevVPN-এর লুপব্যাক মোডে সংযোগ করুন। প্রয়োজন হলে SofuTest-এ Files দিয়ে আগের পেয়ারিং রেকর্ড আনুন।",
+		"Compare the IPA with a trusted SHA-256 digest. Attach your .p12 and provisioning profile inside SofuTest, not on this page.":
+			"IPA-এর হ্যাশ বিশ্বস্ত SHA-256-এর সঙ্গে মেলান। .p12 ও প্রভিশনিং প্রোফাইল এই পাতায় নয়, SofuTest-এর ভেতরে যোগ করুন।",
+		"Request the available handoff. Verified Stable OTA opens in Safari; other published packages go to SofuTest for review and signing.":
+			"উপলব্ধ হ্যান্ডঅফ চালু করুন। যাচাইকৃত স্টেবল OTA Safari-তে খুলবে; অন্য প্রকাশিত প্যাকেজ পরীক্ষা ও সাইনের জন্য SofuTest-এ যাবে।",
+		"Review Settings › General › VPN & Device Management, trust the developer when prompted, then launch your app.":
+			"Settings › General › VPN & Device Management দেখুন। নির্দেশ এলে ডেভেলপারকে ট্রাস্ট করে অ্যাপ খুলুন।",
+		"Connect your unlocked iPhone by USB and trust the computer. Prepare a pairing record with your compatible companion tool.":
+			"আনলক করা iPhone USB-তে জুড়ে কম্পিউটারকে ট্রাস্ট করুন। সমর্থিত কম্প্যানিয়ন টুল দিয়ে পেয়ারিং রেকর্ড তৈরি করুন।",
+		"Transfer the .mobiledevicepairing file securely to your iPhone. In Files, share it to SofuTest or import it in the app’s pairing settings. Enable Wi-Fi pairing only after the initial USB trust step.":
+			".mobiledevicepairing ফাইল নিরাপদে iPhone-এ নিন। Files থেকে SofuTest-এ শেয়ার করুন বা অ্যাপের পেয়ারিং সেটিংসে আনুন। প্রথম USB ট্রাস্টের পরেই Wi-Fi পেয়ারিং চালু করুন।",
+		"Verify your IPA locally, then attach a valid signing identity in SofuTest or your companion signer. Keep private keys and pairing records off public services.":
+			"IPA লোকালভাবে যাচাই করে SofuTest বা কম্প্যানিয়ন সাইনারে বৈধ পরিচয় যোগ করুন। ব্যক্তিগত কী ও পেয়ারিং রেকর্ড পাবলিক সেবায় দেবেন না।",
+		"Request the handoff after signing. A paired device still needs a valid certificate and a compatible installation transport.":
+			"সাইন করার পর হ্যান্ডঅফ দিন। পেয়ার করা ডিভাইসেও বৈধ সার্টিফিকেট ও সমর্থিত ইনস্টল সংযোগ লাগবে।",
+		"Confirm the installed profile and launch the app. If signing has expired or been revoked, re-sign with a valid identity; DNS cannot repair it.":
+			"ইনস্টল করা প্রোফাইল নিশ্চিত করে অ্যাপ খুলুন। সাইনিং মেয়াদোত্তীর্ণ বা বাতিল হলে বৈধ পরিচয়ে আবার সাইন করুন; DNS তা সারায় না।",
+		"The terminal command always downloads Stable. Nightly and Dev remain separate release channels.":
+			"টার্মিনাল কমান্ড সবসময় স্টেবল ডাউনলোড করে। নাইটলি ও ডেভ আলাদা চ্যানেল।",
+		"This page cannot generate pairing credentials or start a tunnel. A tunnel alone does not sign apps or enable JIT.":
+			"এই পাতা পেয়ারিং পরিচয় তৈরি বা টানেল চালু করতে পারে না। শুধু টানেল দিয়ে অ্যাপ সাইন বা JIT চালু হয় না।",
+		"A matching hash checks file integrity, not certificate trust. This browser never receives your signing keys or pairing record.":
+			"মিলে যাওয়া হ্যাশ ফাইলের অখণ্ডতা পরীক্ষা করে, সার্টিফিকেটের বিশ্বাসযোগ্যতা নয়। এই ব্রাউজার আপনার সাইনিং কী বা পেয়ারিং রেকর্ড নেয় না।",
+		"A handoff request is not confirmation of installation. Approve the prompts on your device.":
+			"হ্যান্ডঅফ অনুরোধ ইনস্টল হওয়ার নিশ্চয়তা নয়। ডিভাইসের নির্দেশনা অনুমোদন করুন।",
+		"Free development profiles generally expire after seven days. Set a reminder and re-sign before expiry.":
+			"বিনামূল্যের ডেভেলপমেন্ট প্রোফাইল সাধারণত সাত দিন পর শেষ হয়। রিমাইন্ডার দিয়ে তার আগে আবার সাইন করুন।",
+		"Confirm the handoff on your device. Signing may still be required.":
+			"ডিভাইসে হ্যান্ডঅফ নিশ্চিত করুন। এখনো সাইন করার প্রয়োজন হতে পারে।",
+		"No eligible package is available. Use the terminal route or check Releases.":
+			"উপযুক্ত প্যাকেজ নেই। টার্মিনাল পদ্ধতি ব্যবহার করুন বা রিলিজ দেখুন।",
+		"Handoff requested. Confirm in Safari or SofuTest.":
+			"হ্যান্ডঅফের অনুরোধ হয়েছে। Safari বা SofuTest-এ নিশ্চিত করুন।",
+	});
+	Object.assign(locales.es, {
+		"GUIDED SETUP": "CONFIGURACIÓN GUIADA",
+		"One step at a time.": "Un paso cada vez.",
+		"Installation track": "Ruta de instalación",
+		"PC-Free · iPhone Only": "Sin PC · Solo iPhone",
+		"Companion Pairing · USB / Wi-Fi": "Emparejar · USB / Wi-Fi",
+		"Setup progress": "Progreso de configuración",
+		"Prepare Environment": "Preparar el entorno",
+		"Device Pairing & Tunnel Setup": "Emparejar y preparar el túnel",
+		"Verify & Sign Package": "Verificar y firmar",
+		"Direct Install to Home Screen": "Instalar en la pantalla de inicio",
+		"Trust Profile & Launch": "Autorizar el perfil y abrir",
+		Back: "Atrás",
+		Next: "Siguiente",
+		Done: "Listo",
+		"Hardware preview": "Vista del dispositivo",
+		"Install via Safari": "Instalar desde Safari",
+		"Progress is a guide, not a device check. Pairing and signing finish in your native tools.":
+			"El progreso es una guía, no una comprobación del dispositivo. Completa el emparejamiento y la firma en tus herramientas nativas.",
+		"Choose your channel. Use Safari for verified OTA, or install a-Shell to download the IPA.":
+			"Elige un canal. Usa Safari para OTA verificada o instala a-Shell para descargar el IPA.",
+		"If your setup needs a tunnel, connect LocalDevVPN in loopback mode. Import an existing pairing record through Files in SofuTest when required.":
+			"Si necesitas un túnel, conecta LocalDevVPN en modo loopback. Importa un registro existente desde Archivos en SofuTest cuando sea necesario.",
+		"Compare the IPA with a trusted SHA-256 digest. Attach your .p12 and provisioning profile inside SofuTest, not on this page.":
+			"Compara el IPA con un SHA-256 de confianza. Añade tu .p12 y perfil en SofuTest, no en esta página.",
+		"Request the available handoff. Verified Stable OTA opens in Safari; other published packages go to SofuTest for review and signing.":
+			"Solicita la transferencia disponible. La OTA estable verificada se abre en Safari; los demás paquetes van a SofuTest para revisar y firmar.",
+		"Review Settings › General › VPN & Device Management, trust the developer when prompted, then launch your app.":
+			"Ve a Ajustes › General › VPN y gestión de dispositivos, autoriza al desarrollador cuando se solicite y abre la app.",
+		"Connect your unlocked iPhone by USB and trust the computer. Prepare a pairing record with your compatible companion tool.":
+			"Conecta el iPhone desbloqueado por USB y confía en el ordenador. Crea un registro con una herramienta compatible.",
+		"Transfer the .mobiledevicepairing file securely to your iPhone. In Files, share it to SofuTest or import it in the app’s pairing settings. Enable Wi-Fi pairing only after the initial USB trust step.":
+			"Transfiere el archivo .mobiledevicepairing de forma segura al iPhone. Compártelo desde Archivos a SofuTest o impórtalo en los ajustes de emparejamiento. Activa Wi-Fi solo después de la confianza inicial por USB.",
+		"Verify your IPA locally, then attach a valid signing identity in SofuTest or your companion signer. Keep private keys and pairing records off public services.":
+			"Verifica el IPA localmente y añade una identidad válida en SofuTest o tu firmador. No envíes claves ni registros de emparejamiento a servicios públicos.",
+		"Request the handoff after signing. A paired device still needs a valid certificate and a compatible installation transport.":
+			"Solicita la transferencia tras firmar. El dispositivo emparejado sigue necesitando un certificado válido y un transporte compatible.",
+		"Confirm the installed profile and launch the app. If signing has expired or been revoked, re-sign with a valid identity; DNS cannot repair it.":
+			"Comprueba el perfil y abre la app. Si la firma caducó o fue revocada, vuelve a firmar con una identidad válida; el DNS no lo repara.",
+		"The terminal command always downloads Stable. Nightly and Dev remain separate release channels.":
+			"El comando siempre descarga la versión estable. Nightly y Dev son canales independientes.",
+		"This page cannot generate pairing credentials or start a tunnel. A tunnel alone does not sign apps or enable JIT.":
+			"Esta página no crea credenciales ni inicia túneles. Un túnel por sí solo no firma apps ni activa JIT.",
+		"A matching hash checks file integrity, not certificate trust. This browser never receives your signing keys or pairing record.":
+			"Un hash coincidente confirma la integridad, no la confianza del certificado. Este navegador no recibe tus claves ni registros.",
+		"A handoff request is not confirmation of installation. Approve the prompts on your device.":
+			"Solicitar una transferencia no confirma la instalación. Aprueba los avisos en el dispositivo.",
+		"Free development profiles generally expire after seven days. Set a reminder and re-sign before expiry.":
+			"Los perfiles gratuitos suelen caducar a los siete días. Crea un recordatorio y vuelve a firmar antes.",
+		"Confirm the handoff on your device. Signing may still be required.":
+			"Confirma la transferencia en tu dispositivo. Puede que aún debas firmar.",
+		"No eligible package is available. Use the terminal route or check Releases.":
+			"No hay un paquete apto. Usa el terminal o consulta las versiones.",
+		"Handoff requested. Confirm in Safari or SofuTest.":
+			"Transferencia solicitada. Confirma en Safari o SofuTest.",
+	});
+	Object.assign(locales.ar, {
+		"GUIDED SETUP": "إعداد موجّه",
+		"One step at a time.": "خطوة بخطوة.",
+		"Installation track": "مسار التثبيت",
+		"PC-Free · iPhone Only": "دون كمبيوتر · iPhone فقط",
+		"Companion Pairing · USB / Wi-Fi": "اقتران مساعد · USB / Wi-Fi",
+		"Setup progress": "تقدّم الإعداد",
+		"Prepare Environment": "تجهيز البيئة",
+		"Device Pairing & Tunnel Setup": "الاقتران وإعداد النفق",
+		"Verify & Sign Package": "فحص الحزمة وتوقيعها",
+		"Direct Install to Home Screen": "التثبيت على الشاشة الرئيسية",
+		"Trust Profile & Launch": "الوثوق بالملف والتشغيل",
+		Back: "رجوع",
+		Next: "التالي",
+		Done: "تم",
+		"Hardware preview": "معاينة الجهاز",
+		"Install via Safari": "التثبيت عبر Safari",
+		"Progress is a guide, not a device check. Pairing and signing finish in your native tools.":
+			"التقدّم دليل وليس فحصًا للجهاز. أكمل الاقتران والتوقيع في أدواتك الأصلية.",
+		"Choose your channel. Use Safari for verified OTA, or install a-Shell to download the IPA.":
+			"اختر القناة. استخدم Safari لتثبيت OTA متحقّق منه، أو ثبّت a-Shell لتنزيل IPA.",
+		"If your setup needs a tunnel, connect LocalDevVPN in loopback mode. Import an existing pairing record through Files in SofuTest when required.":
+			"إذا احتاج إعدادك نفقًا، اتصل بـ LocalDevVPN في وضع الاسترجاع المحلي. استورد سجل اقتران موجودًا عبر «الملفات» في SofuTest عند الحاجة.",
+		"Compare the IPA with a trusted SHA-256 digest. Attach your .p12 and provisioning profile inside SofuTest, not on this page.":
+			"قارن IPA بقيمة SHA-256 موثوقة. أضف .p12 وملف التزويد داخل SofuTest، لا في هذه الصفحة.",
+		"Request the available handoff. Verified Stable OTA opens in Safari; other published packages go to SofuTest for review and signing.":
+			"اطلب التسليم المتاح. يفتح OTA المستقر المتحقّق منه في Safari؛ وتُرسل الحزم الأخرى إلى SofuTest للمراجعة والتوقيع.",
+		"Review Settings › General › VPN & Device Management, trust the developer when prompted, then launch your app.":
+			"راجع الإعدادات ‹ عام ‹ VPN وإدارة الجهاز، وامنح المطوّر الثقة عند الطلب، ثم افتح التطبيق.",
+		"Connect your unlocked iPhone by USB and trust the computer. Prepare a pairing record with your compatible companion tool.":
+			"وصّل iPhone المفتوح عبر USB وامنح الكمبيوتر الثقة. جهّز سجل اقتران بأداة مساعدة متوافقة.",
+		"Transfer the .mobiledevicepairing file securely to your iPhone. In Files, share it to SofuTest or import it in the app’s pairing settings. Enable Wi-Fi pairing only after the initial USB trust step.":
+			"انقل ملف .mobiledevicepairing بأمان إلى iPhone. شاركه من «الملفات» إلى SofuTest أو استورده في إعدادات الاقتران. فعّل اقتران Wi-Fi بعد الوثوق الأولي عبر USB فقط.",
+		"Verify your IPA locally, then attach a valid signing identity in SofuTest or your companion signer. Keep private keys and pairing records off public services.":
+			"افحص IPA محليًا ثم أضف هوية توقيع صالحة في SofuTest أو أداة التوقيع. أبقِ المفاتيح وسجلات الاقتران بعيدًا عن الخدمات العامة.",
+		"Request the handoff after signing. A paired device still needs a valid certificate and a compatible installation transport.":
+			"اطلب التسليم بعد التوقيع. يظل الجهاز المقترن بحاجة إلى شهادة صالحة ووسيلة تثبيت متوافقة.",
+		"Confirm the installed profile and launch the app. If signing has expired or been revoked, re-sign with a valid identity; DNS cannot repair it.":
+			"أكّد الملف المثبّت وافتح التطبيق. إذا انتهى التوقيع أو أُبطل، أعد التوقيع بهوية صالحة؛ لا يصلحه DNS.",
+		"The terminal command always downloads Stable. Nightly and Dev remain separate release channels.":
+			"ينزّل الأمر الإصدار المستقر دائمًا. يظل Nightly وDev قناتين منفصلتين.",
+		"This page cannot generate pairing credentials or start a tunnel. A tunnel alone does not sign apps or enable JIT.":
+			"لا تنشئ هذه الصفحة بيانات اقتران ولا تبدأ نفقًا. النفق وحده لا يوقّع التطبيقات أو يفعّل JIT.",
+		"A matching hash checks file integrity, not certificate trust. This browser never receives your signing keys or pairing record.":
+			"تطابق القيمة يفحص سلامة الملف لا الثقة بالشهادة. لا يتلقّى المتصفّح مفاتيحك أو سجل الاقتران.",
+		"A handoff request is not confirmation of installation. Approve the prompts on your device.":
+			"طلب التسليم لا يؤكّد التثبيت. وافق على المطالبات على جهازك.",
+		"Free development profiles generally expire after seven days. Set a reminder and re-sign before expiry.":
+			"تنتهي الملفات المجانية عادةً بعد سبعة أيام. اضبط تذكيرًا وأعد التوقيع قبل الانتهاء.",
+		"Confirm the handoff on your device. Signing may still be required.":
+			"أكّد التسليم على جهازك. قد يظل التوقيع مطلوبًا.",
+		"No eligible package is available. Use the terminal route or check Releases.":
+			"لا توجد حزمة مؤهّلة. استخدم الطرفية أو راجع الإصدارات.",
+		"Handoff requested. Confirm in Safari or SofuTest.":
+			"طُلب التسليم. أكّد في Safari أو SofuTest.",
+	});
+	Object.assign(locales.ja, {
+		"GUIDED SETUP": "セットアップガイド",
+		"One step at a time.": "ひとつずつ、確実に。",
+		"Installation track": "インストールのルート",
+		"PC-Free · iPhone Only": "PC不要 · iPhoneのみ",
+		"Companion Pairing · USB / Wi-Fi": "連携ペアリング · USB / Wi-Fi",
+		"Setup progress": "セットアップの進行状況",
+		"Prepare Environment": "環境を準備",
+		"Device Pairing & Tunnel Setup": "ペアリングとトンネル設定",
+		"Verify & Sign Package": "パッケージの検証と署名",
+		"Direct Install to Home Screen": "ホーム画面にインストール",
+		"Trust Profile & Launch": "プロファイルを信頼して起動",
+		Back: "戻る",
+		Next: "次へ",
+		Done: "完了",
+		"Hardware preview": "デバイスプレビュー",
+		"Install via Safari": "Safariでインストール",
+		"Progress is a guide, not a device check. Pairing and signing finish in your native tools.":
+			"進行表示はガイドであり、デバイスの確認ではありません。ペアリングと署名はネイティブツールで完了してください。",
+		"Choose your channel. Use Safari for verified OTA, or install a-Shell to download the IPA.":
+			"チャンネルを選びます。検証済みOTAにはSafariを、IPAのダウンロードにはa-Shellを使用します。",
+		"If your setup needs a tunnel, connect LocalDevVPN in loopback mode. Import an existing pairing record through Files in SofuTest when required.":
+			"トンネルが必要な場合はLocalDevVPNをループバックモードで接続します。必要に応じて、既存のペアリングレコードを「ファイル」からSofuTestに読み込みます。",
+		"Compare the IPA with a trusted SHA-256 digest. Attach your .p12 and provisioning profile inside SofuTest, not on this page.":
+			"IPAを信頼できるSHA-256と比較します。.p12とプロファイルはこのページではなくSofuTest内で追加してください。",
+		"Request the available handoff. Verified Stable OTA opens in Safari; other published packages go to SofuTest for review and signing.":
+			"利用可能な引き渡しをリクエストします。検証済み安定版OTAはSafariで、それ以外の公開パッケージはSofuTestで確認・署名します。",
+		"Review Settings › General › VPN & Device Management, trust the developer when prompted, then launch your app.":
+			"「設定 › 一般 › VPNとデバイス管理」を確認し、求められたら開発元を信頼してアプリを起動します。",
+		"Connect your unlocked iPhone by USB and trust the computer. Prepare a pairing record with your compatible companion tool.":
+			"ロック解除したiPhoneをUSBで接続し、コンピュータを信頼します。対応する連携ツールでペアリングレコードを準備してください。",
+		"Transfer the .mobiledevicepairing file securely to your iPhone. In Files, share it to SofuTest or import it in the app’s pairing settings. Enable Wi-Fi pairing only after the initial USB trust step.":
+			".mobiledevicepairingを安全にiPhoneへ転送し、「ファイル」からSofuTestに共有するか、アプリのペアリング設定で読み込みます。Wi-Fiペアリングは初回のUSB信頼設定後に有効化してください。",
+		"Verify your IPA locally, then attach a valid signing identity in SofuTest or your companion signer. Keep private keys and pairing records off public services.":
+			"IPAをローカルで検証し、SofuTestまたは連携署名ツールに有効な署名情報を追加します。秘密鍵やペアリングレコードを公開サービスに送らないでください。",
+		"Request the handoff after signing. A paired device still needs a valid certificate and a compatible installation transport.":
+			"署名後に引き渡しをリクエストします。ペアリング済みでも、有効な証明書と対応するインストール通信が必要です。",
+		"Confirm the installed profile and launch the app. If signing has expired or been revoked, re-sign with a valid identity; DNS cannot repair it.":
+			"インストールしたプロファイルを確認して起動します。期限切れや失効には有効な署名情報で再署名が必要です。DNSでは修復できません。",
+		"The terminal command always downloads Stable. Nightly and Dev remain separate release channels.":
+			"コマンドは常に安定版をダウンロードします。ナイトリーと開発版は別チャンネルです。",
+		"This page cannot generate pairing credentials or start a tunnel. A tunnel alone does not sign apps or enable JIT.":
+			"このページではペアリング情報の生成やトンネルの開始はできません。トンネルだけでは署名やJIT有効化は行えません。",
+		"A matching hash checks file integrity, not certificate trust. This browser never receives your signing keys or pairing record.":
+			"ハッシュの一致はファイルの整合性を確認するもので、証明書の信頼性を保証しません。署名鍵やペアリングレコードをこのブラウザに渡す必要はありません。",
+		"A handoff request is not confirmation of installation. Approve the prompts on your device.":
+			"引き渡しのリクエストはインストール完了の確認ではありません。デバイス上の案内を承認してください。",
+		"Free development profiles generally expire after seven days. Set a reminder and re-sign before expiry.":
+			"無料開発用プロファイルは通常7日で期限切れになります。リマインダーを設定し、期限前に再署名してください。",
+		"Confirm the handoff on your device. Signing may still be required.":
+			"デバイス上で引き渡しを確認してください。署名が必要な場合があります。",
+		"No eligible package is available. Use the terminal route or check Releases.":
+			"対象パッケージがありません。ターミナルまたはリリースページをご利用ください。",
+		"Handoff requested. Confirm in Safari or SofuTest.":
+			"引き渡しをリクエストしました。SafariまたはSofuTestで確認してください。",
+	});
+	Object.assign(locales.fr, {
+		"GUIDED SETUP": "CONFIGURATION GUIDÉE",
+		"One step at a time.": "Une étape à la fois.",
+		"Installation track": "Parcours d’installation",
+		"PC-Free · iPhone Only": "Sans PC · iPhone uniquement",
+		"Companion Pairing · USB / Wi-Fi": "Jumelage · USB / Wi-Fi",
+		"Setup progress": "Progression de la configuration",
+		"Prepare Environment": "Préparer l’environnement",
+		"Device Pairing & Tunnel Setup": "Jumelage et tunnel",
+		"Verify & Sign Package": "Vérifier et signer",
+		"Direct Install to Home Screen": "Installer sur l’écran d’accueil",
+		"Trust Profile & Launch": "Approuver le profil et ouvrir",
+		Back: "Retour",
+		Next: "Suivant",
+		Done: "Terminé",
+		"Hardware preview": "Aperçu de l’appareil",
+		"Install via Safari": "Installer via Safari",
+		"Progress is a guide, not a device check. Pairing and signing finish in your native tools.":
+			"La progression est un guide, pas un contrôle de l’appareil. Terminez le jumelage et la signature dans vos outils natifs.",
+		"Choose your channel. Use Safari for verified OTA, or install a-Shell to download the IPA.":
+			"Choisissez un canal. Utilisez Safari pour l’OTA vérifiée, ou installez a-Shell pour télécharger l’IPA.",
+		"If your setup needs a tunnel, connect LocalDevVPN in loopback mode. Import an existing pairing record through Files in SofuTest when required.":
+			"Si votre configuration nécessite un tunnel, connectez LocalDevVPN en mode loopback. Au besoin, importez un enregistrement existant via Fichiers dans SofuTest.",
+		"Compare the IPA with a trusted SHA-256 digest. Attach your .p12 and provisioning profile inside SofuTest, not on this page.":
+			"Comparez l’IPA à une empreinte SHA-256 fiable. Ajoutez le .p12 et le profil dans SofuTest, pas sur cette page.",
+		"Request the available handoff. Verified Stable OTA opens in Safari; other published packages go to SofuTest for review and signing.":
+			"Demandez le transfert disponible. L’OTA stable vérifiée s’ouvre dans Safari ; les autres paquets vont dans SofuTest pour examen et signature.",
+		"Review Settings › General › VPN & Device Management, trust the developer when prompted, then launch your app.":
+			"Consultez Réglages › Général › VPN et gestion de l’appareil, approuvez le développeur si demandé, puis ouvrez l’app.",
+		"Connect your unlocked iPhone by USB and trust the computer. Prepare a pairing record with your compatible companion tool.":
+			"Branchez l’iPhone déverrouillé en USB et autorisez l’ordinateur. Préparez un enregistrement avec un outil compatible.",
+		"Transfer the .mobiledevicepairing file securely to your iPhone. In Files, share it to SofuTest or import it in the app’s pairing settings. Enable Wi-Fi pairing only after the initial USB trust step.":
+			"Transférez le fichier .mobiledevicepairing en sécurité sur l’iPhone. Partagez-le depuis Fichiers vers SofuTest ou importez-le dans les réglages de jumelage. Activez le Wi-Fi seulement après la première autorisation USB.",
+		"Verify your IPA locally, then attach a valid signing identity in SofuTest or your companion signer. Keep private keys and pairing records off public services.":
+			"Vérifiez l’IPA en local, puis ajoutez une identité valide dans SofuTest ou votre outil de signature. Ne transmettez ni clés ni enregistrements à des services publics.",
+		"Request the handoff after signing. A paired device still needs a valid certificate and a compatible installation transport.":
+			"Demandez le transfert après signature. Même jumelé, l’appareil nécessite un certificat valide et un transport compatible.",
+		"Confirm the installed profile and launch the app. If signing has expired or been revoked, re-sign with a valid identity; DNS cannot repair it.":
+			"Confirmez le profil installé et ouvrez l’app. Si la signature a expiré ou a été révoquée, signez à nouveau avec une identité valide ; le DNS ne la répare pas.",
+		"The terminal command always downloads Stable. Nightly and Dev remain separate release channels.":
+			"La commande télécharge toujours la version stable. Nightly et Dev restent des canaux distincts.",
+		"This page cannot generate pairing credentials or start a tunnel. A tunnel alone does not sign apps or enable JIT.":
+			"Cette page ne crée pas d’identifiants de jumelage et ne lance pas de tunnel. Un tunnel seul ne signe pas les apps et n’active pas JIT.",
+		"A matching hash checks file integrity, not certificate trust. This browser never receives your signing keys or pairing record.":
+			"Une empreinte identique vérifie l’intégrité, pas la confiance du certificat. Ce navigateur ne reçoit ni vos clés ni votre enregistrement.",
+		"A handoff request is not confirmation of installation. Approve the prompts on your device.":
+			"Une demande de transfert ne confirme pas l’installation. Validez les demandes sur votre appareil.",
+		"Free development profiles generally expire after seven days. Set a reminder and re-sign before expiry.":
+			"Les profils gratuits expirent généralement après sept jours. Créez un rappel et signez de nouveau avant l’expiration.",
+		"Confirm the handoff on your device. Signing may still be required.":
+			"Confirmez le transfert sur votre appareil. La signature peut rester nécessaire.",
+		"No eligible package is available. Use the terminal route or check Releases.":
+			"Aucun paquet éligible. Utilisez le terminal ou consultez les versions.",
+		"Handoff requested. Confirm in Safari or SofuTest.":
+			"Transfert demandé. Confirmez dans Safari ou SofuTest.",
+	});
+
 	const supported = ["en", "bn", "es", "ar", "ja", "fr"];
 
 	const reverse = new Map(

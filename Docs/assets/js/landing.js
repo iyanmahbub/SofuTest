@@ -131,6 +131,10 @@
 		u.searchParams.set("channel", channel);
 		return u.href;
 	}
+	window.SofuReleaseSelection = () => ({
+		channel,
+		release: selectedRelease(),
+	});
 	function render() {
 		const release = selectedRelease();
 		document
@@ -182,6 +186,7 @@
 		drawQR(shareURL());
 		tr($("channel-status"));
 		tr($("channel-download"));
+		document.dispatchEvent(new CustomEvent("sofutest:release-selection"));
 	}
 	document.querySelectorAll("[data-channel]").forEach((button) =>
 		button.addEventListener("click", () => {
@@ -501,10 +506,12 @@
 			running = false;
 			paint(true);
 			schedule();
-			device.scrollIntoView({ block: "center", behavior: "instant" });
-			modeButtons
-				.find((b) => b.dataset.tourMode === mode)
-				?.focus({ preventScroll: true });
+			if (target.focus !== false)
+				device.scrollIntoView({ block: "center", behavior: "instant" });
+			if (target.focus !== false)
+				modeButtons
+					.find((b) => b.dataset.tourMode === mode)
+					?.focus({ preventScroll: true });
 		});
 		play.addEventListener("click", () => {
 			running = !running;
@@ -711,4 +718,224 @@
 		fileInput.value = "";
 		inspect(e.dataTransfer.files[0]);
 	});
+})();
+
+(() => {
+	const $ = (id) => document.getElementById(id),
+		dialog = $("install-wizard");
+	if (!dialog) return;
+	const text = (value) => window.SofuLanguage?.text(value) || value;
+	const titles = [
+		"Prepare Environment",
+		"Device Pairing & Tunnel Setup",
+		"Verify & Sign Package",
+		"Direct Install to Home Screen",
+		"Trust Profile & Launch",
+	];
+	const descriptions = {
+		phone: [
+			"Choose your channel. Use Safari for verified OTA, or install a-Shell to download the IPA.",
+			"If your setup needs a tunnel, connect LocalDevVPN in loopback mode. Import an existing pairing record through Files in SofuTest when required.",
+			"Compare the IPA with a trusted SHA-256 digest. Attach your .p12 and provisioning profile inside SofuTest, not on this page.",
+			"Request the available handoff. Verified Stable OTA opens in Safari; other published packages go to SofuTest for review and signing.",
+			"Review Settings › General › VPN & Device Management, trust the developer when prompted, then launch your app.",
+		],
+		companion: [
+			"Connect your unlocked iPhone by USB and trust the computer. Prepare a pairing record with your compatible companion tool.",
+			"Transfer the .mobiledevicepairing file securely to your iPhone. In Files, share it to SofuTest or import it in the app’s pairing settings. Enable Wi-Fi pairing only after the initial USB trust step.",
+			"Verify your IPA locally, then attach a valid signing identity in SofuTest or your companion signer. Keep private keys and pairing records off public services.",
+			"Request the handoff after signing. A paired device still needs a valid certificate and a compatible installation transport.",
+			"Confirm the installed profile and launch the app. If signing has expired or been revoked, re-sign with a valid identity; DNS cannot repair it.",
+		],
+	};
+	const boundaries = [
+		"The terminal command always downloads Stable. Nightly and Dev remain separate release channels.",
+		"This page cannot generate pairing credentials or start a tunnel. A tunnel alone does not sign apps or enable JIT.",
+		"A matching hash checks file integrity, not certificate trust. This browser never receives your signing keys or pairing record.",
+		"A handoff request is not confirmation of installation. Approve the prompts on your device.",
+		"Free development profiles generally expire after seven days. Set a reminder and re-sign before expiry.",
+	];
+	const stage = document.querySelector(".hardware-stage"),
+		verifier = $("hash-verifier");
+	const stageHome = document.createComment("hardware position"),
+		verifierHome = document.createComment("verifier position");
+	stage.before(stageHome);
+	verifier.before(verifierHome);
+	let track = "phone",
+		step = 0,
+		opener;
+	function handoffURL() {
+		const selection = window.SofuReleaseSelection?.();
+		const ota = $("ota-install");
+		if (
+			selection?.channel === "stable" &&
+			ota?.getAttribute("aria-disabled") !== "true"
+		) {
+			const href = ota.getAttribute("href");
+			const expected = ota.dataset.otaUrl;
+			if (
+				href &&
+				href === expected &&
+				href.startsWith("itms-services://")
+			)
+				return href;
+		}
+		const url = selection?.release?.url;
+		return window.SofuPortal.releaseAsset(url)
+			? "sofutest://install?url=" + encodeURIComponent(url)
+			: null;
+	}
+	function updateHandoff() {
+		const selection = window.SofuReleaseSelection?.();
+		$("wizard-channel").value = selection?.channel || "stable";
+		const href = handoffURL(),
+			link = $("wizard-handoff");
+		link.removeAttribute("href");
+		link.setAttribute("aria-disabled", String(!href));
+		if (href) link.href = href;
+		link.textContent = text(
+			href?.startsWith("itms-services:")
+				? "Install via Safari"
+				: "Open SofuTest",
+		);
+		$("wizard-handoff-status").textContent = text(
+			href
+				? "Confirm the handoff on your device. Signing may still be required."
+				: "No eligible package is available. Use the terminal route or check Releases.",
+		);
+	}
+	function syncPreview() {
+		const mapping =
+			track === "phone"
+				? [
+						["terminal", 0],
+						["terminal", 1],
+						["native", 1],
+						["native", 3],
+						["native", 4],
+					]
+				: [
+						["native", 0],
+						["native", 1],
+						["native", 1],
+						["native", 3],
+						["native", 4],
+					];
+		const [mode, index] = mapping[step];
+		document.dispatchEvent(
+			new CustomEvent("sofutest:tour-jump", {
+				detail: { mode, step: index, focus: false },
+			}),
+		);
+	}
+	function paint(focus = false) {
+		document
+			.querySelectorAll("[data-wizard-track]")
+			.forEach((button) =>
+				button.setAttribute(
+					"aria-pressed",
+					String(button.dataset.wizardTrack === track),
+				),
+			);
+		$("wizard-steps").replaceChildren();
+		titles.forEach((title, index) => {
+			const item = document.createElement("li"),
+				button = document.createElement("button");
+			button.textContent = index + 1 + ". " + text(title);
+			button.setAttribute(
+				"aria-current",
+				index === step ? "step" : "false",
+			);
+			button.addEventListener("click", () => {
+				step = index;
+				paint(true);
+			});
+			item.append(button);
+			$("wizard-steps").append(item);
+		});
+		$("wizard-counter").textContent = step + 1 + " / 5";
+		$("wizard-step-title").textContent = text(titles[step]);
+		$("wizard-description").textContent = text(descriptions[track][step]);
+		$("wizard-boundary").textContent = text(boundaries[step]);
+		$("wizard-command-box").hidden = step > 1;
+		$("wizard-command").textContent =
+			step === 1 && track === "companion"
+				? 'curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh -o "$HOME/Documents/sofutest-install.sh" && sh "$HOME/Documents/sofutest-install.sh" --pairing'
+				: "curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh";
+		$("wizard-verifier").hidden = step !== 2;
+		$("wizard-handoff").hidden = step !== 3;
+		$("wizard-back").disabled = step === 0;
+		$("wizard-next").textContent = text(step === 4 ? "Done" : "Next");
+		$("wizard-copy").textContent = text("Copy");
+		updateHandoff();
+		if (dialog.open) syncPreview();
+		window.SofuLanguage?.translate(dialog);
+		if (focus) $("wizard-step-title").focus({ preventScroll: true });
+	}
+	function requestHandoff(event) {
+		const href = handoffURL();
+		if (!href) {
+			event?.preventDefault();
+			updateHandoff();
+			return;
+		}
+		$("wizard-handoff-status").textContent = text(
+			"Handoff requested. Confirm in Safari or SofuTest.",
+		);
+		if (!event) {
+			const link = document.createElement("a");
+			link.href = href;
+			link.click();
+		} else $("wizard-handoff").href = href;
+	}
+	$("guided-install").addEventListener("click", (event) => {
+		opener = event.currentTarget;
+		$("wizard-preview-slot").append(stage);
+		$("wizard-verifier-slot").append(verifier);
+		dialog.showModal();
+		paint();
+		$("wizard-step-title").focus({ preventScroll: true });
+		requestHandoff();
+	});
+	$("wizard-close").addEventListener("click", () => dialog.close());
+	dialog.addEventListener("close", () => {
+		stageHome.after(stage);
+		verifierHome.after(verifier);
+		opener?.focus({ preventScroll: true });
+	});
+	$("wizard-back").addEventListener("click", () => {
+		step = Math.max(0, step - 1);
+		paint(true);
+	});
+	$("wizard-next").addEventListener("click", () => {
+		if (step === 4) dialog.close();
+		else {
+			step++;
+			paint(true);
+		}
+	});
+	document.querySelectorAll("[data-wizard-track]").forEach((button) =>
+		button.addEventListener("click", () => {
+			track = button.dataset.wizardTrack;
+			step = 0;
+			paint(true);
+		}),
+	);
+	$("wizard-channel").addEventListener("change", (event) =>
+		document
+			.querySelector(`[data-channel="${event.target.value}"]`)
+			?.click(),
+	);
+	$("wizard-handoff").addEventListener("click", requestHandoff);
+	$("wizard-copy").addEventListener("click", async () => {
+		const copied = await window.SofuPortal.copy(
+			$("wizard-command").textContent,
+		);
+		$("wizard-copy").textContent = text(copied ? "Copied" : "Copy failed");
+	});
+	document.addEventListener("sofutest:language", () => {
+		if (dialog.open) paint();
+	});
+	document.addEventListener("sofutest:release-selection", updateHandoff);
+	document.addEventListener("sofutest:ota-status", updateHandoff);
 })();

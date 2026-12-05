@@ -18,6 +18,7 @@
 		<script src="./assets/js/portal-core.js" defer></script>
 		<script src="./assets/js/language.js" defer></script>
 		<script src="./assets/vendor/qrcode.js" defer></script>
+		<script src="./assets/js/app-icons.js" defer></script>
 		<script src="./assets/js/catalog-details.js" defer></script>
 		<script src="./app.js" defer></script>
 		<script src="./assets/js/landing.js" defer></script>
@@ -184,12 +185,22 @@
 					<p id="channel-status" class="fine" role="status">
 						Browse Releases if live package details are unavailable.
 					</p>
-					<a
-						id="channel-download"
-						class="button primary landing-download"
-						href="https://github.com/iyanmahbub/SofuTest/releases/latest"
-						>Download IPA ↗</a
-					>
+					<div class="hero-install-actions">
+						<button
+							id="guided-install"
+							class="button primary"
+							aria-haspopup="dialog"
+							aria-controls="install-wizard"
+						>
+							Install
+						</button>
+						<a
+							id="channel-download"
+							class="button secondary landing-download"
+							href="https://github.com/iyanmahbub/SofuTest/releases/latest"
+							>Download IPA ↗</a
+						>
+					</div>
 					<p class="fine download-boundary">
 						Downloading is not signing or installation.
 					</p>
@@ -808,8 +819,11 @@
 				</div>
 				<div class="companion-grid">
 					<article class="companion-card" id="companion-stable">
-						<span class="companion-symbol" aria-hidden="true"
-							>LC + S</span
+						<span
+							class="companion-symbol"
+							aria-hidden="true"
+							data-app-icon="LiveContainer + SideStore"
+							><span class="sr-only">LC + S</span></span
 						>
 						<h3>LiveContainer + SideStore</h3>
 						<span class="channel-label">Stable</span>
@@ -836,8 +850,11 @@
 						</div>
 					</article>
 					<article class="companion-card" id="companion-nightly">
-						<span class="companion-symbol" aria-hidden="true"
-							>LC + S</span
+						<span
+							class="companion-symbol"
+							aria-hidden="true"
+							data-app-icon="LiveContainer + SideStore"
+							><span class="sr-only">LC + S</span></span
 						>
 						<h3>LiveContainer + SideStore</h3>
 						<span class="channel-label">Nightly</span>
@@ -864,8 +881,11 @@
 						</div>
 					</article>
 					<article class="companion-card">
-						<span class="companion-symbol" aria-hidden="true"
-							>Z</span
+						<span
+							class="companion-symbol"
+							aria-hidden="true"
+							data-app-icon="Zeus"
+							><span class="sr-only">Z</span></span
 						>
 						<h3>Zeus</h3>
 						<span class="channel-label">Companion signer</span>
@@ -1881,6 +1901,106 @@ Loading release notes…</pre
 				</div>
 			</div>
 		</footer>
+		<dialog
+			id="install-wizard"
+			class="install-wizard"
+			aria-labelledby="wizard-title"
+		>
+			<div class="dialog-top">
+				<div>
+					<p class="eyebrow">GUIDED SETUP</p>
+					<h2 id="wizard-title">One step at a time.</h2>
+				</div>
+				<button id="wizard-close" aria-label="Close setup">✕</button>
+			</div>
+			<div class="wizard-layout">
+				<div class="wizard-workspace">
+					<div
+						class="wizard-tracks"
+						role="group"
+						aria-label="Installation track"
+					>
+						<button data-wizard-track="phone" aria-pressed="true">
+							PC-Free · iPhone Only</button
+						><button
+							data-wizard-track="companion"
+							aria-pressed="false"
+						>
+							Companion Pairing · USB / Wi-Fi
+						</button>
+					</div>
+					<label for="wizard-channel">Release channel</label
+					><select id="wizard-channel">
+						<option value="stable">Stable</option>
+						<option value="nightly">Nightly</option>
+						<option value="dev">Dev</option>
+					</select>
+					<ol
+						id="wizard-steps"
+						class="wizard-steps"
+						aria-label="Setup progress"
+					></ol>
+					<section
+						id="wizard-panel"
+						aria-labelledby="wizard-step-title"
+					>
+						<p id="wizard-counter" class="eyebrow" data-no-i18n></p>
+						<h3 id="wizard-step-title" tabindex="-1"></h3>
+						<p id="wizard-description"></p>
+						<p id="wizard-boundary" class="fine"></p>
+						<div id="wizard-command-box" class="landing-command">
+							<code id="wizard-command" data-no-i18n></code
+							><button id="wizard-copy" class="copy-pill">
+								Copy
+							</button>
+						</div>
+						<div class="wizard-links">
+							<a href="https://apps.apple.com/app/id1473805438"
+								>a-Shell ↗</a
+							><a href="https://apps.apple.com/app/id1543537943"
+								>a-Shell mini ↗</a
+							><a href="https://apps.apple.com/app/id6755608044"
+								>LocalDevVPN ↗</a
+							>
+						</div>
+						<details id="wizard-verifier">
+							<summary>Local SHA-256 Verifier</summary>
+							<div id="wizard-verifier-slot"></div>
+						</details>
+						<a
+							id="wizard-handoff"
+							class="button primary"
+							aria-disabled="true"
+							>Open SofuTest</a
+						>
+						<p
+							id="wizard-handoff-status"
+							class="fine"
+							role="status"
+						></p>
+					</section>
+					<div class="wizard-controls">
+						<button id="wizard-back" class="button secondary">
+							Back</button
+						><button id="wizard-next" class="button primary">
+							Next
+						</button>
+					</div>
+					<p class="fine">
+						Progress is a guide, not a device check. Pairing and
+						signing finish in your native tools.
+					</p>
+				</div>
+				<details class="wizard-preview" open>
+					<summary>Hardware preview</summary>
+					<div
+						id="wizard-preview-slot"
+						class="hybrid-hero wizard-device-host"
+					></div>
+				</details>
+			</div>
+		</dialog>
+
 		<dialog
 			id="preferences-dialog"
 			class="preferences-drawer"

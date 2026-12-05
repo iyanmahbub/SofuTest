@@ -20,6 +20,8 @@ python3 scripts/build_portal.py --output _site
 - [ ] Check Arabic RTL mirroring, readable commands and English restoration.
 - [ ] Check Auto, Light and OLED True Dark appearance modes.
 - [ ] Check Tools, Settings, expandable panels and all four installation tabs.
+- [ ] Open Install and check both guided tracks, Next/Back, channel sync, safe handoffs and Escape restoration.
+- [ ] Confirm pairing files and signing keys stay in native tools; no browser upload or fabricated device status.
 - [ ] Check all five native-app steps and four terminal steps in all six languages.
 - [ ] Test walkthrough controls, native preview tabs, search and accent swatches.
 - [ ] Check tilt stays within ±4° and resets on touch, scrolling and reduced motion.
@@ -38,7 +40,8 @@ python3 scripts/build_portal.py --output _site
 
 ## Catalog, sharing and tools
 
-- [ ] Test catalog search, filters, pagination, original icons and missing-icon fallback.
+- [ ] Test catalog search, filters, pagination, original icons and deterministic SVG fallbacks.
+- [ ] Check cached source icons and companion logos offline; confirm their provenance in `assets/app-icons/sources.json`.
 - [ ] Check app details with complete, missing and long metadata.
 - [ ] Scan QR links on an iPhone; verify channel selection and Unicode/query-string round trips.
 - [ ] Test native sharing, copy fallback and source-client handoffs.
@@ -67,3 +70,11 @@ SOFUTEST_BASE_URL=http://127.0.0.1:4174/ node tests/browser/engineering.cjs
 ```
 
 The suite checks six-language layouts, all nine tour scenes, RTL persistence, quick jumps, local SHA-256 results and OLED appearance. Set `SOFUTEST_BROWSER_EXECUTABLE` when using a separately installed Chromium binary.
+
+```sh
+node tests/browser/wizard.cjs
+node tests/browser/handoff.cjs
+node tests/browser/icons.cjs
+```
+
+These suites cover both setup tracks, handoff eligibility, restoration of the shared preview and verifier, cached original artwork, and safe SVG fallbacks. They use the same base URL and Chromium options as the engineering suite.

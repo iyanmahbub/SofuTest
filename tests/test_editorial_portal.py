@@ -20,7 +20,7 @@ class EditorialPortalTests(unittest.TestCase):
     def test_preferences_and_original_icon_rail(self):
         js = (ROOT / 'Docs/website/app.js').read_text()
         for hook in ['preferenceTab', 'ArrowRight', 'ArrowLeft', 'prefs.showModal()',
-                     'img.src = app.icon', 'renderDiscovery()', 'prefers-reduced-motion']:
+                     'window.SofuIcons.load', 'renderDiscovery()', 'prefers-reduced-motion']:
             self.assertIn(hook, js)
         css = (ROOT / 'Docs/website/styles.css').read_text()
         for rule in ['saturate(180%) blur(20px)', 'scroll-snap-type: x mandatory',
