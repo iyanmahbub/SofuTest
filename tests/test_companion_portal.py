@@ -148,5 +148,10 @@ case "$url" in */releases/latest) printf '%s' '{"browser_download_url":"https://
         with tempfile.TemporaryDirectory() as directory:
             output=module.build(directory)
             for name in ['install.sh','manifest.plist','NovaDNS-Dynamic.mobileconfig']:
-                self.assertEqual((output/name).read_bytes(),(ROOT/'Docs/methods'/name).read_bytes())
+                if name == 'install.sh':
+                    self.assertIn('head -c 4', (output/name).read_text())
+                    self.assertIn('--store', (output/name).read_text())
+                    self.assertIn('sufostore://', (output/name).read_text())
+                else:
+                    self.assertEqual((output/name).read_bytes(),(ROOT/'Docs/methods'/name).read_bytes())
             self.assertEqual(json.loads((output/'cert-status.json').read_text())['schemaVersion'],2)

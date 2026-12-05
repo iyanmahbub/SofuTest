@@ -1,0 +1,20 @@
+{
+  "brand": "SufoStore",
+  "scheme": "sufostore://",
+  "repository": "iyanmahbub/SofuTest",
+  "baseURL": "https://iyanmahbub.github.io/SofuTest/",
+  "releaseFeed": "app-repo.json",
+  "bundles": {
+    "stable": "ryuk2.anoxclan.com",
+    "nightly": "ryuk2.anoxclan.com.nightly",
+    "dev": "ryuk2.anoxclan.com.dev"
+  },
+  "runtimeCommand": "sufostore",
+  "bootstrapURL": "https://raw.githubusercontent.com/FrizzleM/siboot/main/ashell/install.sh",
+  "altloadURL": "https://github.com/mirazbakis/AltLoad",
+  "shortcutURL": "shortcuts://",
+  "zeusIcon": "https://getzeus.app/icon-192.png",
+  "zeusMark": "https://getzeus.app/zeus-mark.svg",
+  "shellScheme": "ashell://",
+  "miniShellScheme": "ashellmini://"
+}

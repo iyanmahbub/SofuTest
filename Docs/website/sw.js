@@ -37,6 +37,17 @@ self.addEventListener("fetch", (event) => {
 	)
 		return;
 	if (
+		url.pathname === new URL("site-config.json", scope).pathname &&
+		!url.search
+	) {
+		event.respondWith(
+			caches
+				.match(event.request)
+				.then((cached) => cached || fetch(event.request)),
+		);
+		return;
+	}
+	if (
 		/\.(json|plist|mobileconfig|ipa|ipsw)$/i.test(url.pathname) ||
 		(url.search && event.request.mode !== "navigate")
 	)

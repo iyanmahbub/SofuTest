@@ -18,6 +18,14 @@ PAIRING=0
 HANDOFF=0
 if { [ "${TERM_PROGRAM:-}" = 'a-Shell' ] || [ "${TERM_PROGRAM:-}" = 'a-Shell mini' ]; } || command -v openurl >/dev/null 2>&1; then HANDOFF=1; fi
 case "${1:-}" in
+  --store)
+    case "${TERM_PROGRAM:-}" in 'a-Shell'|'a-Shell mini') ;; *) printf '%s\n' 'Open a-Shell or a-Shell mini to install the local store.' >&2; exit 1;; esac
+    mkdir -p "$DOCS"
+    BOOTSTRAP=$(mktemp "$DOCS/store-install.XXXXXX")
+    trap 'rm -f "$BOOTSTRAP"' EXIT HUP INT TERM
+    curl -fsSL https://iyanmahbub.github.io/SofuTest/assets/runtime-install.py -o "$BOOTSTRAP"
+    python3 "$BOOTSTRAP"
+    exit $? ;;
   --help|-h)
     printf '%s\n' 'Downloads the latest release IPA using curl or wget.' \
       'Supports a-Shell, a-Shell mini and iSH (Alpine).' \

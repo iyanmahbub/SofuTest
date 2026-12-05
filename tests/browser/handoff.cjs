@@ -11,7 +11,7 @@ const { chromium } = require("playwright"),
 		window.handoffs = [];
 		const click = HTMLAnchorElement.prototype.click;
 		HTMLAnchorElement.prototype.click = function () {
-			if (/^(sofutest|itms-services):/.test(this.href)) {
+			if (/^(sufostore|itms-services):/.test(this.href)) {
 				handoffs.push(this.href);
 				return;
 			}
@@ -21,7 +21,7 @@ const { chromium } = require("playwright"),
 			"click",
 			(e) => {
 				const a = e.target.closest("a");
-				if (a && /^(sofutest|itms-services):/.test(a.href)) {
+				if (a && /^(sufostore|itms-services):/.test(a.href)) {
 					e.preventDefault();
 					handoffs.push(a.href);
 				}
@@ -48,15 +48,23 @@ const { chromium } = require("playwright"),
 	);
 	await p.goto(process.env.SOFUTEST_BASE_URL || "http://127.0.0.1:4174/");
 	await p.waitForFunction(() => SofuReleaseSelection().release);
+	await p.waitForSelector(".store-header-actions");
+	await p
+		.locator("#guided-install")
+		.evaluate((e) => (e.dataset.advanced = "true"));
 	await p.locator("#guided-install").click();
 	assert.equal(
 		(await p.evaluate(() => handoffs))[0],
-		"sofutest://install?url=" + encodeURIComponent(url),
+		require("../../Docs/website/site-config.json").scheme +
+			"install?url=" +
+			encodeURIComponent(url),
 	);
 	await p.locator("#wizard-steps button").nth(5).click();
 	assert.equal(
 		await p.locator("#wizard-handoff").getAttribute("href"),
-		"sofutest://install?url=" + encodeURIComponent(url),
+		require("../../Docs/website/site-config.json").scheme +
+			"install?url=" +
+			encodeURIComponent(url),
 	);
 	await p.locator("#wizard-channel").selectOption("nightly");
 	assert.equal(await p.locator("#wizard-handoff").getAttribute("href"), null);
@@ -68,6 +76,10 @@ const { chromium } = require("playwright"),
 		a.removeAttribute("aria-disabled");
 		return a.href;
 	});
+	await p.waitForSelector(".store-header-actions");
+	await p
+		.locator("#guided-install")
+		.evaluate((e) => (e.dataset.advanced = "true"));
 	await p.locator("#guided-install").click();
 	assert.equal((await p.evaluate(() => handoffs)).at(-1), ota);
 	await p.locator("#wizard-steps button").nth(2).click();

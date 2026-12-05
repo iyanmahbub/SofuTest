@@ -14,8 +14,15 @@ const { chromium } = require("playwright"),
 	await p.route("https://**", (r) => r.abort());
 	await p.goto(process.env.SOFUTEST_BASE_URL || "http://127.0.0.1:4174/");
 	await p.waitForSelector(".tour-scene");
+	await p.waitForSelector(".store-header-actions");
+	await p
+		.locator("#guided-install")
+		.evaluate((e) => (e.dataset.advanced = "true"));
 	for (const lang of ["en", "bn", "es", "ar", "ja", "fr"]) {
-		await p.selectOption("#portal-language", lang);
+		await p.locator("#portal-language").evaluate((e, v) => {
+			e.value = v;
+			e.dispatchEvent(new Event("change", { bubbles: true }));
+		}, lang);
 		for (const width of [320, 1440]) {
 			await p.setViewportSize({ width, height: 1000 });
 			await p.locator("#guided-install").click();
@@ -82,7 +89,10 @@ const { chromium } = require("playwright"),
 			);
 		}
 	}
-	await p.selectOption("#portal-language", "en");
+	await p.locator("#portal-language").evaluate((e, v) => {
+		e.value = v;
+		e.dispatchEvent(new Event("change", { bubbles: true }));
+	}, "en");
 	await p.setViewportSize({ width: 1440, height: 1100 });
 	await p.locator("#guided-install").click();
 	await p.locator("#wizard-channel").selectOption("dev");

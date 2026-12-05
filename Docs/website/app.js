@@ -701,9 +701,13 @@
 						.toLowerCase()
 						.includes(query)) &&
 				(category === "all" ||
-					(category === "games"
-						? /game|emulat|arcade/i.test(app.category)
-						: /utilit|tool|productiv/i.test(app.category))),
+					(category === "emulators"
+						? /emulat|delta|provenance|ppsspp|retroarch|dolphinios|flycast/i.test(
+								app.category + " " + app.name,
+							)
+						: category === "games"
+							? /game|emulat|arcade/i.test(app.category)
+							: /utilit|tool|productiv/i.test(app.category))),
 		);
 		const grid = $("#app-grid");
 		grid.replaceChildren();

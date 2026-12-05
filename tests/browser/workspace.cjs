@@ -69,7 +69,10 @@ with zipfile.ZipFile(p/'package.ipa','w') as z:z.writestr('Payload/SofuTest.app/
 		for (const width of [320, 375, 768, 1024, 1440]) {
 			await page.setViewportSize({ width, height: 1000 });
 			for (const lang of ["en", "bn", "es", "ar", "ja", "fr"]) {
-				await page.selectOption("#portal-language", lang);
+				await page.locator("#portal-language").evaluate((e, v) => {
+					e.value = v;
+					e.dispatchEvent(new Event("change", { bubbles: true }));
+				}, lang);
 				assert(
 					await page.evaluate(
 						() =>
@@ -79,7 +82,10 @@ with zipfile.ZipFile(p/'package.ipa','w') as z:z.writestr('Payload/SofuTest.app/
 				);
 			}
 		}
-		await page.selectOption("#portal-language", "en");
+		await page.locator("#portal-language").evaluate((e, v) => {
+			e.value = v;
+			e.dispatchEvent(new Event("change", { bubbles: true }));
+		}, "en");
 		await page.fill(
 			"#json-input",
 			'{"name":"Test","identifier":"com.test.feed","apps":[null]}',

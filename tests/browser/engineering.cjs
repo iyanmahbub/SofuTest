@@ -21,7 +21,10 @@ const { chromium } = require("playwright"),
 	await p.waitForSelector(".tour-scene");
 	const over = [];
 	for (const lang of ["en", "bn", "es", "ar", "ja", "fr"]) {
-		await p.selectOption("#portal-language", lang);
+		await p.locator("#portal-language").evaluate((e, v) => {
+			e.value = v;
+			e.dispatchEvent(new Event("change", { bubbles: true }));
+		}, lang);
 		assert.equal(
 			await p.locator("html").getAttribute("dir"),
 			lang === "ar" ? "rtl" : "ltr",
@@ -78,7 +81,10 @@ const { chromium } = require("playwright"),
 		}
 	}
 	assert.deepEqual(over, [], "walkthrough content must fit");
-	await p.selectOption("#portal-language", "en");
+	await p.locator("#portal-language").evaluate((e, v) => {
+		e.value = v;
+		e.dispatchEvent(new Event("change", { bubbles: true }));
+	}, "en");
 	await p.keyboard.press("/");
 	assert(await p.locator("#quick-dialog").isVisible());
 	await p.locator("#quick-input").fill("Customize");
@@ -140,13 +146,19 @@ const { chromium } = require("playwright"),
 		abc,
 	);
 	await p.locator("#hash-expected").fill(abc);
-	await p.selectOption("#portal-language", "fr");
+	await p.locator("#portal-language").evaluate((e, v) => {
+		e.value = v;
+		e.dispatchEvent(new Event("change", { bubbles: true }));
+	}, "fr");
 	assert(
 		(await p.locator("#hash-status").innerText()).startsWith(
 			"Correspondance.",
 		),
 	);
-	await p.selectOption("#portal-language", "en");
+	await p.locator("#portal-language").evaluate((e, v) => {
+		e.value = v;
+		e.dispatchEvent(new Event("change", { bubbles: true }));
+	}, "en");
 	await p.locator("#hash-file").setInputFiles({
 		name: "empty.ipa",
 		mimeType: "application/octet-stream",
@@ -178,14 +190,19 @@ const { chromium } = require("playwright"),
 		delete window.originalDigest;
 	});
 	assert.equal(uploads, 0);
-	await p.locator(".settings-open").first().click();
+	await p
+		.locator('.store-header-actions [aria-label="Store settings"]')
+		.click();
 	await p
 		.locator("#customizer-panel button")
 		.getByText("OLED True Dark", { exact: true })
 		.click();
 	assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
 	await p.locator("#preferences-close").click();
-	await p.selectOption("#portal-language", "ar");
+	await p.locator("#portal-language").evaluate((e, v) => {
+		e.value = v;
+		e.dispatchEvent(new Event("change", { bubbles: true }));
+	}, "ar");
 	await p.reload();
 	assert.equal(await p.locator("html").getAttribute("dir"), "rtl");
 	await p.locator(".hardware-stage").scrollIntoViewIfNeeded();

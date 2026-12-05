@@ -93,3 +93,40 @@ UDID collector consent and zero-upload behavior. It also checks six-language
 layouts from 320 to 1440px. Temporary private fixtures are removed after the run.
 The tool’s supported formats and trust boundaries are recorded in
 [ENGINEERING-WORKSPACE.md](ENGINEERING-WORKSPACE.md).
+
+## SufoStore shell and local runtime
+
+```sh
+python -m unittest discover -s tests -q
+python scripts/build_portal.py
+node tests/browser/store.cjs
+python -m unittest discover -s tests/local_runtime -q
+```
+
+The runtime tests require `cryptography`, Pillow and OpenSSL. They use scratch
+homes, local mock Apple/device services and generated signing fixtures. Optional
+Rust/smoltcp differential tests need their separate oracle binaries. Three
+Python SSL-PSK server tests require Python 3.13; the custom TLS client is also
+tested against OpenSSL on older Python versions.
+
+The shell suite checks the two-icon header, settings-only languages, responsive
+three-track sheet, acknowledged setup progress, Cancel, search and trust strip.
+The detailed guide, engineering tools and icon suites remain separate. No
+browser test can certify on-device pairing, account login, app installation,
+background execution or JIT on physical iOS hardware. Verify those on an iPhone
+in a-Shell before advertising a supported device/OS combination.
+
+See [SUFOSTORE.md](SUFOSTORE.md) for configuration, source provenance, app-slot
+limits, scheme registration and the public-page/local-runtime boundary.
+
+To test the configured distributable rather than just the pinned source:
+
+```sh
+python scripts/build_portal.py
+python scripts/test_packaged_runtime.py
+```
+
+The imported runtime fixtures can emit Python ResourceWarnings for mock sockets
+and a shared test log at interpreter shutdown. They are not deployment or
+browser warnings. Optional oracle/SSL-server skips and physical-device testing
+remain visible rather than being treated as proof of device support.

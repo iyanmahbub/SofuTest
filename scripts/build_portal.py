@@ -53,9 +53,14 @@ def build(output):
         json.loads((output/name).read_text())
     for name in ('manifest.plist','NovaDNS-Dynamic.mobileconfig'):
         plistlib.loads((output/name).read_bytes())
+    try:
+        from configure_store import configure
+    except ModuleNotFoundError:
+        from scripts.configure_store import configure
+    configure(output)
     files = sorted(p for p in output.rglob('*') if p.is_file() and not p.name.startswith('.'))
     offline = ['./'] + ['./'+str(p.relative_to(output)) for p in files
-                       if p.suffix in ('.html','.js','.css','.svg','.png','.webp','.woff2','.webmanifest')
+                       if (p.suffix in ('.html','.js','.css','.svg','.png','.webp','.woff2','.webmanifest') or p.name == 'site-config.json')
                        and p.name != 'sw.js']
     digest = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
     sw = (WEB/'sw.js').read_text().replace('__BUILD_ID__',digest).replace('"__PRECACHE__"',json.dumps(offline))

@@ -5340,6 +5340,192 @@
 		"Open local identity inspector ↗":
 			"Ouvrir l’inspecteur d’identité local ↗",
 	});
+
+	Object.assign(
+		dictionary,
+		Object.fromEntries(
+			Object.entries({
+				"Launch Store (a-Shell)": "স্টোর চালু করুন (a-Shell)",
+				"Get Shortcut": "শর্টকাট নিন",
+				"Store settings": "স্টোর সেটিংস",
+				"Sideloading, Reimagined.": "সাইডলোডিং, নতুনভাবে।",
+				"Wi-Fi & VPN": "ওয়াই-ফাই ও ভিপিএন",
+				"Pair iPhone": "আইফোন পেয়ার করুন",
+				"Apple ID": "অ্যাপল আইডি",
+				"Open your local store.": "আপনার স্থানীয় স্টোর খুলুন।",
+				"a-Shell local store": "a-Shell স্থানীয় স্টোর",
+				"On-device bootstrap": "ডিভাইসে বুটস্ট্র্যাপ",
+				"Certificate OTA": "সার্টিফিকেট ওটিএ",
+				"I completed this step": "এই ধাপ সম্পন্ন করেছি",
+				Cancel: "বাতিল",
+				"Open a-Shell": "a-Shell খুলুন",
+				"Open identity inspector": "পরিচয় পরিদর্শক খুলুন",
+				"Pairing, refresh & trust": "পেয়ারিং, নবায়ন ও ট্রাস্ট",
+				"Setup acknowledged—not installation confirmation.":
+					"সেটআপ নিশ্চিত করেছেন—ইনস্টলেশনের নিশ্চয়তা নয়।",
+				"Local Keys": "স্থানীয় কী",
+				"Never uploaded by this portal.":
+					"এই পোর্টাল কখনো আপলোড করে না।",
+				"Zero Telemetry": "কোনো টেলিমেট্রি নেই",
+				"No analytics or tracking scripts.":
+					"অ্যানালিটিক্স বা ট্র্যাকিং স্ক্রিপ্ট নেই।",
+				"Verifiable Releases": "যাচাইযোগ্য রিলিজ",
+				"Compare SHA-256 before installation.":
+					"ইনস্টলের আগে SHA-256 মিলিয়ে নিন।",
+				"Refresh daily. Keep your week clear.":
+					"প্রতিদিন নবায়ন করুন। সপ্তাহ কাটুক নিশ্চিন্তে।",
+				"Open Shortcuts": "শর্টকাটস খুলুন",
+			}).filter(([key]) => !Object.hasOwn(dictionary, key)),
+		),
+	);
+	Object.assign(
+		locales.es,
+		Object.fromEntries(
+			Object.entries({
+				"Launch Store (a-Shell)": "Abrir tienda (a-Shell)",
+				"Get Shortcut": "Obtener atajo",
+				"Store settings": "Ajustes de la tienda",
+				"Sideloading, Reimagined.": "Sideloading, reinventado.",
+				"Wi-Fi & VPN": "Wi-Fi y VPN",
+				"Pair iPhone": "Enlazar iPhone",
+				"Apple ID": "Cuenta Apple",
+				"Open your local store.": "Abre tu tienda local.",
+				"a-Shell local store": "Tienda local a-Shell",
+				"On-device bootstrap": "Inicio en el dispositivo",
+				"Certificate OTA": "OTA con certificado",
+				"I completed this step": "He completado este paso",
+				Cancel: "Cancelar",
+				"Open a-Shell": "Abrir a-Shell",
+				"Open identity inspector": "Abrir inspector de identidad",
+				"Pairing, refresh & trust": "Enlace, renovación y confianza",
+				"Setup acknowledged—not installation confirmation.":
+					"Configuración confirmada; no confirma la instalación.",
+				"Local Keys": "Claves locales",
+				"Never uploaded by this portal.": "Este portal nunca las sube.",
+				"Zero Telemetry": "Sin telemetría",
+				"No analytics or tracking scripts.":
+					"Sin analítica ni scripts de seguimiento.",
+				"Verifiable Releases": "Versiones verificables",
+				"Compare SHA-256 before installation.":
+					"Compara SHA-256 antes de instalar.",
+				"Refresh daily. Keep your week clear.":
+					"Renueva a diario. Despeja tu semana.",
+				"Open Shortcuts": "Abrir Atajos",
+			}).filter(([key]) => !Object.hasOwn(locales.es, key)),
+		),
+	);
+	Object.assign(
+		locales.ar,
+		Object.fromEntries(
+			Object.entries({
+				"Launch Store (a-Shell)": "فتح المتجر (a-Shell)",
+				"Get Shortcut": "الحصول على اختصار",
+				"Store settings": "إعدادات المتجر",
+				"Sideloading, Reimagined.": "تثبيت جانبي برؤية جديدة.",
+				"Wi-Fi & VPN": "Wi-Fi وVPN",
+				"Pair iPhone": "إقران iPhone",
+				"Apple ID": "حساب Apple",
+				"Open your local store.": "افتح متجرك المحلي.",
+				"a-Shell local store": "متجر a-Shell المحلي",
+				"On-device bootstrap": "التهيئة على الجهاز",
+				"Certificate OTA": "OTA بشهادة",
+				"I completed this step": "أكملت هذه الخطوة",
+				Cancel: "إلغاء",
+				"Open a-Shell": "فتح a-Shell",
+				"Open identity inspector": "فتح فاحص الهوية",
+				"Pairing, refresh & trust": "الإقران والتجديد والثقة",
+				"Setup acknowledged—not installation confirmation.":
+					"تم تأكيد الإعداد، وليس التثبيت.",
+				"Local Keys": "مفاتيح محلية",
+				"Never uploaded by this portal.":
+					"لا ترفعها هذه البوابة مطلقًا.",
+				"Zero Telemetry": "دون قياس عن بُعد",
+				"No analytics or tracking scripts.":
+					"لا تحليلات ولا نصوص تتبع.",
+				"Verifiable Releases": "إصدارات قابلة للتحقق",
+				"Compare SHA-256 before installation.":
+					"قارن SHA-256 قبل التثبيت.",
+				"Refresh daily. Keep your week clear.":
+					"جدّد يوميًا ووفّر وقتك.",
+				"Open Shortcuts": "فتح الاختصارات",
+			}).filter(([key]) => !Object.hasOwn(locales.ar, key)),
+		),
+	);
+	Object.assign(
+		locales.ja,
+		Object.fromEntries(
+			Object.entries({
+				"Launch Store (a-Shell)": "ストアを開く (a-Shell)",
+				"Get Shortcut": "ショートカットを入手",
+				"Store settings": "ストア設定",
+				"Sideloading, Reimagined.": "サイドローディングを、新しく。",
+				"Wi-Fi & VPN": "Wi-Fi と VPN",
+				"Pair iPhone": "iPhone をペアリング",
+				"Apple ID": "Apple ID",
+				"Open your local store.": "ローカルストアを開く。",
+				"a-Shell local store": "a-Shell ローカルストア",
+				"On-device bootstrap": "デバイス上で初期設定",
+				"Certificate OTA": "証明書 OTA",
+				"I completed this step": "この手順を完了しました",
+				Cancel: "キャンセル",
+				"Open a-Shell": "a-Shell を開く",
+				"Open identity inspector": "ID 検査を開く",
+				"Pairing, refresh & trust": "ペアリング、更新、信頼",
+				"Setup acknowledged—not installation confirmation.":
+					"設定の確認であり、インストールの確認ではありません。",
+				"Local Keys": "ローカルキー",
+				"Never uploaded by this portal.":
+					"このポータルからアップロードされません。",
+				"Zero Telemetry": "テレメトリなし",
+				"No analytics or tracking scripts.":
+					"分析や追跡スクリプトはありません。",
+				"Verifiable Releases": "検証可能なリリース",
+				"Compare SHA-256 before installation.":
+					"インストール前に SHA-256 を比較。",
+				"Refresh daily. Keep your week clear.":
+					"毎日更新して、一週間を軽やかに。",
+				"Open Shortcuts": "ショートカットを開く",
+			}).filter(([key]) => !Object.hasOwn(locales.ja, key)),
+		),
+	);
+	Object.assign(
+		locales.fr,
+		Object.fromEntries(
+			Object.entries({
+				"Launch Store (a-Shell)": "Ouvrir la boutique (a-Shell)",
+				"Get Shortcut": "Obtenir le raccourci",
+				"Store settings": "Réglages de la boutique",
+				"Sideloading, Reimagined.": "Le sideloading, réinventé.",
+				"Wi-Fi & VPN": "Wi-Fi et VPN",
+				"Pair iPhone": "Jumeler l’iPhone",
+				"Apple ID": "Compte Apple",
+				"Open your local store.": "Ouvrez votre boutique locale.",
+				"a-Shell local store": "Boutique locale a-Shell",
+				"On-device bootstrap": "Amorçage sur l’appareil",
+				"Certificate OTA": "OTA par certificat",
+				"I completed this step": "J’ai terminé cette étape",
+				Cancel: "Annuler",
+				"Open a-Shell": "Ouvrir a-Shell",
+				"Open identity inspector": "Ouvrir l’inspecteur d’identité",
+				"Pairing, refresh & trust":
+					"Jumelage, renouvellement et confiance",
+				"Setup acknowledged—not installation confirmation.":
+					"Configuration confirmée, pas l’installation.",
+				"Local Keys": "Clés locales",
+				"Never uploaded by this portal.":
+					"Jamais envoyées par ce portail.",
+				"Zero Telemetry": "Aucune télémétrie",
+				"No analytics or tracking scripts.":
+					"Aucun script d’analyse ou de suivi.",
+				"Verifiable Releases": "Versions vérifiables",
+				"Compare SHA-256 before installation.":
+					"Comparez le SHA-256 avant d’installer.",
+				"Refresh daily. Keep your week clear.":
+					"Renouvelez chaque jour. Libérez votre semaine.",
+				"Open Shortcuts": "Ouvrir Raccourcis",
+			}).filter(([key]) => !Object.hasOwn(locales.fr, key)),
+		),
+	);
 	const supported = ["en", "bn", "es", "ar", "ja", "fr"];
 
 	const reverse = new Map(

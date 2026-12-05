@@ -49,3 +49,77 @@ case "$url" in */releases/latest) printf '%s' '{"browser_download_url":"https://
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertEqual((root/'Documents/SofuTest.ipa').read_bytes(),b'PK\x03\x04fixture')
             self.assertNotIn('unexpected-od',result.stderr)
+
+    def test_config_drives_build_identity_and_runtime(self):
+        import importlib.util
+        import json
+        import tarfile
+        spec=importlib.util.spec_from_file_location('portal_build',ROOT/'scripts/build_portal.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        config=json.loads((ROOT/'Docs/website/site-config.json').read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            output=module.build(directory)
+            self.assertIn(config['brand'],(output/'index.html').read_text())
+            self.assertIn(config['scheme'],(output/'app.js').read_text())
+            self.assertIn(config['baseURL'],(output/'assets/runtime-install.py').read_text())
+            with tarfile.open(output/'assets/store-runtime.tar.gz') as archive:
+                prefix=config['runtimeCommand']+'/'
+                self.assertIn(prefix+'command.py',archive.getnames())
+                server=archive.extractfile(prefix+'web.py').read().decode()
+                self.assertIn('127.0.0.1',server)
+                self.assertIn('if key != web.key',server)
+                self.assertIn('LICENSE',archive.getnames())
+                self.assertIn(config['baseURL']+config['releaseFeed'],archive.extractfile(prefix+'store.py').read().decode())
+                self.assertIn('Rerun the portal install command',archive.extractfile(prefix+'update.py').read().decode())
+
+    def test_sheet_never_claims_device_success_from_a_timer(self):
+        script=(ROOT/'Docs/assets/js/sufo-store.js').read_text()
+        self.assertIn('not installation confirmation',script)
+        self.assertIn('store-cancel',script)
+        self.assertIn('store-settings-links',script)
+        self.assertNotIn('setInterval',script)
+        self.assertNotIn('Apple ID password',script)
+        for hook in ('local','bootstrap','certificate'):
+            self.assertIn('data-store-track="'+hook+'"',script)
+
+    def test_identity_can_change_without_editing_ui_sources(self):
+        import json
+        from scripts.configure_store import configure
+        config=json.loads((ROOT/'Docs/website/site-config.json').read_text())
+        config.update(brand='Example Store',scheme='example-store://',repository='owner/releases',baseURL='https://example.com/store/')
+        config['bundles']={channel:'com.example.store'+('' if channel=='stable' else '.'+channel) for channel in ('stable','nightly','dev')}
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory);(output/'assets').mkdir()
+            (output/'index.html').write_text('<title>SofuTest</title> sofutest://install ryuk2.anoxclan.com.nightly https://iyanmahbub.github.io/SofuTest/ https://github.com/iyanmahbub/SofuTest/releases/download/v1/SofuTest.ipa')
+            configure(output,config)
+            text=(output/'index.html').read_text()
+            for expected in ('Example Store','example-store://','com.example.store.nightly','https://example.com/store/','owner/releases/releases/download/v1/SofuTest.ipa'):
+                self.assertIn(expected,text)
+
+    def test_runtime_installer_checks_archive_and_keeps_existing_data(self):
+        import hashlib
+        import importlib.util
+        import io
+        import json
+        import tarfile
+        from unittest.mock import patch
+        spec=importlib.util.spec_from_file_location('runtime_install',ROOT/'Docs/assets/runtime-install.py')
+        installer=importlib.util.module_from_spec(spec);spec.loader.exec_module(installer)
+        buffer=io.BytesIO()
+        with tarfile.open(fileobj=buffer,mode='w:gz') as archive:
+            data=b'#!/usr/bin/env python3\nprint("local fixture")\n'
+            member=tarfile.TarInfo('sufostore/command.py');member.size=len(data)
+            archive.addfile(member,io.BytesIO(data))
+        blob=buffer.getvalue()
+        replies={'site-config.json':json.dumps({'runtimeCommand':'sufostore','brand':'SufoStore'}).encode(),
+                 'assets/store-runtime.tar.gz':blob,
+                 'assets/store-runtime.sha256':hashlib.sha256(blob).hexdigest().encode()}
+        with tempfile.TemporaryDirectory() as directory, patch.object(installer,'fetch',side_effect=lambda name,limit:replies[name]), patch.object(installer.Path,'home',return_value=Path(directory)):
+            home=Path(directory)/'Documents/.sufostore';home.mkdir(parents=True)
+            (home/'pairing-private').write_text('keep locally')
+            installer.main()
+            self.assertTrue((Path(directory)/'Documents/bin/sufostore').is_file())
+            self.assertEqual((home/'pairing-private').read_text(),'keep locally')
+            replies['assets/store-runtime.sha256']=b'0'*64
+            with self.assertRaisesRegex(ValueError,'checksum'):
+                installer.main()

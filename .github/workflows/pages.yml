@@ -14,6 +14,7 @@ on:
       - 'app-repo.json'
       - '.github/workflows/pages.yml'
       - 'scripts/build_portal.py'
+      - 'scripts/configure_store.py'
   workflow_dispatch:
     inputs:
       reason:
