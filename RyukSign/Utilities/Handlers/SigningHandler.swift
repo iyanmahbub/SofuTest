@@ -75,7 +75,7 @@ final class SigningHandler: NSObject {
 						NSLocalizedDescriptionKey: String.localized("Signing blocked: this certificate is revoked.")
 					])
 				case .warn:
-					SigningLog.shared.warn(.localized("Warning: signing with a revoked certificate."))
+					SigningLog.shared.info(.localized("Warning: signing with a revoked certificate."))
 				case .allow:
 					break
 				}
