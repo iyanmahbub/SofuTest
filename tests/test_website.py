@@ -1,0 +1,50 @@
+"""Static portal integrity checks. Run: python -m unittest discover -s tests."""
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / 'docs'
+
+class Document(HTMLParser):
+    def __init__(self, text):
+        super().__init__()
+        self.ids = []
+        self.elements = []
+        self.feed(text)
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.elements.append((tag, attrs))
+        if 'id' in attrs:
+            self.ids.append(attrs['id'])
+
+class WebsiteTests(unittest.TestCase):
+    def test_local_links_and_unique_ids(self):
+        for name in ('index.html', 'signer.html'):
+            doc = Document((ROOT / name).read_text())
+            self.assertEqual(len(doc.ids), len(set(doc.ids)))
+            for tag, attrs in doc.elements:
+                for key in ('href', 'src'):
+                    link = attrs.get(key, '')
+                    if link.startswith('./'):
+                        target = link.split('#')[0]
+                        self.assertTrue((ROOT / target).exists(), f'{name}: {link}')
+                    elif link.startswith('#'):
+                        self.assertIn(link[1:], doc.ids)
+    def test_accessible_tabs(self):
+        doc = Document((ROOT / 'index.html').read_text())
+        tabs = [attrs for _, attrs in doc.elements if attrs.get('role') == 'tab']
+        self.assertEqual(len(tabs), 4)
+        self.assertEqual(sum(t.get('aria-selected') == 'true' for t in tabs), 1)
+        for tab in tabs:
+            self.assertIn(tab['aria-controls'], doc.ids)
+    def test_ota_is_not_enabled_before_verification(self):
+        doc = Document((ROOT / 'index.html').read_text())
+        ota = next(attrs for _, attrs in doc.elements if attrs.get('id') == 'ota-install')
+        self.assertEqual(ota.get('aria-disabled'), 'true')
+        self.assertNotIn('href', ota)
+    def test_no_fake_signing_inputs(self):
+        doc = Document((ROOT / 'signer.html').read_text())
+        self.assertFalse(any(attrs.get('type') == 'file' for _, attrs in doc.elements))
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,68 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SofuTest — On-Device iOS Signer</title>
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Discover SofuTest. Download the iOS signer, explore on-device tools, and find the right installation method for your device.">
+<meta name="theme-color" content="#f5f5f7"><title>SofuTest — Your apps. Your way.</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./app.js" defer></script>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">SofuTest</div>
-      <div class="badges">
-        <span class="badge" id="release-badge">Loading release...</span>
-        <span class="badge" id="cert-badge">Checking cert...</span>
-      </div>
-    </header>
-
-    <h1>On-device iOS signing, unified.</h1>
-    <p class="lead">Free Apple ID signing, live OCSP revocation checks, GitHub Releases, and LiveContainer support.</p>
-
-    <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="ashell">No PC (a-Shell)</button>
-      <button class="tab-btn" data-tab="direct">Direct Install (OTA)</button>
-      <button class="tab-btn" data-tab="pc">PC (Sideloadly / AltServer)</button>
-      <button class="tab-btn" data-tab="dns">Anti-Revoke DNS</button>
-    </div>
-
-    <div class="panel active" id="panel-ashell">
-      <p>Run in <strong>a-Shell</strong> or <strong>a-Shell mini</strong> on iOS with LocalDevVPN active:</p>
-      <pre><code>curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh</code></pre>
-      <button class="btn-primary" id="copy-cmd">Copy Command</button>
-    </div>
-
-    <div class="panel" id="panel-direct">
-      <p>Install directly in Safari using the latest cloud-signed public certificate build:</p>
-      <a class="btn-primary" href="itms-services://?action=download-manifest&url=https://iyanmahbub.github.io/SofuTest/manifest.plist">Direct Install (OTA)</a>
-    </div>
-
-    <div class="panel" id="panel-pc">
-      <p>Download the latest unsigned IPA and sideload via Sideloadly or AltServer:</p>
-      <a class="btn-primary" id="ipa-download" href="https://github.com/iyanmahbub/SofuTest/releases/latest">Download Latest IPA</a>
-    </div>
-
-    <div class="panel" id="panel-dns">
-      <p>Install the NovaDNS Dynamic DoH profile blocking Apple OCSP and revocation endpoints:</p>
-      <a class="btn-primary" href="./NovaDNS-Dynamic.mobileconfig">Install NovaDNS-Dynamic.mobileconfig</a>
-    </div>
-
-    <section>
-      <h2>Technical Architecture</h2>
-      <details>
-        <summary>On-Device Free Apple ID Signing (SideSign)</summary>
-        <p>Uses swift-crypto (BoringSSL) alongside Zsign without OpenSSL symbol collisions, supporting 2FA login, 7-day provisioning, and Face ID-gated .p12 export.</p>
-      </details>
-      <details>
-        <summary>LiveContainer &amp; 3-App Slot Management</summary>
-        <p>Launch guest IPAs inside LiveContainer via <code>livecontainer://</code> without consuming your 3-app Free Apple ID limit.</p>
-      </details>
-      <details>
-        <summary>Zero-Telemetry Privacy</summary>
-        <p>All signing keys, OCSP checks, and GitHub tokens remain in your device Keychain with iCloud backup exclusion enabled.</p>
-      </details>
-    </section>
-  </div>
-  <script src="./app.js"></script>
-</body>
-</html>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><nav class="nav" aria-label="Main navigation"><a class="brand" href="./"><span class="brand-mark">S</span> SofuTest</a><div class="nav-links"><a href="#discover">Discover</a><a href="#install">Install</a><a href="#help">Support</a></div><button class="theme-button" id="theme-toggle" aria-label="Change color theme">Theme: Auto</button></nav></header>
+<main id="main" class="store">
+<section class="hero"><div class="hero-copy"><p class="eyebrow">A LITTLE MORE FREEDOM.</p><h1>Your apps.<br><span>Your way.</span></h1><p class="hero-description">A thoughtful home for iOS signing. Discover powerful tools, manage your library, and make your device feel like yours.</p><div class="actions"><a class="btn-primary" href="#install">Get SofuTest <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/iyanmahbub/SofuTest">Explore the project →</a></div><p class="hero-note">Open source. On-device tools. Built on RyukSign.</p></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="app-emblem">S<span>SOFUTEST</span></div><div class="floating-label label-one">↗ On-device signing</div><div class="floating-label label-two">✦ Make it yours</div></div></section>
+<div class="status-strip" aria-label="Service information"><span><i class="dot"></i> Release <strong id="release-badge">Checking…</strong></span><span>Certificate <strong id="cert-badge">Unverified</strong></span><a href="https://github.com/iyanmahbub/SofuTest/releases">Release notes ↗</a></div>
+<section id="discover" class="section"><div class="section-heading"><div><p class="eyebrow">THE ESSENTIALS</p><h2>A better place to start.</h2></div><span class="section-caption">Your signing toolkit, all together.</span></div><div class="discovery-toolbar"><div class="filters" role="group" aria-label="Filter tools"><button class="filter active" data-filter="all" aria-pressed="true">All tools</button><button class="filter" data-filter="signing" aria-pressed="false">Signing</button><button class="filter" data-filter="utilities" aria-pressed="false">Utilities</button></div><label class="search"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Search tools" aria-label="Search tools"></label></div>
+<div class="tool-grid" id="tool-grid">
+<article class="tool-card featured" data-category="signing"><div class="card-top"><span class="tool-icon blue">S</span><span class="pill">FEATURED</span></div><h3>SofuTest</h3><p>Your on-device signing companion. Manage certificates, sign IPAs, and organize your app library.</p><div class="card-bottom"><span>iOS app · Open source</span><a class="get-link" href="#install" aria-label="Get SofuTest">Get</a></div></article>
+<article class="tool-card" data-category="utilities"><div class="card-top"><span class="tool-icon purple">◈</span><span class="pill">CONFIGURATION</span></div><h3>NovaDNS Dynamic</h3><p>A downloadable DNS profile for advanced users. Review its settings and limitations before installing.</p><div class="card-bottom"><span>DNS profile</span><a class="get-link" href="#panel-dns" data-install="dns">Review</a></div></article>
+<article class="tool-card" data-category="signing"><div class="card-top"><span class="tool-icon orange">↗</span><span class="pill">INSTALL GUIDE</span></div><h3>Signing workspace</h3><p>Find the right path for your IPA. Learn about local signing, certificates, and supported installation methods.</p><div class="card-bottom"><span>On your device</span><a class="get-link" href="./signer.html">Open</a></div></article>
+</div><p id="search-results" class="visually-hidden" role="status"></p><p id="empty-state" hidden>No matching tools. Try another search or category.</p></section>
+<section class="feature-banner"><div><p class="eyebrow">LESS FRICTION. MORE CONTROL.</p><h2>Powerful underneath.<br>Simple on the surface.</h2></div><div class="feature-points"><p><strong>01 &nbsp; Your library, organized.</strong><span>Manage apps, sources, and signing options in one place.</span></p><p><strong>02 &nbsp; Choose your own setup.</strong><span>Use your certificate and a compatible installation method.</span></p><p><strong>03 &nbsp; Open by design.</strong><span>Explore the source, report an issue, or contribute on GitHub.</span></p></div></section>
+<section id="install" class="section"><div class="section-heading"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2>One app. A few ways in.</h2></div></div><div class="install-layout"><div class="tabs" role="tablist" aria-label="Installation method"><button class="tab-btn active" id="tab-pc" role="tab" aria-selected="true" aria-controls="panel-pc" data-tab="pc">01 <span>Download IPA<small>Sideload with your computer</small></span>→</button><button class="tab-btn" id="tab-direct" role="tab" aria-selected="false" aria-controls="panel-direct" tabindex="-1" data-tab="direct">02 <span>Direct install<small>Requires an available signed build</small></span>→</button><button class="tab-btn" id="tab-ashell" role="tab" aria-selected="false" aria-controls="panel-ashell" tabindex="-1" data-tab="ashell">03 <span>a-Shell download<small>Download on your iPhone</small></span>→</button><button class="tab-btn" id="tab-dns" role="tab" aria-selected="false" aria-controls="panel-dns" tabindex="-1" data-tab="dns">04 <span>DNS profile<small>Optional advanced configuration</small></span>→</button></div><div class="install-panels">
+<div class="panel active" id="panel-pc" role="tabpanel" aria-labelledby="tab-pc"><span class="step-label">THE RELIABLE ROUTE</span><h3>Start with the IPA.</h3><p>Download a release, then use Sideloadly or AltServer on your computer to install it with your own Apple ID.</p><ol><li>Download the latest available IPA.</li><li>Connect and trust your iPhone or iPad.</li><li>Follow your sideloading tool’s signing instructions.</li></ol><a class="btn-primary" id="ipa-download" href="https://github.com/iyanmahbub/SofuTest/releases/latest">View latest release ↗</a><p class="fine-print">Free Apple ID provisioning generally requires renewal after 7 days. Check the release notes for device compatibility.</p></div>
+<div class="panel" id="panel-direct" role="tabpanel" aria-labelledby="tab-direct" hidden><span class="step-label">OVER THE AIR</span><h3>Install from Safari.</h3><p>Direct installation requires a downloadable signed IPA and a valid certificate. Public certificates can be revoked at any time.</p><p class="notice" id="ota-status">Checking signed build availability…</p><a class="btn-primary" id="ota-install" aria-disabled="true">Install signed build ↗</a><p class="fine-print">Availability does not guarantee that a certificate is trusted on your device. If installation fails, use the IPA method.</p></div>
+<div class="panel" id="panel-ashell" role="tabpanel" aria-labelledby="tab-ashell" hidden><span class="step-label">ON YOUR DEVICE</span><h3>Download with a-Shell.</h3><p>This script downloads the latest IPA. It does not sign or install it automatically. You still need a compatible signing setup.</p><pre><code id="install-command">curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh</code></pre><button class="btn-primary" id="copy-cmd">Copy command</button> <a class="text-link" href="./install.sh">Review script ↗</a><p class="fine-print">Always review shell scripts before running them.</p></div>
+<div class="panel" id="panel-dns" role="tabpanel" aria-labelledby="tab-dns" hidden><span class="step-label">OPTIONAL CONFIGURATION</span><h3>Know what you install.</h3><p>NovaDNS configures DNS-over-HTTPS and filters selected Apple endpoints. It cannot restore a revoked certificate or guarantee revocation protection.</p><p class="notice">DNS changes can affect Apple services and send DNS queries to the configured resolver. Review the profile first. Remove it in Settings → General → VPN &amp; Device Management if needed.</p><a class="btn-primary" href="./NovaDNS-Dynamic.mobileconfig">Download DNS profile</a></div>
+</div></div></section>
+<section id="help" class="section faq"><p class="eyebrow">A LITTLE CLARITY</p><h2>Good questions.</h2><details><summary>Why won’t direct installation work?</summary><p>The signed release may be unavailable, the certificate may have expired or been revoked, or your device may not be eligible. Download the IPA and use your own signing method instead.</p></details><details><summary>Does this website sign my IPA?</summary><p>No. This is a static download and installation portal. Signing takes place through compatible tools, such as the SofuTest iOS app. This website never needs your Apple ID password or private signing key.</p></details><details><summary>Is this an Apple service?</summary><p>No. SofuTest is an independent open-source project, not affiliated with or endorsed by Apple. Only install apps and profiles you trust.</p></details><details><summary>Where can I get help or report an issue?</summary><p>Include your iOS version, installation method, and a description of the issue on <a href="https://github.com/iyanmahbub/SofuTest/issues">GitHub Issues</a>. Never include passwords or private certificates.</p></details></section>
+</main><footer class="footer"><a class="brand" href="./">SofuTest<span class="footer-dot">.</span></a><p>More possibilities. Still your device.</p><div><a href="https://github.com/iyanmahbub/SofuTest">Source code</a><a href="https://github.com/iyanmahbub/SofuTest/releases">Releases</a><a href="https://github.com/iyanmahbub/SofuTest/issues">Support</a></div><small>Built on RyukSign. Credits: faroukbmiled, mirazbakis, 8yy, claration.<br>GPL-3.0 · SideSign components under AGPL-3.0. Apple trademarks belong to their respective owners.</small></footer><div id="toast" role="status" class="toast" hidden></div>
+</body></html>

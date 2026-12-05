@@ -1,40 +1,83 @@
-document.querySelectorAll('.tab-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
-    btn.classList.add('active');
-    const target = document.getElementById(`panel-${btn.dataset.tab}`);
-    if (target) target.classList.add('active');
-  });
-});
-
-const copyBtn = document.getElementById('copy-cmd');
-if (copyBtn) {
-  copyBtn.addEventListener('click', async () => {
-    await navigator.clipboard.writeText('curl -fsSL https://iyanmahbub.github.io/SofuTest/install.sh | sh');
-    copyBtn.textContent = 'Copied';
-    setTimeout(() => { copyBtn.textContent = 'Copy Command'; }, 1500);
+'use strict';
+const $ = (selector) => document.querySelector(selector);
+const tabs = [...document.querySelectorAll('.tab-btn')];
+function selectTab(name, focus = false) {
+  tabs.forEach((tab) => {
+    const active = tab.dataset.tab === name;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    if (panel) { panel.hidden = !active; panel.classList.toggle('active', active); }
+    if (active && focus) tab.focus();
   });
 }
-
-fetch('https://api.github.com/repos/iyanmahbub/SofuTest/releases/latest')
-  .then((r) => r.json())
-  .then((data) => {
-    const badge = document.getElementById('release-badge');
-    if (badge && data.tag_name) badge.textContent = data.tag_name;
-    const ipa = (data.assets || []).find((a) => a.name && a.name.endsWith('.ipa'));
-    const link = document.getElementById('ipa-download');
-    if (link && ipa) link.href = ipa.browser_download_url;
-  })
-  .catch(() => {});
-
-fetch('./cert-status.json')
-  .then((r) => r.json())
-  .then((data) => {
-    const badge = document.getElementById('cert-badge');
-    if (badge && data.status) badge.textContent = `Cert: ${data.status}`;
-  })
-  .catch(() => {
-    const badge = document.getElementById('cert-badge');
-    if (badge) badge.textContent = 'Cert: Ready';
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+  tab.addEventListener('keydown', (event) => {
+    let next;
+    if (['ArrowRight', 'ArrowDown'].includes(event.key)) next = (index + 1) % tabs.length;
+    if (['ArrowLeft', 'ArrowUp'].includes(event.key)) next = (index + tabs.length - 1) % tabs.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = tabs.length - 1;
+    if (next !== undefined) { event.preventDefault(); selectTab(tabs[next].dataset.tab, true); }
   });
+});
+function handleHash() { const name = location.hash.replace('#panel-', ''); if (tabs.some(t => t.dataset.tab === name)) selectTab(name); }
+window.addEventListener('hashchange', handleHash); handleHash();
+document.querySelectorAll('[data-install]').forEach(link => link.addEventListener('click', () => selectTab(link.dataset.install)));
+const themes = ['auto', 'light', 'dark'];
+let theme = 'auto';
+try { const saved = localStorage.getItem('sofutest-theme'); if (themes.includes(saved)) theme = saved; } catch { /* Storage may be unavailable in private mode. */ }
+function applyTheme() {
+  if (theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+  const toggle = $('#theme-toggle'); if (toggle) toggle.textContent = `Theme: ${theme[0].toUpperCase()}${theme.slice(1)}`;
+}
+applyTheme();
+$('#theme-toggle')?.addEventListener('click', () => { theme = themes[(themes.indexOf(theme) + 1) % themes.length]; applyTheme(); try { localStorage.setItem('sofutest-theme', theme); } catch {} });
+let category = 'all';
+function filterTools() {
+  const query = ($('#tool-search')?.value || '').trim().toLowerCase(); let count = 0;
+  document.querySelectorAll('.tool-card').forEach(card => { const show = (category === 'all' || card.dataset.category === category) && card.textContent.toLowerCase().includes(query); card.hidden = !show; if (show) count++; });
+  if ($('#empty-state')) $('#empty-state').hidden = count !== 0;
+  if ($('#search-results')) $('#search-results').textContent = `${count} tools found`;
+}
+document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
+  category = button.dataset.filter;
+  document.querySelectorAll('.filter').forEach(item => { item.classList.toggle('active', item === button); item.setAttribute('aria-pressed', String(item === button)); }); filterTools();
+}));
+$('#tool-search')?.addEventListener('input', filterTools);
+let toastTimer;
+function notify(message) { const toast = $('#toast'); if (!toast) return; toast.textContent = message; toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 4500); }
+$('#copy-cmd')?.addEventListener('click', async () => {
+  const command = $('#install-command')?.textContent;
+  try { if (!navigator.clipboard) throw new Error('Clipboard unavailable'); await navigator.clipboard.writeText(command); notify('Command copied. Review the script before running.'); }
+  catch { const code = $('#install-command'); const selection = window.getSelection(); const range = document.createRange(); range.selectNodeContents(code); selection.removeAllRanges(); selection.addRange(range); notify('Select and copy the highlighted command manually.'); }
+});
+async function getJSON(url) { const response = await fetch(url, { signal: AbortSignal.timeout(12000), cache: 'no-cache' }); if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }
+function safeAssetURL(value) { try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'github.com' && url.pathname.startsWith('/iyanmahbub/SofuTest/releases/download/'); } catch { return false; } }
+async function loadRelease() {
+  try {
+    const release = await getJSON('https://api.github.com/repos/iyanmahbub/SofuTest/releases/latest');
+    if (!release.tag_name) throw new Error('No release');
+    if ($('#release-badge')) $('#release-badge').textContent = release.tag_name;
+    const assets = Array.isArray(release.assets) ? release.assets : [];
+    const ipa = assets.find(asset => /\.ipa$/i.test(asset.name) && !/signed/i.test(asset.name)) || assets.find(asset => /\.ipa$/i.test(asset.name));
+    if (ipa && safeAssetURL(ipa.browser_download_url) && $('#ipa-download')) { $('#ipa-download').href = ipa.browser_download_url; $('#ipa-download').textContent = 'Download latest IPA ↗'; }
+    // The manifest names this exact asset; do not enable OTA for an arbitrary IPA.
+    const signed = assets.find(asset => asset.name === 'SofuTest-Signed.ipa' && safeAssetURL(asset.browser_download_url));
+    if ($('#ota-status')) $('#ota-status').textContent = signed ? 'Signed release asset found. Certificate validity is not verified by this website.' : 'No matching signed build in the latest release. Please use Download IPA.';
+    if (signed && $('#ota-install')) { const manifest = new URL('./manifest.plist', location.href); $('#ota-install').href = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifest.href)}`; $('#ota-install').removeAttribute('aria-disabled'); }
+  } catch {
+    if ($('#release-badge')) $('#release-badge').textContent = 'Check releases ↗';
+    if ($('#ota-status')) $('#ota-status').textContent = 'Could not verify signed build availability. Check GitHub Releases or use Download IPA.';
+  }
+}
+async function loadCertificate() {
+  try {
+    const data = await getJSON('./cert-status.json');
+    // A feed report is not a live OCSP or device trust check.
+    if ($('#cert-badge')) { $('#cert-badge').textContent = 'Not independently verified'; $('#cert-badge').title = `Feed report: ${String(data.status || 'Unknown')}. Reported: ${String(data.updatedAt || 'Unknown')}. Not a live trust check.`; }
+  } catch { if ($('#cert-badge')) $('#cert-badge').textContent = 'Status unavailable'; }
+}
+loadRelease(); loadCertificate();
