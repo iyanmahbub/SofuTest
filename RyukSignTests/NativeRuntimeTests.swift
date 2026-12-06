@@ -371,7 +371,9 @@ final class KorSignImportAndCleanupTests: XCTestCase {
     func testWideGamutThemeConvertsToBoundedSRGBHex() {
         let hex = Color(uiColor: UIColor(displayP3Red: 1, green: 0.2, blue: 0, alpha: 1)).userTintHex()
         XCTAssertNotNil(hex.range(of: "^#[0-9A-F]{6}$", options: .regularExpression))
-        XCTAssertEqual(Color.red.userTintHex(), "#FF0000")
+        // Semantic system red changes by OS/appearance; explicit sRGB red does not.
+        XCTAssertEqual(Color(.sRGB, red: 1, green: 0, blue: 0, opacity: 1).userTintHex(), "#FF0000")
+        XCTAssertNotNil(Color.red.userTintHex().range(of: "^#[0-9A-F]{6}$", options: .regularExpression))
     }
 
     func testControlledExtractionPreservesPayloadAndExecutablePermissions() async throws {

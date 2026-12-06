@@ -39,6 +39,7 @@ final class CertificateExpiryIntentTests: XCTestCase {
         let message = SufoCertificateExpiryError.unavailable.errorDescription ?? ""
         XCTAssertTrue(message.contains("No certificate was created or renewed"))
         XCTAssertFalse(SufoCertificateExpiryIntent.openAppWhenRun)
-        XCTAssertEqual(SufoCertificateShortcuts.appShortcuts.count, 1)
+        // Update checks, pending installs and certificate expiry are all registered.
+        XCTAssertEqual(SufoCertificateShortcuts.appShortcuts.count, 3)
     }
 }

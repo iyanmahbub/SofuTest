@@ -295,7 +295,9 @@ struct SofuAccountToolbar: ViewModifier {
         content.toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button { settings = true } label: { SofuAccountAvatar() }
+                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Settings")
+                    .accessibilityIdentifier("Settings")
             }
         }
         .sheet(isPresented: $settings) { SettingsView() }
@@ -312,6 +314,8 @@ struct SofuAccountAvatar: View {
         return letters.isEmpty ? String(account.appleID.prefix(2)).uppercased() : letters.uppercased()
     }
     private var photo: UIImage? {
+        // Refresh image data without recreating the toolbar/accessibility subtree.
+        let _ = revision
         guard let account = manager.account,
               let data = UserDefaults.standard.data(forKey: "SufoStore.avatar." + account.appleID.lowercased()) else { return nil }
         return UIImage(data: data)
@@ -324,7 +328,7 @@ struct SofuAccountAvatar: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(LinearGradient(colors: [.indigo, .blue], startPoint: .topLeading, endPoint: .bottomTrailing))
             } else { Image(systemName: "person.crop.circle").resizable().scaledToFit().foregroundStyle(.secondary) }
-        }.frame(width: 32, height: 32).clipShape(Circle()).id(revision)
+        }.frame(width: 32, height: 32).clipShape(Circle())
             .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in revision &+= 1 }
     }
 }

@@ -115,9 +115,10 @@ if __name__ == '__main__':
     devices = choose_devices(data)
     root = Path(os.environ['RUNNER_TEMP']) / 'qa-results'
     (root / 'screenshots').mkdir(parents=True, exist_ok=True)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        futures = [pool.submit(test_phone, device, root, index == 1) for index, device in enumerate(devices)]
-        results = [future.result() for future in futures]
+    # Shared hosted macOS runners can starve SpringBoard/background assertions
+    # when two full XCTest UI sessions run together. Preserve every phone and
+    # appearance, but give each session exclusive simulator execution resources.
+    results = [test_phone(device, root, index == 1) for index, device in enumerate(devices)]
     failures = [name for result in results for name in result]
     if failures:
         raise SystemExit('Failed: ' + ', '.join(failures))
