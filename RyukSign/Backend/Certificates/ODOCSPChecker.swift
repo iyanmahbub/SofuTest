@@ -44,6 +44,12 @@ struct ODOCSPResult: Codable, Equatable {
 
 	var reasonName: String? { ODOCSPCore.reasonName(reason) }
 
+    func isFresh(at now: Date = Date(), maximumAge: TimeInterval = 21_600) -> Bool {
+        signatureVerified && checkedAt <= now && now.timeIntervalSince(checkedAt) < maximumAge &&
+            (producedAt.map { $0 <= now.addingTimeInterval(300) } ?? true) &&
+            (nextUpdate.map { $0 > now } ?? true)
+    }
+
 	var title: String {
 		switch status {
 		case .valid: return .localized("Valid")

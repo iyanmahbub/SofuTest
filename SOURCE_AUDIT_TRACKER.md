@@ -496,3 +496,46 @@ Every path below was modified, not created. Haptic-only files preserve their exi
 - `tests/test_native_store_polish.py` — Source regression checks for actual extraction control, cleanup, preferred import and direct redacted log sharing; local Python suite.
 
 Additional local packaged-runtime regression suite: 144 tests pass with nine environment-dependent skips. This is separate from native XCTest execution. Final grammar review compares error nodes with the pre-pass commit, rather than claiming unchanged baseline parser diagnostics are compiler validation.
+
+## NexStore native integration verification
+
+Reference: `NexSideloading/NexStore` at `d4c7fc15cf187de1f0704ed6d23b36236e614a16`, GPL-3.0. Fresh checkout `/tmp/nexstore_verify`; all 220 regular blobs match the existing 222-entry manifest `Docs/source-audits/nexstore.json` (two entries are submodules). Mapped comparison remains 34 identical, 148 different, 38 absent at mapped paths. This is a source inventory, not native/runtime certification.
+
+The user approved inclusion of three narrow baseline-derived wiring edits after the preservation conflict was identified: AppInstaller, SettingsView and CertificatesInfoView. All 365 baseline paths remain present. Existing Odysseus/KorSign/custom flows remain in place. No replacement manager for OCSP, new root, new Swift file, new framework, native slice, project or workflow change is introduced. Other edits repair confirmed gaps in existing additive files.
+
+| Capability / fix | Decision | Evidence / implementation |
+| --- | --- | --- |
+| Dynamic DNS provider request | [ADDED / COMPLETED] | Existing unused helper used GET; upstream requires POST enablePPQ. Strict allowlist, bounded timeout, HTTP status handling and coalesced visible acknowledgement/error state. Enabled existing preference is now consumed before server installs only, never exports or idevice. No arbitrary ten-second sleep or success guarantee copied. |
+| DNS profile generation | [ADDED / COMPLETED] | Validate endpoint ID, build XML through PropertyListSerialization, export unique protected files only on explicit Prepare. Existing profile identity/removability retained. No interpolation of arbitrary XML/path/query input. |
+| Native DNS Settings/Certificates wiring | [ADDED / COMPLETED] | Settings adds existing DNS banner/configuration entry; unified Certificates hub already hosts that same banner. Native NavigationStack/Form/Section/Toggle/LabeledContent/ShareLink, inherited accent, standard type styles and SF Symbols; no foreign palette/cards added. |
+| DNS status/guidance | [ADDED / COMPLETED] | Removed green protection claim inferred from available VPN interfaces. Route is observational only; profile/filtering status always unverified. Provider acknowledgement is explicitly HTTP evidence, not protection. Guidance explains manual profile installation, DNS privacy, Apple-service side effects, blocked OCSP and inability to restore revoked certificates. Domain list retained as reference, not claimed as enforced rules. |
+| Real local OCSP and signature verification | [ALREADY COMPLETE] | Existing Apple responder/parser/cryptographic checks retained. NexStore's checker posts p12 bytes and password to certchecker.novadev.vip; that path was not run, copied or used. No signing material transmitted. This review is not independent protocol-security certification. |
+| Certificate detail badges | [ADDED / COMPLETED] | Existing certificate-details Form now hosts shared CertificateOCSPSection with existing NBPillView, inherited accent/semantic error/secondary colors, timestamps/responder/revoked date/reason and manual refresh. Optional automatic refresh honors enabled frequency; no fabricated Valid from saved flag. Saved flag remains separately labelled. |
+| OCSP cache correctness | [ADDED / COMPLETED] | Shared freshness predicate rejects future checkedAt, implausibly future producedAt (five-minute clock tolerance), expired nextUpdate, old or unverified evidence. Scheduled refresh no longer treats those as fresh; simultaneous checks coalesce by identity key. Signing cache now uses the same freshness test and current Settings policy instead of the legacy preference for the fetch decision. |
+| Signing compatibility / Liquid Glass | [ALREADY COMPLETE] | Existing SigningOptionsView and SigningHandler compatibility/Mach-O patching already implement upstream category and additional options; unchanged. |
+| Files app support | [ALREADY COMPLETE] | Existing signing toggles → InfoPlistPlan.apply set UISupportsDocumentBrowser and UIFileSharingEnabled; unchanged. |
+| Local server / plistworker route | [ALREADY COMPLETE] | Existing ServerInstaller/ManifestService use query-item encoding and service fallback; reference force-unwrapped/double-encoded fixed-host route is not an additive reliability fix. Existing TLS/install evidence and KorSign queue retained. |
+| Repository/source handling | [ALREADY COMPLETE] | Current catalog merging, import validation, source picker and source controls cover reviewed reference behavior. No additional reference-specific repair demonstrated, so no duplicate UI or networking added. |
+| Certificate info / native polish | [ADDED / COMPLETED] | Native detailed evidence adopted through existing form/pill primitives rather than remote-checker branding or a second certificate-card hierarchy. Existing entitlement/device/profile sections retained. |
+
+### Exact file-by-file execution log
+
+Every listed path is modified, not created:
+
+- `RyukSign/Utilities/NovaDNSDynamic.swift`: validated resolver/profile serialization, unique export, allowlisted POST protocol, bounded status-aware request and coalesced NovaDNSRequestStatus; consumed by DNS controls and opted-in server installation.
+- `RyukSign/Views/Settings/Certificates/DNSProtectionBannerView.swift`: native configuration sheet, explicit profile preparation/sharing, observed route/provider HTTP evidence and honest guidance; same view in Settings and unified Certificates hub.
+- `RyukSign/Views/Settings/SettingsView.swift`: adds the existing Configure entry adjacent to the retained Dynamic DNS toggle; General section.
+- `RyukSign/Backend/Observable/AppInstaller.swift`: consumes opt-in provider request before server install; retains cancellation/preflight/fallback/queue behavior and proceeds normally on DNS request failure with a diagnostic.
+- `RyukSign/Backend/Certificates/ODOCSPChecker.swift`: adds result freshness predicate; existing cryptographic network/parser implementation retained.
+- `RyukSign/Backend/Certificates/ODCertificateStatusStore.swift`: coalesces in-flight checks and refreshes stale/unverified/expired evidence under the existing frequency policy; existing persistence/notifications/flag synchronization retained.
+- `RyukSign/Backend/Odysseus/ODSignPipeline.swift`: signing-cache lookup uses freshness predicate; fetch decision uses current policy like the existing gate, fixing a remaining legacy-key mismatch.
+- `RyukSign/Views/Settings/Certificates/CertificatesHubView.swift`: adds reusable native certificate-status Section in the existing additive file; not a duplicate root or manager.
+- `RyukSign/Views/Settings/Certificates/Info/CertificatesInfoView.swift`: inserts that Section and distinguishes saved revoked flag from current evidence; existing profile/entitlement/Files sections retained.
+- `RyukSignTests/NativeRuntimeTests.swift`: native tests for plist shape/removability, unsafe endpoint rejection, unique export, POST request privacy and freshness boundaries; authored, not run locally.
+- `tests/test_native_store_polish.py`: source regressions for native entry points, honest DNS labels, POST protocol, no remote checker, cache coalescing/freshness and current signing policy.
+- `README.md`: user entry points, privacy/protection caveats and link to this report.
+- `SOURCE_AUDIT_TRACKER.md`: pinned comparison, feature decisions, authorization/preservation evidence and complete execution log.
+
+### Local verification
+
+Python tests: 113 pass; CI-helper tests: 15 pass. Python pbxproj loading and explicit object-ID uniqueness pass. Edited Swift grammar has no new diagnostics versus pre-pass HEAD; grammar parsing is not Swift type checking. All 365 baseline paths remain present; no tracked file deleted. No new Swift files/frameworks require registration. The reference checkout is removed before commit. No CI dispatched, triggered or awaited; commit uses `[skip ci]` and is not pushed in this pass. Provider/resolver availability, actual DNS profile installation/filtering, Apple OCSP behavior, native visuals and device signing/install remain unverified. No provider API or private certificate service was called during the audit.

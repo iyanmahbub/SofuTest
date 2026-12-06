@@ -20,6 +20,7 @@ struct CertificatesInfoView: View {
     var body: some View {
 		NBNavigationView(cert.nickname ?? "", displayMode: .inline) {
 			Form {
+                CertificateOCSPSection(certificate: cert)
 				Section {} header: {
 					Image("Cert")
 						.resizable()
@@ -64,7 +65,7 @@ extension CertificatesInfoView {
 			_info(.localized("Expires"), description: data.ExpirationDate.expirationInfo().formatted)
 				.foregroundStyle(data.ExpirationDate.expirationInfo().color)
 			
-			_info(.localized("Revoked"), description: cert.revoked ? "✓" : "✗")
+			_info(.localized("Saved Revoked Flag"), description: cert.revoked ? .localized("Yes") : .localized("No"))
 			
 			if let ppq = data.PPQCheck {
 				_info(.localized("PPQCheck"), description: ppq ? "✓" : "✗")

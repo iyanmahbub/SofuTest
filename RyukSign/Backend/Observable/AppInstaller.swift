@@ -122,6 +122,14 @@ final class AppInstaller: ObservableObject {
 
 		do {
             if !_isSharing, let problem = InstallFailureDiagnostics.preflight(app) { throw problem }
+            if !_isSharing, _installationMethod == 0,
+               UserDefaults.standard.bool(forKey: NovaDNSDynamic.enabledKey) {
+                await NovaDNSRequestStatus.shared.refresh()
+                guard !_hasFinished, !Task.isCancelled else { return }
+                if NovaDNSRequestStatus.shared.error != nil {
+                    FileLogger.log("DNS provider request was not acknowledged; DNS/profile protection is unverified; continuing normal installation", category: "install")
+                }
+            }
 			let (packageUrl, exported) = try await _package()
             guard !_hasFinished else { return }
 

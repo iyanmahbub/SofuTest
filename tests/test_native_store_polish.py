@@ -56,6 +56,26 @@ class NativeStorePolishTests(unittest.TestCase):
         self.assertIn('.accessibilityLabel("Share Activity Logs")', logs)
         self.assertIn('DiagnosticLogManager.redact(FileLogger.readAll())', logs)
 
+    def test_nexstore_dns_and_ocsp_use_native_existing_entry_points(self):
+        dns = (ROOT/'RyukSign/Utilities/NovaDNSDynamic.swift').read_text()
+        view = (ROOT/'RyukSign/Views/Settings/Certificates/DNSProtectionBannerView.swift').read_text()
+        detail = (ROOT/'RyukSign/Views/Settings/Certificates/Info/CertificatesInfoView.swift').read_text()
+        store = (ROOT/'RyukSign/Backend/Certificates/ODCertificateStatusStore.swift').read_text()
+        installer = (ROOT/'RyukSign/Backend/Observable/AppInstaller.swift').read_text()
+        self.assertIn('PropertyListSerialization.data(fromPropertyList:', dns)
+        self.assertIn('request.httpMethod = "POST"', dns)
+        self.assertNotIn('certchecker.novadev.vip', dns)
+        self.assertIn('Form {', view)
+        self.assertIn('DNS profile status not verified', view)
+        self.assertNotIn('checkmark.shield.fill', view)
+        self.assertIn('CertificateOCSPSection(certificate: cert)', detail)
+        self.assertIn('if let task = inFlight[key] { return await task.value }', store)
+        self.assertIn('result.isFresh(maximumAge:', store)
+        self.assertIn('await NovaDNSRequestStatus.shared.refresh()', installer)
+        pipeline = (ROOT/'RyukSign/Backend/Odysseus/ODSignPipeline.swift').read_text()
+        self.assertIn('result.isFresh(maximumAge: 3600)', pipeline)
+        self.assertIn('let action = ODRevocationPolicy.current', pipeline)
+
     def test_account_switch_restores_credentials_not_just_display(self):
         source = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
         self.assertIn('for key in Self.sessionKeys { ODKeychain.set(saved.values[key], for: key) }', source)

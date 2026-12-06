@@ -20,6 +20,7 @@ final class ODCertificateStatusStore: ObservableObject {
 
 	@Published private(set) var results: [String: ODOCSPResult] = [:]
 	@Published private(set) var checking: Set<String> = []
+    private var inFlight: [String: Task<ODOCSPResult, Never>] = [:]
 
 	private let _fileURL: URL = {
 		let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -83,9 +84,12 @@ final class ODCertificateStatusStore: ObservableObject {
 
 	@discardableResult
 	func check(der: Data, key: String, name: String) async -> ODOCSPResult {
+        if let task = inFlight[key] { return await task.value }
+        let task = Task { await ODOCSPChecker.check(certificateDER: der) }
+        inFlight[key] = task
 		checking.insert(key)
-		defer { checking.remove(key) }
-		let result = await ODOCSPChecker.check(certificateDER: der)
+        defer { checking.remove(key); inFlight.removeValue(forKey: key) }
+		let result = await task.value
 		_store(result, for: key, name: name)
 		return result
 	}
@@ -97,7 +101,7 @@ final class ODCertificateStatusStore: ObservableObject {
 		guard force || hours > 0 else { return }
 
 		for cert in Storage.shared.getAllCertificates() {
-			if !force, let last = result(for: cert)?.checkedAt, Date().timeIntervalSince(last) < Double(hours) * 3600 {
+            if !force, let result = result(for: cert), result.isFresh(maximumAge: Double(hours) * 3600) {
 				continue
 			}
 			await check(cert)

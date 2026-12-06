@@ -121,6 +121,7 @@ extension SettingsView {
                 get: { UserDefaults.standard.bool(forKey: "SofuTest.useNovaDNSDynamic") },
                 set: { UserDefaults.standard.set($0, forKey: "SofuTest.useNovaDNSDynamic") }
             )) { Label("Dynamic DNS", systemImage: "network") }
+            DNSProtectionBannerView()
             NavigationLink {
                 GitHubTokensSettingsView()
             } label: {

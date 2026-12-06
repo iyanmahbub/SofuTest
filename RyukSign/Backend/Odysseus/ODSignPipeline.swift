@@ -413,10 +413,10 @@ final class ODSignPipeline: ObservableObject {
 	// MARK: Revocation
 	private func _freshResult(for cert: CertificatePair) async -> ODOCSPResult? {
 		let store = ODCertificateStatusStore.shared
-		if let result = store.result(for: cert), Date().timeIntervalSince(result.checkedAt) < 3600 {
+		if let result = store.result(for: cert), result.isFresh(maximumAge: 3600) {
 			return result
 		}
-		let action = ODPrefs.revokedAction
+		let action = ODRevocationPolicy.current
 		guard action != .allow else { return store.result(for: cert) }
 		return await store.check(cert)
 	}

@@ -381,3 +381,64 @@ final class KorSignImportAndCleanupTests: XCTestCase {
         }
     }
 }
+
+
+final class NexStoreNativeIntegrationTests: XCTestCase {
+    func testDNSProfileIsAValidRemovableHTTPSConfiguration() throws {
+        let data = try NovaDNSDynamic.profileData(endpointID: " test-ID_42 ")
+        let root = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        XCTAssertEqual(root["PayloadType"] as? String, "Configuration")
+        XCTAssertEqual(root["PayloadRemovalDisallowed"] as? Bool, false)
+        let content = try XCTUnwrap(root["PayloadContent"] as? [[String: Any]])
+        XCTAssertEqual(content.count, 1)
+        XCTAssertEqual(content[0]["PayloadType"] as? String, "com.apple.dnsSettings.managed")
+        let dns = try XCTUnwrap(content[0]["DNSSettings"] as? [String: String])
+        XCTAssertEqual(dns["DNSProtocol"], "HTTPS")
+        XCTAssertEqual(dns["ServerURL"], "https://dns.novadev.vip/dns-query/test-ID_42")
+        XCTAssertEqual(try NovaDNSDynamic.resolverURL(endpointID: " ").lastPathComponent, "default")
+    }
+
+    func testDNSProfileRejectsPathAndXMLInjection() {
+        for id in ["../other", "x?redirect=yes", "x#fragment", "a/b", "x<&>\"", "বাংলা", String(repeating: "x", count: 129)] {
+            XCTAssertThrowsError(try NovaDNSDynamic.profileData(endpointID: id), id)
+            XCTAssertNil(NovaDNSDynamic.exportMobileConfig(endpointID: id))
+        }
+    }
+
+    func testDNSExportsCannotOverwriteEachOther() throws {
+        let first = try XCTUnwrap(NovaDNSDynamic.exportMobileConfig(endpointID: "one"))
+        let second = try XCTUnwrap(NovaDNSDynamic.exportMobileConfig(endpointID: "two"))
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        XCTAssertNotEqual(first, second)
+        XCTAssertTrue(try String(contentsOf: first, encoding: .utf8).contains("/one"))
+        XCTAssertTrue(try String(contentsOf: second, encoding: .utf8).contains("/two"))
+    }
+
+    func testProviderRequestUsesUpstreamPOSTWithoutSigningMaterial() throws {
+        let request = try NovaDNSDynamic.providerRequest()
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.absoluteString, "https://api.novadev.vip/api/novadns-dynamic/enablePPQ")
+        XCTAssertNil(request.httpBody)
+        XCTAssertFalse(request.httpShouldHandleCookies)
+        XCTAssertThrowsError(try NovaDNSDynamic.providerRequest(endpoint: "../unknown"))
+    }
+
+    func testOCSPFreshnessDoesNotTurnStaleOrUnverifiedEvidenceGreen() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var result = ODOCSPResult(status: .valid, revokedAt: nil, reason: nil, checkedAt: now,
+            producedAt: now, nextUpdate: now.addingTimeInterval(60), signatureVerified: true, responderURL: nil, detail: nil)
+        XCTAssertTrue(result.isFresh(at: now))
+        result.signatureVerified = false
+        XCTAssertFalse(result.isFresh(at: now))
+        result.signatureVerified = true
+        XCTAssertFalse(result.isFresh(at: now.addingTimeInterval(60)))
+        XCTAssertFalse(result.isFresh(at: now.addingTimeInterval(-1)))
+        result.nextUpdate = nil
+        XCTAssertFalse(result.isFresh(at: now.addingTimeInterval(21_600)))
+        result.producedAt = now.addingTimeInterval(301)
+        XCTAssertFalse(result.isFresh(at: now))
+    }
+}
