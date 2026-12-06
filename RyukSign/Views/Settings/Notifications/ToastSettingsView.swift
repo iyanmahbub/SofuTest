@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UserNotifications
 import NimbleViews
 
 struct ToastSettingsView: View {
@@ -16,7 +17,21 @@ struct ToastSettingsView: View {
 	@AppStorage(ToastPreferences.stackingKey) private var _stacking: ToastStacking = .queue
 	@AppStorage(ToastPreferences.timerBarKey) private var _timerBar = false
 	@AppStorage(ToastPreferences.hapticsKey) private var _haptics = true
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var authorization = "Checking…"
 	@State private var _sampleKind: ToastKind = .success
+
+    @MainActor private func refreshAuthorization() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        switch settings.authorizationStatus {
+        case .notDetermined: authorization = "Not Requested"
+        case .denied: authorization = "Denied"
+        case .authorized: authorization = "Authorized"
+        case .provisional: authorization = "Provisional"
+        case .ephemeral: authorization = "Temporary"
+        @unknown default: authorization = "Unknown"
+        }
+    }
 
 	private var _sample: ToastItem {
 		ToastItem(
@@ -30,6 +45,17 @@ struct ToastSettingsView: View {
 
 	var body: some View {
 		NBList(.localized("Notifications")) {
+            Section("System Notifications") {
+                LabeledContent("Authorization", value: authorization)
+                Button("Open iOS Notification Settings", systemImage: "arrow.up.forward.app") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                Text("In-app toast preferences below do not grant system notification permission.").font(.caption).foregroundStyle(.secondary)
+            }
+            .task { await refreshAuthorization() }
+            .onChange(of: scenePhase) { phase in if phase == .active { Task { await refreshAuthorization() } } }
+
+
 			Section {
 				VStack(spacing: 14) {
 					ToastBanner(item: _sample, style: _style, showsTimerBar: _timerBar, isInteractive: false)

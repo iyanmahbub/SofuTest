@@ -20,6 +20,12 @@ struct FilesCompressionView: View {
     var body: some View {
 		NBList(.localized("Files & Compression")) {
 			Section {
+                Toggle("Fast Packaging (Exports)", isOn: Binding(
+                    get: { _compressionLevel == ZipCompression.NoCompression.rawValue },
+                    set: { _compressionLevel = ($0 ? ZipCompression.NoCompression : .DefaultCompression).rawValue }
+                ))
+                Text("Exports use no compression when enabled: faster packaging, larger IPA files. Local install packages already use no compression. Turning off restores Default; choose another level below if preferred.").font(.caption).foregroundStyle(.secondary)
+
                 Toggle("Reuse Identical Signing Results", isOn: Binding(
                     get: { UserDefaults.standard.bool(forKey: "SofuTest.signingResultCache") },
                     set: { UserDefaults.standard.set($0, forKey: "SofuTest.signingResultCache") }))

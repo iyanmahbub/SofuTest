@@ -297,3 +297,54 @@ class LibraryTargetedPolishTests(unittest.TestCase):
         self.assertIn('preservingBundleIdentifier: true', text)
         self.assertIn('Expires in \\(seconds / 86400)d', text)
         self.assertIn('embedded profile unavailable', text)
+
+class SettingsTargetedPolishTests(unittest.TestCase):
+    def test_settings_search_routes_real_destinations(self):
+        pages = (ROOT/'RyukSign/Views/Settings/SettingsPage.swift').read_text()
+        root = (ROOT/'RyukSign/Views/Settings/SettingsView.swift').read_text()
+        self.assertIn('page.searchKeywords', root)
+        for term in ['OCSP', 'NovaDNS', 'Anisette v3', 'Self-Heal', 'Face ID', 'Fast Packaging', 'Backup']:
+            self.assertIn('"' + term + '"', pages)
+        for destination in ['SofuNetworkTrustSettingsView()', 'GitHubTokensSettingsView()', 'SofuOriginalIPAsView()', 'SofuAppSecuritySettingsView()', 'CertificatesHubView.unifiedRoot()']:
+            self.assertIn(destination, pages)
+        self.assertIn('_sizeClass == .regular ? 960', root)
+        self.assertIn('SelfUpdateManager.installedReleaseVersion', root)
+        self.assertIn('CFBundleVersion', root)
+
+    def test_settings_controls_use_existing_consumers(self):
+        network = (ROOT/'RyukSign/Views/Settings/Certificates/AnisetteHealthSection.swift').read_text()
+        for term in ['ODPrefs.ocspFrequencyHours', 'ODPrefs.ocspNotifyOnChange', 'ODRevocationPolicy.current', 'checkAllIfNeeded(force: true)', 'AnisetteHealthSection()', 'DNSProtectionBannerView()']:
+            self.assertIn(term, network)
+        notifications = (ROOT/'RyukSign/Views/Settings/Notifications/ToastSettingsView.swift').read_text()
+        self.assertIn('notificationSettings()', notifications)
+        self.assertIn('UIApplication.openNotificationSettingsURLString', notifications)
+        self.assertIn('phase == .active', notifications)
+        compression = (ROOT/'RyukSign/Views/Settings/Files & Compression/FilesCompressionView.swift').read_text()
+        self.assertIn('_compressionLevel == ZipCompression.NoCompression.rawValue', compression)
+        self.assertIn('Local install packages already use no compression', compression)
+
+    def test_preference_reset_is_confirmed_guarded_and_not_domain_deletion(self):
+        text = (ROOT/'RyukSign/Views/Settings/Reset/ResetView.swift').read_text()
+        self.assertIn('StorageWorkLease.withCleanup({ action() })', text)
+        self.assertIn('Self.resetAppPreferences()', text)
+        action = text.split('static func resetAppPreferences()', 1)[1].split('static func resetUserDefaults()', 1)[0]
+        self.assertIn('BackupManager.isBackupableSettingKey(key)', action)
+        self.assertNotIn('removePersistentDomain', action)
+        self.assertNotIn('Storage.shared', action)
+        backup = (ROOT/'RyukSign/Backend/Observable/BackupManager.swift').read_text()
+        keys = backup.split('static let portablePreferenceKeys:', 1)[1].split('static func isBackupableSettingKey', 1)[0]
+        self.assertIn('"SofuTest.originalIPAs.megabytes"', keys)
+        for forbidden in ['"SofuTest.appLockEnabled"', '"SofuTest.updates.deferredInstalls"', '"SofuTest.github.tokens"']:
+            self.assertNotIn(forbidden, keys)
+
+    def test_log_redaction_patterns_cover_confirmed_leaks(self):
+        import re
+        text = (ROOT/'RyukSign/Backend/Observable/DiagnosticLogManager.swift').read_text()
+        method = text.split('nonisolated static func redact', 1)[1].split('struct DiagnosticConsoleView', 1)[0]
+        patterns = re.findall(r'#"(.*?)"#', method)
+        self.assertEqual(len(patterns), 4)
+        sample = 'Authorization: Bearer privateBearer; {"token": "private token with spaces"} https://user:pass@host.example/app?signature=privateQuery'
+        for pattern in patterns:
+            sample = re.sub(pattern, '[redacted]', sample)
+        for secret in ['privateBearer', 'private token', 'privateQuery', 'user:pass']:
+            self.assertNotIn(secret, sample)

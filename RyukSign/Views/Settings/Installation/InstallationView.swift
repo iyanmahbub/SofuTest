@@ -30,6 +30,9 @@ struct InstallationView: View {
                 }
                 Text("Used after default manifest providers fail. Must implement the same genPlist query protocol. Receives app name, bundle ID, version and the temporary payload URL. Use only a trusted host. No IPA upload is performed; this cannot repair blocked local payload access.").font(.caption).foregroundStyle(.secondary)
             }
+            Section("Packaging") {
+                NavigationLink("Fast Packaging & Compression") { FilesCompressionView() }
+            }
             Section("Library Search") {
                 Toggle("Index Library in Spotlight", isOn: Binding(
                     get: { UserDefaults.standard.bool(forKey: "SofuTest.spotlightLibrary") },

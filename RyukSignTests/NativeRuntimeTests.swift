@@ -58,6 +58,23 @@ final class NativeRuntimeTests: XCTestCase {
         XCTAssertNoThrow(try SofuPackageIntegrity.validateIPA(at: url))
     }
 
+    @MainActor
+    func testSettingsBackupIncludesPortablePreferencesNotPrivateState() {
+        for key in ["SofuTest.originalIPAs.megabytes", "SofuTest.updates.wifiOnly", "KorSign.haptics.actions", "Odysseus.ocsp.frequencyHours"] {
+            XCTAssertTrue(BackupManager.isBackupableSettingKey(key), key)
+        }
+        for key in ["SofuTest.appLockEnabled", "SofuTest.updates.deferredInstalls", "SofuTest.modular.tabs.v1", "SofuTest.github.tokens", Storage.selectedCertificateKey] {
+            XCTAssertFalse(BackupManager.isBackupableSettingKey(key), key)
+        }
+    }
+
+    func testDiagnosticRedactsBearerQuotedSecretsAndSignedURLs() {
+        let report = DiagnosticLogManager.redact(#"Authorization: Bearer privateBearer; {"token": "private token with spaces"} https://user:pass@host.example/app?signature=privateQuery"#)
+        for secret in ["privateBearer", "private token", "privateQuery", "user:pass"] {
+            XCTAssertFalse(report.contains(secret), secret)
+        }
+    }
+
     func testDiagnosticRedactsCredentials() {
         let report = DiagnosticLogManager.redact("token=abc password:secret authorization Bearer")
         XCTAssertFalse(report.contains("abc"))

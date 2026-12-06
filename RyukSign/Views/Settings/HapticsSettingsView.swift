@@ -27,3 +27,20 @@ struct HapticsSettingsView: View {
         }
     }
 }
+
+struct SofuAppSecuritySettingsView: View {
+    @ObservedObject private var lock = AppLockManager.shared
+    var body: some View {
+        NBList("Face ID & App Lock") {
+            Section {
+                Toggle("Require Device Authentication", isOn: $lock.isAppLockEnabled)
+                LabeledContent("App Lock", value: lock.isAppLockEnabled ? "Enabled" : "Disabled")
+                if lock.isAppLockEnabled {
+                    Button("Lock Now", systemImage: "lock.fill") { lock.lockIfEnabled() }
+                }
+            } footer: {
+                Text("Uses Face ID, Touch ID or device passcode through iOS. No biometric data is stored by the app. Lock applies when leaving the app and protects automatic work while locked.")
+            }
+        }
+    }
+}

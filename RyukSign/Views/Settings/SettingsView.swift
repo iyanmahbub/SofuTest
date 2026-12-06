@@ -38,7 +38,7 @@ struct SettingsView: View {
     @State private var _route: SettingsRoute? = SettingsRoute(page: .about)
 
     private var _pageMatches: [SettingsPage] {
-        SettingsPage.allCases.filter { $0.title.localizedCaseInsensitiveContains(_search) }
+        SettingsPage.allCases.filter { page in ([page.title] + page.searchKeywords).contains { $0.localizedCaseInsensitiveContains(_search) } }
     }
 
     private var _settingMatches: [(page: SettingsPage, title: String)] {
@@ -112,21 +112,15 @@ extension SettingsView {
             _link(.appIcon)
             _link(.tabBar)
             _link(.notifications)
-            NavigationLink {
-                HapticsSettingsView()
-            } label: {
-                Label(.localized("Haptics"), systemImage: "iphone.radiowaves.left.and.right")
-            }
+            _link(.haptics)
+            _link(.networkTrust)
             Toggle(isOn: Binding(
                 get: { UserDefaults.standard.bool(forKey: "SofuTest.useNovaDNSDynamic") },
                 set: { UserDefaults.standard.set($0, forKey: "SofuTest.useNovaDNSDynamic") }
             )) { Label("Dynamic DNS", systemImage: "network") }
             DNSProtectionBannerView()
-            NavigationLink {
-                GitHubTokensSettingsView()
-            } label: {
-                Label(.localized("GitHub Tokens"), systemImage: "key.fill")
-            }
+            _link(.githubTokens)
+            _link(.security)
             NavigationLink {
                 ActivityTimelineView()
             } label: {
@@ -208,6 +202,8 @@ extension SettingsView {
 
         NBSection(.localized("Data")) {
             _link(.storage)
+            _link(.originals)
+            _link(.automation)
             _link(.backup)
             NavigationLink { SofuDocumentsBackupView() } label: { Label("Documents Snapshots", systemImage: "doc.on.doc") }
             _link(.logs)
@@ -239,22 +235,42 @@ extension SettingsView {
 
     @ViewBuilder
     private func _destination(_ route: SettingsRoute) -> some View {
-        if let focus = route.focus {
-            SettingsFocusedPage(page: route.page, focus: focus)
-        } else {
-            route.page.destination
+        Group {
+            if let focus = route.focus {
+                SettingsFocusedPage(page: route.page, focus: focus)
+            } else {
+                route.page.destination
+            }
         }
+        .frame(maxWidth: _sizeClass == .regular ? 960 : .infinity)
+        .frame(maxWidth: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground))
     }
 
     private func _link(_ page: SettingsPage) -> some View {
         NavigationLink(value: SettingsRoute(page: page)) {
             HStack {
-                Label { Text(page.title) } icon: { NBIconBadge(page.systemImage) }
+                Label {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(page.title)
+                        if let subtitle = _statusSubtitle(page) { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+                    }
+                } icon: { NBIconBadge(page.systemImage) }
                 if page == .selfUpdates && _selfUpdate.available != nil {
                     Spacer()
                     Circle().fill(Color.accentColor).frame(width: 8, height: 8)
                 }
             }
+        }
+    }
+
+    private func _statusSubtitle(_ page: SettingsPage) -> String? {
+        switch page {
+        case .certificates: return "\(_certificates.count) imported · \(selectedCertificate == nil ? "no selected certificate" : "certificate selected")"
+        case .selfUpdates: return _selfUpdate.available == nil ? "Check releases · " + SelfUpdateManager.installedReleaseVersion : "Update available"
+        case .originals: return "Retained IPA budget & recovery"
+        case .networkTrust: return "NovaDNS · local OCSP · Anisette diagnostics"
+        default: return nil
         }
     }
 
@@ -339,6 +355,8 @@ extension SettingsView {
 		- Device: `\(MobileGestalt().getStringForName("PhysicalHardwareNameString") ?? "Unknown")`
 		- iOS Version: `\(UIDevice.current.systemVersion)`
 		- App Version: `\(Bundle.main.version)`
+		- Build / Release Revision: `\(SelfUpdateManager.installedReleaseVersion)`
+		- Build Number: `\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "Unknown")`
 		
 		\(configurationSection)
 		

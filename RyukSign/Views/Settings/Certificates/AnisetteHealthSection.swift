@@ -59,3 +59,35 @@ struct AnisetteHealthSection: View {
     private var healthSymbol: String { selectedHealth == true ? "checkmark.circle.fill" : "network" }
     private var healthColor: Color { selectedHealth == true ? .green : .secondary }
 }
+
+/// Existing consumers remain authoritative: these controls only expose their local policy keys.
+struct SofuNetworkTrustSettingsView: View {
+    @AppStorage(ODPrefs.ocspFrequencyHours) private var frequency = 24
+    @AppStorage(ODPrefs.ocspNotifyOnChange) private var notify = true
+    @State private var checking = false
+    var body: some View {
+        NBList("Network & Certificate Policy") {
+            Section("NovaDNS") { DNSProtectionBannerView() }
+            AnisetteHealthSection()
+            Section {
+                Picker("OCSP Check Frequency", selection: $frequency) {
+                    Text("Manual Only").tag(0)
+                    Text("Every Hour").tag(1)
+                    Text("Every 6 Hours").tag(6)
+                    Text("Daily").tag(24)
+                }
+                Picker("Revoked Certificate Policy", selection: Binding(get: { ODRevocationPolicy.current }, set: { ODRevocationPolicy.current = $0 })) {
+                    ForEach(ODRevocationPolicy.allCases) { Text($0.rawValue).tag($0) }
+                }
+                Toggle("Notify on Verified Status Change", isOn: $notify)
+                Button("Check Certificate OCSP Now", systemImage: "arrow.clockwise") {
+                    checking = true
+                    Task { await ODCertificateStatusStore.shared.checkAllIfNeeded(force: true); checking = false }
+                }.disabled(checking)
+                if checking { ProgressView("Checking certificates…") }
+            } header: { Text("Local Apple OCSP") } footer: {
+                Text("Controls checks when the app is allowed to run, not a guaranteed background timer. Signed OCSP responses are verified locally. Network failures remain Unknown; DNS filtering cannot restore a revoked identity. Notification delivery depends on system permission.")
+            }
+        }
+    }
+}

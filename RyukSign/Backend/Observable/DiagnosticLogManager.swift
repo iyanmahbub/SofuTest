@@ -29,8 +29,20 @@ final class DiagnosticLogManager: ObservableObject {
     }
 
     nonisolated static func redact(_ text: String) -> String {
-        text.replacingOccurrences(of: #"(?i)(password|token|authorization|cookie|secret)([\s:=]+)[^\s,;]+"#,
-                                  with: "$1$2[redacted]", options: .regularExpression)
+        // Remove complete URL credentials, paths and signed queries, plus common
+        // header/JSON secret forms. This is best effort: users still review shares.
+        var result = text.replacingOccurrences(of: #"(?i)https?://[^\s<>\"]+"#,
+                                              with: "[redacted URL]", options: .regularExpression)
+        let patterns = [
+            #"(?i)(authorization[\"']?\s*[:=]?\s*[\"']?)(?:bearer|basic)\s+[^\s\"',;]+"#,
+            #"(?i)((?:password|token|authorization|cookie|secret)[\"']?\s*[:=]\s*)\"[^\"]*\""#,
+            #"(?i)(password|token|authorization|cookie|secret)([\s:=]+)[^\s,;]+"#
+        ]
+        for pattern in patterns {
+            result = result.replacingOccurrences(of: pattern, with: "$1 [redacted]", options: .regularExpression)
+        }
+        return result
+
     }
 }
 
@@ -42,6 +54,9 @@ struct DiagnosticConsoleView: View {
         NBList("Diagnostic Console") {
             NBSection("History", systemName: "clock.arrow.circlepath") {
                 NavigationLink("Browse Activity History") { LogsHistoryView() }
+            }
+            Section {
+                Text("Shared reports are redacted on this device. Review the preview before sharing: free-form logs can still contain identifying information.").font(.caption).foregroundStyle(.secondary)
             }
             NBSection("Report", systemName: "waveform.path.ecg") {
                 if report.isEmpty { Text("No diagnostics recorded.").foregroundStyle(.secondary) }
