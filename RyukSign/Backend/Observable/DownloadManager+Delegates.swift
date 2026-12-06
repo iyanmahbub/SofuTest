@@ -27,6 +27,10 @@ extension DownloadManager: URLSessionDownloadDelegate {
 		let customTempDir = FileManager.default.downloadStaging
 		
 		do {
+            if let response = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(response.statusCode) {
+                throw NSError(domain: "SufoStore.Download", code: response.statusCode,
+                    userInfo: [NSLocalizedDescriptionKey: "Download server returned HTTP \(response.statusCode)."])
+            }
             try SofuPackageIntegrity.verify(url: location, expectedSHA256: download.expectedSHA256)
 			try FileManager.default.createDirectoryIfNeeded(at: customTempDir)
 
@@ -50,6 +54,8 @@ extension DownloadManager: URLSessionDownloadDelegate {
 
 			try handlePackageFile(url: destinationURL, dl: download)
 		} catch {
+            DiagnosticLogManager.record(error, phase: "Download", url: downloadTask.originalRequest?.url,
+                status: (downloadTask.response as? HTTPURLResponse)?.statusCode, file: location)
 			fail(download, error: error, status: .localized("Download failed"))
 		}
 	}
@@ -167,7 +173,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	private func fail(_ download: Download, error: Error, status: String) {
         Task { @MainActor in ODSignPipeline.shared.downloadFailed(download.id, message: error.localizedDescription) }
 		if isAppInBackground {
-			sendCompletionNotification(for: download, status: "❌ \(status)")
+			sendCompletionNotification(for: download, status: status)
 		} else {
 			Toast.error(status)
 		}

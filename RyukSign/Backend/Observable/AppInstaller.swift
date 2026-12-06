@@ -289,6 +289,7 @@ final class AppInstaller: ObservableObject {
 		_statusObserver = nil
 		fallbackPage = nil
 
+        if case .failure(let error) = result { DiagnosticLogManager.record(error, phase: "Install") }
 		if case .failure(let error) = result, !viewModel.isFailed {
 			viewModel.status = .broken(error)
 		}

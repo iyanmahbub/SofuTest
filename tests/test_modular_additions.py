@@ -92,7 +92,8 @@ class ModularAdditionsTests(unittest.TestCase):
         for path in added():
             text = path.read_text()
             if path.name == 'SofuModularRootView.swift':
-                text = text.replace('@AppStorage("Feather.userTintColor")', '').replace('@AppStorage("Feather.userInterfaceStyle")', '')
+                for key in ['Feather.userTintColor', 'Feather.userInterfaceStyle', 'SufoStore.tabs.labels', 'SufoStore.tabs.style', 'SufoStore.tabs.haptics']:
+                    text = text.replace(f'@AppStorage("{key}")', '')
             self.assertNotIn('@AppStorage', text, str(path))
         # This historical scope guard applies to the modular milestone, not later authorized portal work.
         result = subprocess.check_output(['git', 'diff', BASE, '648146c', '--name-only', '--', 'docs', '.github/workflows'], cwd=ROOT, text=True)

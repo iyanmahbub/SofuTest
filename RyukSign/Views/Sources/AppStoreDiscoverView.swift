@@ -9,6 +9,8 @@ enum SofuStoreSection: String, CaseIterable, Identifiable {
 }
 
 struct AppStoreDiscoverView: View {
+    @Environment(\.sofuScopedQuery) private var scopedQuery
+    @Environment(\.sofuScopedSearchVisible) private var scopedSearchVisible
     @ObservedObject private var store = ODCatalogStore.shared
     @ObservedObject private var updateChecker = AppUpdateChecker.shared
     @FetchRequest(entity: AltSource.entity(), sortDescriptors: [NSSortDescriptor(keyPath: \AltSource.name, ascending: true)]) private var sources: FetchedResults<AltSource>
@@ -68,10 +70,10 @@ struct AppStoreDiscoverView: View {
             }
             .navigationTitle("Store")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { NavigationLink("Sources") { SourcesView() } }
+                ToolbarItem(placement: .topBarLeading) { NavigationLink { SourcesView() } label: { Label("Sources", systemImage: "globe") } }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { SofuUpdatesHubView() } label: {
-                        Image(systemName: "arrow.down.circle")
+                        Image(systemName: "arrow.triangle.2.circlepath")
                             .overlay(alignment: .topTrailing) {
                                 if updateChecker.updateCount > 0 {
                                     Text(String(updateChecker.updateCount)).font(.caption2).padding(3).background(.red, in: Circle()).foregroundStyle(.white).offset(x: 8, y: -8)
@@ -81,7 +83,10 @@ struct AppStoreDiscoverView: View {
                 }
             }
             .modifier(SofuAccountToolbar())
+            .onChange(of: scopedQuery.wrappedValue) { query = $0 }
+            .onChange(of: query) { scopedQuery.wrappedValue = $0 }
             .safeAreaInset(edge: .bottom) {
+                if !scopedSearchVisible {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                     TextField("Search Store", text: $query).focused($searchFocused).submitLabel(.search).onSubmit(rememberSearch)
@@ -89,6 +94,7 @@ struct AppStoreDiscoverView: View {
                     if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.accessibilityLabel("Clear Store search") }
                 }.padding(15).background(.regularMaterial, in: Capsule()).padding(.horizontal, 20).padding(.vertical, 8)
             }
+                }
             .task { await store.load() }
         }
     }

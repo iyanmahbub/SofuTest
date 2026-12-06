@@ -153,6 +153,9 @@ struct CertificatesHubView: View {
     var body: some View {
         NavigationStack {
             NBList("Certificates") {
+                NBSection("Guided setup", systemName: "list.number") {
+                    NavigationLink("Set Up Apple ID") { AppleIDSetupWizard() }
+                }
                 CertificateReadinessSection(signingIn: $signingIn, importingIdentity: $importingIdentity)
                 NBSection("Signing identity", systemName: "person.crop.circle.badge.checkmark") { SofuActiveIdentityCard() }
                 SofuAccountCardsSection()

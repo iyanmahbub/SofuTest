@@ -221,3 +221,26 @@ Source comparison for the Certificates follow-up:
   workflow reference. Debian decoding uses the existing local archive layer
   and licensed official zstd decoder; it is not attributed as a copied KorSign
   decompressor. Ambiguous archives with multiple data payloads fail closed.
+
+Navigation follow-up uses Odysseus's availability-gated glass treatment
+(`Feather/Views/Odysseus/Design/ODTheme.swift`) as a reference. Its automatic
+minimization modifier applies to a native TabView, not a custom capsule; this
+shell instead uses a local vertical-gesture fallback. Store and Library searches
+stay on their destination and share the expanded bottom search field. Global
+Search offers Store, Library and All scopes. These adaptations still need native
+visual and accessibility execution, particularly compact toolbars and keyboard
+clearance.
+
+DefianceSign `f56aae30baab1cf32e8d78e29446af5212aa9668` was inspected. No matching
+IPA ZIP-magic implementation was found in its Swift import path; the new local
+preflight is not misattributed as copied source. It checks magic, central-directory
+parsing, bounded paths/sizes and one main Info.plist before the existing extractor.
+It is not a signature or malware check. Diagnostics omit URL credentials/query
+parameters and redact common secret fields; users should review reports before
+sharing them.
+
+SideInstaller's inspected `ios-app/PairingController.swift` uses a Live Activity
+or notification via `PairingCodeSurface`, not AVPictureInPictureController.
+A PiP pairing overlay has not been ported. The four-step setup routes to the
+existing native pairing/sign-in/import services and does not invent pairing
+success based on the OS version or server health.

@@ -63,6 +63,7 @@ final class ODSignPipeline: ObservableObject {
 	/// Download id (app unique id) → what the Get button should show.
 	@Published var customizationApp: AnyApp?
     private var installingGets: [String: String] = [:]
+    @Published private(set) var installedBundleIDs: [String: String] = [:]
     private var advancedGets: [String: Bool] = [:]
 	@Published private(set) var phases: [String: GetPhase] = [:]
 
@@ -268,6 +269,7 @@ final class ODSignPipeline: ObservableObject {
 		} catch ODSignError.cancelled {
 			return false
 		} catch {
+            DiagnosticLogManager.record(error, phase: "Signing")
 			ODTheme.failure()
 			UIAlertController.showAlertWithOk(
 				title: .localized("Couldn't sign app"),
@@ -317,7 +319,12 @@ final class ODSignPipeline: ObservableObject {
         guard let uuid, let downloadID = installingGets.removeValue(forKey: uuid) else { return }
         if cancelled { phases[downloadID] = nil }
         else if let error { phases[downloadID] = .failed(error.localizedDescription) }
-        else { phases[downloadID] = .installed }
+        else {
+            if let app = Storage.shared.getAllApps().first(where: { $0.uuid == uuid }), let identifier = app.identifier {
+                installedBundleIDs[downloadID] = identifier
+            }
+            phases[downloadID] = .installed
+        }
     }
 
     func downloadCancelled(_ id: String) {

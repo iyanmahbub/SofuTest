@@ -20,7 +20,7 @@ final class PeerIPAExchange: NSObject, ObservableObject, MCSessionDelegate {
         session.delegate = self
         advertiser = MCAdvertiserAssistant(serviceType: "sofutest-ipa", discoveryInfo: nil, session: session)
         advertiser?.start()
-        status = "Visible to nearby SofuTest devices. Accept invitations only from your friend."
+        status = "Visible to nearby SufoStore devices. Accept invitations only from your friend."
     }
     func stop() {
         isRunning = false

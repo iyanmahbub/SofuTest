@@ -43,6 +43,24 @@ final class NativeRuntimeTests: XCTestCase {
         XCTAssertEqual(ODAppleIDManager.PortalInventory.activeIdentifiers([], now: now), [])
     }
 
+    func testIPAValidationRejectsHTMLAndTruncatedDownloads() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ipa")
+        defer { try? FileManager.default.removeItem(at: url) }
+        for invalid in [Data("<!doctype html><html>Not Found</html>".utf8), Data([0x50, 0x4b, 0x03, 0x04]), Data()] {
+            try invalid.write(to: url)
+            XCTAssertThrowsError(try SofuPackageIntegrity.validateIPA(at: url))
+        }
+        try XCTUnwrap(Data(base64Encoded: "UEsDBBQAAAAIACVThl38CSP5wwAAAPoAAAAeAAAAUGF5bG9hZC9GaXh0dXJlLmFwcC9JbmZvLnBsaXN0VY7BbsIwEETP5CuM7/HCrULGiCQgRYpopIYDRxQvrUXiWPbSwN/XKVy4vp19M3Jz7zv2iz6Ywa75Uiw4Q9sO2tjvNT82+/SDb1Qi58Vn3pzqHXOdCcTqY1aVOeMpwNa5DgGKpmB1VX41LDoAdgfO+A+RWwGM4yjOU0q0Qz8FA9R+cOjpUUVZGh+EJs1jzdP+NidSbVpSyUxe8aHyfXazusNSoyVzMeglTDyeA/m4WhEGEhdzp5tHCS+YSHhaJPx3qOQPUEsBAhQDFAAAAAgAJVOGXfwJI/nDAAAA+gAAAB4AAAAAAAAAAAAAAIABAAAAAFBheWxvYWQvRml4dHVyZS5hcHAvSW5mby5wbGlzdFBLBQYAAAAAAQABAEwAAAD/AAAAAAA=" )).write(to: url)
+        XCTAssertNoThrow(try SofuPackageIntegrity.validateIPA(at: url))
+    }
+
+    func testDiagnosticRedactsCredentials() {
+        let report = DiagnosticLogManager.redact("token=abc password:secret authorization Bearer")
+        XCTAssertFalse(report.contains("abc"))
+        XCTAssertFalse(report.contains("secret"))
+        XCTAssertFalse(report.contains("Bearer"))
+    }
+
     func testZstandardRawFrameAndConcatenatedFrames() throws {
         XCTAssertEqual(try Zstandard.decompress(frame), Data("hello".utf8))
         XCTAssertEqual(try Zstandard.decompress(frame + frame), Data("hellohello".utf8))

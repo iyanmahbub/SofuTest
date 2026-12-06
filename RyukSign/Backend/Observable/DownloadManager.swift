@@ -742,9 +742,10 @@ class DownloadManager: NSObject, ObservableObject {
 		FR.handlePackageFile(url, download: dl) { result in
 			switch result {
 			case .failure(let error):
+                DiagnosticLogManager.record(error, phase: "Import", file: url)
 				let message = String.localized("Import failed: %@", arguments: error.localizedDescription)
 				if self.isAppInBackground {
-					self.sendCompletionNotification(for: dl, status: "❌ \(message)")
+					self.sendCompletionNotification(for: dl, status: message)
 				} else {
 					Toast.error(message)
 				}

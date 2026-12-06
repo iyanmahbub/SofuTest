@@ -12,6 +12,7 @@ import NimbleExtensions
 
 // MARK: - View
 struct LibraryView: View {
+    @Environment(\.sofuScopedQuery) private var scopedQuery
     @StateObject var downloadManager = DownloadManager.shared
     @ObservedObject private var tabSelection = TabSelectionObserver.shared
     @ObservedObject private var _updateChecker = AppUpdateChecker.shared
@@ -94,6 +95,7 @@ struct LibraryView: View {
                 else { mainContent }
             }
                 .toolbar {
+                    ToolbarItem(placement: .principal) { SofuLibrarySectionPicker() }
                     ToolbarItem(placement: .topBarTrailing) {
                         if _editMode.isEditing {
                             HStack(spacing: 12) {
@@ -237,6 +239,8 @@ struct LibraryView: View {
                 }
             }
             .searchable(text: $_searchText, placement: .platform())
+            .onChange(of: scopedQuery.wrappedValue) { _searchText = $0 }
+            .onChange(of: _searchText) { scopedQuery.wrappedValue = $0 }
             .compatSearchScopes($_selectedScope) {
                 ForEach(Scope.allCases, id: \.displayName) { scope in
                     Text(scope.displayName).tag(scope)

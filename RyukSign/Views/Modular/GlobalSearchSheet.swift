@@ -3,7 +3,7 @@ import SwiftUI
 import CoreData
 
 enum SofuSearchScope: String, CaseIterable, Identifiable {
-    case all = "All", store = "Store"
+    case all = "All", store = "Store", library = "Library"
     var id: String { rawValue }
 }
 
@@ -29,17 +29,21 @@ struct GlobalSearchSheet: View {
                 Picker("Search Scope", selection: $scope) {
                     ForEach(SofuSearchScope.allCases) { Text($0.rawValue).tag($0) }
                 }.pickerStyle(.segmented)
+                if scope != .library {
                 Section("Store apps & games") {
                     ForEach(Array((query.isEmpty ? store.catalog.apps : store.catalog.search(query)).prefix(50))) { entry in
                         NavigationLink(entry.app.currentName) { ODAppPageView(entry: entry) }
                     }
                 }
-                if scope == .all {
+                }
+                if scope != .store {
                 Section("Library") {
                     ForEach(Array(library.enumerated()), id: \.offset) { _, app in
                         NavigationLink(app.name ?? "App") { LibraryInfoView(app: app) }
                     }
                 }
+                }
+                if scope == .all {
                 Section("Sources") {
                     ForEach(sources.filter { query.isEmpty || ($0.name ?? "").localizedCaseInsensitiveContains(query) || ($0.sourceURL?.absoluteString ?? "").localizedCaseInsensitiveContains(query) }, id: \.objectID) { source in
                         NavigationLink(source.name ?? source.sourceURL?.host ?? "Source") { SourcesView() }

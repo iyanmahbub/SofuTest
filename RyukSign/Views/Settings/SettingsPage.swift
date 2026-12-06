@@ -126,7 +126,7 @@ enum SettingsPage: CaseIterable {
 		case .filesCompression: FilesCompressionView()
 		case .webManager: WebManagerView()
 		case .storage: StorageView()
-		case .logs: LogsHistoryView()
+		case .logs: DiagnosticConsoleView()
 		case .backup: BackupView()
 		case .reset: ResetView()
 		}

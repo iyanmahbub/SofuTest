@@ -36,6 +36,7 @@ struct DeviceUDIDSheet: View {
             }
         }
         .navigationTitle("Device UDID")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             let file = URL.documentsDirectory.appendingPathComponent("pairingFile.plist")
             if let data = try? Data(contentsOf: file),

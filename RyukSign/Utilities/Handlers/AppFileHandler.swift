@@ -109,6 +109,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		let download = self._download
 
 		do {
+            try SofuPackageIntegrity.validateIPA(at: _ipa)
 			// Timeout protection against an indefinite hang.
 			try await withThrowingTaskGroup(of: Void.self) { group in
 				group.addTask {
@@ -149,8 +150,10 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 				group.cancelAll()
 			}
 		} catch let error as ImportError {
+            DiagnosticLogManager.record(error, phase: "Extract", file: _ipa)
 			throw error
 		} catch {
+            DiagnosticLogManager.record(error, phase: "Extract", file: _ipa)
 			Logger.misc.error("[\(self._uuid)] Extract failed: \(error.localizedDescription)")
 			throw _error(.extract, reason: .localized("The IPA could not be extracted. It may be corrupted, incomplete, or password-protected.\nUnderlying: %@", arguments: error.localizedDescription), underlying: error)
 		}

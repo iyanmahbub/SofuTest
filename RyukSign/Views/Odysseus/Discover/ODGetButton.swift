@@ -10,6 +10,7 @@ import SwiftUI
 import Combine
 import NukeUI
 import AltSourceKit
+import NimbleExtensions
 
 struct ODGetButton: View {
 	let app: ASRepository.App
@@ -61,8 +62,13 @@ struct ODGetButton: View {
 				}
 				.transition(.opacity)
             } else if _pipeline.phases[_id] == .installed {
-                Label("Installed", systemImage: "checkmark.circle.fill")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                if let identifier = _pipeline.installedBundleIDs[_id] {
+                    Button("OPEN") { UIApplication.openApp(with: identifier) }
+                        .buttonStyle(ODCapsuleButtonStyle(filled: prominent))
+                } else {
+                    Label("Installed", systemImage: "checkmark.circle.fill")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
 			} else if case .failed(let message) = _pipeline.phases[_id] {
 				Button {
 					_pipeline.clearFailure(_id)

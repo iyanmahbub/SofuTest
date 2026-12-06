@@ -33,6 +33,7 @@ struct ODAppleIDView: View {
 
 	var body: some View {
 		List {
+            Section { NavigationLink("Guided Apple ID Setup") { AppleIDSetupWizard() } }
             Section("Apple ID Accounts") {
                 ForEach(_manager.savedAccounts, id: \.appleID) { account in
                     Button { _manager.switchActiveAccount(to: account.appleID) } label: {
@@ -275,7 +276,7 @@ struct ODAppleIDView: View {
 	// MARK: Device
 	private var _deviceSection: some View {
 		Section {
-			LabeledContent(.localized("UDID"), value: _manager.deviceUDID ?? String.localized("Not found"))
+            NavigationLink("View Device UDID") { DeviceUDIDSheet() }
 			TextField(.localized("Enter UDID manually"), text: $_manualUDID)
 				.textInputAutocapitalization(.characters)
 				.autocorrectionDisabled()
@@ -310,7 +311,7 @@ struct ODAppleIDView: View {
 		} header: {
 			Text(.localized("Anisette"))
 		} footer: {
-			Text(.localized("Automatic tries the servers that answer, Windows-ADI servers first, and moves on when Apple refuses one. If Apple keeps turning down the sign-in, reset anisette data and wait a few minutes."))
+			Text(.localized("Automatic tries the servers that answer, Anisette v3 endpoints first, and moves on when Apple refuses one. If Apple keeps turning down the sign-in, reset anisette data and wait a few minutes."))
 		}
 		.listRowBackground(ODTheme.navy)
 		.task { await _anisette.refresh() }

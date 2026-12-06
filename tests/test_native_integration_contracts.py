@@ -38,7 +38,8 @@ class NativeIntegrationContracts(unittest.TestCase):
     def test_search_orb_supports_accessibility(self):
         text = read('NimbleKit/Sources/NimbleViews/Views/NBSearchOrb.swift')
         self.assertIn('accessibilityReduceTransparency', text)
-        self.assertIn('NBVariableBlurView()', text)
+        self.assertIn('content.glassEffect', text)
+        self.assertIn('content.background(.ultraThinMaterial', text)
         self.assertIn('.accessibilityLabel(Text("Search"))', text)
 
     def test_widget_visible_branding_and_snapshot_schema(self):
