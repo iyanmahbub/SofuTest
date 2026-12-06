@@ -8,7 +8,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
@@ -22,21 +22,25 @@ jobs:
       - name: Build tests
         run: |
           set -euo pipefail
+          echo '::group::Simulator build'
           xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES build-for-testing 2>&1 | tee simulator-build.log
+          echo '::endgroup::'
+      - name: Install video tools
+        run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - name: Test devices and appearances
         id: qa
         run: python3 .github/scripts/simulator_qa.py
       - name: Test summary
         if: always() && steps.qa.outcome != 'skipped'
         run: python3 .github/scripts/ci_summary.py tests "$RUNNER_TEMP/qa-results"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         if: always() && steps.qa.outcome != 'skipped'
         with:
           name: ui-screenshots
-          path: ${{ runner.temp }}/qa-results/screenshots/**/*.png
+          path: ${{ runner.temp }}/qa-results/screenshots/
           if-no-files-found: ${{ steps.qa.outcome == 'success' && 'error' || 'warn' }}
           retention-days: 14
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: simulator-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
@@ -45,7 +49,7 @@ jobs:
             ${{ runner.temp }}/qa-results/*.xcresult
             ${{ runner.temp }}/qa-results/*.json
           retention-days: 14
-      - uses: actions/cache/save@v5
+      - uses: actions/cache/save@v4
         if: success() && github.event_name != 'pull_request' && steps.cache.outputs.hit != 'true'
         with:
           path: |

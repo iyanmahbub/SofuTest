@@ -44,6 +44,19 @@ final class NavigationSmokeTests: XCTestCase {
         }
     }
 
+    func testVisualWalkthrough() throws {
+        for title in ["Home", "Store", "Library", "Certificates", "Search"] {
+            let tab = tabButton(title)
+            XCTAssertTrue(tab.waitForExistence(timeout: 15))
+            tab.tap()
+        }
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        app.navigationBars["Settings"].buttons["Done"].firstMatch.tap()
+        tabButton("Home").tap()
+        capture("walkthrough-home")
+    }
+
     func testSettingsRowsAreUnique() throws {
         let avatar = app.buttons["Settings"].firstMatch
         XCTAssertTrue(avatar.waitForExistence(timeout: 15))

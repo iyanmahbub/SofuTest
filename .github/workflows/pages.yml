@@ -2,6 +2,11 @@ name: Deploy GitHub Pages
 run-name: "Pages deployment · ${{ github.event.inputs.reason || github.event_name }}"
 
 on:
+  workflow_call:
+    inputs:
+      source-ref:
+        required: true
+        type: string
   push:
     branches:
       - main
@@ -17,6 +22,10 @@ on:
       - 'scripts/configure_store.py'
   workflow_dispatch:
     inputs:
+      source-ref:
+        description: Commit to deploy; empty uses the current commit
+        required: false
+        type: string
       reason:
         description: 'Reason for manually deploying Pages'
         required: false
@@ -29,7 +38,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: sofutest-release-pipeline-${{ github.ref }}
+  group: portal-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -39,8 +48,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.source-ref || github.sha }}
+          fetch-depth: 1
           persist-credentials: false
       - name: Check store configuration and installer
         run: python3 -m unittest discover -s tests -p test_hybrid_landing.py -q
@@ -56,6 +67,6 @@ jobs:
           path: _site
       - name: Deploy Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

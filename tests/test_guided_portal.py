@@ -45,8 +45,8 @@ class GuidedPortalTests(unittest.TestCase):
 
     def test_pages_uses_current_action_runtimes(self):
         pages = (ROOT / '.github/workflows/pages.yml').read_text()
-        for action in ['checkout@v7', 'configure-pages@v6',
-                       'upload-pages-artifact@v5', 'deploy-pages@v5']:
+        for action in ['checkout@v4', 'configure-pages@v6',
+                       'upload-pages-artifact@v5', 'deploy-pages@v4']:
             self.assertIn('actions/' + action, pages)
 
     def test_engineering_workspace_is_private_and_additive(self):

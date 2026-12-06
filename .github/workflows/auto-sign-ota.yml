@@ -1,5 +1,13 @@
 name: Optional certificate-signed IPA
 on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -14,13 +22,15 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: sofutest-release-pipeline-${{ github.ref }}
+  group: ota-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 jobs:
   sign:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - name: Check optional signing configuration
         id: signing
         env:
@@ -50,7 +60,8 @@ jobs:
           sys.path.insert(0,'scripts')
           from release_common import identity
           channel=os.environ['CHANNEL'];tag=os.environ['TAG']
-          pattern=r'v\d+(?:\.\d+){0,2}' if channel=='stable' else channel+r'-\d+(?:\.\d+){0,2}-\d+'
+          pattern=r'v\d+(?:\.\d+){0,2}' if channel=='stable' else channel+r'-\d+(?:\.\d+){0,2}(?:-\d+)?'
+          if channel == 'beta': pattern = r'(?:beta-\d+(?:\.\d+){0,2}(?:-\d+)?|v\d+(?:\.\d+){0,2}-beta(?:[.-]\d+)?)'
           if not re.fullmatch(pattern,tag): raise SystemExit('Release tag does not match the requested channel')
           c=identity(channel)
           with open(os.environ['GITHUB_ENV'],'a') as out:

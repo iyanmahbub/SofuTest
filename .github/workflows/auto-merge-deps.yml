@@ -3,7 +3,7 @@ on:
   pull_request_target:
     types: [opened, reopened, synchronize]
   workflow_run:
-    workflows: ['Native build and tests']
+    workflows: ['iOS Build & Simulator QA']
     types: [completed]
 permissions:
   contents: read

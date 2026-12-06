@@ -1,24 +1,58 @@
-name: Native build and tests
+name: iOS Build & Simulator QA
 on:
   workflow_call:
   workflow_dispatch:
   push:
-    paths-ignore:
-      - 'Docs/**'
-      - '**/*.md'
+    paths-ignore: ['Docs/**', '**/*.md']
   pull_request:
-    paths-ignore:
-      - 'Docs/**'
-      - '**/*.md'
+    paths-ignore: ['Docs/**', '**/*.md']
 permissions:
   contents: read
 concurrency:
   group: native-ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Check metadata
+        run: |
+          echo '::group::Feeds and build metadata'
+          python3 .github/scripts/health_guard.py
+          python3 scripts/preflight_audit.py
+          echo '::endgroup::'
   device-ipa:
+    needs: [preflight]
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     uses: ./.github/workflows/native-device.yml
   simulator-qa:
+    needs: [preflight]
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     uses: ./.github/workflows/native-simulator.yml
+  summary:
+    needs: [preflight, simulator-qa, device-ipa]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        if: needs.device-ipa.result == 'success'
+        with:
+          name: device-test-ipa-${{ github.sha }}
+          path: packages
+      - name: Collect artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --slurp > artifacts.json
+      - name: Build dashboard
+        env:
+          STAGES: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/ci_dashboard.py

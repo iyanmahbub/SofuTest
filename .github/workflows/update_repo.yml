@@ -1,56 +1,75 @@
-name: Sync verified release metadata
+name: Signed OTA & Catalog Sync
 on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+      from-train:
+        type: boolean
+        default: false
+    outputs:
+      commit:
+        value: ${{ jobs.sync.outputs.commit }}
   release:
     types: [published]
 permissions:
   contents: read
+  pages: write
+  id-token: write
 concurrency:
-  group: sofutest-release-pipeline-${{ github.ref }}
+  group: catalog-${{ inputs.tag || github.event.release.tag_name }}
   cancel-in-progress: false
 jobs:
   simulator-qa:
-    if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
+    if: ${{ !inputs.from-train && !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
     uses: ./.github/workflows/native-simulator.yml
   device-ipa:
-    if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
+    if: ${{ !inputs.from-train && !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
     uses: ./.github/workflows/native-device.yml
   sync:
     needs: [simulator-qa, device-ipa]
+    if: ${{ always() && !cancelled() && (inputs.from-train || (needs.simulator-qa.result == 'success' && needs.device-ipa.result == 'success')) }}
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
-    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.sync.outputs.commit }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.repository.default_branch }}
-      - name: Resolve channel and exact asset
+          fetch-depth: 0
+      - name: Sync verified metadata
+        id: sync
         env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          python3 - <<'PY'
-          import os,re,sys
-          sys.path.insert(0,'scripts')
-          from release_common import identity
-          tag=os.environ['TAG']
-          match=re.fullmatch(r'(dev|nightly|beta)-\d+(?:\.\d+){0,2}-\d+',tag)
-          channel=match[1] if match else 'stable' if re.fullmatch(r'v\d+(?:\.\d+){0,2}',tag) else None
-          if not channel: raise SystemExit('Unsupported release tag; no metadata changed')
-          with open(os.environ['GITHUB_ENV'],'a') as out:out.write('CHANNEL='+channel+'\nFILENAME='+identity(channel)['filename']+'\n')
-          PY
-      - name: Verify package and update root feed
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          REQUESTED_CHANNEL: ${{ inputs.channel }}
         run: |
           set -euo pipefail
-          gh release download "$TAG" --pattern "$FILENAME" --pattern SHA256SUMS --dir packages
-          python3 .github/scripts/verify_checksum.py "packages/$FILENAME" packages/SHA256SUMS
-          python3 scripts/update_app_repo.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILENAME" --no-website
+          echo '::group::Catalog and release notes'
+          python3 .github/scripts/sync_release.py
+          target="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" = tag ] || [ "$GITHUB_EVENT_NAME" = release ]; then
+            target=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
+          fi
+          git fetch origin "$target"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add app-repo.json
+          git add app-repo.json RELEASE_NOTES.md
           if ! git diff --cached --quiet; then
-            git commit -m "Update verified $CHANNEL release metadata"
-            git push origin "HEAD:refs/heads/$(git branch --show-current)"
+            git commit -m "Update verified release notes and catalog [skip ci]"
+            git push origin "HEAD:refs/heads/$target"
           fi
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo '::endgroup::'
+  portal:
+    needs: [sync]
+    if: ${{ always() && needs.sync.result == 'success' }}
+    uses: ./.github/workflows/pages.yml
+    with:
+      source-ref: ${{ needs.sync.outputs.commit }}

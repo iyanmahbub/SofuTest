@@ -1,4 +1,4 @@
-name: Four-channel release
+name: Release Train
 on:
   workflow_dispatch:
     inputs:
@@ -12,23 +12,35 @@ on:
         type: string
   push:
     tags: ['v*', 'dev-*', 'nightly-*', 'beta-*']
+  workflow_run:
+    workflows: ['iOS Build & Simulator QA']
+    branches: [main]
+    types: [completed]
   schedule:
     - cron: '23 2 * * *'
 permissions:
   contents: read
+  pages: write
+  id-token: write
 concurrency:
   group: release-entry-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   prepare:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       channel: ${{ steps.release.outputs.channel }}
       version: ${{ steps.release.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+      - name: Check source
+        if: github.event_name == 'workflow_run'
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: test "$TESTED_SHA" = "$GITHUB_SHA"
       - id: release
         env:
           REQUESTED_CHANNEL: ${{ inputs.channel }}
@@ -37,24 +49,29 @@ jobs:
           python3 - <<'PY'
           import os, re
           from pathlib import Path
-          channel = 'nightly' if os.environ['GITHUB_EVENT_NAME'] == 'schedule' else os.environ['REQUESTED_CHANNEL']
+          channel = 'nightly' if os.environ['GITHUB_EVENT_NAME'] == 'schedule' else os.environ['REQUESTED_CHANNEL'] or 'dev'
           if os.environ['GITHUB_REF_TYPE'] == 'tag':
-              match = re.fullmatch(r'(?:v|(?P<channel>dev|nightly|beta)-)(?P<version>\d+(?:\.\d+){0,2})(?:-\d+)?', os.environ['GITHUB_REF_NAME'])
+              match = re.fullmatch(r'(?:v|(?P<channel>dev|nightly|beta)-)(?P<version>\d+(?:\.\d+){0,2})(?:-(?P<prerelease>beta)(?:[.-]\d+)?|-\d+)?', os.environ['GITHUB_REF_NAME'])
               if not match: raise SystemExit('Invalid release tag')
-              channel = match['channel'] or 'stable'
+              channel = match['prerelease'] or match['channel'] or 'stable'
               os.environ['REQUESTED_VERSION'] = match['version']
           version = os.environ['REQUESTED_VERSION'] or re.search(r'MARKETING_VERSION = ([0-9.]+);', Path('RyukSign.xcodeproj/project.pbxproj').read_text())[1]
           if channel not in ('dev','nightly','beta','stable') or not re.fullmatch(r'\d+(?:\.\d+){0,2}',version): raise SystemExit('Invalid release identity')
           with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write(f'channel={channel}\nversion={version}\n')
           PY
   simulator-qa:
+    needs: [prepare]
     uses: ./.github/workflows/native-simulator.yml
   device-ipa:
+    needs: [prepare]
     uses: ./.github/workflows/native-device.yml
   release:
     needs: [prepare, simulator-qa, device-ipa]
     permissions:
       contents: write
+      pages: write
+      id-token: write
+    secrets: inherit
     uses: ./.github/workflows/publish-release.yml
     with:
       channel: ${{ needs.prepare.outputs.channel }}

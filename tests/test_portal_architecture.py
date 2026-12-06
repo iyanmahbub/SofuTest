@@ -41,7 +41,7 @@ class PortalArchitectureTests(unittest.TestCase):
     def test_pages_and_writer_use_new_paths(self):
         pages = (ROOT / '.github/workflows/pages.yml').read_text()
         for value in ["'Docs/website/**'", "'Docs/assets/**'", 'python3 scripts/build_portal.py --output _site',
-                      'actions/deploy-pages@v5']:
+                      'actions/deploy-pages@v4']:
             self.assertIn(value, pages)
         self.assertNotIn('cp -r docs/', pages)
         workflow = (ROOT / '.github/workflows/auto-sign-ota.yml').read_text()
@@ -50,7 +50,9 @@ class PortalArchitectureTests(unittest.TestCase):
         self.assertNotRegex(workflow, r'(?m)^\s+push:')
         release = (ROOT / '.github/workflows/release.yml').read_text()
         self.assertRegex(release, r'on:\s*\n\s+workflow_dispatch:')
-        self.assertNotRegex(release, r'(?m)^\s+workflow_run:')
+        self.assertIn("workflows: ['iOS Build & Simulator QA']", release)
+        self.assertIn('branches: [main]', release)
+        self.assertIn('head_repository.full_name == github.repository', release)
         self.assertIn("tags: ['v*', 'dev-*', 'nightly-*', 'beta-*']", release)
 
     def test_bilingual_and_shortcut_contracts(self):

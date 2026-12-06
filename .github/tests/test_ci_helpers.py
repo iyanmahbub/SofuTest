@@ -33,10 +33,13 @@ class WorkflowTests(unittest.TestCase):
 
     def test_parallel_ci_and_release_gates(self):
         workflow = yaml.safe_load((ROOT / '.github/workflows/ci-test-build.yml').read_text())
-        self.assertEqual(set(workflow['jobs']), {'device-ipa', 'simulator-qa'})
+        self.assertEqual(set(workflow['jobs']), {'preflight', 'device-ipa', 'simulator-qa', 'summary'})
         self.assertTrue(workflow['concurrency']['cancel-in-progress'])
-        for job in workflow['jobs'].values():
+        for name in ['device-ipa', 'simulator-qa']:
+            job = workflow['jobs'][name]
+            self.assertEqual(job['needs'], ['preflight'])
             self.assertIn("github.event.pull_request.head.repo.full_name != github.repository", job['if'])
+        self.assertEqual(workflow['jobs']['summary']['if'], 'always()')
         for name in ['release.yml', 'auto-heal-release.yml', 'update_repo.yml']:
             jobs = yaml.safe_load((ROOT / '.github/workflows' / name).read_text())['jobs']
             gated = [j for j in jobs.values() if {'simulator-qa', 'device-ipa'}.issubset(j.get('needs', []))]

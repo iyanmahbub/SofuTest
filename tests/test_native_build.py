@@ -63,7 +63,7 @@ class NativeBuildTests(unittest.TestCase):
         self.assertIn("'Docs/**'",source)
         self.assertIn('  device-ipa:', source)
         self.assertIn('  simulator-qa:', source)
-        self.assertIn('actions/cache/restore@v5',cache)
+        self.assertIn('actions/cache/restore@v4',cache)
         self.assertIn('git ls-tree HEAD Zsign IDeviceKitten',cache)
         self.assertIn('ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES',simulator)
         self.assertIn('build-for-testing',simulator)

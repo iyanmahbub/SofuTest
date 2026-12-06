@@ -1,54 +1,128 @@
-# SofuTest release train
+# SufoStore release train
 
-SofuTest by Iyan Mahbub. This change configures automation; it does not publish an IPA or demonstrate a successful Xcode build.
+## Relay
 
-## Operation
+```mermaid
+flowchart TD
+    C[iOS Build & Simulator QA] --> P[Preflight]
+    P --> D[Device IPA]
+    P --> Q[Simulator QA]
+    D --> S[Build dashboard]
+    Q --> S
+    S -->|main push, successful CI| R[Release Train]
+    T[Tag, nightly schedule, manual run] --> R
+    H[Verified release recovery] --> R
+    R --> G[Device and simulator gates]
+    G --> B[Channel Release build]
+    B --> N[Release notes and visual gallery]
+    N --> O[Optional signed OTA package]
+    O --> F[Catalog and RELEASE_NOTES.md]
+    F --> W[Pages at the exact metadata commit]
+```
 
-Manually run **SofuTest Sequential Release Train** on a branch, with a numeric marketing version and `stable`, `nightly`, `dev`, or `test-only`. There are no push or workflow-run triggers on this train. This implementation push uses both `[skip ci]` and `[skip actions]`; no workflow is dispatched by the agent.
+`ci-test-build.yml` validates feeds, site assets and build metadata on Linux before
+starting the two macOS jobs. Documentation-only changes skip heavy CI. Same-repo
+PR builds reuse the branch push checks rather than compiling twice; fork PRs
+build without secrets. The always-run dashboard reports stage results, real IPA
+metadata, SHA-256 and visual-artifact availability. Failed or skipped stages are
+not presented as successful builds.
 
-| Channel | Display name | Main bundle ID | URL scheme | Artifact |
-| --- | --- | --- | --- | --- |
-| Stable | SofuTest | ryuk2.anoxclan.com | sofutest | SofuTest.ipa |
-| Nightly | SofuTest Nightly | ryuk2.anoxclan.com.nightly | sofutest-nightly | SofuTest-Nightly.ipa |
-| Dev | SofuTest Dev | ryuk2.anoxclan.com.dev | sofutest-dev | SofuTest-Dev.ipa |
+A successful push build on `main` starts `release.yml`. It checks that the tested
+SHA is still the current source commit; an advanced branch fails closed. Release
+and recovery runs perform their own device/simulator gates before building the
+channel-specific Release package. No public release is created by feature-branch
+pushes. Recovery is explicit, not an unbounded automatic source-repair loop.
 
-Widget IDs are nested under their channel's main ID, for example `ryuk2.anoxclan.com.nightly.FeatherWidgetExtension`. iOS requires the containing-app prefix, so merely adding a suffix after the old extension ID would not be valid. Entitlements and both widget snapshot readers use corresponding channel-specific app groups. Signing profiles must authorize those IDs, groups and capabilities; the configurator cannot provision Apple accounts.
+| Channel | Trigger | Package | Release type |
+| --- | --- | --- | --- |
+| dev | Green main CI or manual | `SofuTest-Dev.ipa` | Prerelease |
+| nightly | Daily at 02:23 UTC or manual | `SofuTest-Nightly.ipa` | Prerelease |
+| beta | `beta-1.2.3-4`, `v1.2.3-beta.1`, or manual | `SofuTest-Beta.ipa` | Prerelease |
+| stable | `v1.2.3` or manual | `SofuTest.ipa` | Public release |
+| test-only | Manual recovery workflow | Dev identity, unsigned artifact | No publication |
 
-The configurator operates in disposable CI checkouts. It normalizes earlier channel suffixes, sets numeric build/version fields, removes competing legacy scheme registrations in nonstable builds, rewrites native SofuTest callback literals, and adapts the existing self-updater to this repository and the installed channel. The original checked-in native implementation and all its methods remain unchanged. Build-only updater adapters fail on unexpected source drift rather than guessing a patch. Legacy stable `RyukSign.ipa` assets remain eligible as a fallback; OTA packages never become self-update candidates.
+## Visual QA
 
-`test-only` uses Dev identity and completes compilation, bounded repairs, tests and IPA validation. Its later jobs do not publish, sign, sync branches, or deploy Pages.
+`native-simulator.yml` runs `build-for-testing` once. `simulator_qa.py` selects an
+available SE/mini/e-size phone and a standard Pro (or standard phone fallback),
+then runs the compiled unit and UI tests in Light and Dark appearances. Simulator
+availability, not an assumed model name, determines the exact pair. Four result
+bundles retain screenshots and accessibility hierarchies for tab navigation,
+Settings-sheet reachability, navigation bounds and duplicate settings labels.
+These are smoke/layout checks, not pixel-perfect visual regression or proof that
+every possible localized text string fits.
 
-## Required setup
+The standard phone also runs a dedicated tab-and-Settings walkthrough under
+`simctl recordVideo`. FFmpeg makes a six-second, looping, 320-pixel-wide GIF.
+`simctl screenshot` produces named `light.png` and `dark.png` Home previews.
+`ui-screenshots` contains those three gallery assets plus the XCTest attachments;
+diagnostics retain result bundles separately. Missing gallery files stop
+publication. Never substitute mock screenshots for a failed simulator run.
 
-- GitHub Actions macOS runner with Xcode and the project's dependencies available. Stage 1 recursively checks out the pinned `Zsign` and `IDeviceKitten` gitlinks and validates local `AltSourceKit` / `NimbleKit` packages. The sandbox's structural audit is not compiler/type-check certification.
-- Repository variable `GITHUB_MODELS_MODEL` containing a GitHub Models model identifier available to this repository. The token needs `models: read`. No model is hardcoded and no inference request is made during local verification. Access, endpoint support and free-tier quotas depend on GitHub; no unlimited or zero-cost guarantee is made. Missing model configuration or rejected inference leaves deterministic repair only.
-- Repository variable `ZSIGN_COMMIT`, a reviewed 40-character commit of `zhlynn/zsign`. CI fetches exactly that revision, not an unpinned executable.
-- Secrets `PUBLIC_CERT_P12_BASE64`, `PUBLIC_CERT_PROV_BASE64` and `PUBLIC_CERT_PASSWORD`. No secrets are read by the AI repair job. Missing material, expired/mismatched provisioning or signing failure stops stage 4 and all downstream metadata/deployment stages.
-- Pages enabled for GitHub Actions, the `github-pages` environment permitted, and branch protection rules permitting the requested metadata push. Stable fast-forward to main is non-forced and fails on divergence/protection; it does not bypass branch protections.
+## Publication and integrity
 
-## Sequence and locks
+`publish-release.yml` verifies checksums and publishes the IPA, `SHA256SUMS`, GIF,
+and Light/Dark previews through `softprops/action-gh-release@v2`. Existing assets
+are not overwritten; a rerun with different bytes fails the checksum comparison.
+Notes classify non-bot, user-facing commits since the previous tag into
+Highlights, System & Signing, Design & Interface, and Fixes & Stability. Package
+Verification records the channel, filename, actual MB and SHA-256. Release notes
+embed release-asset URLs for the animated walkthrough and paired screenshots.
 
-1. `preflight-and-channel`: inventory, plist/project validation, local package paths, Apple Swift syntax parse, disposable identity patch.
-2. `build-and-self-heal`: real `xcodebuild`; at most three repair/rebuild retries after the initial build. Only a green build plus Python tests and structural IPA validation yields a verified-build artifact. A failed stage opens a diagnostic issue linking the run; private source/logs are not posted to the issue.
-3. `publish-release`: creates a versioned Stable release or a prerelease for Dev/Nightly with categorized notes, real byte sizes and SHA-256 hashes.
-4. `sign-ota-package`: signs and attaches `SofuTest-Signed.ipa`, regenerates integrity notes and publishes an explicitly unverified certificate report. Signing is not an OCSP verification or confirmation of extension entitlements; OTA remains fail-closed until independent verified evidence is available.
-5. `sync-feeds-and-main`: verifies the source branch has not advanced, applies validated repair patches, updates channel feed entries and both JSON snapshots, commits with both skip markers, then attempts a non-forced stable fast-forward. No source repair is pushed if compilation failed. A nonempty `repairs.patch` is attached to the release because its original target SHA alone does not describe AI-repaired build bytes; `source-sha.txt` records the starting source. Channel identity commits stay local to build jobs.
-6. `deploy-portal`: stages and deploys the exact metadata commit directly, not by dispatching another locked workflow.
+Downstream stages are reusable-workflow calls, not release/push events generated
+by `GITHUB_TOKEN`: signing → catalog sync → Pages is an explicit `needs` chain.
+The signer is optional when configuration is absent. If configured signing
+fails, catalog and deployment do not advance. Unsigned releases never imply a
+working OTA install. Signing does not prove OCSP trust or profile eligibility.
 
-All three requested workflows, weekly maintenance and the legacy release/feed workflows share `sofutest-release-pipeline-${{ github.ref }}` with cancellation disabled. This prevents active overlap **for the same ref**, not across different refs. GitHub concurrency is not a durable FIFO: it permits only one pending run per group and can replace a pending run. Do not submit several releases and assume all are retained or ordered. An external queue would be required for that stronger guarantee. The sequential `needs` chain guarantees job order within an accepted run. The legacy repository updater ignores releases marked as owned by this train.
+Catalog sync downloads the exact channel asset and verifies its checksum and tag
+source. It updates the root `app-repo.json` entry and current version's
+`versionDescription`, plus root `RELEASE_NOTES.md`, from the same clean changelog.
+It preserves unrelated apps and older version descriptions. Gallery Markdown
+stays out of the in-app description. Pages checks out the resulting metadata
+commit explicitly, even though the bot commit suppresses redundant CI. The
+website feed is materialized from the authoritative root feed by the builder.
+A branch that advanced after the tested source prevents the metadata push.
 
-A release can exist if a later signing stage fails: it accurately contains the unsigned build, not a false OTA success. Repair/sign failures do not silently advance to feed sync or Pages. Do not rerun publish stages for an already existing tag without reviewing the failed run; publishing refuses collisions instead of overwriting a release.
+## Setup and maintenance
 
-## AI repair boundaries
+- Enable Actions and GitHub Pages with the `github-pages` environment permitted.
+  Branch protection must allow the intended bot metadata updates; workflows do
+  not bypass it.
+- Optional OTA signing needs `PUBLIC_CERT_P12_BASE64`, `PUBLIC_CERT_PROV_BASE64`,
+  `PUBLIC_CERT_PASSWORD`, and a reviewed 40-character `ZSIGN_COMMIT` variable.
+  No signing credentials are needed for native QA or unsigned releases.
+- Dependabot runs weekly for Actions, git submodules and pip. Only classified
+  minor/patch Actions and pip changes qualify for automated approval and squash
+  merge. Submodule updates require review. The tested head SHA, successful native
+  jobs, dependency-policy check and all other checks must agree. No PR code is
+  executed by the privileged merge workflow. Repository policy must permit bot
+  approvals and merges; otherwise it fails closed. Merges are immediate after
+  verification, not queued with `--auto`.
+- Health Guard runs daily and on relevant changes: feed/config schema, staged
+  local assets, actionlint and helper unit tests. Weekly cleanup deletes workflow
+  artifacts older than 14 days. Retention reduces storage use but cannot guarantee
+  a quota will never fill during a busy week.
+- Workflow concurrency cancels superseded native CI. Publication, signing,
+  catalog and deployment have separate locks to avoid nested-workflow deadlocks.
+  GitHub concurrency is not a durable FIFO; it may replace pending runs.
+- Official checkout/cache/artifact/deployment actions use the requested v4
+  interfaces. Native caches include runner architecture, Xcode, package locks
+  and submodule revisions. The 5–7 minute device-build goal depends on cache
+  hits and runner capacity; it is not a guaranteed duration.
 
-Only compiler error paths inside the two native source directories are eligible. Known missing standard Apple imports are deterministic. At most three source files and three small exact replacements per file can be proposed. Token/password/private-key-like lines are redacted before inference. Arbitrary returned paths, shell instructions, deletion/renaming of declarations, large rewrites and selected bypass patterns are rejected. Balanced delimiters alone are insufficient: an Apple compiler parser must accept a proposal before it is written. AI edits are not semantic proof; the next full Xcode build and tests remain authoritative. Security-sensitive changes still deserve human review.
+## Verification
 
-## Maintenance and feed layout
+```sh
+python3 -m pip install -r .github/requirements.txt
+python3 -m unittest discover -s .github/tests -v
+python3 -m unittest discover -s tests
+python3 .github/scripts/health_guard.py
+python3 scripts/preflight_audit.py
+```
 
-Weekly maintenance checks that the official OmniSource API returns a nonempty catalog before deleting anything. It retains the newest five published prereleases **per Dev/Nightly channel** and never deletes stable releases, drafts, unrecognized tags or Git tags. The script is dry-run by default; the scheduled workflow explicitly opts into deletion.
-
-`app-repo.json` remains authoritative at the repository root. `update_app_repo.py` also materializes the requested `Docs/website/app-repo.json` snapshot after a real package exists. The portal builder already copies the authoritative root feed to the published root URL. No synthetic version, digest, size or IPA is committed just to populate a placeholder release.
-
-## Local verification
-
-Run `python3 -m unittest discover -s tests -q` in an environment with the existing test dependencies, `python3 scripts/preflight_audit.py`, and `python3 scripts/build_portal.py --output site`. Test fixtures exercise identity switching/idempotency, channel bundle nesting/schemes, checksums, feed preservation, release categorization, repair rejection and retention policies. The source report distinguishes structural checks from actual Xcode compilation. No inference, signing, release, maintenance deletion, branch merge or workflow dispatch is performed by those tests.
+Actionlint runs in Health Guard; Xcode unit/UI execution is authoritative on the
+macOS runners. A green native run validates builds and simulator tests, not a
+live signed install or production release. Release, signing and deployment
+require their own successful runs before claiming end-to-end publication.
+`README.md` is not changed by this pipeline work.

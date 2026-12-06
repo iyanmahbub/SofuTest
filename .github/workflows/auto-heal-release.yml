@@ -1,4 +1,4 @@
-name: Verified release
+name: Verified release recovery
 on:
   workflow_call:
     inputs:
@@ -21,6 +21,8 @@ on:
         type: string
 permissions:
   contents: read
+  pages: write
+  id-token: write
 concurrency:
   group: verified-release-${{ github.ref }}
   cancel-in-progress: false
@@ -33,6 +35,9 @@ jobs:
     needs: [simulator-qa, device-ipa]
     permissions:
       contents: write
+      pages: write
+      id-token: write
+    secrets: inherit
     uses: ./.github/workflows/publish-release.yml
     with:
       channel: ${{ inputs.channel }}

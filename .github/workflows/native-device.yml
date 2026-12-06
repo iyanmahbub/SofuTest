@@ -8,7 +8,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
@@ -22,7 +22,9 @@ jobs:
       - name: Build
         run: |
           set -euo pipefail
+          echo '::group::Device build'
           xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee device.log
+          echo '::endgroup::'
       - name: Package
         run: |
           set -euo pipefail
@@ -34,14 +36,14 @@ jobs:
           (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
           printf '%s\n' 'Unsigned device build. Sign with your own valid identity before installation.' > packages/INSTALL.txt
           python3 .github/scripts/ci_summary.py ipa packages/*.ipa
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: device-test-ipa-${{ github.sha }}
           path: packages/
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/cache/save@v5
+      - uses: actions/cache/save@v4
         if: success() && github.event_name != 'pull_request' && steps.cache.outputs.hit != 'true'
         with:
           path: |
@@ -52,7 +54,7 @@ jobs:
       - name: Report errors
         if: failure()
         run: python3 scripts/report_xcode_errors.py device.log
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: device-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
