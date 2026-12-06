@@ -654,7 +654,44 @@ final class ODAppleIDManager: ObservableObject {
 	// MARK: Signing material
 	/// Registers the device and App ID, downloads a profile and returns
 	/// everything zsign needs to sign `bundleIdentifier`.
-	func prepareSigning(bundleIdentifier original: String, appName: String, preservingBundleIdentifier: Bool = false) async throws -> ODAppleIDSigningMaterial {
+    func prepareSigning(bundleIdentifier original: String, appName: String, preservingBundleIdentifier: Bool = false) async throws -> ODAppleIDSigningMaterial {
+        guard isSignedIn, let account, let udid = deviceUDID else {
+            return try await _prepareOnlineSigning(bundleIdentifier: original, appName: appName, preservingBundleIdentifier: preservingBundleIdentifier)
+        }
+        var bundle = original
+        if !preservingBundleIdentifier, UserDefaults.standard.bool(forKey: ODPrefs.appleIDAppendTeamID), !bundle.hasSuffix("." + account.teamID) {
+            bundle += "." + account.teamID
+        }
+        do {
+            let material = try await _prepareOnlineSigning(bundleIdentifier: original, appName: appName, preservingBundleIdentifier: preservingBundleIdentifier)
+            let p12 = try Data(contentsOf: material.p12URL)
+            let scope = AppleIDProfileCache.Scope(account: account.appleID, team: material.teamID, bundle: material.bundleIdentifier, udid: udid, p12: p12)
+            if let profile = try? Data(contentsOf: material.provisionURL) {
+                AppleIDProfileCache.save(.init(profile: profile, expiration: min(material.expiration, certificate?.expiration ?? material.expiration)), scope: scope)
+            }
+            return material
+        } catch {
+            guard AppleIDProfileCache.isOffline(error),
+                  (certificate?.expiration ?? .distantPast) > Date(),
+                  ODCertificateStatusStore.shared.results[ODCertificateStatusStore.appleIDKey]?.status != .revoked,
+                  let p12 = ODKeychain.data(for: Key.p12), let password = ODKeychain.string(for: Key.p12Password) else { throw error }
+            let scope = AppleIDProfileCache.Scope(account: account.appleID, team: account.teamID, bundle: bundle, udid: udid, p12: p12)
+            guard let cached = AppleIDProfileCache.load(scope: scope) else { throw error }
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("SufoStoreOffline-" + UUID().uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let keyURL = directory.appendingPathComponent("identity.p12")
+            let profileURL = directory.appendingPathComponent("cached.mobileprovision")
+            do {
+                try p12.write(to: keyURL, options: .completeFileProtection)
+                try cached.profile.write(to: profileURL, options: .completeFileProtection)
+            } catch { try? FileManager.default.removeItem(at: directory); throw error }
+            SigningLog.shared.info("Offline signing with an unexpired cached profile. This does not renew its expiry.")
+            return ODAppleIDSigningMaterial(p12URL: keyURL, p12Password: password, provisionURL: profileURL,
+                                            bundleIdentifier: bundle, expiration: cached.expiration, teamID: account.teamID)
+        }
+    }
+
+    private func _prepareOnlineSigning(bundleIdentifier original: String, appName: String, preservingBundleIdentifier: Bool = false) async throws -> ODAppleIDSigningMaterial {
 		guard isSignedIn else { throw ODAppleIDError.notSignedIn }
 		guard let udid = deviceUDID else { throw ODAppleIDError.missingUDID }
 

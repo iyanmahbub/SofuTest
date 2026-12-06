@@ -167,3 +167,9 @@ retain their legacy keys. No cached anisette headers are replayed as fresh Apple
 authentication, and no offline provisioning or guaranteed background renewal is
 claimed. The Certificates hub reports client-info health and socket reachability
 separately from authenticated pairing. No paid extension target is added.
+
+Offline Apple ID signing reuses only a previously downloaded, unexpired profile
+bound to the account, team, bundle identifier, UDID and PKCS#12 fingerprint. The
+profile is stored in the device-only Keychain. Transport failures can use this
+cache; authentication/2FA errors, expired certificates and known revocations
+cannot. Re-signing offline does not extend the cached profile's expiration.

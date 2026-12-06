@@ -118,4 +118,24 @@ final class NativeRuntimeTests: XCTestCase {
         do { _ = try await AR(with: file).extract(); XCTFail("Malformed archive accepted") } catch {}
     }
 
+    func testOfflineProfileCacheIsBoundToIdentityAndExpiry() {
+        let now = Date(timeIntervalSince1970: 1000)
+        let scope = AppleIDProfileCache.Scope(account: "one@example.com", team: "TEAM", bundle: "app.example", udid: "device", p12: Data([1]))
+        var storage: [String: Data] = [:]
+        AppleIDProfileCache.save(.init(profile: Data([9]), expiration: now.addingTimeInterval(60)), scope: scope) { storage[$0] = $1 }
+        XCTAssertEqual(AppleIDProfileCache.load(scope: scope, now: now, read: { storage[$0] })?.profile, Data([9]))
+        XCTAssertNil(AppleIDProfileCache.load(scope: scope, now: now.addingTimeInterval(61), read: { storage[$0] }))
+        let alternatives = [
+            AppleIDProfileCache.Scope(account: "two@example.com", team: "TEAM", bundle: "app.example", udid: "device", p12: Data([1])),
+            AppleIDProfileCache.Scope(account: "one@example.com", team: "OTHER", bundle: "app.example", udid: "device", p12: Data([1])),
+            AppleIDProfileCache.Scope(account: "one@example.com", team: "TEAM", bundle: "app.other", udid: "device", p12: Data([1])),
+            AppleIDProfileCache.Scope(account: "one@example.com", team: "TEAM", bundle: "app.example", udid: "other", p12: Data([1])),
+            AppleIDProfileCache.Scope(account: "one@example.com", team: "TEAM", bundle: "app.example", udid: "device", p12: Data([2]))
+        ]
+        for alternative in alternatives { XCTAssertNil(AppleIDProfileCache.load(scope: alternative, now: now, read: { storage[$0] })) }
+        XCTAssertTrue(AppleIDProfileCache.isOffline(URLError(.notConnectedToInternet)))
+        XCTAssertFalse(AppleIDProfileCache.isOffline(URLError(.userAuthenticationRequired)))
+        XCTAssertFalse(AppleIDProfileCache.isOffline(SigningFileHandlerError.signFailed))
+    }
+
 }
