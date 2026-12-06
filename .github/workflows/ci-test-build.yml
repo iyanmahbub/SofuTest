@@ -13,10 +13,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: native-ci-${{ github.head_ref || github.ref_name }}
+  group: native-ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
   device-ipa:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     uses: ./.github/workflows/native-device.yml
   simulator-qa:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     uses: ./.github/workflows/native-simulator.yml

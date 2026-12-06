@@ -35,6 +35,8 @@ class WorkflowTests(unittest.TestCase):
         workflow = yaml.safe_load((ROOT / '.github/workflows/ci-test-build.yml').read_text())
         self.assertEqual(set(workflow['jobs']), {'device-ipa', 'simulator-qa'})
         self.assertTrue(workflow['concurrency']['cancel-in-progress'])
+        for job in workflow['jobs'].values():
+            self.assertIn("github.event.pull_request.head.repo.full_name != github.repository", job['if'])
         for name in ['release.yml', 'auto-heal-release.yml', 'update_repo.yml']:
             jobs = yaml.safe_load((ROOT / '.github/workflows' / name).read_text())['jobs']
             gated = [j for j in jobs.values() if {'simulator-qa', 'device-ipa'}.issubset(j.get('needs', []))]
