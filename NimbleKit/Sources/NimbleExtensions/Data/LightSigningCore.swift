@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-only
 // Security bridge adapted from SayoSign Core.swift; see CNativeSigning/NOTICE.
 import Foundation
 import Security

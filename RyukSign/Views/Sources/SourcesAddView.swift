@@ -106,7 +106,7 @@ struct SourcesAddView: View {
 					Text("Enter your SufoStore API key to unlock premium repositories.")
 				}
 				.alert("Error", isPresented: $_showPremiumError) {
-					Button("Contact \(SufoStoreAPI.telegramUsername)") {
+					Button("Contact \(RyukSignAPI.telegramUsername)") {
 						RyukSignAPI.openTelegram()
 					}
 					Button("OK", role: .cancel) { }
