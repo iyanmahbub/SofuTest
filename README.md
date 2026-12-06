@@ -252,3 +252,7 @@ LiveContainer, DLiPA, StikJIT, AppInspect, Feather-Installer and Purple-Installe
 ## Odysseus capability wiring
 
 The [feature-by-feature source audit](SOURCE_AUDIT_TRACKER.md#odysseus-capability-wiring-verification) traces Apple ID provisioning/export, OCSP policies, Discover/source selection, Library expiry/status, source tools, Get and availability-gated Liquid Glass into the existing app. Targeted Library/policy/trust-result fixes are recorded in `58740ff`; the subsequent source-only recheck adds no duplicate implementation. Local project/grammar checks are not native build or device certification. CI verification is deferred for this pass by request.
+
+### Optional Discover navigation layout
+
+Open global **Search → Customize Tabs → Discover Navigation Layout** to use the upstream-style Discover, Sources, Library and Settings tabs (plus native Search on iOS 18+). In that layout, **Settings → Customize Tabs** edits its order, optional extra tabs, or switches back. Its tab order/visibility is stored separately from the existing default layout; all custom destinations remain available. iPad sidebar adaptation and iOS 26 glass/minimization use native SwiftUI behavior. See the [source-only navigation audit](SOURCE_AUDIT_TRACKER.md#odysseus-root-navigation-design-merge-source-only) for preservation and validation limits.

@@ -60,7 +60,7 @@ class ModularAdditionsTests(unittest.TestCase):
         root = (ROOT / 'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
         self.assertIn('NBSearchOrb {', root)
         self.assertNotIn('circle("Settings"', root)
-        self.assertIn('visibleTabs.contains(selected) ? selected : .home', root)
+        self.assertIn('visibleTabs.contains(selected) ? selected : (barStyle == "discover" ? .store : .home)', root)
         self.assertIn('GlobalSearchSheet(initialScope: lastContent == .store ? .store : .all)', root)
 
     def test_store_pinned_switcher_search_and_legacy_routes(self):
@@ -93,6 +93,9 @@ class ModularAdditionsTests(unittest.TestCase):
             text = path.read_text()
             if path.name == 'SofuModularRootView.swift':
                 for key in ['Feather.userTintColor', 'Feather.userInterfaceStyle', 'SufoStore.tabs.labels', 'SufoStore.tabs.style', 'SufoStore.tabs.haptics']:
+                    text = text.replace(f'@AppStorage("{key}")', '')
+            if path.name == 'TabCustomizationManager.swift':
+                for key in ['SufoStore.tabs.style', 'SofuTest.defaultLaunchTab', 'SufoStore.tabs.labels', 'SufoStore.tabs.haptics']:
                     text = text.replace(f'@AppStorage("{key}")', '')
             self.assertNotIn('@AppStorage', text, str(path))
         # This historical scope guard applies to the modular milestone, not later authorized portal work.

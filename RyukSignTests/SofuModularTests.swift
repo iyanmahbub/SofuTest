@@ -25,6 +25,34 @@ final class SofuModularTests: XCTestCase {
         XCTAssertEqual(restored.visible, [.home, .store, .library, .certificates])
     }
     @MainActor
+    func testDiscoverLayoutKeepsIndependentCustomization() throws {
+        let suite = "DiscoverTabs.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let original = TabCustomizationManager(defaults: defaults)
+        original.setEnabled(.cloner, true)
+        let originalOrder = original.order
+        let originalHidden = original.hidden
+        let discover = TabCustomizationManager(defaults: defaults, discoverLayout: true)
+        XCTAssertEqual(discover.visible, [.store, .sources, .library, .settings])
+        discover.setEnabled(.files, true)
+        discover.move(from: IndexSet(integer: 0), to: 4)
+        for tab in discover.primary { discover.setEnabled(tab, false) }
+        let restored = TabCustomizationManager(defaults: defaults, discoverLayout: true)
+        XCTAssertEqual(restored.order, discover.order)
+        XCTAssertEqual(restored.hidden, discover.hidden)
+        let unchanged = TabCustomizationManager(defaults: defaults)
+        XCTAssertEqual(unchanged.order, originalOrder)
+        XCTAssertEqual(unchanged.hidden, originalHidden)
+        restored.reset()
+        XCTAssertEqual(restored.visible, [.store, .sources, .library, .settings])
+        defaults.set("discover", forKey: "SufoStore.tabs.style")
+        XCTAssertEqual(SofuEcosystemTab.launchTab(defaults: defaults), .store)
+        defaults.set("sources", forKey: "SofuTest.defaultLaunchTab")
+        XCTAssertEqual(SofuEcosystemTab.launchTab(defaults: defaults), .sources)
+    }
+
+    @MainActor
     func testCorruptAndDuplicateTabStorageRecovers() throws {
         let suite = "SofuModularTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

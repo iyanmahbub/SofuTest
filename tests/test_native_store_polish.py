@@ -10,8 +10,8 @@ class NativeStorePolishTests(unittest.TestCase):
     def test_core_navigation_and_settings_avatar(self):
         root = (ROOT/'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
         self.assertIn('NBSearchOrb {', root)
-        self.assertNotIn('sidebarAdaptable', root)
-        self.assertIn('tabs.visible', root)
+        self.assertIn('nativeShell.tabViewStyle(.sidebarAdaptable)', root)
+        self.assertIn('activeTabs.visible', root)
         manager = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
         self.assertIn('static let core: [SofuEcosystemTab] = [.home, .store, .library, .certificates]', manager)
         self.assertNotIn('circle("Settings"', root)
@@ -19,6 +19,20 @@ class NativeStorePolishTests(unittest.TestCase):
         avatar = (ROOT/'RyukSign/Views/Modular/HomeDashboardView.swift').read_text()
         self.assertIn('@ObservedObject private var manager = ODAppleIDManager.shared', avatar)
         self.assertIn('.sheet(isPresented: $settings) { SettingsView() }', avatar)
+
+    def test_discover_layout_is_opt_in_and_reuses_destinations(self):
+        root = (ROOT/'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
+        settings = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        manager = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        self.assertIn('style = $0 ? "discover" : "floating"', settings)
+        self.assertIn('private var barStyle = "floating"', root)
+        self.assertIn('Self.storageKey + ".discover"', manager)
+        self.assertIn('[.store, .sources, .library, .settings]', manager)
+        for symbol in ['sparkles', 'globe.desk', 'square.stack.3d.up.fill']:
+            self.assertIn('"' + symbol + '"', root)
+        self.assertIn('role: .search', root)
+        self.assertIn('content.tabBarMinimizeBehavior(.onScrollDown)', root)
+        self.assertIn('ODDiscoverView(showsSearch: true)', root)
 
     def test_account_switch_restores_credentials_not_just_display(self):
         source = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()

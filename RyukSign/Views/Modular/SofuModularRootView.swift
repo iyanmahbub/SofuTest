@@ -34,6 +34,8 @@ struct SofuModularRootView: View {
     @State private var scopedQuery = ""
     @State private var minimized = false
     @ObservedObject private var tabs = TabCustomizationManager.shared
+    @ObservedObject private var discoverTabs = TabCustomizationManager.discoverLayout
+    private var activeTabs: TabCustomizationManager { barStyle == "discover" ? discoverTabs : tabs }
     @AppStorage("Feather.userTintColor") private var nativeTint = "#848ef9"
     @AppStorage("Feather.userInterfaceStyle") private var nativeStyle = 0
     @ObservedObject private var pipeline = ODSignPipeline.shared
@@ -43,7 +45,8 @@ struct SofuModularRootView: View {
     @State private var showSettings = false
     @State private var settingsCovering = false
     @State private var showSearch = false
-    private var resolved: SofuEcosystemTab { visibleTabs.contains(selected) ? selected : .home }
+    @State private var showTabCustomization = false
+    private var resolved: SofuEcosystemTab { visibleTabs.contains(selected) ? selected : (barStyle == "discover" ? .store : .home) }
     var body: some View {
         adaptiveShell
             .environment(\.sofuSettingsPresented, $settingsCovering)
@@ -54,8 +57,21 @@ struct SofuModularRootView: View {
             .preferredColorScheme(nativeStyle == 1 ? .light : nativeStyle == 2 ? .dark : nil)
             .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showTabCustomization) {
+                NavigationStack {
+                    SofuTabCustomizationView()
+                        .toolbar { ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showTabCustomization = false }
+                        } }
+                }
+            }
             .sheet(isPresented: $showSearch) { GlobalSearchSheet(initialScope: lastContent == .store ? .store : .all) }
             .fullScreenCover(item: $pipeline.customizationApp) { app in SigningView(app: app.base) }
+            .onChange(of: barStyle) { _ in
+                scopedSearch = false
+                scopedQuery = ""
+                minimized = false
+            }
             .onChange(of: selected) { tab in
                 scopedQuery = ""; minimized = false
                 if tab != .tools { scopedSearch = false }
@@ -71,25 +87,35 @@ struct SofuModularRootView: View {
                 case .certificates: mapped = .certificates
                 }
                 // External URL/download navigation must not disappear into the legacy observer.
-                if tabs.hidden.contains(mapped) { tabs.setEnabled(mapped, true) }
+                if activeTabs.hidden.contains(mapped) { activeTabs.setEnabled(mapped, true) }
                 selected = mapped
             }
     }
     @ViewBuilder private var adaptiveShell: some View {
-        if #available(iOS 26.0, *), barStyle == "floating" {
+        if #available(iOS 18.0, *), barStyle == "discover" {
+            nativeShell.tabViewStyle(.sidebarAdaptable)
+        } else if #available(iOS 26.0, *), barStyle == "floating" {
             nativeShell
+        } else if barStyle == "discover" {
+            TabView(selection: Binding(get: { resolved }, set: { selected = $0 })) {
+                ForEach(visibleTabs) { tab in
+                    destination(tab)
+                        .tabItem { Label(tabTitle(tab), systemImage: tabIcon(tab)) }
+                        .tag(tab)
+                }
+            }
         } else { shell }
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 18.0, *)
     private var nativeShell: some View {
         TabView(selection: Binding(
-            get: { scopedSearch ? "store-search" : selected.rawValue },
+            get: { scopedSearch ? "store-search" : resolved.rawValue },
             set: { value in
                 if haptics { AppHaptics.tabTouch() }
                 scopedSearch = value == "store-search"
                 if let tab = SofuEcosystemTab(rawValue: value) {
-                    if tab == .settings { showSettings = true }
+                    if tab == .settings && barStyle != "discover" { showSettings = true }
                     else { selected = tab }
                 }
             }
@@ -100,20 +126,25 @@ struct SofuModularRootView: View {
                         .toolbar(settingsCovering || showSettings ? .hidden : .visible, for: .tabBar)
                 } label: {
                     Label {
-                        if showLabels { Text(tab.title).lineLimit(1).minimumScaleFactor(0.85) }
-                    } icon: { Image(systemName: tab.icon) }
+                        if showLabels { Text(tabTitle(tab)).lineLimit(1).minimumScaleFactor(0.85) }
+                    } icon: { Image(systemName: tabIcon(tab)) }
                 }
             }
-            if resolved == .store || scopedSearch {
+            if barStyle == "discover" || resolved == .store || scopedSearch {
                 Tab(value: "store-search", role: .search) {
-                    AppStoreDiscoverView()
-                        .environment(\.sofuScopedSearchVisible, true)
-                        .searchable(text: $scopedQuery, prompt: "Search Store")
-                        .toolbar(settingsCovering || showSettings ? .hidden : .visible, for: .tabBar)
+                    Group {
+                        if barStyle == "discover" { ODSearchView() }
+                        else {
+                            AppStoreDiscoverView()
+                                .environment(\.sofuScopedSearchVisible, true)
+                                .searchable(text: $scopedQuery, prompt: "Search Store")
+                        }
+                    }
+                    .toolbar(settingsCovering || showSettings ? .hidden : .visible, for: .tabBar)
                 } label: { Label("Search", systemImage: "magnifyingglass") }
             }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
+        .modifier(SofuNativeTabMinimize())
     }
 
     private var shell: some View {
@@ -148,9 +179,9 @@ struct SofuModularRootView: View {
                                         if tab == .settings { showSettings = true } else { selected = tab }
                                     } label: {
                                         VStack(spacing: 4) {
-                                            Image(systemName: tab.icon)
+                                            Image(systemName: tabIcon(tab))
                                             if showLabels {
-                                                Text(tab.title).font(.caption2).lineLimit(1).minimumScaleFactor(0.85)
+                                                Text(tabTitle(tab)).font(.caption2).lineLimit(1).minimumScaleFactor(0.85)
                                                     .allowsTightening(true)
                                             }
                                         }.frame(minWidth: tab == .certificates ? 90 : 62, minHeight: 48).padding(.horizontal, 3)
@@ -161,7 +192,7 @@ struct SofuModularRootView: View {
                                             }
                                         }
                                         .animation(.snappy, value: resolved)
-                                        .accessibilityLabel(tab.title)
+                                        .accessibilityLabel(tabTitle(tab))
                                         .accessibilityAddTraits(resolved == tab ? .isSelected : [])
                                 }
                             }.padding(6)
@@ -181,14 +212,35 @@ struct SofuModularRootView: View {
                 }
             }
     }
-    private var visibleTabs: [SofuEcosystemTab] { tabs.visible }
+    private var visibleTabs: [SofuEcosystemTab] { activeTabs.visible }
+    private func tabTitle(_ tab: SofuEcosystemTab) -> String {
+        barStyle == "discover" && tab == .store ? "Discover" : tab.title
+    }
+    private func tabIcon(_ tab: SofuEcosystemTab) -> String {
+        guard barStyle == "discover" else { return tab.icon }
+        switch tab {
+        case .store: return "sparkles"
+        case .sources: return "globe.desk"
+        case .library: return "square.stack.3d.up.fill"
+        default: return tab.icon
+        }
+    }
     @ViewBuilder private func destination(_ tab: SofuEcosystemTab) -> some View {
         switch tab {
         case .home: HomeDashboardView()
-        case .store: AppStoreDiscoverView()
+        case .store:
+            if barStyle == "discover" { ODDiscoverView(showsSearch: true) }
+            else { AppStoreDiscoverView() }
         case .library: SofuLibraryWorkspaceView()
         case .certificates: CertificatesHubView()
-        case .settings: SettingsView()
+        case .settings:
+            SettingsView()
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if barStyle == "discover" {
+                        Button("Customize Tabs", systemImage: "slider.horizontal.3") { showTabCustomization = true }
+                            .frame(maxWidth: .infinity).padding(8).background(.bar)
+                    }
+                }
         case .games: AppStoreDiscoverView(initialSection: .games)
         case .sources: SourcesView().modifier(SofuAccountToolbar())
         case .files: NavigationStack { InAppFileManagerView().modifier(SofuAccountToolbar()) }
@@ -276,5 +328,15 @@ extension EnvironmentValues {
     var sofuLibraryFiles: Binding<Bool> {
         get { self[SofuLibraryFilesKey.self] }
         set { self[SofuLibraryFilesKey.self] = newValue }
+    }
+}
+
+private struct SofuNativeTabMinimize: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            content
+        }
     }
 }
