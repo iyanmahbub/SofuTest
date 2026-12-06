@@ -8,7 +8,7 @@ for name in reversed(sys.argv[1:]):
     if not path.is_file():
         continue
     lines = [re.sub(r'\x1b\[[0-9;]*m', '', line) for line in path.read_text(errors='replace').splitlines()]
-    errors = [line for line in lines if re.search(r'\berror:|\bfatal error:|must be enabled', line, re.I)]
+    errors = [line for line in lines if re.search(r'\berror:|\bfatal error:|must be enabled|XCTAssert|failed -|Timed out|Failed to', line, re.I)]
     if errors:
         unique = list(dict.fromkeys(errors))
         chunks = ['']
