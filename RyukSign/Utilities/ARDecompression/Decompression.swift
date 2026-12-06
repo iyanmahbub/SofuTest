@@ -9,6 +9,7 @@
 import Foundation
 import SWCompression
 import Compression
+import NimbleExtensions
 
 /// Decompresses or untars `fileURL` in place (the URL is updated to point at the result).
 ///
@@ -27,7 +28,8 @@ func extractFile(at fileURL: inout URL) throws {
 
 		let tarContainer = try TarContainer.open(container: data)
 		for entry in tarContainer {
-			let entryPath = extractionDirectory.appendingPathComponent(entry.info.name)
+            if entry.info.type == .directory && [".", "./"].contains(entry.info.name) { continue }
+			let entryPath = try DebArchiveSafety.destination(for: entry.info.name, in: extractionDirectory)
 			if entry.info.type == .directory {
 				try fileManager.createDirectory(at: entryPath, withIntermediateDirectories: true)
 			} else if entry.info.type == .regular, let entryData = entry.data {
@@ -46,6 +48,8 @@ func extractFile(at fileURL: inout URL) throws {
 		decompressed = try (_appleDecompress(data, algorithm: COMPRESSION_LZMA) ?? XZArchive.unarchive(archive: data))
 	case .lzma:
 		decompressed = try LZMA.decompress(data: data)
+	case .zstd:
+        decompressed = try Zstandard.decompress(data)
 	case .gzip:
 		decompressed = try GzipArchive.unarchive(archive: data)
 	case .bzip2:
@@ -61,11 +65,12 @@ func extractFile(at fileURL: inout URL) throws {
 
 // MARK: - Format detection
 
-private enum _CompressionFormat { case xz, lzma, gzip, bzip2, unknown }
+private enum _CompressionFormat { case xz, lzma, gzip, bzip2, zstd, unknown }
 
 /// Detects compression by magic bytes, falling back to the extension only when no magic matches.
 private func _detectCompression(_ data: Data, extensionHint ext: String) -> _CompressionFormat {
 	let m = [UInt8](data.prefix(6))
+    if m.starts(with: [0x28, 0xB5, 0x2F, 0xFD]) { return .zstd }
 	if m.count >= 6, m[0] == 0xFD, m[1] == 0x37, m[2] == 0x7A, m[3] == 0x58, m[4] == 0x5A, m[5] == 0x00 {
 		return .xz // "\xFD7zXZ\x00"
 	}
@@ -74,6 +79,7 @@ private func _detectCompression(_ data: Data, extensionHint ext: String) -> _Com
 
 	// No recognizable magic — legacy raw `.lzma` has no fixed magic, so trust the extension.
 	switch ext {
+	case "zst", "zstd": return .zstd
 	case "xz": 		return .xz
 	case "lzma": 	return .lzma
 	case "gz": 		return .gzip

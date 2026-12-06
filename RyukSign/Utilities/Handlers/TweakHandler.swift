@@ -407,13 +407,13 @@ class TweakHandler {
 		let arFiles = try await handler.extract()
 
 		for arFile in arFiles {
-			let outputPath = uniqueSubDir.appendingPathComponent(arFile.name)
+			let outputPath = try DebArchiveSafety.destination(for: arFile.name, in: uniqueSubDir)
 			try arFile.content.write(to: outputPath)
 
-			if ["data.tar.lzma", "data.tar.gz", "data.tar.xz", "data.tar.bz2"].contains(arFile.name) {
+			if ["data.tar", "data.tar.lzma", "data.tar.gz", "data.tar.xz", "data.tar.bz2", "data.tar.zst", "data.tar.zstd"].contains(arFile.name) {
 				var fileToProcess = outputPath
 				try extractFile(at: &fileToProcess)
-				try extractFile(at: &fileToProcess)
+                if !fileToProcess.hasDirectoryPath { try extractFile(at: &fileToProcess) }
 				directories.append(fileToProcess)
 			}
 		}

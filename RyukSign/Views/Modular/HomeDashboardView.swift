@@ -152,6 +152,14 @@ struct CertificatesHubView: View {
             List {
                 Section { SofuActiveIdentityCard() }
                 SofuAccountCardsSection()
+                AnisetteHealthSection()
+                LocalTunnelModeCard()
+                Section("Installation route") {
+                    let required = HybridTunnelPolicy.requiresTunnel(freeAccount: ODAppleIDManager.shared.account?.teamIsFree, hasImportedCertificate: !pairs.isEmpty)
+                    Label(required ? "Required for Free Apple ID" : "Optional · JIT Only", systemImage: "network.badge.shield.half.filled")
+                    Text("Certificate-based OTA installation does not require a loopback VPN. Free Apple ID device installation requires a working route and an authenticated pairing handshake.").font(.caption).foregroundStyle(.secondary)
+                    NavigationLink("Pairing record · import & setup") { List { TunnelView() }.navigationTitle("Tunnel & Pairing") }
+                }
                 Section("Signing identities") {
                     NavigationLink("Apple ID · accounts & anisette failover") { ODAppleIDView() }
                     NavigationLink(".p12 certificates · profiles & feed importer") { CertificatesView() }

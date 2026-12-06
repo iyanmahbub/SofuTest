@@ -139,3 +139,25 @@ records cannot repeatedly renew an already refreshed app. Same-account renewal
 preserves the bundle identifier rather than reapplying global prefix/suffix rules.
 Re-assignment follows the target account's normal signing rules; it can create a
 different bundle ID and cannot promise an in-place update or data transfer.
+
+### Runtime hardening
+
+Zstandard decoding uses the official v1.5.7 decoder from facebook/zstd,
+revision `f8745da6ff1ad1e7bab384bd1f9d742439278e99`. The decoder-only amalgamation
+was produced with `build/single_file_libs/create_single_file_decoder.sh` and is
+vendored in `NimbleKit/Sources/CNativeZstd`, with its upstream license. The Swift
+adapter caps output at 256 MiB and decoder windows at 256 MiB. Existing gzip,
+xz, lzma and bzip2 extraction remains in place. Archive paths are checked before
+writing; symlink archive entries are not materialized.
+
+SayoSign was inspected rather than presented as a Swift-only signing engine.
+Its `app/Sources/Core.swift` forwards to `core/src/sign.c`, `macho.c`, `cms.c`,
+and other C sources. No SayoSign signing code has been copied, and this change
+does not add an independent Native Light Signer or an engine selector.
+
+Keychain updates retain existing sessions when an update fails. Custom anisette
+ports and base paths have separate identity scopes; default HTTPS root endpoints
+retain their legacy keys. No cached anisette headers are replayed as fresh Apple
+authentication, and no offline provisioning or guaranteed background renewal is
+claimed. The Certificates hub reports client-info health and socket reachability
+separately from authenticated pairing. No paid extension target is added.

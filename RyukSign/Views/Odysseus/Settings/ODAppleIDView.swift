@@ -294,7 +294,7 @@ struct ODAppleIDView: View {
 			Picker(.localized("Server"), selection: $_anisetteChoice) {
 				Text(.localized("Automatic")).tag(ODAnisetteServers.automatic)
 				ForEach(_anisette.servers) { server in
-					Text(server.name).tag(server.address)
+					Text(_anisette.name(for: server.address)).tag(server.address)
 				}
 			}
 			.pickerStyle(.navigationLink)

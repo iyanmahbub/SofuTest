@@ -11,20 +11,27 @@ import Security
 enum ODKeychain {
 	private static let _service = "com.mirazbakis.Odysseus"
 
-	static func set(_ data: Data?, for key: String) {
+	@discardableResult
+	static func set(_ data: Data?, for key: String) -> OSStatus {
 		let query: [String: Any] = [
 			kSecClass as String: kSecClassGenericPassword,
 			kSecAttrService as String: _service,
 			kSecAttrAccount as String: key
 		]
-		SecItemDelete(query as CFDictionary)
-
-		guard let data else { return }
-		var attributes = query
-		attributes[kSecValueData as String] = data
-		attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-		SecItemAdd(attributes as CFDictionary, nil)
+        guard let data else { return SecItemDelete(query as CFDictionary) }
+        let values: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        return upsert(update: { SecItemUpdate(query as CFDictionary, values as CFDictionary) }, add: {
+            SecItemAdd(query.merging(values) { _, new in new } as CFDictionary, nil)
+        })
 	}
+
+    static func upsert(update: () -> OSStatus, add: () -> OSStatus) -> OSStatus {
+        let status = update()
+        return status == errSecItemNotFound ? add() : status
+    }
 
 	static func data(for key: String) -> Data? {
 		let query: [String: Any] = [
@@ -51,7 +58,8 @@ enum ODKeychain {
 		guard let value else { set(nil, for: key); return }
 		let encoder = JSONEncoder()
 		encoder.dateEncodingStrategy = .iso8601
-		set(try? encoder.encode(value), for: key)
+		guard let encoded = try? encoder.encode(value) else { return }
+        set(encoded, for: key)
 	}
 
 	static func codable<T: Decodable>(_ type: T.Type, for key: String) -> T? {

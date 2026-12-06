@@ -4,6 +4,7 @@ import Foundation
 import NetworkExtension
 import SwiftUI
 import UIKit
+import IDeviceSwift
 
 @MainActor
 final class LocalLoopbackTunnelManager: ObservableObject {
@@ -11,13 +12,25 @@ final class LocalLoopbackTunnelManager: ObservableObject {
     enum Mode: String {
         case checking = "Checking"
         case builtIn = "Built-in provider"
-        case external = "LocalDevVPN fallback"
+        case external = "External VPN"
     }
     @Published private(set) var mode: Mode = .checking
     @Published private(set) var status = "Checking installed signing capabilities…"
     @Published private(set) var vpnStatus: NEVPNStatus = .invalid
     @Published private(set) var busy = false
     @Published private(set) var profileAllowsTunnel = false
+    @Published private(set) var readiness: HybridTunnelReadiness = .notChecked
+    @Published private(set) var checkingRoute = false
+
+    func checkDeviceRoute() async {
+        guard !checkingRoute else { return }
+        checkingRoute = true
+        defer { checkingRoute = false }
+        let reachable = await Task.detached(priority: .userInitiated) {
+            HeartbeatManager.shared.checkSocketConnection(timeoutInSeconds: 2).isConnected
+        }.value
+        readiness = .evaluate(routeReachable: reachable, pairingPresent: FileManager.default.fileExists(atPath: HeartbeatManager.pairingFile()))
+    }
     private var manager: NETunnelProviderManager?
     private var provider: Bundle?
     private var observer: NSObjectProtocol?
@@ -40,11 +53,11 @@ final class LocalLoopbackTunnelManager: ObservableObject {
         profileAllowsTunnel = Self.allowsPacketTunnel(in: Bundle.main)
         provider = Self.embeddedLoopbackProvider()
         guard profileAllowsTunnel else {
-            fallback("The installed profile does not grant packet-tunnel-provider. This is common with free Apple ID and public-certificate builds. Use LocalDevVPN.")
+            fallback("The installed profile does not grant packet-tunnel-provider. This is common with free Apple ID and public-certificate builds. Use an external loopback VPN.")
             return
         }
-        guard let provider, Self.allowsPacketTunnel(in: provider), provider.infoDictionary?["SofuTestLoopbackCapable"] as? Bool == true else {
-            fallback("This build has no signed, integrated loopback Packet Tunnel extension. An entitlement alone cannot create one. Use LocalDevVPN.")
+        guard let provider, HybridTunnelPolicy.canUseBuiltIn(profileGrant: profileAllowsTunnel, embeddedProvider: true, providerGrant: Self.allowsPacketTunnel(in: provider), integrated: provider.infoDictionary?["SofuTestLoopbackCapable"] as? Bool == true) else {
+            fallback("This build has no signed, integrated loopback Packet Tunnel extension. An entitlement alone cannot create one. Use an external loopback VPN.")
             return
         }
         do {
@@ -76,10 +89,10 @@ final class LocalLoopbackTunnelManager: ObservableObject {
             if selected.protocolConfiguration == nil {
                 let configuration = NETunnelProviderProtocol()
                 configuration.providerBundleIdentifier = identifier
-                configuration.serverAddress = "SofuTest Loopback"
+                configuration.serverAddress = "SufoStore Loopback"
                 configuration.providerConfiguration = provider.infoDictionary?["SofuTestLoopbackConfiguration"] as? [String: Any]
                 selected.protocolConfiguration = configuration
-                selected.localizedDescription = "SofuTest Local Loopback"
+                selected.localizedDescription = "SufoStore Local Loopback"
             }
             selected.isEnabled = true
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -97,7 +110,7 @@ final class LocalLoopbackTunnelManager: ObservableObject {
             vpnStatus = selected.connection.status
         } catch {
             // Do not automatically launch another VPN after a permission denial.
-            fallback("Built-in connection was not started: \(error.localizedDescription). You can choose LocalDevVPN below.")
+            fallback("Built-in connection was not started: \(error.localizedDescription). You can choose an external VPN below.")
         }
     }
     func disconnect() { manager?.connection.stopVPNTunnel() }
@@ -105,10 +118,10 @@ final class LocalLoopbackTunnelManager: ObservableObject {
         guard let url = URL(string: "localdevvpn://enable?scheme=sofutest") else { return }
         if UIApplication.shared.canOpenURL(url) {
             UIApplication.shared.open(url) { [weak self] opened in
-                if !opened { Task { @MainActor in self?.status = "Could not open LocalDevVPN. Install or open it manually." } }
+                if !opened { Task { @MainActor in self?.status = "Could not open the external VPN. Install or open it manually." } }
             }
         } else {
-            status = "LocalDevVPN is not installed. Use the App Store link below. No VPN connection has been established."
+            status = "The external VPN is not installed. Use the App Store link below. No VPN connection has been established."
         }
     }
     private func fallback(_ reason: String) {
@@ -121,7 +134,7 @@ final class LocalLoopbackTunnelManager: ObservableObject {
         case .reasserting: return "Reconnecting"
         case .disconnecting: return "Disconnecting"
         case .disconnected: return "Disconnected"
-        default: return "Not managed by SofuTest"
+        default: return "Not managed by SufoStore"
         }
     }
     private static func embeddedLoopbackProvider() -> Bundle? {
@@ -149,18 +162,22 @@ struct LocalTunnelModeCard: View {
     @Environment(\.scenePhase) private var scenePhase
     var body: some View {
         Section("Local Tunnel Mode") {
+            LabeledContent("Device route", value: tunnel.readiness.label)
+            Button("Check Device Route", systemImage: "network") { Task { await tunnel.checkDeviceRoute() } }
+                .disabled(tunnel.checkingRoute)
+            Text("Checks the device socket at 10.7.0.1. A reachable socket and saved pairing file do not prove a successful authenticated pairing handshake.").font(.caption).foregroundStyle(.secondary)
             LabeledContent("Mode", value: tunnel.mode.rawValue)
             LabeledContent("Profile grant", value: tunnel.profileAllowsTunnel ? "Packet tunnel permitted" : "Not granted / unavailable")
             LabeledContent("Built-in connection", value: tunnel.connectionLabel)
             Text(tunnel.status).font(.footnote).foregroundStyle(.secondary)
-            Button(tunnel.mode == .builtIn ? "Connect Built-In Tunnel" : "Open LocalDevVPN") {
+            Button(tunnel.mode == .builtIn ? "Connect Built-In Tunnel" : "Open External VPN") {
                 Task { await tunnel.connect() }
             }.disabled(tunnel.busy)
             if tunnel.mode == .builtIn {
                 Button("Disconnect Built-In Tunnel", role: .destructive) { tunnel.disconnect() }
             }
-            Button("Use LocalDevVPN Instead") { tunnel.openExternal() }
-            Link("Get LocalDevVPN", destination: URL(string: "https://apps.apple.com/app/id6755608044")!)
+            Button("Use External VPN Instead") { tunnel.openExternal() }
+            Link("Get Loopback VPN", destination: URL(string: "https://apps.apple.com/app/id6755608044")!)
             Button("Refresh Tunnel Status") { Task { await tunnel.refresh() } }.disabled(tunnel.busy)
         }
         .task { await tunnel.refresh() }

@@ -11,6 +11,7 @@
 
 import Foundation
 import SideSign
+import CryptoKit
 
 struct ODAnisetteServer: Codable, Hashable, Identifiable {
 	let name: String
@@ -44,6 +45,37 @@ final class ODAnisetteServers: ObservableObject {
 
 	@Published private(set) var servers: [ODAnisetteServer] = ODAnisetteServers.builtIn
 	@Published private(set) var isLoading = false
+    @Published private(set) var health: [String: Bool] = [:]
+    @Published private(set) var checkedAt: Date?
+    @Published private(set) var checkingHealth = false
+
+    func checkHealth() async {
+        guard !checkingHealth else { return }
+        checkingHealth = true
+        defer { checkingHealth = false }
+        var addresses = Array(servers.prefix(16).map(\.address))
+        if choice != Self.automatic, Self.isValidEndpoint(choice), !addresses.contains(choice) { addresses.insert(choice, at: 0) }
+        health = await withTaskGroup(of: (String, Bool).self) { group in
+            for address in addresses { group.addTask { (address, await Self.isAlive(address)) } }
+            var results: [String: Bool] = [:]
+            for await (address, alive) in group { results[address] = alive }
+            return results
+        }
+        checkedAt = Date()
+    }
+
+    nonisolated static func isValidEndpoint(_ address: String) -> Bool {
+        guard let url = URL(string: address) else { return false }
+        return url.scheme == "https" && url.host?.isEmpty == false && url.user == nil && url.password == nil && url.query == nil && url.fragment == nil
+    }
+
+    nonisolated static func identityScope(for server: URL) -> String {
+        // Keep existing root-server identities; isolate custom ports and base paths.
+        if (server.port == nil || server.port == 443), ["", "/"].contains(server.path), server.query == nil {
+            return server.host?.lowercased() ?? server.absoluteString
+        }
+        return SHA256.hash(data: Data(server.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
     private var transientFailures: [String: Date] = [:]
     nonisolated static func isTransientEndpointFailure(_ error: Error) -> Bool {
         if let url = error as? URLError {
@@ -74,7 +106,7 @@ final class ODAnisetteServers: ObservableObject {
 		do {
 			let (data, _) = try await URLSession.shared.data(from: Self.listURL)
 			let live = try JSONDecoder().decode(Listing.self, from: data).servers
-				.filter { $0.address.lowercased().hasPrefix("https://") }
+				.filter { Self.isValidEndpoint($0.address) }
 			var merged = Self.builtIn
 			for server in live where !merged.contains(where: { $0.address == server.address }) {
 				merged.append(server)
@@ -87,7 +119,7 @@ final class ODAnisetteServers: ObservableObject {
 
 	func name(for address: String) -> String {
 		if address == Self.automatic { return .localized("Automatic") }
-		return servers.first { $0.address == address }?.name ?? URL(string: address)?.host ?? address
+		return URL(string: address)?.host ?? address
 	}
 
 	/// The servers to sign in with, best first. A server the user picked goes
@@ -102,7 +134,7 @@ final class ODAnisetteServers: ObservableObject {
 		}
         order = order.filter {
             guard let url = URL(string: $0) else { return false }
-            return url.scheme == "https" && url.host != nil && url.user == nil && url.password == nil
+            return Self.isValidEndpoint(url.absoluteString)
         }
         // Prefer healthy endpoints on the next sign-in, without migrating a live session's identity.
         let cooling: (String) -> Bool = { (self.transientFailures[$0] ?? .distantPast) > Date() }
@@ -122,14 +154,15 @@ final class ODAnisetteServers: ObservableObject {
 		if picked.isEmpty { picked = Array(candidates.prefix(3)) }
         picked = picked.filter {
             guard let url = URL(string: $0) else { return false }
-            return url.scheme == "https" && url.host != nil && url.user == nil && url.password == nil
+            return Self.isValidEndpoint(url.absoluteString)
         }
 		return picked.prefix(ODSignInFailure.maxServersPerTry).compactMap { URL(string: $0) }
 	}
 
 	/// Quick check that a v3 server answers with its client info.
 	nonisolated static func isAlive(_ address: String) async -> Bool {
-		guard let url = URL(string: address.trimmingCharacters(in: .whitespaces) + "/v3/client_info") else { return false }
+		guard Self.isValidEndpoint(address), let base = URL(string: address) else { return false }
+        let url = base.appendingPathComponent("v3/client_info")
 		let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
 		guard let (data, response) = try? await URLSession.shared.data(for: request),
 			  (response as? HTTPURLResponse)?.statusCode == 200,
@@ -141,7 +174,7 @@ final class ODAnisetteServers: ObservableObject {
 	/// Each server provisions its own anisette identity, so each gets its own
 	/// machine identifier and ADI blob.
 	nonisolated static func identifier(for server: URL) -> UUID {
-		let key = "Odysseus.anisette.id.\(server.host ?? server.absoluteString)"
+		let key = "Odysseus.anisette.id.\(identityScope(for: server))"
 		if let stored = UserDefaults.standard.string(forKey: key), let uuid = UUID(uuidString: stored) {
 			return uuid
 		}
@@ -151,12 +184,12 @@ final class ODAnisetteServers: ObservableObject {
 	}
 
 	nonisolated static func blobKey(for server: URL) -> String {
-		"appleid.anisetteBlob.\(server.host ?? server.absoluteString)"
+		"appleid.anisetteBlob.\(identityScope(for: server))"
 	}
 
 	/// Fresh anisette data from one server, keeping its provisioning.
 	nonisolated static func fetch(from server: URL) async throws -> AnisetteData {
-        guard server.scheme == "https", server.host != nil, server.user == nil, server.password == nil else { throw URLError(.unsupportedURL) }
+        guard isValidEndpoint(server.absoluteString) else { throw URLError(.unsupportedURL) }
         do {
 		let blobKey = blobKey(for: server)
 		let (data, newBlob) = try await AnisetteDataManager.shared.fetchAnisetteData(
@@ -184,6 +217,7 @@ final class ODAnisetteServers: ObservableObject {
 		let defaults = UserDefaults.standard
 		for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("Odysseus.anisette.id.") {
 			defaults.removeObject(forKey: key)
+            ODKeychain.set(nil, for: key.replacingOccurrences(of: "Odysseus.anisette.id.", with: "appleid.anisetteBlob."))
 		}
 		for server in builtIn {
 			if let url = URL(string: server.address) {
