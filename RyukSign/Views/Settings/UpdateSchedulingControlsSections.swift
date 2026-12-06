@@ -63,6 +63,7 @@ struct SofuAutomationSettingsSection: View {
             Picker(selection: Binding(get: { ODRevocationPolicy.current }, set: { ODRevocationPolicy.current = $0 })) {
                 ForEach(ODRevocationPolicy.allCases) { Text($0.rawValue).tag($0) }
             } label: { Label("Revoked App Policy", systemImage: "exclamationmark.shield") }
+            .accessibilityIdentifier("Settings.revocationPolicy")
             Picker(selection: $cleanup) {
                 Text("Keep").tag("keep")
                 Text("Ask Each Time").tag("ask")

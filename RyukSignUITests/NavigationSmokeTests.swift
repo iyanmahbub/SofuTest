@@ -30,8 +30,8 @@ final class NavigationSmokeTests: XCTestCase {
             tab.tap()
             XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 15))
             capture(title.lowercased())
-            let settings = app.buttons["Settings"].firstMatch
-            XCTAssertTrue(settings.isHittable)
+            let settings = settingsButton()
+            waitUntilHittable(settings, context: title)
             assertInsideWindow(settings)
             settings.tap()
             XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
@@ -52,7 +52,9 @@ final class NavigationSmokeTests: XCTestCase {
             XCTAssertTrue(tab.waitForExistence(timeout: 15))
             tab.tap()
         }
-        app.buttons["Settings"].firstMatch.tap()
+        let settings = settingsButton()
+        waitUntilHittable(settings, context: "Search walkthrough")
+        settings.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
         app.navigationBars["Settings"].buttons["Done"].firstMatch.tap()
         closeSearch()
@@ -61,25 +63,37 @@ final class NavigationSmokeTests: XCTestCase {
     }
 
     func testSettingsRowsAreUnique() throws {
-        let avatar = app.buttons["Settings"].firstMatch
-        XCTAssertTrue(avatar.waitForExistence(timeout: 15))
+        let avatar = settingsButton()
+        waitUntilHittable(avatar, context: "Home")
         avatar.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
         let titles = ["Appearance", "App Icon", "App Lock", "Backup & Restore", "Revoked App Policy"]
         var seen = Set<String>()
-        for _ in 0..<12 {
+        for _ in 0..<24 {
             for title in titles {
                 let matches = app.staticTexts.matching(NSPredicate(format: "label == %@", title))
                 XCTAssertLessThanOrEqual(matches.count, 1, "Duplicate settings row: \(title)")
-                if matches.firstMatch.exists && matches.firstMatch.isHittable { seen.insert(title) }
+                let element = title == "Revoked App Policy"
+                    ? app.descendants(matching: .any)["Settings.revocationPolicy"].firstMatch
+                    : matches.firstMatch
+                if element.exists && element.isHittable { seen.insert(title) }
             }
             if app.staticTexts["Reset"].isHittable { break }
-            app.swipeUp()
+            app.swipeUp(velocity: .slow)
         }
         capture("settings-bottom")
         XCTAssertEqual(seen, Set(titles), "Settings rows are missing or unreachable")
         XCTAssertFalse(app.staticTexts["Appearance & Storage"].exists)
         XCTAssertFalse(app.staticTexts["Auto-Update Controls"].exists)
+    }
+
+    private func settingsButton() -> XCUIElement {
+        app.buttons.matching(identifier: "Settings").matching(NSPredicate(format: "hittable == true")).firstMatch
+    }
+
+    private func waitUntilHittable(_ element: XCUIElement, context: String) {
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND hittable == true"), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed, "Unreachable Settings on \(context)")
     }
 
     private func closeSearch() {

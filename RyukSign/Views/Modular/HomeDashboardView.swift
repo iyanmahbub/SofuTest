@@ -228,7 +228,7 @@ struct SofuAccountToolbar: ViewModifier {
     @State private var settings = false
     func body(content: Content) -> some View {
         content.toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .confirmationAction) {
                 Button { settings = true } label: { SofuAccountAvatar() }
                     .accessibilityLabel("Settings")
             }
