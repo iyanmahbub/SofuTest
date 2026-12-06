@@ -44,6 +44,11 @@ struct AppUpdatesSettingsView: View {
 				Text(.localized("Pinned sources and apps found in only one source update right away."))
 			}
 
+            BatSignPolicySection()
+            Section {
+                NavigationLink("Install Ledger") { InstallLedgerView() }
+                Button("Clear Skipped Versions") { SkippedUpdatesManager.shared.clearSkippedVersions() }
+            }
 			Section {
 				NavigationLink(destination: IgnoredUpdatesView()) {
 					Text(.localized("Ignored Updates"))

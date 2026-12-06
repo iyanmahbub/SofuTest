@@ -47,6 +47,8 @@ enum SufoCertificateExpiry {
 
 struct SufoCertificateShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: CheckUpdatesIntent(), phrases: ["Check updates in \(.applicationName)"], shortTitle: "Check Updates", systemImageName: "arrow.clockwise")
+        AppShortcut(intent: InstallPendingUpdatesIntent(), phrases: ["Install pending updates in \(.applicationName)"], shortTitle: "Install Updates", systemImageName: "square.and.arrow.down")
         AppShortcut(
             intent: SufoCertificateExpiryIntent(),
             phrases: ["When does my \(.applicationName) signing certificate expire"],

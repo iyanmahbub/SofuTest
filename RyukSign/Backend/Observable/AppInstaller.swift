@@ -42,6 +42,7 @@ final class AppInstaller: ObservableObject {
 	private var _statusObserver: AnyCancellable?
 	private var _completion: ((Result<Outcome, Error>) -> Void)?
 	private var _hasFinished = false
+    private var ledgerID: UUID?
 	private var _declineObserver: NSObjectProtocol?
 	private var _declineCheck: DispatchWorkItem?
 	private var _installedBefore: InstalledAppState?
@@ -122,6 +123,13 @@ final class AppInstaller: ObservableObject {
 
 		do {
             if !_isSharing, let problem = InstallFailureDiagnostics.preflight(app) { throw problem }
+            if !_isSharing, let identifier = app.identifier {
+                AltLoadRefreshEngine.shared.didStart(uuid: app.uuid)
+                let directory = Storage.shared.getAppDirectory(for: app)
+                let plist = directory.flatMap { NSDictionary(contentsOf: $0.appendingPathComponent("Info.plist")) }
+                let team = Storage.shared.getCertificate(from: app).flatMap { Storage.shared.getProvisionFileDecoded(for: $0)?.TeamIdentifier.first }
+                ledgerID = InstallLedger.shared.recordPending(bundleIdentifier: identifier, appName: app.name ?? "App", version: app.version ?? "", expectedBuild: plist?["CFBundleVersion"] as? String, expectedTeam: team)
+            }
             if !_isSharing, _installationMethod == 0,
                UserDefaults.standard.bool(forKey: NovaDNSDynamic.enabledKey) {
                 await NovaDNSRequestStatus.shared.refresh()
@@ -320,6 +328,12 @@ final class AppInstaller: ObservableObject {
 
 	private func _finish(_ result: Result<Outcome, Error>) {
 		guard !_hasFinished else { return }
+        if let ledgerID {
+            switch result {
+            case .success(.installed): InstallLedger.shared.markCompleted(id: ledgerID, success: true)
+            default: break // cancellation/unverified outcome remains unresolved, never fabricated success
+            }
+        }
 		_hasFinished = true
         _watchdog?.cancel()
         _watchdog = nil

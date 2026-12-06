@@ -506,3 +506,58 @@ final class KsignSourceCompatibilityTests: XCTestCase {
         }
     }
 }
+
+
+final class BatSignCompletionTests: XCTestCase {
+    func testRetryIsBoundedToTransientDomains() {
+        XCTAssertTrue(SigningRetryPolicy.isTransient(URLError(.timedOut)))
+        XCTAssertTrue(SigningRetryPolicy.isTransient(POSIXError(.EBUSY)))
+        XCTAssertFalse(SigningRetryPolicy.isTransient(CancellationError()))
+        XCTAssertFalse(SigningRetryPolicy.isTransient(SigningFileHandlerError.signFailed))
+        XCTAssertFalse(SigningRetryPolicy.isTransient(NSError(domain: NSPOSIXErrorDomain, code: Int(POSIXError.Code.ENOSPC.rawValue))))
+        XCTAssertFalse(SigningRetryPolicy.isTransient(NSError(domain: "certificate", code: 403)))
+    }
+
+    @MainActor
+    func testNightWindowBoundariesUseLocalCalendar() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        for hour in [0, 5, 6, 12, 23] {
+            let date = calendar.date(from: DateComponents(year: 2026, month: 12, day: 4, hour: hour))!
+            XCTAssertEqual(AltLoadRefreshEngine.windowAllowsInstall(at: date, calendar: calendar, nightOnly: true), hour < 6)
+            XCTAssertTrue(AltLoadRefreshEngine.windowAllowsInstall(at: date, calendar: calendar, nightOnly: false))
+        }
+    }
+
+    @MainActor
+    func testLedgerRequiresChangedMatchingBuildAndTeam() {
+        let entry = InstallLedgerEntry(id: UUID(), bundleIdentifier: "org.example.app", appName: "App", version: "2", startedAt: Date(), status: .pending,
+            baselineVersion: "1", baselineBuild: "1", expectedBuild: "20", expectedTeam: "TEAM")
+        XCTAssertFalse(InstallLedger.confirms(entry, current: nil))
+        XCTAssertFalse(InstallLedger.confirms(entry, current: InstalledAppState(version: "2", build: "20", teamID: "OTHER", bundlePath: nil)))
+        XCTAssertFalse(InstallLedger.confirms(entry, current: InstalledAppState(version: "2", build: "19", teamID: "TEAM", bundlePath: nil)))
+        XCTAssertTrue(InstallLedger.confirms(entry, current: InstalledAppState(version: "2", build: "20", teamID: "TEAM", bundlePath: nil)))
+        var sameBuild = entry
+        sameBuild.baselineVersion = "2"; sameBuild.baselineBuild = "20"
+        XCTAssertFalse(InstallLedger.confirms(sameBuild, current: InstalledAppState(version: "2", build: "20", teamID: "TEAM", bundlePath: nil)))
+    }
+
+    @MainActor
+    func testLegacyLedgerDecodesWithoutInventingEvidence() throws {
+        let data = Data(#"{"id":"12345678-1234-1234-1234-123456789012","bundleIdentifier":"org.test","appName":"App","version":"1","startedAt":0,"status":"pending"}"#.utf8)
+        let entry = try JSONDecoder().decode(InstallLedgerEntry.self, from: data)
+        XCTAssertNil(entry.expectedBuild)
+        XCTAssertFalse(InstallLedger.confirms(entry, current: InstalledAppState(version: "1", build: "1", teamID: "TEAM", bundlePath: nil)))
+    }
+
+    func testRecoveryMetadataPreservesIntegrityWithoutInstallAuthorization() throws {
+        let record = DownloadManager.RecoveryRecord(id: "repo/app", url: URL(string: "https://example.org/app.ipa")!, name: "App", description: nil, sha256: String(repeating: "a", count: 64))
+        let data = try JSONEncoder().encode(record)
+        let restored = try JSONDecoder().decode(DownloadManager.RecoveryRecord.self, from: data)
+        XCTAssertEqual(restored.id, record.id)
+        XCTAssertEqual(restored.sha256, record.sha256)
+        let fields = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertNil(fields["password"])
+        XCTAssertNil(fields["action"])
+    }
+}

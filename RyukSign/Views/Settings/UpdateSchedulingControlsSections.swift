@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 struct UpdateSchedulingControlsSections: View {
 	@AppStorage("SofuTest.updates.wifiOnly") private var wifiOnlyDownloads = true
@@ -30,7 +31,7 @@ struct UpdateSchedulingControlsSections: View {
 			} header: {
 				Text(.localized("Certificate Continuity"))
 			} footer: {
-				Text(.localized("Re-sign updated apps using their previously bound certificate to preserve app container data and logins."))
+				Text(.localized("Reuse the newest library copy’s certificate and exact bundle ID for automatic updates. Invalid pins stop signing. Data and keychain continuity depend on iOS, team and entitlements; back up before replacing an app."))
 			}
 		}
 	}
@@ -70,6 +71,36 @@ struct SofuAutomationSettingsSection: View {
                 Text("Delete Library Copies").tag("delete")
             } label: { Label("Replace Old Versions", systemImage: "arrow.triangle.2.circlepath") }
             Text("iOS controls background execution and installation consent. Revocation policy does not repair a revoked certificate; renewal requires a valid identity and device connection.").font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+}
+
+
+struct BatSignPolicySection: View {
+    @AppStorage("SofuTest.updates.holdAll") private var hold = false
+    @AppStorage("SofuTest.updates.pinCertificate") private var pin = true
+    @AppStorage(AltLoadRefreshEngine.selfHealKey) private var heal = false
+    @AppStorage(AppUpdateChecker.badgeKey) private var badge = false
+    @ObservedObject private var engine = AltLoadRefreshEngine.shared
+    var body: some View {
+        Section {
+            Toggle("Hold Automatic Updates", isOn: $hold)
+            Toggle("Reuse App Signing Identity", isOn: $pin)
+            Toggle("Self-Heal Invalid Certificates", isOn: $heal)
+            Toggle("Home Screen Update Badge", isOn: $badge)
+                .onChange(of: badge) { value in
+                    if value {
+                        UNUserNotificationCenter.current().requestAuthorization(options: [.badge]) { _, _ in
+                            Task { @MainActor in AppUpdateChecker.shared.refreshBadge() }
+                        }
+                    } else { AppUpdateChecker.shared.refreshBadge() }
+                }
+            Button("Run Self-Heal Check", systemImage: "arrow.clockwise") { Task { await engine.healIfEnabled() } }
+                .disabled(!heal)
+            Button("Install Ready Apps in Allowed Window") { engine.flushDeferredInstalls() }
+            if let message = engine.message { Text(message).font(.footnote).foregroundStyle(.secondary) }
+        } header: { Text("Continuity & Recovery") } footer: {
+            Text("Self-Heal is opt-in and runs while open/unlocked. It requires a retained IPA and a fresh valid replacement certificate from the same team. Existing archives are kept. iOS consent is required; app data and keychain survival are not guaranteed. Night-only installs wait until midnight–6 AM with SufoStore open. Holds block automatic work, not manual installs.")
         }
     }
 }

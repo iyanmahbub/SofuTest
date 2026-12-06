@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import CryptoKit
+import Network
 import Combine
 import UIKit
 import UserNotifications
@@ -23,6 +25,11 @@ class DownloadManager: NSObject, ObservableObject {
 	weak var errorDelegate: ErrorDelegate?
 	
 	@Published var downloads: [Download] = []
+    private let recoveryMonitor = NWPathMonitor()
+    var recoveryPaused = Set<String>()
+    private var recoveryRetired = Set<String>()
+    private var recoveryRestoring = true
+    private var recoveryPreferenceObserver: NSObjectProtocol?
 	@Published var recent: [DownloadRecord] = []
 	@Published var currentDownloadSpeed: Int64 = 0
 
@@ -92,10 +99,10 @@ class DownloadManager: NSObject, ObservableObject {
 		foregroundConfig.timeoutIntervalForResource = 7200 // 2 hours
 		foregroundConfig.httpShouldUsePipelining = true
 		foregroundConfig.allowsExpensiveNetworkAccess = true
-		foregroundConfig.allowsConstrainedNetworkAccess = true
+		foregroundConfig.allowsConstrainedNetworkAccess = foregroundConfig.allowsExpensiveNetworkAccess
 		foregroundConfig.httpMaximumConnectionsPerHost = 10
 		foregroundConfig.multipathServiceType = .handover
-		foregroundConfig.waitsForConnectivity = false
+		foregroundConfig.waitsForConnectivity = true
 
 		_foregroundSession = URLSession(configuration: foregroundConfig, delegate: self, delegateQueue: nil)
 
@@ -106,14 +113,40 @@ class DownloadManager: NSObject, ObservableObject {
 		backgroundConfig.timeoutIntervalForRequest = 300 // 5 min
 		backgroundConfig.timeoutIntervalForResource = 7200 // 2 hours
 		backgroundConfig.httpShouldUsePipelining = true
-		backgroundConfig.allowsExpensiveNetworkAccess = true
-		backgroundConfig.allowsConstrainedNetworkAccess = true
+		backgroundConfig.allowsExpensiveNetworkAccess = foregroundConfig.allowsExpensiveNetworkAccess
+		backgroundConfig.allowsConstrainedNetworkAccess = foregroundConfig.allowsConstrainedNetworkAccess
 		backgroundConfig.httpMaximumConnectionsPerHost = 10
-		backgroundConfig.waitsForConnectivity = false
+		backgroundConfig.waitsForConnectivity = true
 		backgroundConfig.networkServiceType = .responsiveData
 
 		_backgroundSession = URLSession(configuration: backgroundConfig, delegate: self, delegateQueue: nil)
 
+        restoreRecoveryRecords()
+        _backgroundSession?.getAllTasks { tasks in
+            DispatchQueue.main.async {
+                self.recoveryRestoring = false
+                for task in tasks {
+                    guard let task = task as? URLSessionDownloadTask,
+                          let id = task.taskDescription,
+                          let download = self.downloads.first(where: { $0.id == id }) else { continue }
+                    download.task = task
+                    download.isActive = task.state == .running
+                    download.isPaused = !download.isActive
+                }
+                if self.recoveryNetworkAllowed {
+                    for download in self.downloads where self.recoveryPaused.contains(download.id) && download.isPaused {
+                        self.resumeDownload(download)
+                    }
+                }
+            }
+        }
+        recoveryMonitor.pathUpdateHandler = { [weak self] _ in
+            DispatchQueue.main.async { self?.applyRecoveryPathPolicy() }
+        }
+        recoveryPreferenceObserver = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.applyRecoveryPathPolicy()
+        }
+        recoveryMonitor.start(queue: DispatchQueue(label: "SofuTest.downloadRescue"))
 		requestNotificationPermissions()
 
 		NotificationCenter.default.addObserver(
@@ -154,6 +187,8 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 
 	deinit {
+        recoveryMonitor.cancel()
+        if let recoveryPreferenceObserver { NotificationCenter.default.removeObserver(recoveryPreferenceObserver) }
 		NotificationCenter.default.removeObserver(self)
 	}
 	
@@ -353,21 +388,20 @@ class DownloadManager: NSObject, ObservableObject {
 		}
 	}
 	
-	func saveResumeData(for download: Download) {
-		guard let resumeData = download.resumeData else { return }
-		
-		let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-		let resumeDataPath = documentsPath.appendingPathComponent("ResumeData_\(download.id).data")
-		
-		try? resumeData.write(to: resumeDataPath)
-	}
-	
-	private func loadResumeData(for download: Download) -> Data? {
-		let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-		let resumeDataPath = documentsPath.appendingPathComponent("ResumeData_\(download.id).data")
-		
-		return try? Data(contentsOf: resumeDataPath)
-	}
+    func saveResumeData(for download: Download) {
+        guard !recoveryRetired.contains(download.id) else { return }
+        persistRecoveryRecord(download)
+        guard let resumeData = download.resumeData else { return }
+        try? resumeData.write(to: recoveryURL(download.id).deletingPathExtension().appendingPathExtension("resume"), options: [.atomic, .completeFileProtectionUnlessOpen])
+    }
+
+    private func loadResumeData(for download: Download) -> Data? {
+        let path = recoveryURL(download.id).deletingPathExtension().appendingPathExtension("resume")
+        if let data = try? Data(contentsOf: path) { return data }
+        // Best-effort migration of older safe filenames. IDs containing paths were not writable.
+        guard !download.id.contains("/"), !download.id.contains("..") else { return nil }
+        return try? Data(contentsOf: URL.documentsDirectory.appendingPathComponent("ResumeData_\(download.id).data"))
+    }
 	
 	// MARK: - Notification Methods
 
@@ -525,6 +559,9 @@ class DownloadManager: NSObject, ObservableObject {
 
 		let task = session.downloadTask(with: request)
 		download.task = task
+        task.taskDescription = download.id
+        recoveryRetired.remove(download.id)
+        persistRecoveryRecord(download)
 		task.priority = 1.0
 
 		DispatchQueue.main.async {
@@ -601,6 +638,14 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	func resumeDownload(_ download: Download) {
+        guard !recoveryRestoring, download.task?.state != .running else { return }
+        if !download.isImporting && !recoveryNetworkAllowed {
+            download.isPaused = true
+            download.isActive = false
+            recoveryPaused.insert(download.id)
+            persistRecoveryRecord(download)
+            return
+        }
         if download.isImporting {
             if download.importControl.setPaused(false) { download.isPaused = false; objectWillChange.send() }
             return
@@ -614,15 +659,21 @@ class DownloadManager: NSObject, ObservableObject {
 		if let resumeData = download.resumeData {
 			let task = session!.downloadTask(withResumeData: resumeData)
 			download.task = task
+            task.taskDescription = download.id
+            persistRecoveryRecord(download)
 			task.resume()
 			download.isActive = true
 			download.isPaused = false
 		} else {
 			let url = download.task?.originalRequest?.url ?? download.url
 			var request = URLRequest(url: url)
+            request.allowsExpensiveNetworkAccess = !(UserDefaults.standard.object(forKey: "SofuTest.updates.wifiOnly") as? Bool ?? true)
+            request.allowsConstrainedNetworkAccess = request.allowsExpensiveNetworkAccess
 			RyukSignAPI.applyAuthHeaders(to: &request)
 			let task = session!.downloadTask(with: request)
 			download.task = task
+            task.taskDescription = download.id
+            persistRecoveryRecord(download)
 			task.resume()
 			download.isActive = true
 			download.isPaused = false
@@ -643,6 +694,8 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 
 	func pauseDownload(_ download: Download) {
+        recoveryPaused.remove(download.id) // a manual pause must not auto-resume on a handover
+        persistRecoveryRecord(download)
         if download.isImporting {
             if download.importControl.setPaused(true) { download.isPaused = true; objectWillChange.send() }
             return
@@ -656,6 +709,8 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	func cancelDownload(_ download: Download) {
+        removeRecoveryRecord(download.id)
+        recoveryPaused.remove(download.id)
         if download.isImporting {
             guard download.importControl.canControl else { return }
             download.importControl.cancel()
@@ -744,7 +799,10 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	func getDownloadTask(by task: URLSessionDownloadTask) -> Download? {
-		return downloads.first(where: { $0.task == task })
+        if let download = downloads.first(where: { $0.task == task }) { return download }
+        guard let id = task.taskDescription, let download = downloads.first(where: { $0.id == id }) else { return nil }
+        download.task = task
+        return download
 	}
 	
 	var nonManualDownloads: [Download] {
@@ -889,6 +947,75 @@ extension DownloadManager {
         download.expectedSHA256 = version?.sha256 ?? (version == nil ? (app.currentAppVersion?.sha256 ?? app.sha256) : nil)
 		download.origin = AppUpdateChecker.shared.origin(for: app, version: version?.version)
 		download.action = action
+        persistRecoveryRecord(download)
 		return download
 	}
+}
+
+
+extension DownloadManager {
+    struct RecoveryRecord: Codable {
+        let id: String
+        let url: URL
+        let name: String
+        let description: String?
+        let sha256: String?
+    }
+
+    private var recoveryDirectory: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("DownloadRecovery", isDirectory: true)
+    }
+    private func recoveryURL(_ id: String) -> URL {
+        recoveryDirectory.appendingPathComponent(SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined() + ".json")
+    }
+    private func applyRecoveryPathPolicy() {
+        guard !recoveryRestoring else { return }
+        if recoveryNetworkAllowed {
+            for download in downloads where recoveryPaused.contains(download.id) && download.isPaused {
+                recoveryPaused.remove(download.id)
+                resumeDownload(download)
+            }
+        } else {
+            for download in downloads where download.task?.state == .running && !download.isImporting && !download.isSigning && download.progress < 1 {
+                pauseDownload(download)
+                recoveryPaused.insert(download.id)
+            }
+        }
+    }
+    var recoveryNetworkAllowed: Bool {
+        let path = recoveryMonitor.currentPath
+        guard path.status == .satisfied else { return false }
+        let wifi = UserDefaults.standard.object(forKey: "SofuTest.updates.wifiOnly") as? Bool ?? true
+        return !wifi || (path.usesInterfaceType(.wifi) && !path.isExpensive && !path.isConstrained)
+    }
+    func persistRecoveryRecord(_ download: Download) {
+        guard !download.onlyArchiving, !recoveryRetired.contains(download.id) else { return }
+        let record = RecoveryRecord(id: download.id, url: download.url, name: download.fileName,
+                                    description: download.appDescription, sha256: download.expectedSHA256)
+        do {
+            try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
+            try JSONEncoder().encode(record).write(to: recoveryURL(download.id), options: [.atomic, .completeFileProtectionUnlessOpen])
+        } catch { FileLogger.log("Download recovery metadata could not be saved", category: "download") }
+    }
+    func removeRecoveryRecord(_ id: String) {
+        recoveryRetired.insert(id)
+        try? FileManager.default.removeItem(at: recoveryURL(id))
+        try? FileManager.default.removeItem(at: recoveryURL(id).deletingPathExtension().appendingPathExtension("resume"))
+    }
+    private func restoreRecoveryRecords() {
+        let urls = (try? FileManager.default.contentsOfDirectory(at: recoveryDirectory, includingPropertiesForKeys: nil)) ?? []
+        for url in urls where url.pathExtension == "json" {
+            guard let data = try? Data(contentsOf: url), let record = try? JSONDecoder().decode(RecoveryRecord.self, from: data),
+                  ["https", "http"].contains(record.url.scheme?.lowercased() ?? ""),
+                  !downloads.contains(where: { $0.id == record.id }) else { continue }
+            let download = Download(id: record.id, url: record.url, appName: record.name, appDescription: record.description)
+            download.expectedSHA256 = record.sha256
+            download.resumeData = loadResumeData(for: download)
+            download.action = .keep // relaunch never silently signs/installs a recovered transfer
+            download.isPaused = true
+            downloads.append(download)
+            recoveryPaused.insert(download.id)
+        }
+    }
 }

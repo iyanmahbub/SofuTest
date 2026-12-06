@@ -133,6 +133,12 @@ final class ODSignPipeline: ObservableObject {
         preservingBundleIdentifier: Bool = false
 	) async throws -> String {
 		var options = inputOptions
+        if preservingBundleIdentifier {
+            var overrides = options.infoPlistOverrideDict
+            overrides.removeValue(forKey: "CFBundleIdentifier")
+            options.infoPlistOverrideDict = overrides
+            options.infoPlistRemovals?.removeAll { $0 == "CFBundleIdentifier" }
+        }
         let signingAccountID = ODAppleIDManager.shared.account?.appleID
 		var certificate: CertificatePair?
 		var appleIDMaterial: ODAppleIDSigningMaterial?
@@ -200,7 +206,11 @@ final class ODSignPipeline: ObservableObject {
 			}
 		}
 
-		let signedUUID: String = try await withCheckedThrowingContinuation { continuation in
+        var signedUUID = ""
+        for attempt in 0...1 {
+            try Task.checkCancellation()
+            do {
+                signedUUID = try await withCheckedThrowingContinuation { continuation in
 			FR.signPackageFile(
 				app,
 				using: options,
@@ -216,6 +226,13 @@ final class ODSignPipeline: ObservableObject {
 				}
 			}
 		}
+
+                break
+            } catch {
+                guard attempt == 0, SigningRetryPolicy.isTransient(error) else { throw error }
+                try await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        }
 
         guard !signedUUID.isEmpty else { throw ODSignError.importFailed }
 		if let material = appleIDMaterial {
@@ -241,26 +258,31 @@ final class ODSignPipeline: ObservableObject {
 	}
 
 	/// Shows the install sheet for a signed app.
-	func install(signedUUID: String?) {
+	func install(signedUUID: String?, automatic: Bool = false) {
         guard let signedUUID else { return }
         let request: NSFetchRequest<Signed> = Signed.fetchRequest()
         request.predicate = NSPredicate(format: "uuid == %@", signedUUID)
         request.fetchLimit = 1
         guard let signed = try? Storage.shared.context.fetch(request).first else { return }
-        InstallQueue.shared.enqueue(signed, presentsSheet: false)
+        if automatic { AltLoadRefreshEngine.shared.enqueueAutomaticInstall(signed) }
+        else { InstallQueue.shared.enqueue(signed, presentsSheet: false) }
 	}
 
 	/// Sign with the defaults and install. Shows errors as alerts.
 	func signAndInstall(_ app: AppInfoPresentable, identity: ODSigningIdentity? = nil, downloadID: String? = nil) async -> Bool {
-		let identity = identity ?? defaultIdentity
+        let previous = identity == nil && AppCertificateContinuity.isEnabled ? AppCertificateContinuity.previous(for: app) : nil
+        let identity = identity ?? previous?.certificate.map { ODSigningIdentity.certificate($0) } ?? defaultIdentity
 		var certificate: CertificatePair?
 		if case .certificate(let cert) = identity { certificate = cert }
 
 		var options = defaultOptions(for: app, certificate: certificate)
-		options.post_installAppAfterSigned = true
+        options.post_installAppAfterSigned = true
+        if let previous { options.appIdentifier = previous.identifier; options.ppqProtection = .disabled }
 
 		do {
-			let uuid = try await sign(app, options: options, identity: identity)
+            if previous != nil, options.signingOption == .default, let certificate,
+               !AppCertificateContinuity.usable(certificate) { throw ODSignError.noCertificate }
+			let uuid = try await sign(app, options: options, identity: identity, preservingBundleIdentifier: previous != nil)
             try Task.checkCancellation()
 			ODTheme.success()
             if let downloadID {
@@ -268,7 +290,7 @@ final class ODSignPipeline: ObservableObject {
                 phases[downloadID] = .installing
                 DownloadManager.shared.reportPipelinePhase(.installing, name: app.name ?? "App")
             }
-			install(signedUUID: uuid)
+            install(signedUUID: uuid, automatic: downloadID != nil)
 			return true
         } catch is CancellationError {
             return false

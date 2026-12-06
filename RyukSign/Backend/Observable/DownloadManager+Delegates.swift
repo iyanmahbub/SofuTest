@@ -16,6 +16,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	
 	func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
 		guard let download = getDownloadTask(by: downloadTask) else { return }
+        removeRecoveryRecord(download.id)
 		
 		if isAppInBackground {
 			let activeDownloads = downloads.filter { $0.progress > 0 && $0.progress < 1.0 && $0.id != download.id }
@@ -131,6 +132,8 @@ extension DownloadManager: URLSessionDownloadDelegate {
 		   nsError.code == NSURLErrorDNSLookupFailed {
 			download.isPaused = true
 			download.isActive = false
+            recoveryPaused.insert(download.id)
+            persistRecoveryRecord(download)
 
 			if let resumeData = nsError.userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
 				download.resumeData = resumeData

@@ -272,3 +272,11 @@ Certificate details now expose the existing local OCSP evidence with a native st
 ### Source compatibility and refresh status
 
 Source loading accepts the existing AltStore `apps` feed plus JSON app lists, `data` lists, and common ESign/Scarlet-style `bundleID`/`bundleid`, `down`/`download`, and `icon` aliases. Canonical keys retain priority; this is not universal support for every proprietary or encrypted source schema. Screenshot lists and device groups now feed the existing galleries. Sources retain previously loaded apps on refresh failure and show a compact failure reason/time in the existing row. Pull to refresh to retry; a failed request alone does not prove a repository is permanently dead.
+
+### Update continuity and recovery
+
+In **Settings → App Updates → Continuity & Recovery**, enable optional Self-Heal and the Home Screen update badge, manage automatic-update holds, and review the **Install Ledger**. Update context menus offer **Skip This Version** and **Hold Updates**. Skips can be cleared in App Updates; held apps resume through Ignored Updates.
+
+Automatic update signing can reuse the newest retained library copy's certificate and bundle ID. Invalid pinned identities stop signing rather than silently switching teams. Opt-in Self-Heal requires a retained signed archive and a fresh OCSP-valid same-team replacement; it keeps the old archive and queues installation through the normal consent flow. **Neither same-team signing nor an unchanged bundle ID guarantees data/keychain survival. Back up important app data.** Cross-team automatic replacement is deliberately not performed.
+
+Night-only automatic installs remain queued until midnight–6 AM with SufoStore open and unlocked; iOS background execution is not guaranteed. Shortcuts provide **Check Updates** and **Install Updates**, with authentication and honest queue—not completion—results. Ambiguous sources still need selection in Updates. Rescued downloads restore as **Add to Library**, never silently sign/install after relaunch. Resume support depends on the server and iOS; force-quit, unavailable resume data, or expired URLs can require a fresh transfer. The ledger only reconciles a changed installed version/build with matching expected build/team; unknown and same-build reinstalls remain unverified.

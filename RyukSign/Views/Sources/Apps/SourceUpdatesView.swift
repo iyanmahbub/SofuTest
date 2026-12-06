@@ -125,7 +125,10 @@ struct UpdateMenuItems: View {
 		if update.candidates.count > 1 {
 			Button(.localized("Other Sources"), systemImage: "square.stack", action: onChooseSource)
 		}
-		Button(.localized("Ignore Updates"), systemImage: "bell.slash") {
+        Button("Skip This Version", systemImage: "forward.end") {
+            SkippedUpdatesManager.shared.skip(version: update.best.version, for: update.id)
+        }
+		Button(.localized("Hold Updates"), systemImage: "bell.slash") {
 			SkippedUpdatesManager.shared.ignore(update.id)
 		}
 	}

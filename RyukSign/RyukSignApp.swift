@@ -133,6 +133,7 @@ struct RyukSignApp: App {
                     }
                 }
             }
+            .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
             .onChange(of: scenePhase) { newPhase in
                 if newPhase == .active {
                     ExpiryWidgetPublisher.publish()

@@ -87,6 +87,10 @@ final class InstallQueue: ObservableObject {
 			return
 		}
 
+        if !current.archive, let uuid = current.base.uuid,
+           AltLoadRefreshEngine.shared.deferredUUIDs.contains(uuid),
+           !AltLoadRefreshEngine.shared.automaticInstallAllowed { return }
+
 		let installer = AppInstaller(app: current.base, isSharing: current.archive)
 		self.installer = installer
 		installer.start { [weak self] result in self?._handle(result) }
@@ -99,6 +103,7 @@ final class InstallQueue: ObservableObject {
 	}
 
     func cancel(uuid: String) {
+        AltLoadRefreshEngine.shared.didStart(uuid: uuid)
         guard let position = apps.firstIndex(where: { $0.base.uuid == uuid }) else { return }
         if position == index { skip() }
         else {
@@ -195,6 +200,7 @@ final class InstallQueue: ObservableObject {
 
 	/// Dismiss first so the card doesn't blank out mid animation.
 	private func _abandon() {
+        AltLoadRefreshEngine.shared.didStart(uuid: current?.base.uuid)
         ODSignPipeline.shared.installationFinished(uuid: current?.base.uuid, cancelled: true)
 		guard index + 1 < apps.count else {
 			guard _failures.isEmpty else {

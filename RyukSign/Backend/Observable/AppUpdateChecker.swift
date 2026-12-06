@@ -7,6 +7,8 @@ import Foundation
 import Combine
 import CoreData
 import AltSourceKit
+import UIKit
+import UserNotifications
 
 struct AppUpdate: Identifiable, Sendable {
 	struct Candidate: Identifiable, Sendable {
@@ -93,6 +95,31 @@ final class AppUpdateChecker: ObservableObject {
 		.store(in: &_cancellables)
 	}
 
+    static let badgeKey = "SofuTest.updates.homeBadge"
+    func refreshBadge() {
+        let count = UserDefaults.standard.bool(forKey: Self.badgeKey) ? updates.count : 0
+        if #available(iOS 16.0, *) { UNUserNotificationCenter.current().setBadgeCount(count) }
+        else { UIApplication.shared.applicationIconBadgeNumber = count }
+    }
+
+    func checkNow() async -> Int {
+        await SourcesViewModel.shared.refreshStale(Storage.shared.getSources())
+        // Await this computation rather than relying on the debounce to finish after the intent exits.
+        _recompute()
+        await _task?.value
+        return updates.count
+    }
+
+    func installPendingUpdates() -> Int {
+        guard !UserDefaults.standard.bool(forKey: "SofuTest.updates.holdAll") else { return 0 }
+        var count = 0
+        for update in updates where isAutomatic(update) {
+            guard DownloadManager.shared.download(for: update) == nil else { continue }
+            if DownloadManager.shared.startDownload(for: update.best.app, then: .install) != nil { count += 1 }
+        }
+        return count
+    }
+
 	// MARK: Queries
 
 	func update(for app: AppInfoPresentable) -> AppUpdate? {
@@ -160,7 +187,8 @@ final class AppUpdateChecker: ObservableObject {
 			sources: sources,
 			library: library,
 			ignored: SkippedUpdatesManager.shared.bundleIDs,
-			pins: pins
+            pins: pins,
+            skippedVersions: SkippedUpdatesManager.shared.skippedVersions
 		)
 
 		_task?.cancel()
@@ -173,7 +201,8 @@ final class AppUpdateChecker: ObservableObject {
 			_byLibraryUUID = result.updates.reduce(into: [:]) { map, update in
 				for uuid in update.libraryUUIDs { map[uuid] = update }
 			}
-			updates = result.updates
+            updates = result.updates
+            refreshBadge()
 		}
 	}
 
@@ -220,6 +249,7 @@ final class AppUpdateChecker: ObservableObject {
 		let library: [LibraryEntry]
 		let ignored: Set<String>
 		let pins: [String: AppOrigin]
+        var skippedVersions: [String: String] = [:]
 	}
 
 	private struct Output: Sendable {
@@ -266,7 +296,7 @@ final class AppUpdateChecker: ObservableObject {
 
 			var seen: Set<String> = []
 			var candidates = group.candidates
-				.filter { isNewerVersion($0.version, than: group.top.installedVersion) && seen.insert($0.id).inserted }
+				.filter { isNewerVersion($0.version, than: group.top.installedVersion) && input.skippedVersions[group.key] != $0.version && seen.insert($0.id).inserted }
 				.sorted(by: _isPreferred)
 
 			let pin = input.pins[group.key]
