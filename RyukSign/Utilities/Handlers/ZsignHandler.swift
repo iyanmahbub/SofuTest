@@ -113,7 +113,8 @@ enum SofuSigningResultCache {
         do {
             field(Data(("v1|" + Bundle.main.version + "|" + engine + "|" + String(remove)).utf8))
             field(Data(password.utf8)) // Only the final digest is persisted, never credentials.
-            for path in [p12, profile, entitlements?.path].compactMap({ $0 }) {
+            let identityPaths: [String?] = [p12, profile, entitlements?.path]
+            for path in identityPaths.compactMap({ $0 }) {
                 let url = URL(fileURLWithPath: path)
                 let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
                 field(Data("external:\(size)".utf8)); try file(url)
