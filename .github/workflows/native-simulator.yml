@@ -24,16 +24,17 @@ jobs:
           set -euo pipefail
           xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES build-for-testing 2>&1 | tee simulator-build.log
       - name: Test devices and appearances
+        id: qa
         run: python3 .github/scripts/simulator_qa.py
       - name: Test summary
-        if: always()
+        if: always() && steps.qa.outcome != 'skipped'
         run: python3 .github/scripts/ci_summary.py tests "$RUNNER_TEMP/qa-results"
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.qa.outcome != 'skipped'
         with:
           name: ui-screenshots
           path: ${{ runner.temp }}/qa-results/screenshots/**/*.png
-          if-no-files-found: error
+          if-no-files-found: ${{ steps.qa.outcome == 'success' && 'error' || 'warn' }}
           retention-days: 14
       - uses: actions/upload-artifact@v7
         if: always()

@@ -101,6 +101,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn('actions/checkout', text)
         self.assertNotIn('--auto', text)
         self.assertIn('--match-head-commit', text)
+        self.assertIn('commit_id="$HEAD_SHA"', text)
+        self.assertIn("c.name === 'Dependency policy' && c.head_sha === pr.head.sha", text)
         self.assertIn("pr.head.sha !== run.head_sha", text)
         self.assertIn("['device-ipa /', 'simulator-qa /']", text)
 

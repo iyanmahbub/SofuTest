@@ -15,6 +15,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
+      checks: write
     steps:
       - uses: dependabot/fetch-metadata@v2
         id: metadata
@@ -32,9 +33,13 @@ jobs:
               await github.rest.issues.removeLabel({...params, name: 'safe-dependency-update'});
             }
             const safe = ['version-update:semver-minor', 'version-update:semver-patch'].includes(process.env.UPDATE_TYPE);
-            if (safe && ['github_actions', 'github-actions', 'pip'].includes(process.env.ECOSYSTEM)) {
-              await github.rest.issues.addLabels({...params, labels: ['safe-dependency-update']});
-            }
+            const eligible = safe && ['github_actions', 'github-actions', 'pip'].includes(process.env.ECOSYSTEM);
+            if (eligible) await github.rest.issues.addLabels({...params, labels: ['safe-dependency-update']});
+            await github.rest.checks.create({
+              ...context.repo, name: 'Dependency policy', head_sha: context.payload.pull_request.head.sha,
+              status: 'completed', conclusion: eligible ? 'success' : 'neutral',
+              output: {title: eligible ? 'Eligible for auto-merge' : 'Manual review required', summary: 'Only verified minor and patch updates are eligible.'}
+            });
   merge:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
@@ -60,6 +65,7 @@ jobs:
               const files = await github.paginate(github.rest.pulls.listFiles, {...context.repo, pull_number: pr.number});
               if (files.some(f => f.filename === '.github/workflows/auto-merge-deps.yml')) continue;
               const checks = await github.paginate(github.rest.checks.listForRef, {...context.repo, ref: pr.head.sha, filter: 'latest', per_page: 100});
+              if (!checks.some(c => c.name === 'Dependency policy' && c.head_sha === pr.head.sha && c.conclusion === 'success')) continue;
               if (checks.some(c => c.status !== 'completed' || !['success', 'skipped', 'neutral'].includes(c.conclusion))) continue;
               const {data: status} = await github.rest.repos.getCombinedStatusForRef({...context.repo, ref: pr.head.sha});
               if (status.total_count > 0 && status.state !== 'success') continue;
@@ -73,7 +79,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.candidate.outputs.number }}
-        run: gh pr review "$PR_NUMBER" --approve
+          HEAD_SHA: ${{ steps.candidate.outputs.sha }}
+        run: gh api --method POST "repos/$GH_REPO/pulls/$PR_NUMBER/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA"
       - name: Merge
         if: steps.candidate.outputs.number != ''
         env:

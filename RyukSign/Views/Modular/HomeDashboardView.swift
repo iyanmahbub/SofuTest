@@ -4,6 +4,7 @@ import SwiftUI
 import CoreData
 import NimbleViews
 import NimbleExtensions
+import IDeviceSwift
 
 struct SofuActiveIdentityCard: View {
     @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var certificates: FetchedResults<CertificatePair>
