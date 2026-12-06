@@ -1,0 +1,294 @@
+.nav-wrap {
+	position: sticky;
+	top: 12px;
+	z-index: 50;
+	margin: 12px auto 0;
+	width: min(1160px, calc(100% - 24px));
+	border: 1px solid var(--line);
+	border-radius: 40px;
+	background: color-mix(in srgb, var(--bg) 78%, transparent);
+	backdrop-filter: blur(20px);
+}
+.nav {
+	min-height: 64px;
+	padding: 8px 14px;
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+.nav .brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 18px;
+	white-space: nowrap;
+}
+.store-header-actions {
+	display: flex;
+	gap: 8px;
+}
+.store-circle {
+	width: 42px;
+	height: 42px;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 1px solid var(--line);
+	background: var(--surface);
+	border-radius: 50%;
+	font-size: 22px;
+}
+.store-settings-controls {
+	padding: 16px 0;
+	display: grid;
+	gap: 18px;
+}
+.store-settings-controls .language-picker {
+	display: block;
+}
+.store-settings-links {
+	display: grid;
+	gap: 10px;
+}
+.store-settings-links a {
+	padding: 12px;
+	border-bottom: 1px solid var(--line);
+}
+.hero-copy h1 {
+	font-size: clamp(36px, 4.5vw, 64px);
+	letter-spacing: -0.055em;
+	line-height: 1.05;
+}
+.hero-copy h1 .store-headline-brand {
+	display: inline;
+	font: inherit;
+	color: inherit;
+}
+.hero-install-actions {
+	flex-wrap: wrap;
+}
+.store-setup {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px;
+	margin-block: 22px;
+}
+.store-setup button {
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	padding: 12px 6px;
+	background: var(--surface);
+	font-size: 12px;
+}
+.store-setup button[aria-current="step"] {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.store-install-sheet {
+	position: fixed;
+	inset: auto 0 0;
+	width: min(760px, 100%);
+	max-height: 90dvh;
+	margin: 0 auto;
+	padding: 16px 28px 28px;
+	border: 1px solid var(--line);
+	border-radius: 28px 28px 0 0;
+	color: var(--ink);
+	background: color-mix(in srgb, var(--bg) 94%, transparent);
+	backdrop-filter: blur(20px);
+	overflow: auto;
+}
+.store-install-sheet[open] {
+	animation: store-rise 0.3s ease-out;
+}
+.store-install-sheet::backdrop {
+	background: #0008;
+	backdrop-filter: blur(4px);
+}
+.sheet-grip {
+	width: 44px;
+	height: 4px;
+	border-radius: 4px;
+	background: var(--muted);
+	margin: 0 auto 20px;
+}
+.store-tracks {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+.store-tracks button {
+	padding: 14px 8px;
+	border: 1px solid var(--line);
+	background: var(--surface);
+	color: var(--ink);
+	border-radius: 14px;
+}
+.store-tracks button[aria-pressed="true"] {
+	border-color: var(--accent);
+}
+.store-tracks small {
+	font-size: 11px;
+	color: var(--muted);
+}
+.store-command-row {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	background: var(--soft);
+	padding: 16px;
+	border-radius: 12px;
+}
+.store-command-row code {
+	overflow-wrap: anywhere;
+	min-width: 0;
+	font-size: 12px;
+}
+.store-install-sheet progress {
+	width: 100%;
+	height: 6px;
+	accent-color: var(--accent);
+	margin-top: 22px;
+	transition: all 0.2s;
+}
+.store-install-sheet .actions {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-block: 20px;
+}
+.store-install-sheet .fine {
+	font-size: 12px;
+}
+.store-trust {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	border-block: 1px solid var(--line);
+	gap: 24px;
+	padding-block: 32px;
+}
+.store-trust h3 {
+	font-size: 16px;
+}
+.store-trust p {
+	font-size: 13px;
+	color: var(--muted);
+}
+.store-shortcuts {
+	padding-block: 60px;
+}
+.store-shortcut-commands p {
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+@keyframes store-rise {
+	from {
+		transform: translateY(100%);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+@media (max-width: 600px) {
+	.store-install-sheet {
+		padding-inline: 16px;
+	}
+	.store-tracks {
+		grid-template-columns: 1fr;
+	}
+	.store-trust {
+		grid-template-columns: 1fr;
+		gap: 4px;
+	}
+	.store-setup {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.nav .brand {
+		font-size: 16px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.store-install-sheet[open] {
+		animation: none;
+	}
+	.store-install-sheet progress {
+		transition: none;
+	}
+}
+
+#hero-device .phone-screen {
+	position: relative;
+}
+.store-demo-card {
+	position: absolute;
+	bottom: 54px;
+	inset-inline: 10px;
+	z-index: 12;
+	padding: 20px 14px;
+	background: color-mix(in srgb, var(--surface) 94%, transparent);
+	border: 1px solid var(--line);
+	border-radius: 22px;
+	box-shadow: 0 -10px 40px #0002;
+	backdrop-filter: blur(20px);
+	display: grid;
+	gap: 10px;
+	pointer-events: none;
+	animation: store-demo 9s ease-in-out infinite;
+}
+.store-demo-card small {
+	font-size: 8px;
+	color: var(--muted);
+}
+.store-demo-card strong {
+	font-size: 14px;
+}
+.store-demo-card span {
+	font-size: 11px;
+	color: var(--muted);
+}
+.store-demo-progress {
+	height: 4px;
+	border-radius: 5px;
+	background: var(--line);
+	overflow: hidden;
+}
+.store-demo-progress i {
+	display: block;
+	height: 100%;
+	width: 78%;
+	background: var(--accent);
+}
+@keyframes store-demo {
+	0%,
+	12%,
+	96%,
+	100% {
+		transform: translateY(160%);
+		opacity: 0;
+	}
+	25%,
+	85% {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.store-demo-card {
+		animation: none;
+		transform: none;
+	}
+}
+
+.tab-btn[data-recommended="true"] { box-shadow: inset 0 -3px var(--accent, #25734b); }
+.store-app-queue { list-style: none; padding: 0; display: grid; gap: 12px; }
+.store-app-queue li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; }
+.store-app-queue strong { flex: 1 1 180px; overflow-wrap: anywhere; }
+.store-app-queue label { display: grid; gap: 6px; font-size: .8rem; }
+.store-app-queue input { max-width: 100%; min-width: 0; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.catalog-icon, .app-card img, [data-app-icon] { border-radius: 23%; overflow: hidden; }
+.store-my-apps { scroll-margin-top: 90px; }
+[dir="rtl"] .store-header-actions { direction: rtl; }
+@media (max-width: 420px) { .store-tracks { grid-template-columns: 1fr; } .store-app-queue li > * { max-width: 100%; } }

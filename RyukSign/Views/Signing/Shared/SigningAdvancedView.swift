@@ -97,6 +97,15 @@ struct SigningAdvancedView: View {
 				}
 			}
 
+			Toggle(.localized("Strip Unused Localizations (.lproj)"), isOn: Binding(
+				get: { IPASlimmerService.stripUnusedLocalizations },
+				set: { IPASlimmerService.stripUnusedLocalizations = $0 }
+			))
+			Toggle(.localized("Strip Embedded Watch/ Bundles"), isOn: Binding(
+				get: { IPASlimmerService.stripWatchBundles },
+				set: { IPASlimmerService.stripWatchBundles = $0 }
+			))
+
 			if showsProperties {
 				NavigationLink {
 					Form { SigningOptionsView(

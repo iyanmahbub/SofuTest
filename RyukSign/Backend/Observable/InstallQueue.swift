@@ -21,11 +21,28 @@ final class InstallQueue: ObservableObject {
 	@Published private(set) var installer: AppInstaller?
 	@Published private(set) var isFinished = false
 	@Published var isSheetPresented = false
+    @Published var pendingImportRequest = false
+    private var handledLaunch = false
+    private var completedInstall = false
+    private var hadFailure = false
+
+    func requestAutomaticImport(isLaunch: Bool) {
+        if isLaunch {
+            guard !handledLaunch else { return }
+            handledLaunch = true
+        }
+        let key = isLaunch ? "SofuTest.autoOpenPickerOnLaunch" : "SofuTest.autoOpenPickerOnReopen"
+        guard UserDefaults.standard.bool(forKey: key), current == nil, !isSheetPresented else { return }
+        pendingImportRequest = true
+    }
 
 	private var _failures: [(name: String, error: Error)] = []
 
 	// An advance that lands while backgrounded can't start the next install until we're back.
 	private init() {
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { InstallQueue.shared.requestAutomaticImport(isLaunch: false) }
+        }
 		NotificationCenter.default.addObserver(
 			forName: UIApplication.didBecomeActiveNotification,
 			object: nil,
@@ -41,10 +58,14 @@ final class InstallQueue: ObservableObject {
 
 	/// A finished run has nothing left to reopen, so closing it retires the queue.
 	func sheetDismissed() {
-		if isFinished { clear() }
+        if isFinished {
+            let opensPicker = completedInstall && !hadFailure && UserDefaults.standard.bool(forKey: "SofuTest.autoOpenPickerAfterInstall")
+            clear()
+            if opensPicker { pendingImportRequest = true }
+        }
 	}
 
-	func enqueue(_ app: AppInfoPresentable, exporting: Bool = false) {
+	func enqueue(_ app: AppInfoPresentable, exporting: Bool = false, presentsSheet: Bool = true) {
 		let entry = AnyApp(base: app, archive: exporting)
 		guard !apps.contains(where: { $0.id == entry.id }) else { return }
 
@@ -52,7 +73,7 @@ final class InstallQueue: ObservableObject {
 		apps.append(entry)
 
 		InstallQueueWindow.shared.ensure()
-		isSheetPresented = true
+        if presentsSheet { isSheetPresented = true }
 		activate()
 	}
 
@@ -66,6 +87,10 @@ final class InstallQueue: ObservableObject {
 			return
 		}
 
+        if !current.archive, let uuid = current.base.uuid,
+           AltLoadRefreshEngine.shared.deferredUUIDs.contains(uuid),
+           !AltLoadRefreshEngine.shared.automaticInstallAllowed { return }
+
 		let installer = AppInstaller(app: current.base, isSharing: current.archive)
 		self.installer = installer
 		installer.start { [weak self] result in self?._handle(result) }
@@ -77,6 +102,17 @@ final class InstallQueue: ObservableObject {
 		InstallQueueWindow.shared.teardown()
 	}
 
+    func cancel(uuid: String) {
+        AltLoadRefreshEngine.shared.didStart(uuid: uuid)
+        guard let position = apps.firstIndex(where: { $0.base.uuid == uuid }) else { return }
+        if position == index { skip() }
+        else {
+            ODSignPipeline.shared.installationFinished(uuid: uuid, cancelled: true)
+            apps.remove(at: position)
+            if position < index { index -= 1 }
+        }
+    }
+
 	func skip() {
 		_abandon()
 	}
@@ -84,6 +120,7 @@ final class InstallQueue: ObservableObject {
 	private func _handle(_ result: Result<AppInstaller.Outcome, Error>) {
 		switch result {
 		case .success(.cancelled):
+            ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid, cancelled: true)
 			_abandon()
 		case .success(.exported(let package)):
 			_abandon()
@@ -93,10 +130,23 @@ final class InstallQueue: ObservableObject {
 			DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
 				UIActivityViewController.show(activityItems: [package])
 			}
-		case .success:
+        case .success(.finishedUnverified):
+            completedInstall = true
+            ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid,
+                error: NSError(domain: "Install.Unverified", code: 1, userInfo: [NSLocalizedDescriptionKey: "Finished — check Home Screen. The signed copy has been kept."]))
+            _advanceAfterResult()
+		case .success(.installed):
+            completedInstall = true
+            if let app = installer?.app, let identifier = app.identifier {
+                InstalledAppRegistry.shared.remember(source: app.originalIdentifier ?? identifier, installed: identifier)
+            }
+            ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid)
 			if let app = installer?.app { InstallCleanup.stage(app) }
 			_advanceAfterResult()
 		case .failure(let error):
+            hadFailure = true
+            DiagnosticLogManager.record(error, phase: "Installation")
+            ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid, error: error)
 			_failures.append((installer?.app.name ?? .localized("App"), error))
 			_advanceAfterResult()
 		}
@@ -111,31 +161,28 @@ final class InstallQueue: ObservableObject {
 		}
 	}
 
-	// The last card shows its own failure.
-	private func _reportFailures() {
-		let failures = _failures
-		_failures.removeAll()
-		HeartbeatManager.shared.start(true)
-
-		guard failures.count > 1 || installer?.viewModel.isFailed != true else { return }
-
-		let message = failures.map { "\($0.name): \($0.error.message)" }.joined(separator: "\n\n")
-		// Let the sheet present first.
-		DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-			guard let presenter = InstallQueueWindow.shared.presenter else { return }
-			UIAlertController.showAlert(
-				presenter,
-				title: .localized("Install"),
-				message: message,
-				actions: [UIAlertAction(title: .localized("OK"), style: .cancel)]
-			)
-		}
-	}
+    private func _reportFailures() {
+        let message = _failures.map { "\($0.name): \($0.error.localizedDescription)" }.joined(separator: "\n")
+        _failures.removeAll()
+        if !message.isEmpty { Toast.error(String(message.prefix(180))) }
+        isSheetPresented = false
+    }
 
 	/// Keeps the last app on screen so its finished state and Open button survive.
 	private func _advance() {
 		guard index + 1 < apps.count else {
-			isFinished = true
+            isFinished = true
+            let defaults = UserDefaults.standard
+            if completedInstall && !hadFailure && (defaults.bool(forKey: "SofuTest.autoCloseInstallPanel") || defaults.bool(forKey: "SofuTest.autoOpenPickerAfterInstall")) {
+                let finished = installer
+                withAnimation(.easeInOut(duration: 0.3)) { isSheetPresented = false }
+                // onDismiss normally retires the queue; headless runs need the same cleanup.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                    guard let self, self.isFinished, self.installer === finished else { return }
+                    self.sheetDismissed()
+                }
+                return
+            }
 			if !_failures.isEmpty {
 				isSheetPresented = true
 				_reportFailures()
@@ -153,6 +200,8 @@ final class InstallQueue: ObservableObject {
 
 	/// Dismiss first so the card doesn't blank out mid animation.
 	private func _abandon() {
+        AltLoadRefreshEngine.shared.didStart(uuid: current?.base.uuid)
+        ODSignPipeline.shared.installationFinished(uuid: current?.base.uuid, cancelled: true)
 		guard index + 1 < apps.count else {
 			guard _failures.isEmpty else {
 				installer?.stop()
@@ -176,12 +225,17 @@ final class InstallQueue: ObservableObject {
 	}
 
 	private func _reset() {
+        for app in apps {
+            ODSignPipeline.shared.installationFinished(uuid: app.base.uuid, cancelled: true)
+        }
 		installer?.stop()
 		installer = nil
 		apps.removeAll()
 		index = 0
 		isFinished = false
 		_failures.removeAll()
+        completedInstall = false
+        hadFailure = false
 
 		InstallCleanup.flush()
 	}

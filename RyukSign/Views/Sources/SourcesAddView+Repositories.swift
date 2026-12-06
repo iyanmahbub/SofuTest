@@ -191,7 +191,7 @@ extension SourcesAddView {
 			} catch {
 				_premiumErrorMessage = RyukSignAPI.errorMessage(error.localizedDescription)
 				_showPremiumError = true
-				UINotificationFeedbackGenerator().notificationOccurred(.error)
+				AppHaptics.result(.error)
 			}
 		}
 	}

@@ -18,6 +18,9 @@ struct DownloadItemCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
+                if let icon = model.appIcon {
+                    Image(uiImage: icon).resizable().scaledToFit().frame(width: 40, height: 40).clipShape(RoundedRectangle(cornerRadius: 9))
+                }
                 VStack(alignment: .leading, spacing: 3) {
                     if !download.isManual {
                         Button(action: {
@@ -139,6 +142,6 @@ struct DownloadItemCardView: View {
     }
 
     private var shouldShowPauseButton: Bool {
-        (model.phase == .downloading || model.phase == .paused) && !download.onlyArchiving
+        download.isImporting ? download.importControl.canControl : (model.phase == .downloading || model.phase == .paused) && !download.onlyArchiving
     }
 }

@@ -1,0 +1,256 @@
+"""Native wiring regressions; compilation and behavior run in macOS CI."""
+from pathlib import Path
+import plistlib
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class NativeStorePolishTests(unittest.TestCase):
+    def test_core_navigation_and_settings_avatar(self):
+        root = (ROOT/'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
+        self.assertIn('NBSearchOrb {', root)
+        self.assertIn('nativeShell.tabViewStyle(.sidebarAdaptable)', root)
+        self.assertIn('activeTabs.visible', root)
+        manager = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        self.assertIn('static let core: [SofuEcosystemTab] = [.home, .store, .library, .certificates]', manager)
+        self.assertNotIn('circle("Settings"', root)
+        self.assertNotIn('Section("Modular workspace")', root)
+        avatar = (ROOT/'RyukSign/Views/Modular/HomeDashboardView.swift').read_text()
+        self.assertIn('@ObservedObject private var manager = ODAppleIDManager.shared', avatar)
+        self.assertIn('.sheet(isPresented: $settings) { SettingsView() }', avatar)
+
+    def test_discover_layout_is_opt_in_and_reuses_destinations(self):
+        root = (ROOT/'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
+        settings = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        manager = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        self.assertIn('style = $0 ? "discover" : "floating"', settings)
+        self.assertIn('private var barStyle = "floating"', root)
+        self.assertIn('Self.storageKey + ".discover"', manager)
+        self.assertIn('[.store, .sources, .library, .settings]', manager)
+        for symbol in ['sparkles', 'globe.desk', 'square.stack.3d.up.fill']:
+            self.assertIn('"' + symbol + '"', root)
+        self.assertIn('role: .search', root)
+        self.assertIn('content.tabBarMinimizeBehavior(.onScrollDown)', root)
+        self.assertIn('ODDiscoverView(showsSearch: true)', root)
+
+    def test_korsign_controls_are_wired_to_real_workers(self):
+        download = (ROOT/'RyukSign/Backend/Observable/Download.swift').read_text()
+        extractor = (ROOT/'RyukSign/Utilities/Handlers/AppFileHandler.swift').read_text()
+        queue = (ROOT/'RyukSign/Backend/Observable/InstallQueue.swift').read_text()
+        library = (ROOT/'RyukSign/Views/Library/LibraryView.swift').read_text()
+        storage = (ROOT/'RyukSign/Backend/Observable/StorageManager.swift').read_text()
+        logs = (ROOT/'RyukSign/Views/Settings/Logs/LogsHistoryView.swift').read_text()
+        self.assertIn('while paused && !cancelled { condition.wait() }', download)
+        self.assertIn('tracker.cancel()', extractor)
+        self.assertIn('checkpoint(commit: true)', extractor)
+        self.assertIn('guard crc == entry.checksum', extractor)
+        self.assertIn('case .success(.finishedUnverified):', queue)
+        unverified = queue.split('case .success(.finishedUnverified):')[1].split('case .success(.installed):')[0]
+        self.assertNotIn('InstallCleanup.stage', unverified)
+        self.assertIn('primaryAction:', library)
+        self.assertIn('Preferred Import Action', library)
+        self.assertIn('showInstallation = true', library)
+        self.assertIn('static let safeToClear: [StorageCategory] = [.caches, .logs]', storage)
+        self.assertIn('StorageWorkLease.withCleanup', storage)
+        self.assertIn('.accessibilityLabel("Share Activity Logs")', logs)
+        self.assertIn('DiagnosticLogManager.redact(FileLogger.readAll())', logs)
+
+    def test_forge_preflight_and_recovery_are_connected_not_parallel_stubs(self):
+        load = lambda path: (ROOT/path).read_text()
+        view = load('RyukSign/Views/Signing/SigningView.swift')
+        audit = load('RyukSign/Views/Modular/IPAInspectorReportView.swift')
+        handler = load('RyukSign/Utilities/Handlers/SigningHandler.swift')
+        server = load('RyukSign/Backend/Server/ServerInstaller.swift')
+        lifecycle = load('RyukSign/Utilities/BackgroundTaskManager.swift')
+        self.assertIn('SofuSigningPreflightSection(app: app', view)
+        self.assertIn('Options.batchBase.resolved(for: app)', view)
+        self.assertIn('.onChange(of: app.uuid)', view)
+        self.assertIn('SofuPreSignAudit.inspect(directory:', view)
+        self.assertIn('SofuPreSignAudit.inspect(directory:', handler)
+        self.assertIn('SofuICloudEntitlements.sanitized(original)', handler)
+        self.assertIn('Sign Without Watch App', audit)
+        self.assertIn('Sign Without App Extensions', audit)
+        self.assertIn('Sign Without App Groups', audit)
+        self.assertIn('try trimLocked()', audit)
+        self.assertIn('hash.update(data: bytes)', audit)
+        self.assertIn('Self.authorizes(path:', server)
+        self.assertIn('UIApplication.didBecomeActiveNotification', lifecycle)
+        self.assertIn('self?._stop()', lifecycle)
+        self.assertIn('SofuOriginalIPAStore.keep(handler.importedArchiveURL', load('RyukSign/Utilities/FR.swift'))
+        self.assertIn('SofuEmbeddedProfileExpiryView(app: app)', load('RyukSign/Views/Library/LibraryCellView.swift'))
+
+    def test_batsign_completion_has_real_consumers_and_conservative_evidence(self):
+        load = lambda name: (ROOT/name).read_text()
+        intent = load('RyukSign/Backend/AppIntents/CheckUpdatesIntent.swift')
+        engine = load('RyukSign/Backend/Updates/AltLoadRefreshEngine.swift')
+        ledger = load('RyukSign/Backend/Updates/InstallLedger.swift')
+        installer = load('RyukSign/Backend/Observable/AppInstaller.swift')
+        queue = load('RyukSign/Backend/Observable/InstallQueue.swift')
+        checker = load('RyukSign/Backend/Observable/AppUpdateChecker.swift')
+        rescue = load('RyukSign/Backend/Observable/DownloadManager.swift')
+        self.assertNotIn('NotificationCenter.default.post', intent)
+        self.assertIn('await AppUpdateChecker.shared.checkNow()', intent)
+        self.assertIn('struct InstallPendingUpdatesIntent', intent)
+        self.assertIn('AppLockManager.shared.isUnlocked', intent)
+        self.assertIn('InstallLedger.shared.recordPending(', installer)
+        self.assertIn('case .success(.installed):', installer)
+        self.assertIn('entry.baselineVersion != current.version || entry.baselineBuild != current.build', ledger)
+        self.assertIn('current.teamID == team', ledger)
+        self.assertIn('expectedBuild', ledger)
+        self.assertIn('automaticInstallAllowed', queue)
+        self.assertIn('forKey: Self.pendingKey', engine)
+        self.assertIn('result.status == .valid && result.isFresh()', engine)
+        self.assertIn('preservingBundleIdentifier: true', engine)
+        self.assertIn('options.post_deleteAppAfterSigned = false', engine)
+        self.assertIn('input.skippedVersions[group.key] != $0.version', checker)
+        self.assertIn('setBadgeCount(count)', checker)
+        self.assertIn('restoreRecoveryRecords()', rescue)
+        self.assertIn('getAllTasks', rescue)
+        self.assertIn('download.action = .keep', rescue)
+        self.assertIn('task.taskDescription = download.id', rescue)
+
+    def test_ksign_parser_and_health_are_wired_into_existing_views(self):
+        parser = (ROOT/'AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift').read_text()
+        loader = (ROOT/'RyukSign/Views/Sources/SourcesViewModel.swift').read_text()
+        row = (ROOT/'RyukSign/Views/Sources/SourcesCellView.swift').read_text()
+        detail = (ROOT/'RyukSign/Views/Sources/Apps/Detail/SourceAppsDetailView.swift').read_text()
+        self.assertNotIn('#warning("implement screenshots decoding")', parser)
+        for alias in ['.bundleID', '.bundleid', '.down)', '.download)', '.icon)', '.data)']:
+            self.assertIn(alias, parser)
+        self.assertIn('decode([App].self)', parser)
+        self.assertIn('screenshotURLs = phone.isEmpty ? screenshots?.iPad : phone', parser)
+        self.assertIn('app.screenshotURLs', detail)
+        self.assertIn('refreshFailures[url] = failure.map', loader)
+        self.assertIn('working[item.source] = sources[item.source]', loader)
+        self.assertIn('_viewModel.refreshFailures[url]', row)
+        self.assertIn('showing previous apps', row)
+        self.assertIn('.font(.caption).foregroundStyle(.secondary)', row)
+
+    def test_nexstore_dns_and_ocsp_use_native_existing_entry_points(self):
+        dns = (ROOT/'RyukSign/Utilities/NovaDNSDynamic.swift').read_text()
+        view = (ROOT/'RyukSign/Views/Settings/Certificates/DNSProtectionBannerView.swift').read_text()
+        detail = (ROOT/'RyukSign/Views/Settings/Certificates/Info/CertificatesInfoView.swift').read_text()
+        store = (ROOT/'RyukSign/Backend/Certificates/ODCertificateStatusStore.swift').read_text()
+        installer = (ROOT/'RyukSign/Backend/Observable/AppInstaller.swift').read_text()
+        self.assertIn('PropertyListSerialization.data(fromPropertyList:', dns)
+        self.assertIn('request.httpMethod = "POST"', dns)
+        self.assertNotIn('certchecker.novadev.vip', dns)
+        self.assertIn('Form {', view)
+        self.assertIn('DNS profile status not verified', view)
+        self.assertNotIn('checkmark.shield.fill', view)
+        self.assertIn('CertificateOCSPSection(certificate: cert)', detail)
+        self.assertIn('if let task = inFlight[key] { return await task.value }', store)
+        self.assertIn('result.isFresh(maximumAge:', store)
+        self.assertIn('await NovaDNSRequestStatus.shared.refresh()', installer)
+        pipeline = (ROOT/'RyukSign/Backend/Odysseus/ODSignPipeline.swift').read_text()
+        self.assertIn('result.isFresh(maximumAge: 3600)', pipeline)
+        self.assertIn('let action = ODRevocationPolicy.current', pipeline)
+
+    def test_account_switch_restores_credentials_not_just_display(self):
+        source = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
+        self.assertIn('for key in Self.sessionKeys { ODKeychain.set(saved.values[key], for: key) }', source)
+        for key in ['Key.authSession', 'Key.password', 'Key.account', 'Key.certificate', 'Key.p12', 'Key.p12Password']:
+            self.assertIn(key, source)
+        self.assertIn('UserDefaults.standard.set(saved.server, forKey: ODAnisetteServers.sessionServerKey)', source)
+        self.assertIn('!isSigningOperationActive, !isWorking', source)
+
+    def test_get_and_library_use_existing_engines(self):
+        button = (ROOT/'RyukSign/Views/Odysseus/Discover/ODGetButton.swift').read_text()
+        for action in ['Customize & Sign', 'Install to Container', 'Download IPA Only', 'Version History']:
+            self.assertIn(action, button)
+        self.assertIn('_pipeline.download(app, container: true)', button)
+        library = (ROOT/'RyukSign/Views/Library/LibraryView.swift').read_text()
+        for token in ['checklist', 'wand.and.stars', 'ellipsis.circle', 'LiveContainerSectionView()', 'BatchSigningView', 'bulkDeleteSelectedApps']:
+            self.assertIn(token, library)
+        pipeline = (ROOT/'RyukSign/Backend/Odysseus/ODSignPipeline.swift').read_text()
+        self.assertIn('startDownload(for: app, then: .keep)', pipeline)
+        self.assertIn('SofuCertificatePairReview.validate', pipeline)
+        self.assertIn('volumeAvailableCapacityForImportantUsageKey', pipeline)
+        self.assertIn('InstallQueue.shared.enqueue(signed, presentsSheet: false)', pipeline)
+        downloads = (ROOT/'RyukSign/Backend/Observable/DownloadManager.swift').read_text()
+        self.assertIn('ODSignPipeline.shared.acceptImported(uuid: uuid, downloadID: download.id)', downloads)
+        self.assertIn('ODSignPipeline.shared.downloadFailed', downloads)
+
+    def test_manifest_and_display_identity(self):
+        self.assertFalse((ROOT/'RyukSign/Resources/PrivacyInfo.xcprivacy').exists())
+        project = (ROOT/'RyukSign.xcodeproj/project.pbxproj').read_text()
+        self.assertIn('PBXFileSystemSynchronizedRootGroup', project)
+        self.assertIn('INFOPLIST_KEY_CFBundleDisplayName = SufoStore;', project)
+
+    def test_get_tracks_installer_outcomes(self):
+        pipeline = (ROOT/'RyukSign/Backend/Odysseus/ODSignPipeline.swift').read_text()
+        queue = (ROOT/'RyukSign/Backend/Observable/InstallQueue.swift').read_text()
+        self.assertIn('case installing', pipeline)
+        self.assertIn('case installed', pipeline)
+        self.assertIn('installingGets.removeValue(forKey: uuid)', pipeline)
+        self.assertIn('installationFinished(uuid: installer?.app.uuid, error: error)', queue)
+        self.assertIn('installationFinished(uuid: app.base.uuid, cancelled: true)', queue)
+
+    def test_refresh_candidates_require_explicit_account_and_team(self):
+        manager = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
+        self.assertIn('var accountID: String? = nil', manager)
+        self.assertIn('info.accountID?.caseInsensitiveCompare(accountID) == .orderedSame', manager)
+        self.assertIn('info.teamID == teamID', manager)
+        self.assertIn('Self.latestRecords(all(), accountID: accountID, teamID: teamID).filter { $0.value.expiration <= deadline }', manager)
+
+    def test_final_repository_completion_consumers(self):
+        signer = (ROOT/'RyukSign/Utilities/Handlers/ZsignHandler.swift').read_text()
+        for token in ['SofuSigningResultCache.key(app:', 'SofuSigningResultCache.restore(cacheKey', 'SofuSigningResultCache.store(cacheKey', 'SHA256()', 'values.isSymbolicLink != true', 'read(upToCount:', 'posixPermissions', '2 * 1024 * 1024 * 1024']:
+            self.assertIn(token, signer)
+        library = (ROOT/'RyukSign/Views/Library/LibraryView.swift').read_text()
+        for token in ['PasteButton(payloadType: String.self)', 'AppLockManager.shared.isUnlocked', 'url.pathExtension.lowercased() == "ipa"', '_isDownloadingPresenting = true']:
+            self.assertIn(token, library)
+        root = (ROOT/'RyukSign/Views/Modular/SofuPrimaryRootLifecycle.swift').read_text()
+        for token in ['import CoreSpotlight', '.NSManagedObjectContextDidSave', '.onContinueUserActivity(CSSearchableItemActionType)', '!AppLockManager.shared.isAppLockEnabled', 'deleteSearchableItems(withDomainIdentifiers:', 'navigateToLibraryWithHighlight']:
+            self.assertIn(token, root)
+        manifest = (ROOT/'RyukSign/Backend/Server/ManifestService.swift').read_text()
+        for token in ['endpoints + extra', 'validatedEndpoint(custom)', 'c.user == nil, c.password == nil, c.query == nil, c.fragment == nil']:
+            self.assertIn(token, manifest)
+        settings = (ROOT/'RyukSign/Views/Settings/SettingsView.swift').read_text()
+        self.assertIn('https://github.com/iyanmahbub/SofuTest', settings)
+        self.assertIn('URLQueryItem(name: "body", value: body)', settings)
+
+    def test_sayosign_safeguards_and_existing_consumers(self):
+        handler = (ROOT/'RyukSign/Utilities/Handlers/SigningHandler.swift').read_text()
+        for token in ['profile.groups.contains($0)', 'rows.contains(where: { $0.path != "." })', 'Custom entitlements contain unauthorized App Groups', 'entitlements["com.apple.security.application-groups"] = groups']:
+            self.assertIn(token, handler)
+        ui = (ROOT/'RyukSign/Views/Modular/IPAInspectorReportView.swift').read_text()
+        for token in ['Choose Main App Groups', 'Validate and Add Group', 'grants.contains(group)', 'options.managedAppGroups']:
+            self.assertIn(token, ui)
+        manager = (ROOT/'SideSign/Sources/Anisette/AnisetteDataManager.swift').read_text()
+        for token in ['server.appendingPathComponent("v3/client_info")', 'identity.clientInfo = info', 'identity.userAgent = agent', 'headers = identity']:
+            self.assertIn(token, manager)
+        account = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
+        self.assertGreaterEqual(account.count('_applyServerIdentity('), 3)
+        self.assertIn('headers.appleAuth.userAgent = anisette.userAgent', account)
+        tweak = (ROOT/'RyukSign/Utilities/Handlers/TweakHandler.swift').read_text()
+        for token in ['libsubstitute.dylib', 'libhooker.dylib', 'try _rewireHookImports(at: destinationURL)', 'try _rewireHookImports(at: fexe)', 'it cannot safely be replaced by Substrate']:
+            self.assertIn(token, tweak)
+        for name in ['Views/Signing/SigningView.swift', 'Views/Library/Install/InstallProgressView.swift']:
+            self.assertIn('accessibilityReduceMotion', (ROOT/'RyukSign'/name).read_text())
+        installer = (ROOT/'RyukSign/Backend/Observable/AppInstaller.swift').read_text()
+        self.assertIn('if _serverMethod == 1 {', installer)
+        self.assertIn('ManifestService.resolve', installer)
+        self.assertIn('LocalCertificate.host', (ROOT/'RyukSign/Backend/Server/ServerInstaller+TLS.swift').read_text())
+
+    def test_certificates_polish_main_app_consumers(self):
+        hub = (ROOT/'RyukSign/Views/Modular/HomeDashboardView.swift').read_text()
+        self.assertIn('SofuCertificateHealthSection()', hub)
+        health = (ROOT/'RyukSign/Views/Settings/Certificates/CertificatesHubView.swift').read_text()
+        for token in ['Check All OCSP', 'checkAllIfNeeded(force: true)', 'NBPillView', 'isFresh(at: context.date)', 'Default']:
+            self.assertIn(token, health)
+        add = (ROOT/'RyukSign/Views/Settings/Certificates/CertificatesAddView.swift').read_text()
+        for token in ['Import Certificate ZIP Pack', 'leafCertificate(p12: key', 'SofuCertificatePairReview.membership', 'deviceMembership(', 'Task.sleep(nanoseconds:', 'keys.count == 1, profiles.count == 1', 'crc == entry.checksum', 'completeFileProtectionUnlessOpen', '!validated || working']:
+            self.assertIn(token, add)
+        info = (ROOT/'RyukSign/Views/Settings/Certificates/Info/CertificatesInfoView.swift').read_text()
+        for token in ['Bound Library Apps', '$0.certificate?.objectID == cert.objectID', 'SigningView(app: $0.base)', 'BatSignPolicySection()', 'leafExpiry', 'Authorized App Groups', 'Profile Type']:
+            self.assertIn(token, info)
+
+    def test_home_dashboard_consumers(self):
+        home = (ROOT/'RyukSign/Views/Modular/HomeDashboardView.swift').read_text()
+        for token in ['GlobalSearchSheet()', '.refreshable', 'catalog.load(force: true)', 'AppUpdateChecker.shared.checkNow()', 'SelfUpdateManager.shared.checkOnLaunch()', 'selfUpdate.available', 'UpdateAllView(updates:', 'SofuOriginalIPAsView()', 'StorageView()', 'guests.hasSavedFolder', 'DisclosureGroup("LiveContainer Guests"', 'SourceNewsView(news: combinedNews)', '.frame(maxWidth: 1000)', 'PasteButton(payloadType: String.self)', 'url.pathExtension.lowercased() == "ipa"', 'dismissedPaste', 'baselineVersion != nil']:
+            self.assertIn(token, home)
+        search = (ROOT/'RyukSign/Views/Modular/GlobalSearchSheet.swift').read_text()
+        for token in ['Recent Searches', 'SofuTest.globalSearch.recents', '.onSubmit(of: .search)', '.prefix(10)', '.prefix(200)']:
+            self.assertIn(token, search)

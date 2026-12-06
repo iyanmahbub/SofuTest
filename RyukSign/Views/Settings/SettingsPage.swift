@@ -42,7 +42,7 @@ enum SettingsPage: CaseIterable {
 		case .notifications: .localized("Notifications")
 		case .sources: .localized("Sources")
 		case .downloads: .localized("Downloads")
-		case .selfUpdates: .localized("RyukSign Updates")
+		case .selfUpdates: .localized("SufoStore Updates")
 		case .appUpdates: .localized("App Updates")
 		case .certificates: .localized("Certificates")
 		case .signingOptions: .localized("Signing Options")
@@ -61,7 +61,7 @@ enum SettingsPage: CaseIterable {
 		switch self {
 		case .about: "info.circle"
 		case .appearance: "paintbrush"
-		case .appIcon: "app.badge"
+		case .appIcon: "app.dashed"
 		case .tabBar: "squares.below.rectangle"
 		case .notifications: "bell.badge"
 		case .sources: "globe.desk"
@@ -76,7 +76,7 @@ enum SettingsPage: CaseIterable {
 		case .webManager: "externaldrive.badge.wifi"
 		case .storage: "internaldrive"
 		case .logs: "text.alignleft"
-		case .backup: "clock.arrow.circlepath"
+		case .backup: "externaldrive.badge.timemachine"
 		case .reset: "trash"
 		}
 	}
@@ -89,7 +89,7 @@ enum SettingsPage: CaseIterable {
 		case .appIcon: []
 		case .tabBar: ["Open On Launch"]
 		case .notifications: ["Success", "Info", "Errors", "Undo", "Style", "Position", "Timer Bar", "Duration", "When Busy", "Haptics", "History"]
-		case .sources: ["Show App Counts", "News in All Repositories", "Keep Sources Offline", "Refresh"]
+		case .sources: ["Show App Counts", "News in All Repositories", "Combine Duplicate Apps", "Refresh Catalog", "Keep Sources Offline", "Refresh"]
 		case .downloads: ["Download Display Style", "Background Downloads Initial State", "Show in Sources Tab", "Overlay Theme", "Dynamic Overlay Size"]
 		case .selfUpdates: ["All Versions", "Automatic Update Checks", "Install Method", "Signing Certificate"]
 		case .appUpdates: ["Check on Launch", "Show in Library", "Update From", "Skip Choice for One Source", "Group by App", "Show Update All", "Ignored Updates"]
@@ -126,7 +126,7 @@ enum SettingsPage: CaseIterable {
 		case .filesCompression: FilesCompressionView()
 		case .webManager: WebManagerView()
 		case .storage: StorageView()
-		case .logs: LogsHistoryView()
+		case .logs: DiagnosticConsoleView()
 		case .backup: BackupView()
 		case .reset: ResetView()
 		}

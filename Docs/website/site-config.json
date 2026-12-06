@@ -1,0 +1,59 @@
+{
+  "brand": "SufoStore",
+  "scheme": "sufostore://",
+  "repository": "iyanmahbub/SofuTest",
+  "baseURL": "https://iyanmahbub.github.io/SofuTest/",
+  "releaseFeed": "app-repo.json",
+  "bundles": {
+    "stable": "ryuk2.anoxclan.com",
+    "nightly": "ryuk2.anoxclan.com.nightly",
+    "dev": "ryuk2.anoxclan.com.dev"
+  },
+  "runtimeCommand": "sufostore",
+  "bootstrapURL": "https://raw.githubusercontent.com/FrizzleM/siboot/main/ashell/install.sh",
+  "altloadURL": "https://github.com/mirazbakis/AltLoad",
+  "shortcutURL": "shortcuts://",
+  "zeusIcon": "https://getzeus.app/icon-192.png",
+  "zeusMark": "https://getzeus.app/zeus-mark.svg",
+  "shellScheme": "ashell://",
+  "miniShellScheme": "ashellmini://",
+  "labels": {
+    "On-Device (No PC)": "On-Device (No PC)",
+    "Direct Install": "Direct Install",
+    "Desktop (Mac · Win · Linux)": "Desktop (Mac · Win · Linux)",
+    "Enterprise & DNS": "Enterprise & DNS",
+    "Verify IPA": "Verify IPA",
+    "Sign Package": "Sign Package",
+    "Device ID (UDID)": "Device ID (UDID)",
+    "iOS Firmware": "iOS Firmware",
+    "Source Maker": "Source Maker",
+    "My Apps": "My Apps",
+    "Fix an Issue": "Fix an Issue",
+    "What's New": "What's New",
+    "Privacy First": "Privacy First"
+  },
+  "localDetectionURL": "http://127.0.0.1:8765/sufo-store-health",
+  "universalLinks": {
+    "teamID": null,
+    "paths": [
+      "/open.html",
+      "/install/*",
+      "/refresh",
+      "/jit"
+    ]
+  },
+  "catalogURL": "https://raw.githubusercontent.com/iyanmahbub/OmniSource/main/apps.json",
+  "hiddenCatalogNames": [
+    "AltStore",
+    "SideStore",
+    "Zeus",
+    "BariStore",
+    "SideInstaller",
+    "AltLoad",
+    "TrollStore",
+    "Ksign",
+    "MuffinStore",
+    "ESign"
+  ],
+  "localVPNURL": "localdevvpn://"
+}

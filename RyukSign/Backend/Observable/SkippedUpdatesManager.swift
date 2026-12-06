@@ -57,6 +57,21 @@ final class SkippedUpdatesManager: ObservableObject {
 		_persist()
 	}
 
+    static let versionsKey = "SofuTest.updates.skippedVersions"
+    var skippedVersions: [String: String] { UserDefaults.standard.dictionary(forKey: Self.versionsKey) as? [String: String] ?? [:] }
+    func skip(version: String, for bundleID: String) {
+        var versions = skippedVersions
+        versions[bundleID] = version
+        UserDefaults.standard.set(versions, forKey: Self.versionsKey)
+        objectWillChange.send()
+        NotificationCenter.default.post(name: .skippedUpdatesChanged, object: nil)
+    }
+    func clearSkippedVersions() {
+        UserDefaults.standard.removeObject(forKey: Self.versionsKey)
+        objectWillChange.send()
+        NotificationCenter.default.post(name: .skippedUpdatesChanged, object: nil)
+    }
+
 	private func _persist() {
 		UserDefaults.standard.set(Array(bundleIDs), forKey: Self.defaultsKey)
 		NotificationCenter.default.post(name: .skippedUpdatesChanged, object: nil)

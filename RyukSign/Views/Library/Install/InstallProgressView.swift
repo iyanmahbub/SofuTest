@@ -9,6 +9,7 @@ import SwiftUI
 import IDeviceSwift
 
 struct InstallProgressView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@State private var _isPulsing = false
 
 	var app: AppInfoPresentable
@@ -20,12 +21,13 @@ struct InstallProgressView: View {
 				.grayscale(viewModel.isFailed ? 1 : 0)
 				.scaleEffect(_isPulsing ? 0.85 : 0.81)
 				.animation(
-					viewModel.isFailed ? .smooth : .easeInOut(duration: 1.0).repeatForever(autoreverses: true),
+					reduceMotion ? nil : viewModel.isFailed ? .smooth : .easeInOut(duration: 1.0).repeatForever(autoreverses: true),
 					value: _isPulsing
 				)
 				.onAppear {
-					_isPulsing = true
+					_isPulsing = !reduceMotion
 				}
+                .onChange(of: reduceMotion) { reduced in _isPulsing = !reduced && !viewModel.isFailed }
 				.onChange(of: viewModel.isFailed) { failed in
 					if failed { _isPulsing = false }
 				}
@@ -47,10 +49,10 @@ struct InstallProgressView: View {
 						Circle().strokeBorder(Color.white, lineWidth: 4.5)
 						PieShape(progress: viewModel.overallProgress)
 							.scaleEffect(viewModel.isCompleted ? 2.2 : 1)
-							.animation(.smooth, value: viewModel.isCompleted)
+							.animation(reduceMotion ? nil : .smooth, value: viewModel.isCompleted)
 					}
 				)
-				.animation(.smooth, value: viewModel.overallProgress)
+				.animation(reduceMotion ? nil : .smooth, value: viewModel.overallProgress)
 		}
 	}
 	

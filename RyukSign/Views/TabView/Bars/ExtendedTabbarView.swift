@@ -27,7 +27,14 @@ struct ExtendedTabbarView: View {
 
     @State private var _isAddingPresenting = false
 
-    @State private var selectedTab: TabSelection = .main(.library)
+    @State private var selectedTab: TabSelection = {
+        switch UserDefaults.standard.string(forKey: "SofuTest.defaultLaunchTab") {
+        case "discover": return .main(.sources)
+        case "sources": return .main(.sources)
+        case "search": return .main(.sources)
+        default: return .main(.library)
+        }
+    }()
     
     @FetchRequest(
         entity: AltSource.entity(),

@@ -27,7 +27,7 @@ struct SelfUpdateRelease: Identifiable, Equatable {
 	let isPrerelease: Bool
 	let isSemver: Bool
 
-	var isInstalled: Bool { SelfUpdateManager.compare(version, Bundle.main.version) == .orderedSame }
+	var isInstalled: Bool { SelfUpdateManager.compare(version, SelfUpdateManager.installedReleaseVersion) == .orderedSame }
 }
 
 enum SelfUpdatePhase: Equatable {
@@ -51,7 +51,25 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 	@Published var installProgress: Double = 0
 	@Published var presentUpdatePrompt = false
 
-	private let _repo = "faroukbmiled/RyukSign"
+	private let _repo = "iyanmahbub/SofuTest"
+
+    private static var releaseChannel: String {
+        let identifier = Bundle.main.bundleIdentifier ?? ""
+        if identifier.hasSuffix(".nightly") { return "nightly" }
+        if identifier.hasSuffix(".dev") { return "dev" }
+        if identifier.hasSuffix(".beta") { return "beta" }
+        return "stable"
+    }
+
+    static var installedReleaseVersion: String {
+        if releaseChannel == "stable" {
+            let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+            guard let revision = Int(build), revision > 0 else { return Bundle.main.version }
+            return Bundle.main.version + "-r" + String(revision)
+        }
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        return Bundle.main.version + "." + build
+    }
 	private let _perPage = 30
 
 	private enum Keys {
@@ -146,7 +164,7 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 		do {
 			let releases = try await fetchReleases(page: 1)
 			latest = releases.first { !$0.isPrerelease } ?? releases.first
-			latestSemver = releases.first { $0.isSemver && !$0.isPrerelease }
+			latestSemver = releases.filter { $0.isSemver && (!$0.isPrerelease || Self.releaseChannel != "stable") }.max { Self.compare($0.version, $1.version) == .orderedAscending }
 			UserDefaults.standard.set(Date(), forKey: Keys.lastCheck)
 			recomputeAvailable()
 		} catch {
@@ -156,7 +174,7 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 
 	private func recomputeAvailable() {
 		guard let candidate = latestSemver, Self.isSemver(Bundle.main.version) else { available = nil; return }
-		let isNewer = SelfUpdateManager.compare(candidate.version, Bundle.main.version) == .orderedDescending
+		let isNewer = SelfUpdateManager.compare(candidate.version, SelfUpdateManager.installedReleaseVersion) == .orderedDescending
 		available = (isNewer && !ignoredVersions.contains(candidate.version)) ? candidate : nil
 	}
 
@@ -187,11 +205,26 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 			let tag = json["tag_name"] as? String
 		else { return nil }
 
-		let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-		guard version.first?.isNumber == true else { return nil }
-
-		let assets = json["assets"] as? [[String: Any]] ?? []
-		let ipa = assets.first { ($0["name"] as? String)?.lowercased().hasSuffix(".ipa") == true }
+        let version: String
+        if releaseChannel == "stable" {
+            guard (json["prerelease"] as? Bool) != true else { return nil }
+            version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+            guard Self.isSemver(version) else { return nil }
+        } else {
+            let prefix = releaseChannel + "-"
+            guard tag.hasPrefix(prefix) else { return nil }
+            let components = String(tag.dropFirst(prefix.count)).split(separator: "-")
+            guard components.count == 2, Self.isSemver(String(components[0])),
+                  components[1].allSatisfy({ $0.isNumber }) else { return nil }
+            version = String(components[0]) + "." + String(components[1])
+        }
+        guard (json["draft"] as? Bool) != true else { return nil }
+        let filename = releaseChannel == "stable" ? "SofuTest.ipa" :
+            (releaseChannel == "nightly" ? "SofuTest-Nightly.ipa" : releaseChannel == "beta" ? "SofuTest-Beta.ipa" : "SofuTest-Dev.ipa")
+        let assets = json["assets"] as? [[String: Any]] ?? []
+        // Keep legacy stable downloads available without mixing channels or OTA packages.
+        let ipa = assets.first { ($0["name"] as? String) == filename } ??
+            (releaseChannel == "stable" ? assets.first { ($0["name"] as? String) == "RyukSign.ipa" } : nil)
 		let downloadURL = (ipa?["browser_download_url"] as? String).flatMap(URL.init)
 
 		var published: Date?
@@ -213,14 +246,14 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 	}
 
 	static func isSemver(_ version: String) -> Bool {
-		version.range(of: #"^\d+(\.\d+)+$"#, options: .regularExpression) != nil
+		version.range(of: #"^\d+(\.\d+)+(-r[1-9]\d*)?$"#, options: .regularExpression) != nil
 	}
 
 	// MARK: - Version compare
 
 	static func compare(_ a: String, _ b: String) -> ComparisonResult {
 		func parts(_ s: String) -> [Int] {
-			s.split(whereSeparator: { $0 == "." || $0 == "-" }).map { Int($0) ?? 0 }
+			s.replacingOccurrences(of: "-r", with: ".").split(whereSeparator: { $0 == "." || $0 == "-" }).map { Int($0) ?? 0 }
 		}
 		let l = parts(a), r = parts(b)
 		for i in 0..<max(l.count, r.count) {
@@ -252,6 +285,8 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 
 	@MainActor
 	func performUpdate(to release: SelfUpdateRelease) async {
+        let work = StorageWorkLease()
+        defer { withExtendedLifetime(work) {} }
 		guard canSelfInstall else {
 			let message: String = method == .server
 				? .localized("The updater server isn't available in this build.")

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>DNSSettings</key>
+			<dict>
+				<key>DNSProtocol</key>
+				<string>HTTPS</string>
+				<key>ServerURL</key>
+				<string>https://dns.novadev.vip/dns-query/default</string>
+				<key>SupplementalMatchDomains</key>
+				<array>
+					<string>ocsp.apple.com</string>
+					<string>ocsp2.apple.com</string>
+					<string>valid.apple.com</string>
+					<string>crl.apple.com</string>
+					<string>certs.apple.com</string>
+					<string>ppq.apple.com</string>
+					<string>mesu.apple.com</string>
+					<string>swscan.apple.com</string>
+					<string>gdmf.apple.com</string>
+					<string>guzzoni.apple.com</string>
+					<string>axm-adm-enroll.apple.com</string>
+					<string>axm-adm-mdm.apple.com</string>
+					<string>axm-adm-scep.apple.com</string>
+				</array>
+			</dict>
+			<key>PayloadDescription</key>
+			<string>Routes selected domains to dns.novadev.vip. May affect updates, Siri and enrollment. Does not renew revoked certificates.</string>
+			<key>PayloadDisplayName</key>
+			<string>SofuTest DNS</string>
+			<key>PayloadIdentifier</key>
+			<string>com.sofutest.novadns.dns</string>
+			<key>PayloadType</key>
+			<string>com.apple.dnsSettings.managed</string>
+			<key>PayloadUUID</key>
+			<string>A1B2C3D4-E5F6-47A8-9B0C-1D2E3F4A5B6C</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDisplayName</key>
+	<string>SofuTest DNS</string>
+	<key>PayloadIdentifier</key>
+	<string>com.sofutest.novadns.profile</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>F1E2D3C4-B5A6-4798-8A9B-0C1D2E3F4A5B</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadDescription</key>
+	<string>Optional DNS for 13 selected domains. Remove in Settings → General → VPN &amp; Device Management.</string>
+</dict>
+</plist>

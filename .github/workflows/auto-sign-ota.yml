@@ -1,0 +1,98 @@
+name: Optional certificate-signed IPA
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing verified release tag; empty selects latest stable
+        type: string
+      channel:
+        type: choice
+        options: [stable, beta, nightly, dev]
+        default: stable
+  schedule:
+    - cron: '11 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: ota-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Check optional signing configuration
+        id: signing
+        env:
+          CERT: ${{ secrets.PUBLIC_CERT_P12_BASE64 }}
+          PROFILE: ${{ secrets.PUBLIC_CERT_PROV_BASE64 }}
+          ZSIGN_COMMIT: ${{ vars.ZSIGN_COMMIT }}
+        run: |
+          if [ -n "$CERT" ] && [ -n "$PROFILE" ] && [[ "$ZSIGN_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'configured=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Optional signing requires a certificate, provisioning profile and pinned ZSIGN_COMMIT. Unsigned releases are unchanged.'
+          fi
+      - name: Download exact channel package
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+          CHANNEL: ${{ inputs.channel || 'stable' }}
+        run: |
+          set -euo pipefail
+          TAG="$REQUESTED_TAG"
+          if [ -z "$TAG" ]; then TAG=$(gh release view --json tagName -q .tagName); fi
+          export TAG
+          python3 - <<'PY'
+          import os,re,sys
+          sys.path.insert(0,'scripts')
+          from release_common import identity
+          channel=os.environ['CHANNEL'];tag=os.environ['TAG']
+          pattern=r'v\d+(?:\.\d+){0,2}' if channel=='stable' else channel+r'-\d+(?:\.\d+){0,2}(?:-\d+)?'
+          if channel == 'beta': pattern = r'(?:beta-\d+(?:\.\d+){0,2}(?:-\d+)?|v\d+(?:\.\d+){0,2}-beta(?:[.-]\d+)?)'
+          if not re.fullmatch(pattern,tag): raise SystemExit('Release tag does not match the requested channel')
+          c=identity(channel)
+          with open(os.environ['GITHUB_ENV'],'a') as out:
+              out.write('TAG='+tag+'\nCHANNEL='+channel+'\nFILENAME='+c['filename']+'\n')
+          PY
+          filename=$(python3 -c 'import os,sys;sys.path.insert(0,"scripts");from release_common import identity;print(identity(os.environ["CHANNEL"])["filename"])')
+          gh release download "$TAG" --pattern "$filename" --pattern SHA256SUMS --dir packages
+          (cd packages && sha256sum -c SHA256SUMS)
+      - name: Build pinned signer
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ZSIGN_COMMIT: ${{ vars.ZSIGN_COMMIT }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libssl-dev zlib1g-dev
+          git init "$RUNNER_TEMP/zsign"
+          git -C "$RUNNER_TEMP/zsign" remote add origin https://github.com/zhlynn/zsign.git
+          git -C "$RUNNER_TEMP/zsign" fetch --depth 1 origin "$ZSIGN_COMMIT"
+          git -C "$RUNNER_TEMP/zsign" checkout --detach FETCH_HEAD
+          g++ "$RUNNER_TEMP"/zsign/src/*.cpp "$RUNNER_TEMP"/zsign/src/common/*.cpp -lcrypto -lssl -lz -O3 -o "$RUNNER_TEMP/zsign-bin"
+      - name: Sign and attach separate package
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLIC_CERT_P12_BASE64: ${{ secrets.PUBLIC_CERT_P12_BASE64 }}
+          PUBLIC_CERT_PROV_BASE64: ${{ secrets.PUBLIC_CERT_PROV_BASE64 }}
+          PUBLIC_CERT_PASSWORD: ${{ secrets.PUBLIC_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          output="${FILENAME%.ipa}-Signed.ipa"
+          python3 scripts/sign_ota_package.py --ipa "packages/$FILENAME" --channel "$CHANNEL" --zsign "$RUNNER_TEMP/zsign-bin" --tag "$TAG" --output "$output" --status-output "$RUNNER_TEMP/cert-status.json"
+          sha256sum "$output" > "$output.sha256"
+          gh release upload "$TAG" "$output" "$output.sha256" --clobber

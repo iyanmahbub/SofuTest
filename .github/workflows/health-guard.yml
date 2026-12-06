@@ -1,0 +1,36 @@
+name: Repository health
+on:
+  schedule:
+    - cron: '13 5 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['app-repo.json', 'repos.json', 'Docs/**', '.github/**', 'RyukSignUITests/**']
+  push:
+    paths: ['.github/**', 'RyukSignUITests/**']
+permissions:
+  contents: read
+concurrency:
+  group: health-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/requirements.txt
+      - name: Install tools
+        run: python -m pip install -r .github/requirements.txt
+      - name: Validate feeds and assets
+        run: python .github/scripts/health_guard.py
+      - name: Lint workflows
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -shellcheck=
+      - name: Test workflow helpers
+        run: python -m unittest discover -s .github/tests -v

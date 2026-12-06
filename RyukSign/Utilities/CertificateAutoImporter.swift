@@ -130,8 +130,7 @@ class CertificateAutoImporter {
 							if let error = error {
 								Logger.misc.error("Failed to update \(certName): \(error.localizedDescription)")
 								DispatchQueue.main.async {
-									let generator = UINotificationFeedbackGenerator()
-									generator.notificationOccurred(.error)
+									AppHaptics.result(.error)
 									UIAlertController.showAlertWithOk(
 										title: .localized("Certificate Update Failed"),
 										message: error.localizedDescription
@@ -143,8 +142,7 @@ class CertificateAutoImporter {
 								UserDefaults.standard.set(certHash, forKey: hashKey)
 
 								DispatchQueue.main.async {
-									let generator = UINotificationFeedbackGenerator()
-									generator.notificationOccurred(.success)
+									AppHaptics.result(.success)
 								}
 							}
 						}
@@ -159,8 +157,7 @@ class CertificateAutoImporter {
 							if let error = error {
 								Logger.misc.error("Failed to import \(certName): \(error.localizedDescription)")
 								DispatchQueue.main.async {
-									let generator = UINotificationFeedbackGenerator()
-									generator.notificationOccurred(.error)
+									AppHaptics.result(.error)
 									UIAlertController.showAlertWithOk(
 										title: .localized("Certificate Import Failed"),
 										message: error.localizedDescription
@@ -172,8 +169,7 @@ class CertificateAutoImporter {
 								UserDefaults.standard.set(certHash, forKey: hashKey)
 
 								DispatchQueue.main.async {
-									let generator = UINotificationFeedbackGenerator()
-									generator.notificationOccurred(.success)
+									AppHaptics.result(.success)
 								}
 							}
 						}

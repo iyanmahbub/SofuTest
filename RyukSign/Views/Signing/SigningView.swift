@@ -12,11 +12,13 @@ import NimbleExtensions
 
 // MARK: - View
 struct SigningView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.dismiss) var dismiss
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
 	@State private var _temporaryCertificate: String
 	@State private var _isAddingCertificate = false
 	@State private var _isSigning = false
+    @State private var _isReviewing = false
 	@State private var _isLogPresenting = false
 	@State private var _postSignAction: (() -> Void)? = nil
 	@State var appIcon: UIImage?
@@ -52,6 +54,7 @@ struct SigningView: View {
 	
 	init(app: AppInfoPresentable) {
 		self.app = app
+        __temporaryOptions = State(initialValue: Options.batchBase.resolved(for: app))
 		__temporaryCertificate = State(initialValue: UserDefaults.standard.string(forKey: Storage.selectedCertificateKey) ?? "")
 	}
 		
@@ -63,24 +66,28 @@ struct SigningView: View {
 					HStack(spacing: 0) {
 						Form {
 							_identity()
+                            SigningEnginePill()
 							_signBarSpace
 						}
 						.overlay { _signBar }
 						Form {
 							_advanced(proxy)
 						}
-					}
+                    }
+                    .frame(maxWidth: 1200)
+                    .frame(maxWidth: .infinity)
 				} else {
 					Form {
 						_identity()
+                            SigningEnginePill()
 						_advanced(proxy)
 						_signBarSpace
 					}
 					.overlay { _signBar }
 				}
 			}
-			.disabled(_isSigning)
-			.animation(.smooth, value: _isSigning)
+			.disabled(_isSigning || _isReviewing)
+			.animation(reduceMotion ? nil : .smooth, value: _isSigning)
 			.toolbar {
 				NBToolbarButton(role: .dismiss)
 				ToolbarItem(placement: .principal) {
@@ -101,6 +108,23 @@ struct SigningView: View {
 					appIcon = nil
 				}
 				ToolbarItem(placement: .topBarTrailing) {
+					Menu {
+						ForEach(SigningPresetManager.quickPresets) { preset in
+							Button {
+								_temporaryOptions.removeFiles.removeAll { ["PlugIns", "Extensions"].contains($0) }
+                                if preset.removeAppExtensions {
+                                    _temporaryOptions.removeFiles += ["PlugIns", "Extensions"]
+                                }
+								_temporaryOptions.ppqProtection = preset.ppqProtection ? .default : .disabled
+							} label: {
+								Label(preset.rawValue, systemImage: "wand.and.stars")
+							}
+						}
+					} label: {
+						Image(systemName: "wand.and.stars")
+					}
+				}
+				ToolbarItem(placement: .topBarTrailing) {
 					SigningPresetsMenu(options: _temporaryOptions, icon: appIcon) { preset in
 						_temporaryOptions = preset.options
 						appIcon = preset.icon
@@ -116,7 +140,11 @@ struct SigningView: View {
 					.presentationDragIndicator(.visible)
 			}
 		}
-		.onAppear { _temporaryOptions = _temporaryOptions.resolved(for: app) }
+        .onChange(of: app.uuid) { _ in
+            _temporaryOptions = Options.batchBase.resolved(for: app)
+            appIcon = nil
+            _postSignAction = nil
+        }
 		.onDisappear { UIApplication.shared.endEditing() }
     }
 }
@@ -131,7 +159,11 @@ extension SigningView {
 			appIcon: $appIcon,
 			identifierSuggestion: _provisioningIdentifier()
 		)
-		_cert()
+        NavigationLink {
+            SigningPlistEditorView(app: app, options: $_temporaryOptions)
+        } label: { Label("Visual Info.plist Editor", systemImage: "slider.horizontal.3") }
+        _cert()
+        SofuSigningPreflightSection(app: app, options: $_temporaryOptions, certificate: _selectedCert(), sign: _start)
 	}
 
 	private func _advanced(_ proxy: ScrollViewProxy) -> some View {
@@ -214,7 +246,31 @@ extension SigningView {
 
 // MARK: - Extension: View (import)
 extension SigningView {
-	private func _start() {
+    private func _start() {
+        guard !_isReviewing, !_isSigning else { return }
+        guard _temporaryOptions.signingOption == .default, let cert = _selectedCert(),
+              let profile = Storage.shared.getProvisionFileDecoded(for: cert),
+              let directory = Storage.shared.getAppDirectory(for: app) else { _signReviewed(); return }
+        _isReviewing = true
+        let snapshot = _temporaryOptions
+        let identity = app.uuid
+        let auditProfile = SofuPreSignProfile(identifier: profile.Entitlements?["application-identifier"]?.value as? String ?? "", team: profile.ApplicationIdentifierPrefix?.first ?? profile.TeamIdentifier.first ?? "", groups: profile.Entitlements?["com.apple.security.application-groups"]?.value as? [String] ?? [], expiration: profile.ExpirationDate)
+        Task {
+            defer { _isReviewing = false }
+            do {
+                let rows = try await Task.detached { try SofuPreSignAudit.inspect(directory: directory, options: snapshot, profile: auditProfile) }.value
+                guard app.uuid == identity, !Task.isCancelled else { return }
+                let blocked = rows.filter { $0.encrypted == true || $0.missingGroups || $0.issues.contains("Selected profile expired") || $0.issues.contains("Selected profile does not cover this bundle ID") }
+                guard blocked.isEmpty else {
+                    Toast.error("Pre-sign review needs attention: " + blocked.map { $0.path + ": " + $0.issues.joined(separator: "; ") }.joined(separator: "\n"), duration: .sticky)
+                    return
+                }
+                _signReviewed()
+            } catch { Toast.error("Pre-sign review failed: " + error.localizedDescription, duration: .sticky) }
+        }
+    }
+
+	private func _signReviewed() {
 		guard
 			_selectedCert() != nil || _temporaryOptions.signingOption != .default
 		else {
@@ -228,7 +284,7 @@ extension SigningView {
 			return
 		}
 
-		NBHaptic.tap()
+		AppHaptics.action()
 		_isSigning = true
 		if _autoShowLogs { _isLogPresenting = true }
 

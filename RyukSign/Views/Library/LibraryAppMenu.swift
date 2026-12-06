@@ -16,9 +16,25 @@ struct LibraryAppMenu: View {
 	@Binding var selectedSigningAppPresenting: AnyApp?
 	var onUpdate: ((AppUpdate) -> Void)?
 	var onSelectMore: (() -> Void)?
+	@State private var isCloningPresenting = false
+    @State private var reviewingPermissions = false
+    @ObservedObject private var liveContainer = LiveContainerManager.shared
 
 	var body: some View {
 		_infoActions
+        Button("Permissions & Entitlements", systemImage: "hand.raised") { reviewingPermissions = true }
+            .sheet(isPresented: $reviewingPermissions) {
+                NavigationStack { SofuPermissionsReviewView(app: app)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { reviewingPermissions = false } } }
+                }
+            }
+        Button("JIT attachment…", systemImage: "bolt.horizontal.circle") {
+            if let bundleID = app.identifier { JITEnablerService.shared.offer(bundleID: bundleID) }
+        }
+        .disabled(app.identifier == nil)
+        Button("Inspect IPA archive", systemImage: "doc.text.magnifyingglass") {
+            SofuExplorerPresenter.present()
+        }
 		Divider()
 		_appActions
 		Divider()
@@ -37,6 +53,42 @@ struct LibraryAppMenu: View {
 		Button(.localized("Get Info"), systemImage: "info.circle") {
 			Presentation.afterDismiss { selectedInfoAppPresenting = AnyApp(base: app) }
 		}
+		Button(.localized("Quick Sign (Active Cert)"), systemImage: "bolt.fill") {
+			FR.signPackageFile(
+				app,
+				using: OptionsManager.shared.options,
+				icon: nil,
+				certificate: Storage.shared.selectedCertificate
+			) { _ in }
+		}
+        Menu {
+            ForEach(LiveContainerManager.Slot.allCases) { slot in
+                Button(slot.title) { Task { await liveContainer.send(app, to: slot) } }
+                    .disabled(liveContainer.isExporting)
+            }
+        } label: { Label("Send to Container", systemImage: "shippingbox") }
+        .alert("Container Export", isPresented: Binding(
+            get: { liveContainer.errorMessage != nil },
+            set: { if !$0 { liveContainer.errorMessage = nil } }
+        )) { Button("OK", role: .cancel) {} } message: { Text(liveContainer.errorMessage ?? "") }
+		Button(.localized("Clone App"), systemImage: "doc.on.doc") {
+			isCloningPresenting = true
+		}
+		.sheet(isPresented: $isCloningPresenting) {
+			AppClonerView(
+				originalName: app.name ?? "App",
+				originalBundleID: app.identifier ?? "com.example.app"
+			) { _, _, _ in
+				Presentation.afterDismiss { selectedSigningAppPresenting = AnyApp(base: app) }
+			}
+		}
+		if let appDir = Storage.shared.getAppDirectory(for: app),
+		   let shareURL = FileExporter.shareableURL(for: appDir) {
+			ShareLink(item: shareURL) {
+				Label(.localized("Share App"), systemImage: "square.and.arrow.up")
+			}
+		}
+
 
 		if let bundleId = app.originalIdentifier ?? app.identifier {
 			Button(.localized("View on App Store"), systemImage: "bag") {

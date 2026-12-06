@@ -93,3 +93,11 @@ cert.txt
 _RyukSign/
 
 manifest-worker
+
+# Generated Pages staging output
+_site/
+
+site/
+
+# Public Apple trust roots and intermediates shipped with the local store engine.
+!Docs/assets/local-runtime/baristore/certs/*.cer

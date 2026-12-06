@@ -17,6 +17,28 @@ import OSLog
 final class TweakManager: ObservableObject {
 	static let shared = TweakManager()
 
+    static func extractDeb(at url: URL, to directory: URL) async throws -> [URL] {
+        let payloads: Set<String> = ["data.tar", "data.tar.zst", "data.tar.zstd", "data.tar.xz", "data.tar.gz", "data.tar.lzma", "data.tar.bz2"]
+        let files = try await AR(with: url).extract()
+        let candidates = files.filter { payloads.contains($0.name) }
+        guard candidates.count == 1 else { throw ARError.badArchive("Expected one supported data payload") }
+        var results: [URL] = []
+        for member in candidates {
+            let workspace = directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+            var complete = false
+            defer { if !complete { try? FileManager.default.removeItem(at: workspace) } }
+            var file = try DebArchiveSafety.destination(for: member.name, in: workspace)
+            try member.content.write(to: file)
+            try extractFile(at: &file)
+            if !file.hasDirectoryPath { try extractFile(at: &file) }
+            results.append(file)
+            complete = true
+        }
+        guard !results.isEmpty else { throw ARError.badArchive("No supported data payload") }
+        return results
+    }
+
 	@Published private(set) var tweaks: [ManagedTweak]
 	@Published private(set) var folders: [TweakFolder]
 

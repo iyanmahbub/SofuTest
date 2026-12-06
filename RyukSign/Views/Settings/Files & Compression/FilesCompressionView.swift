@@ -20,6 +20,11 @@ struct FilesCompressionView: View {
     var body: some View {
 		NBList(.localized("Files & Compression")) {
 			Section {
+                Toggle("Reuse Identical Signing Results", isOn: Binding(
+                    get: { UserDefaults.standard.bool(forKey: "SofuTest.signingResultCache") },
+                    set: { UserDefaults.standard.set($0, forKey: "SofuTest.signingResultCache") }))
+                Button("Clear Signing Result Cache", role: .destructive) { Task.detached(priority: .utility) { SofuSigningResultCache.clear() } }
+                Text("Opt-in local cache, up to 2 GiB. Exact bundle and identity bytes must match. Packaging still runs; disable to force fresh signatures.").font(.caption).foregroundStyle(.secondary)
 				Picker(.localized("Compression Level"), systemImage: "archivebox", selection: $_compressionLevel) {
 					ForEach(ZipCompression.allCases, id: \.rawValue) { level in
 						Text(level.label).tag(level.rawValue)
@@ -47,7 +52,7 @@ struct FilesCompressionView: View {
 				Toggle(.localized("Remember Last Export Location"), systemImage: "clock.arrow.circlepath", isOn: $_useLastExportLocation)
 					.settingsAnchor(.localized("Remember Last Export Location"))
 			} footer: {
-				Text(.localized("Reopen the Save to Files picker at the last folder you used instead of always starting at the RyukSign documents folder."))
+				Text(.localized("Reopen the Save to Files picker at the last folder you used instead of always starting at the SufoStore documents folder."))
 			}
 
 			Section {

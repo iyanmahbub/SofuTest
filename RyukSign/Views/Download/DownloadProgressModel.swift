@@ -7,11 +7,13 @@
 
 import Foundation
 import Combine
+import UIKit
 
 extension Download {
 	var progressEvents: AnyPublisher<Void, Never> {
 		Publishers.MergeMany([
 			$progress.map { _ in }.eraseToAnyPublisher(),
+            $appIcon.map { _ in }.eraseToAnyPublisher(),
 			$unpackageProgress.map { _ in }.eraseToAnyPublisher(),
 			$bytesDownloaded.map { _ in }.eraseToAnyPublisher(),
 			$totalBytes.map { _ in }.eraseToAnyPublisher(),
@@ -26,6 +28,7 @@ extension Download {
 /// `Download` is written from background threads; views observe this instead.
 @MainActor
 final class DownloadProgressModel: ObservableObject {
+	@Published private(set) var appIcon: UIImage?
 	@Published private(set) var phase: DownloadPhase = .queued
 	@Published private(set) var phaseProgress: Double = 0
 	@Published private(set) var bytesDownloaded: Int64 = 0
@@ -50,6 +53,7 @@ final class DownloadProgressModel: ObservableObject {
 	// @Published fires on willSet, so read once the tick lands.
 	private func refresh() {
 		guard let download else { return }
+		appIcon = download.appIcon
 		phase = download.phase
 		phaseProgress = download.phaseProgress
 		bytesDownloaded = download.bytesDownloaded

@@ -11,6 +11,17 @@ import AltSourceKit
 extension Color {
 	static let defaultUserTintHex = "#B496DC"
 
+    func userTintHex() -> String {
+        let resolved = UIColor(self).resolvedColor(with: UITraitCollection.current)
+        let converted = CGColorSpace(name: CGColorSpace.sRGB).flatMap {
+            resolved.cgColor.converted(to: $0, intent: .relativeColorimetric, options: nil)
+        }.map { UIColor(cgColor: $0) } ?? resolved
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard converted.getRed(&r, green: &g, blue: &b, alpha: &a) else { return Self.defaultUserTintHex }
+        func byte(_ value: CGFloat) -> Int { Int((min(1, max(0, value)) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
+    }
+
 	static var userTint: Color {
 		Color(hex: UserDefaults.standard.string(forKey: "Feather.userTintColor") ?? defaultUserTintHex)
 	}

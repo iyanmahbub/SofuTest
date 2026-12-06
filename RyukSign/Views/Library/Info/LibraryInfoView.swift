@@ -27,6 +27,11 @@ struct LibraryInfoView: View {
 				_certSection(for: app)
 				_bundleSection(for: app)
 				_executableSection(for: app)
+                Section {
+                    NavigationLink { SofuPermissionsReviewView(app: app) } label: {
+                        Label("Permissions & Entitlements", systemImage: "hand.raised")
+                    }
+                }
 
 				Section {
 					_linksSection(for: app)
@@ -89,6 +94,16 @@ extension LibraryInfoView {
 
 			if let date = app.date {
 				_infoCell(.localized("Date Added"), desc: date.formatted())
+			}
+
+			if let appDir = Storage.shared.getAppDirectory(for: app),
+			   let plist = NSDictionary(contentsOf: appDir.appendingPathComponent("Info.plist")) as? [String: Any] {
+				let permissions = AppPermissionItem.parse(from: plist)
+				if !permissions.isEmpty {
+					Section(.localized("Privacy Permissions")) {
+						AppPermissionsGridView(permissions: permissions)
+					}
+				}
 			}
 
 			if

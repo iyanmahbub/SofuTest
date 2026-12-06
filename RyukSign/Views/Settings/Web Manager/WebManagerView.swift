@@ -173,7 +173,7 @@ extension WebManagerView {
 			}
 			.settingsAnchor(.localized("Keep Alive"))
 		} footer: {
-			Text(.localized("Keeps the server reachable while RyukSign is in the background by playing silent audio. This noticeably increases battery drain — turn it off when you're done transferring."))
+			Text(.localized("Keeps the server reachable while SufoStore is in the background by playing silent audio. This noticeably increases battery drain — turn it off when you're done transferring."))
 		}
 	}
 

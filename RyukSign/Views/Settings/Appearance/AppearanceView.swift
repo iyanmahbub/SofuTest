@@ -43,7 +43,7 @@ struct AppearanceView: View {
 	private var _tintColorBinding: Binding<Color> {
 		Binding(
 			get: { Color(hex: _selectedColorHex) },
-			set: { _selectedColorHex = $0.toHex() }
+			set: { _selectedColorHex = $0.userTintHex() }
 		)
 	}
 

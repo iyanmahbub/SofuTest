@@ -40,26 +40,48 @@ final class AutoSignManager {
 	}
 
 	private static func _perform(_ app: AppInfoPresentable, installs: Bool) async -> Result<Signed, Error> {
-		let options = Options.batchBase.resolved(for: app)
-		let certificate = _certificate()
+        guard !ODAppleIDManager.shared.isSigningOperationActive else { return .failure(ODSignError.cancelled) }
+        ODAppleIDManager.shared.isSigningOperationActive = true
+        defer { ODAppleIDManager.shared.isSigningOperationActive = false }
+        var options = Options.batchBase.resolved(for: app)
+        let previous = AppCertificateContinuity.previous(for: app)
+        let certificate = AppCertificateContinuity.isEnabled ? previous?.certificate ?? _certificate() : _certificate()
+        if AppCertificateContinuity.isEnabled, let previous {
+            options.appIdentifier = previous.identifier
+            options.ppqProtection = .disabled
+            var overrides = options.infoPlistOverrideDict
+            overrides.removeValue(forKey: "CFBundleIdentifier")
+            options.infoPlistOverrideDict = overrides
+            options.infoPlistRemovals?.removeAll { $0 == "CFBundleIdentifier" }
+        }
+        if options.signingOption == .default, let certificate, !AppCertificateContinuity.usable(certificate) {
+            return .failure(AutoSignError.noCertificate)
+        }
 
 		guard options.signingOption != .default || certificate != nil else {
 			return .failure(AutoSignError.noCertificate)
 		}
 
-		let result = await withCheckedContinuation { continuation in
+        var result: Result<Signed, Error> = .failure(AutoSignError.noCertificate)
+        for attempt in 0...1 {
+            if Task.isCancelled { return .failure(CancellationError()) }
+            result = await withCheckedContinuation { continuation in
 			FR.signPackageFile(app, using: options, icon: nil, certificate: certificate) {
 				continuation.resume(returning: $0)
 			}
 		}
 
+            guard case .failure(let error) = result, attempt == 0, SigningRetryPolicy.isTransient(error) else { break }
+            do { try await Task.sleep(nanoseconds: 1_000_000_000) }
+            catch { return .failure(error) }
+        }
 		guard case .success(let signed) = result else { return result }
 
 		// The unsigned copy only existed to feed the signer.
-		Storage.shared.deleteApp(for: app)
+        if app is Imported { Storage.shared.deleteApp(for: app) }
 
 		if installs {
-			InstallQueue.shared.enqueue(signed)
+            AltLoadRefreshEngine.shared.enqueueAutomaticInstall(signed)
 		}
 
 		return result
@@ -105,4 +127,35 @@ enum AutoSignError: LocalizedError {
 		case .noCertificate: return .localized("Auto sign needs a certificate. Import one in Settings, or turn auto sign off.")
 		}
 	}
+}
+
+
+/// Reuses the newest library identity; never silently switches an invalid pinned identity.
+@MainActor
+enum AppCertificateContinuity {
+    static var isEnabled: Bool { UserDefaults.standard.object(forKey: "SofuTest.updates.pinCertificate") as? Bool ?? true }
+    static func previous(for app: AppInfoPresentable) -> Signed? {
+        guard let id = app.originalIdentifier ?? app.identifier else { return nil }
+        return Storage.shared.getAllApps().compactMap { $0 as? Signed }
+            .filter { ($0.originalIdentifier ?? $0.identifier) == id && $0.certificate != nil }
+            .sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }.first
+    }
+    static func usable(_ cert: CertificatePair, at date: Date = Date()) -> Bool {
+        !cert.revoked && (cert.expiration.map { $0 > date } ?? false)
+    }
+}
+
+enum SigningRetryPolicy {
+    static func isTransient(_ error: Error, depth: Int = 0) -> Bool {
+        guard depth < 3, !(error is CancellationError) else { return false }
+        let e = error as NSError
+        if e.domain == NSPOSIXErrorDomain {
+            return [POSIXError.Code.EBUSY.rawValue, POSIXError.Code.EAGAIN.rawValue, POSIXError.Code.EINTR.rawValue].map(Int.init).contains(e.code)
+        }
+        if e.domain == NSURLErrorDomain {
+            return [NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost, NSURLErrorNotConnectedToInternet].contains(e.code)
+        }
+        if let underlying = e.userInfo[NSUnderlyingErrorKey] as? Error { return isTransient(underlying, depth: depth + 1) }
+        return false
+    }
 }

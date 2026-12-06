@@ -8,6 +8,24 @@
 import Foundation
 import Nuke
 
+// Work registration and synchronous cleanup share one lock: cleanup cannot race a new worker.
+final class StorageWorkLease: @unchecked Sendable {
+    private static let lock = NSRecursiveLock()
+    private static var active = 0
+    init() { Self.lock.lock(); Self.active += 1; Self.lock.unlock() }
+    deinit { Self.lock.lock(); Self.active -= 1; Self.lock.unlock() }
+    static var isBusy: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return active > 0
+    }
+    @discardableResult static func withCleanup(_ body: () -> Void) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard active == 0 else { return false }
+        body()
+        return true
+    }
+}
+
 // MARK: - Category
 enum StorageCategory: String, CaseIterable, Identifiable {
 	case signed
@@ -23,7 +41,7 @@ enum StorageCategory: String, CaseIterable, Identifiable {
 
 	var id: String { rawValue }
 
-	static let safeToClear: [StorageCategory] = [.caches, .logs, .temporary, .leftovers]
+	static let safeToClear: [StorageCategory] = [.caches, .logs]
 
 	var isBrowsable: Bool {
 		switch self {
@@ -119,7 +137,13 @@ final class StorageManager: ObservableObject {
 		}.value
 	}
 
-	func delete(_ items: [StorageEntry]) {
+    func delete(_ items: [StorageEntry]) {
+        if !StorageWorkLease.withCleanup({ _delete(items) }) {
+            Toast.error("Wait for active imports, downloads, signing and installation to finish.")
+        }
+    }
+
+    private func _delete(_ items: [StorageEntry]) {
 		let deletable = items.filter { !$0.isProtected }
 		guard !deletable.isEmpty else { return }
 
@@ -137,14 +161,19 @@ final class StorageManager: ObservableObject {
 		refresh()
 	}
 
-	func clear(_ categories: [StorageCategory]) async {
+    @discardableResult
+	func clear(_ categories: [StorageCategory]) async -> Bool {
 		let library = _librarySnapshot()
-		await Task.detached(priority: .utility) {
-			for category in categories { StorageScanner.clear(category, library) }
-		}.value
+        let cleared = await Task.detached(priority: .utility) {
+            StorageWorkLease.withCleanup {
+                for category in categories { StorageScanner.clear(category, library) }
+            }
+        }.value
+        guard cleared else { Toast.error("Cleanup skipped: active work is protected."); return false }
 
 		entries.removeAll()
 		refresh()
+        return true
 	}
 
 	private func _librarySnapshot() -> LibrarySnapshot {
@@ -178,6 +207,7 @@ final class StorageManager: ObservableObject {
 // MARK: - Manager extension: purging
 extension StorageManager {
 	nonisolated static func purgeCaches() {
+        StorageWorkLease.withCleanup {
 		URLCache.shared.removeAllCachedResponses()
 		DataLoader.sharedUrlCache.removeAllCachedResponses()
 		HTTPCookieStorage.shared.removeCookies(since: .distantPast)
@@ -185,13 +215,17 @@ extension StorageManager {
 		ImagePipeline.shared.configuration.imageCache?.removeAll()
 		// Live caches first, then the files they left behind, which is what Storage measures.
 		StorageScanner.purge(contentsOf: StorageScanner.cachesDirectory)
+        }
 	}
 
 	nonisolated static func purgeTemporary() {
+        StorageWorkLease.withCleanup {
 		StorageScanner.purge(contentsOf: FileManager.default.temporaryDirectory)
+        }
 	}
 
 	nonisolated static func purgeStaleTemporary() {
+        StorageWorkLease.withCleanup {
 		let fm = FileManager.default
 		guard let items = try? fm.contentsOfDirectory(
 			at: fm.temporaryDirectory,
@@ -209,6 +243,7 @@ extension StorageManager {
 				try? fm.removeItem(at: item)
 			}
 		}
+        }
 	}
 }
 

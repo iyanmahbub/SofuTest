@@ -1,46 +1,78 @@
-name: Create New Release
-
+name: Release Train
 on:
   workflow_dispatch:
-
+    inputs:
+      channel:
+        type: choice
+        options: [dev, nightly, beta, stable]
+        default: dev
+        required: true
+      version:
+        description: Numeric marketing version; empty uses the project version
+        type: string
+  push:
+    tags: ['v*', 'dev-*', 'nightly-*', 'beta-*']
+  workflow_run:
+    workflows: ['iOS Build & Simulator QA']
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '23 2 * * *'
 permissions:
-  contents: write
-
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: release-entry-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  build:
-    runs-on: xcode-27
+  prepare:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.release.outputs.channel }}
+      version: ${{ steps.release.outputs.version }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
-          submodules: 'true'
-      
-      - name: Use Xcode 27.1
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
-
-      - name: Compile RyukSign
-        run: | 
-          agvtool new-version -all $(git rev-parse HEAD)
-          make
-          mkdir upload
-          mv packages/* upload/
-
-      - name: Get Version
-        id: get_version
-        run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Payload/*.app/Info.plist)
-          echo "VERSION=${VERSION}" >> $GITHUB_ENV
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: RyukSign v${{ env.VERSION }}
-          tag_name: v${{ env.VERSION }}
-          files: |
-            upload/*ipa
-          generate_release_notes: true
-          fail_on_unmatched_files: true
-          draft: false
+          fetch-depth: 1
+      - name: Check source
+        if: github.event_name == 'workflow_run'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: test "$TESTED_SHA" = "$GITHUB_SHA"
+      - id: release
+        env:
+          REQUESTED_CHANNEL: ${{ inputs.channel }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          channel = 'nightly' if os.environ['GITHUB_EVENT_NAME'] == 'schedule' else os.environ['REQUESTED_CHANNEL'] or 'dev'
+          if os.environ['GITHUB_REF_TYPE'] == 'tag':
+              match = re.fullmatch(r'(?:v|(?P<channel>dev|nightly|beta)-)(?P<version>\d+(?:\.\d+){0,2})(?:-(?P<prerelease>beta)(?:[.-]\d+)?|-\d+)?', os.environ['GITHUB_REF_NAME'])
+              if not match: raise SystemExit('Invalid release tag')
+              channel = match['prerelease'] or match['channel'] or 'stable'
+              os.environ['REQUESTED_VERSION'] = match['version']
+          version = os.environ['REQUESTED_VERSION'] or re.search(r'MARKETING_VERSION = ([0-9.]+);', Path('RyukSign.xcodeproj/project.pbxproj').read_text())[1]
+          if channel not in ('dev','nightly','beta','stable') or not re.fullmatch(r'\d+(?:\.\d+){0,2}',version): raise SystemExit('Invalid release identity')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write(f'channel={channel}\nversion={version}\n')
+          PY
+  simulator-qa:
+    needs: [prepare]
+    uses: ./.github/workflows/native-simulator.yml
+  device-ipa:
+    needs: [prepare]
+    uses: ./.github/workflows/native-device.yml
+  release:
+    needs: [prepare, simulator-qa, device-ipa]
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    secrets: inherit
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      channel: ${{ needs.prepare.outputs.channel }}
+      version: ${{ needs.prepare.outputs.version }}

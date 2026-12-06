@@ -82,7 +82,7 @@ private struct VersionMatchRow: View {
 
 	var body: some View {
 		Button {
-			NBHaptic.selection()
+			AppHaptics.navigation()
 			_isOn.toggle()
 		} label: {
 			HStack {

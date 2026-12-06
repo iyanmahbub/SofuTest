@@ -233,7 +233,7 @@ enum TweakAnalyzer {
 			let arFiles = try await AR(with: url).extract()
 
 			for arFile in arFiles {
-				let out = workDir.appendingPathComponent(arFile.name)
+				let out = try DebArchiveSafety.destination(for: arFile.name, in: workDir)
 				try? arFile.content.write(to: out)
 
 				if arFile.name.hasPrefix("control.tar") {

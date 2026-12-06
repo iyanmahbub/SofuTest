@@ -73,7 +73,7 @@ private extension DownloadPhase {
 		case .queued: return .secondary
 		case .downloading: return .blue
 		case .paused: return .orange
-		case .importing, .signing: return .purple
+		case .importing, .signing, .installing: return .purple
 		case .completed: return .green
 		}
 	}
@@ -85,6 +85,7 @@ private extension DownloadPhase {
 		case .paused: return String(localized: "Paused")
 		case .importing: return String(localized: "Importing")
 		case .signing: return String(localized: "Signing")
+        case .installing: return String(localized: "Installing")
 		case .completed: return String(localized: "Done")
 		}
 	}

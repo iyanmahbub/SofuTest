@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "status": "unknown",
+  "certificate": null,
+  "updatedAt": null,
+  "ocsp": {
+    "status": "unknown",
+    "signatureVerified": false,
+    "checkedAt": null,
+    "nextUpdate": null
+  },
+  "ota": {
+    "metadataVerified": false,
+    "releaseTag": null,
+    "bundleIdentifier": "ryuk2.anoxclan.com",
+    "bundleVersion": null
+  },
+  "note": "Certificate report pending.",
+  "schedule": {
+    "cron": "0 */6 * * *",
+    "timezone": "UTC",
+    "guaranteed": false
+  }
+}

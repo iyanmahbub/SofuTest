@@ -75,8 +75,7 @@ struct BackupView: View {
 				confirmTitle: .localized("Restore"),
 				available: archive.contents,
 				counts: _archiveCounts(archive),
-				detail: .localized(
-					"Created %@ · RyukSign %@",
+				detail: .localized("Created %@ · SufoStore %@",
 					arguments: archive.manifest.createdAt.formatted(date: .abbreviated, time: .shortened),
 					archive.manifest.appVersion
 				),
@@ -165,7 +164,7 @@ struct BackupView: View {
 
 		let needsRestart = !summary.restored.intersection([.settings, .certificates]).isEmpty
 		let message = needsRestart
-			? summary.lines.joined(separator: "\n") + "\n\n" + .localized("RyukSign will restart to apply the backup.")
+			? summary.lines.joined(separator: "\n") + "\n\n" + .localized("SufoStore will restart to apply the backup.")
 			: summary.lines.joined(separator: "\n")
 
 		UIAlertController.showAlert(
