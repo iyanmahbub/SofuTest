@@ -52,9 +52,9 @@ struct SigningView: View {
 	
 	var app: AppInfoPresentable
 	
-	init(app: AppInfoPresentable) {
+	init(app: AppInfoPresentable, initialOptions: Options? = nil) {
 		self.app = app
-        __temporaryOptions = State(initialValue: Options.batchBase.resolved(for: app))
+        __temporaryOptions = State(initialValue: initialOptions ?? Options.batchBase.resolved(for: app))
 		__temporaryCertificate = State(initialValue: UserDefaults.standard.string(forKey: Storage.selectedCertificateKey) ?? "")
 	}
 		

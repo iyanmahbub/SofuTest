@@ -92,6 +92,16 @@ struct DownloadItemCardView: View {
             }
 
             DownloadPhaseBar(phase: model.phase, progress: model.phaseProgress)
+            if model.phase == .downloading {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let rate = context.date.timeIntervalSince(model.sampledAt) < 5 ? model.bytesPerSecond : 0
+                    if rate > 0 {
+                        let remaining = model.totalBytes > model.bytesDownloaded ? Double(model.totalBytes - model.bytesDownloaded) / rate : 0
+                        Text(ByteCountFormatter.string(fromByteCount: Int64(min(rate, Double(Int64.max / 2))), countStyle: .file) + "/s" + (remaining > 0 ? " · ~\(Int(min(remaining, 864000)))s remaining" : ""))
+                            .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                    } else { Text("Estimating speed / ETA…").font(.caption2).foregroundStyle(.secondary) }
+                }
+            }
 
             HStack {
                 Text("\(Int(model.phaseProgress * 100))%")

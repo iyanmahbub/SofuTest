@@ -4,12 +4,12 @@ import XCTest
 
 final class SofuModularTests: XCTestCase {
     @MainActor
-    func testTwelveTabsPersistAndSettingsCanBeHidden() throws {
+    func testTabsPersistAndSettingsCanBeHidden() throws {
         let suite = "SofuModularTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let manager = TabCustomizationManager(defaults: defaults)
-        XCTAssertEqual(manager.order.count, 12)
+        XCTAssertEqual(manager.order.count, SofuEcosystemTab.allCases.count)
         XCTAssertEqual(manager.visible, [.home, .store, .library, .certificates])
         manager.setEnabled(.settings, true)
         XCTAssertTrue(manager.visible.contains(.settings))
@@ -24,6 +24,28 @@ final class SofuModularTests: XCTestCase {
         restored.reset()
         XCTAssertEqual(restored.visible, [.home, .store, .library, .certificates])
     }
+    @MainActor
+    func testNewDownloadsTabIsOptInAndPersists() throws {
+        let suite = "DownloadsTab.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let oldOrder = SofuEcosystemTab.allCases.filter { $0 != .downloads }.map(\.rawValue)
+        defaults.set(try JSONSerialization.data(withJSONObject: ["order": oldOrder, "hidden": []]), forKey: TabCustomizationManager.storageKey)
+        let manager = TabCustomizationManager(defaults: defaults)
+        XCTAssertTrue(manager.order.contains(.downloads))
+        XCTAssertFalse(manager.visible.contains(.downloads))
+        manager.setEnabled(.downloads, true)
+        XCTAssertTrue(TabCustomizationManager(defaults: defaults).visible.contains(.downloads))
+    }
+
+    @MainActor
+    func testLocalFileBrowserProtectsManagedDirectories() {
+        XCTAssertTrue(SofuLocalFileSafety.isProtected(FileManager.default.signed.appendingPathComponent("example/Info.plist")))
+        XCTAssertTrue(SofuLocalFileSafety.isProtected(FileManager.default.certificates))
+        XCTAssertTrue(SofuLocalFileSafety.isProtected(URL.documentsDirectory.appendingPathComponent("Store.sqlite-wal")))
+        XCTAssertFalse(SofuLocalFileSafety.isProtected(URL.documentsDirectory.appendingPathComponent("UserNotes.txt")))
+    }
+
     @MainActor
     func testDiscoverLayoutKeepsIndependentCustomization() throws {
         let suite = "DiscoverTabs.\(UUID().uuidString)"
@@ -59,8 +81,8 @@ final class SofuModularTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(Data(#"{"order":["store","store"],"hidden":[]}"#.utf8), forKey: TabCustomizationManager.storageKey)
         let manager = TabCustomizationManager(defaults: defaults)
-        XCTAssertEqual(manager.order.count, 12)
-        XCTAssertEqual(Set(manager.order).count, 12)
+        XCTAssertEqual(manager.order.count, SofuEcosystemTab.allCases.count)
+        XCTAssertEqual(Set(manager.order).count, SofuEcosystemTab.allCases.count)
         XCTAssertEqual(manager.order.first, .store)
         defaults.set(Data("invalid".utf8), forKey: TabCustomizationManager.storageKey)
         XCTAssertEqual(TabCustomizationManager(defaults: defaults).visible, [.home, .store, .library, .certificates])

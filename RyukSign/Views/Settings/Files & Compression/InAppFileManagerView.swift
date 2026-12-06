@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import CoreData
+import NimbleViews
 
 struct InAppFileItem: Identifiable {
 	let id: URL
@@ -29,6 +31,14 @@ struct InAppFileManagerView: View {
 
 	var body: some View {
 		List {
+            if directoryURL.standardizedFileURL == URL.documentsDirectory.standardizedFileURL {
+                Section("Managed Library") {
+                    NavigationLink("Imported Apps") { InAppFileManagerView(directoryURL: FileManager.default.unsigned) }
+                    NavigationLink("Signed Apps") { InAppFileManagerView(directoryURL: FileManager.default.signed) }
+                    NavigationLink("Browser / WebDAV Transfer") { WebManagerView() }
+                    Text("Managed app, certificate and database files are read-only here. Use Library or Storage for managed deletion.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
 			if items.isEmpty {
 				NativeEmptyStateView(
 					.localized("Empty Folder"),
@@ -44,13 +54,15 @@ struct InAppFileManagerView: View {
 							Label(item.name, systemImage: "folder.fill")
 						}
 					} else {
-						HStack {
+                        NavigationLink { SofuLocalFilePreview(url: item.url) } label: {
+                        HStack {
 							Label(item.name, systemImage: icon(for: item.url))
 							Spacer()
 							Text(ByteCountFormatter.string(fromByteCount: item.size, countStyle: .file))
 								.font(.caption)
 								.foregroundStyle(.secondary)
 						}
+                        }
 					}
 				}
 				.onDelete(perform: deleteItems)
@@ -112,15 +124,24 @@ struct InAppFileManagerView: View {
 		let clean = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, clean != ".", clean != "..", !clean.contains("/"), !clean.contains("\\") else { return }
 		let target = directoryURL.appendingPathComponent(clean, isDirectory: true)
-		try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        guard !SofuLocalFileSafety.isProtected(target) else { Toast.error("Managed directories are read-only here."); return }
+        guard StorageWorkLease.withCleanup({ try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true) }) else {
+            Toast.error("Wait for active file work to finish."); return
+        }
 		reload()
 	}
 
 	private func deleteItems(at offsets: IndexSet) {
-		for index in offsets {
-			try? FileManager.default.removeItem(at: items[index].url)
-		}
-		reload()
+        let urls = offsets.compactMap { items.indices.contains($0) ? items[$0].url : nil }
+        guard !urls.isEmpty, urls.allSatisfy({ !SofuLocalFileSafety.isProtected($0) }) else {
+            Toast.error("Managed files cannot be deleted here. Use Library or Storage."); return
+        }
+        DestructiveConfirm.present(title: "Delete \(urls.count) Files?", message: "These local files will be removed.") {
+            guard StorageWorkLease.withCleanup({
+                for url in urls where !SofuLocalFileSafety.isProtected(url) { try? FileManager.default.removeItem(at: url) }
+            }) else { Toast.error("Wait for active import, signing or download work to finish."); return }
+            reload()
+        }
 	}
 
 	private func icon(for url: URL) -> String {
@@ -133,4 +154,49 @@ struct InAppFileManagerView: View {
 		default: return "doc.fill"
 		}
 	}
+}
+
+
+enum SofuLocalFileSafety {
+    static func isProtected(_ url: URL) -> Bool {
+        let path = url.resolvingSymlinksInPath().standardizedFileURL.path
+        let fm = FileManager.default
+        let roots = [fm.signed, fm.unsigned, fm.certificates, fm.tweaksLibrary, fm.entitlementsLibrary] + Storage.shared.container.persistentStoreDescriptions.compactMap(\.url)
+        if roots.contains(where: { root in
+            let protected = root.resolvingSymlinksInPath().standardizedFileURL.path
+            return path == protected || path.hasPrefix(protected + "/") || protected.hasPrefix(path + "/")
+        }) { return true }
+        return ["sqlite", "sqlite-wal", "sqlite-shm"].contains(url.pathExtension.lowercased())
+    }
+}
+
+private struct SofuLocalFilePreview: View {
+    let url: URL
+    @State private var text = "Loading bounded preview…"
+    var body: some View {
+        Group {
+            if ["ipa", "tipa", "zip"].contains(url.pathExtension.lowercased()) { IPAExplorerView(initialURL: url) }
+            else {
+                ScrollView { Text(text).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding() }
+                    .navigationTitle(url.lastPathComponent)
+                    .task(id: url) {
+                        text = await Task.detached(priority: .utility) {
+                            do {
+                                guard let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 2 * 1024 * 1024 else { return "Preview limited to files of 2 MB or less." }
+                                let handle = try FileHandle(forReadingFrom: url)
+                                defer { try? handle.close() }
+                                let data = try handle.read(upToCount: 2 * 1024 * 1024 + 1) ?? Data()
+                                guard data.count <= 2 * 1024 * 1024 else { return "File exceeds preview limit." }
+                                if url.pathExtension.lowercased() == "plist" {
+                                    let value = try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+                                    let xml = try PropertyListSerialization.data(fromPropertyList: value, format: .xml, options: 0)
+                                    return String(data: xml, encoding: .utf8) ?? "Unsupported plist encoding"
+                                }
+                                return String(data: data, encoding: .utf8) ?? data.prefix(4096).map { String(format: "%02x", $0) }.joined(separator: " ")
+                            } catch { return error.localizedDescription }
+                        }.value
+                    }
+            }
+        }
+    }
 }

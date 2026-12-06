@@ -3,7 +3,7 @@
 import SwiftUI
 
 enum SofuEcosystemTab: String, CaseIterable, Codable, Identifiable {
-    case home, store, library, certificates, settings, games, sources, files, updates, liveContainer, cloner, tools
+    case home, store, library, certificates, settings, games, sources, files, updates, liveContainer, cloner, tools, downloads
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -25,6 +25,7 @@ enum SofuEcosystemTab: String, CaseIterable, Codable, Identifiable {
         case .liveContainer: return "shippingbox.fill"
         case .cloner: return "doc.on.doc.fill"
         case .tools: return "wrench.and.screwdriver.fill"
+        case .downloads: return "arrow.down.to.line.circle.fill"
         }
     }
 }
@@ -74,6 +75,7 @@ final class TabCustomizationManager: ObservableObject {
         let initialOrder = discoverLayout ? Self.discoverCore + SofuEcosystemTab.allCases.filter { !Self.discoverCore.contains($0) } : SofuEcosystemTab.allCases
         order = restored + initialOrder.filter { !seen.contains($0) }
         hidden = saved?.hidden ?? Set(SofuEcosystemTab.allCases.filter { !primaryTabs.contains($0) })
+        hidden.formUnion(SofuEcosystemTab.allCases.filter { !restored.contains($0) && !primary.contains($0) })
         hidden.subtract(primary)
         if defaults.integer(forKey: Self.migrationKey) < 2 {
             defaults.set(true, forKey: "SofuTest.modular.primaryRoot.v1")

@@ -92,7 +92,7 @@ class ModularAdditionsTests(unittest.TestCase):
         for path in added():
             text = path.read_text()
             if path.name == 'SofuModularRootView.swift':
-                for key in ['Feather.userTintColor', 'Feather.userInterfaceStyle', 'SufoStore.tabs.labels', 'SufoStore.tabs.style', 'SufoStore.tabs.haptics']:
+                for key in ['Feather.userTintColor', 'Feather.userInterfaceStyle', 'SufoStore.tabs.labels', 'SufoStore.tabs.style', 'SufoStore.tabs.haptics', 'SofuTest.updates.holdAll']:
                     text = text.replace(f'@AppStorage("{key}")', '')
             if path.name == 'TabCustomizationManager.swift':
                 for key in ['SufoStore.tabs.style', 'SofuTest.defaultLaunchTab', 'SufoStore.tabs.labels', 'SufoStore.tabs.haptics']:

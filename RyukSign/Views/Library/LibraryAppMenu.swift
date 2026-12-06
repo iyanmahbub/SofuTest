@@ -96,12 +96,7 @@ struct LibraryAppMenu: View {
 			isCloningPresenting = true
 		}
 		.sheet(isPresented: $isCloningPresenting) {
-			AppClonerView(
-				originalName: app.name ?? "App",
-				originalBundleID: app.identifier ?? "com.example.app"
-			) { _, _, _ in
-				Presentation.afterDismiss { selectedSigningAppPresenting = AnyApp(base: app) }
-			}
+            SigningView(app: app, initialOptions: SofuCloneConfiguration.options(for: app))
 		}
 		if let appDir = Storage.shared.getAppDirectory(for: app),
 		   let shareURL = FileExporter.shareableURL(for: appDir) {

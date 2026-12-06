@@ -42,12 +42,11 @@ struct SofuMultiCloneWizard: View {
                 }
                 Text(message).font(.caption)
             }
-            Section("Existing single-clone editor") {
-                NavigationLink("Open AppClonerView") {
-                    AppClonerView(originalName: app.name ?? "App", originalBundleID: app.identifier ?? "com.example.app") { name, identifier, badge in
-                        message = "Single-clone configuration: \(name), \(identifier), badge \(badge ? "on" : "off"). Use the multi-clone controls above to sign numbered copies."
-                    }
-                }
+            Section("Custom Single Clone") {
+                NavigationLink("Review Bundle ID, Name, Version & Icon") {
+                    SigningView(app: app, initialOptions: SofuCloneConfiguration.options(for: app))
+                }.disabled(busy)
+                Text("Opens the existing signing customization editor with a distinct identifier. Review provisioning compatibility, version and icon before signing. Original files are retained; no install is automatic.").font(.caption).foregroundStyle(.secondary)
             }
         }.navigationTitle("Clone \(app.name ?? "App")")
             .interactiveDismissDisabled(busy)
@@ -104,4 +103,22 @@ private enum SofuCloneFailure: LocalizedError {
 private final class SofuCloneAdmission: ObservableObject {
     static let shared = SofuCloneAdmission()
     @Published var busy = false
+}
+
+/// Seed review without mutating global signing defaults or silently replacing an app.
+enum SofuCloneConfiguration {
+    static func options(for app: AppInfoPresentable) -> Options {
+        var options = Options.batchBase.resolved(for: app)
+        let base = app.identifier ?? "com.example.app"
+        let occupied = Set(Storage.shared.getAllApps().compactMap(\.identifier))
+        var index = 1
+        while occupied.contains("\(base).clone\(index)") { index += 1 }
+        options.appIdentifier = "\(base).clone\(index)"
+        options.appName = (app.name ?? "App") + " Clone"
+        options.ppqProtection = .disabled
+        options.dynamicProtection = false
+        options.post_deleteAppAfterSigned = false
+        options.post_installAppAfterSigned = false
+        return options
+    }
 }

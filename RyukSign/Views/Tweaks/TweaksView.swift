@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 import UIKit
 import NimbleViews
 import NimbleExtensions
@@ -193,7 +194,7 @@ struct TweakLibraryList: View {
 	// MARK: - Import
 
 	private func _pickImport() {
-		DocumentPicker.open([.dylib, .deb], multiple: true, folder: .tweaks) { urls in
+		DocumentPicker.open([.dylib, .deb, .folder, UTType(filenameExtension: "framework") ?? .folder, UTType(filenameExtension: "bundle") ?? .folder], multiple: true, folder: .tweaks) { urls in
 			if urls.count >= 10 {
 				_show(.confirmImport(urls))
 			} else {
@@ -210,7 +211,8 @@ struct TweakLibraryList: View {
 	}
 
 	private func _importFiles(_ urls: [URL]) {
-		guard !urls.isEmpty else { return }
+        let urls = urls.filter { ["dylib", "deb", "framework", "bundle"].contains($0.pathExtension.lowercased()) }
+        guard !urls.isEmpty else { Toast.error("Choose a .dylib, .deb, .framework or .bundle."); return }
 		var addedIds: Set<UUID> = []
 		for url in urls {
 			if let tweak = manager.addTweak(name: url.deletingPathExtension().lastPathComponent, from: url) {
@@ -402,7 +404,7 @@ extension TweakLibraryList {
 		NBContentUnavailable(
 			.localized("No Tweaks"),
 			systemImage: "wrench.and.screwdriver",
-			description: .localized("Import a .dylib or .deb, or send one over from Web Manager in Settings.")
+			description: .localized("Import a .dylib, .deb, .framework or .bundle, or send a file from Web Manager.")
 		) {
 			Button {
 				_pickImport()

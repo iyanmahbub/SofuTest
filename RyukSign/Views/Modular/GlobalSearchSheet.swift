@@ -66,7 +66,7 @@ struct GlobalSearchSheet: View {
                     if query.isEmpty || "Store Membership".localizedCaseInsensitiveContains(query) {
                         NavigationLink("Store Membership") { OmniSourceVIPView() }
                     }
-                    ForEach(SettingsPage.allCases.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.settings.contains(where: { $0.localizedCaseInsensitiveContains(query) }) }, id: \.self) { page in
+                    ForEach(SettingsPage.allCases.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.searchKeywords.contains(where: { $0.localizedCaseInsensitiveContains(query) }) || $0.settings.contains(where: { $0.localizedCaseInsensitiveContains(query) }) }, id: \.self) { page in
                         NavigationLink(page.title) { page.destination }
                     }
                     if query.isEmpty || "Customize Tabs Theme App Icon Cellular Backup Vault".localizedCaseInsensitiveContains(query) {

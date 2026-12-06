@@ -34,12 +34,17 @@ final class DownloadProgressModel: ObservableObject {
 	@Published private(set) var bytesDownloaded: Int64 = 0
 	@Published private(set) var totalBytes: Int64 = 0
 
+    @Published private(set) var bytesPerSecond: Double = 0
+    @Published private(set) var sampledAt = Date.distantPast
+    private var sampleBytes: Int64 = 0
+    private var sampleTime = Date()
 	private weak var download: Download?
 	private var cancellable: AnyCancellable?
 
 	func bind(to download: Download) {
 		guard self.download !== download else { return }
 		self.download = download
+        sampleBytes = download.bytesDownloaded; sampleTime = Date(); bytesPerSecond = 0
 		cancellable = download.progressEvents.mainThreadTicks { [weak self] in self?.refresh() }
 		refresh()
 	}
@@ -58,6 +63,14 @@ final class DownloadProgressModel: ObservableObject {
 		phaseProgress = download.phaseProgress
 		bytesDownloaded = download.bytesDownloaded
 		totalBytes = download.totalBytes
+        let now = Date()
+        let elapsed = now.timeIntervalSince(sampleTime)
+        if phase != .downloading || bytesDownloaded < sampleBytes {
+            bytesPerSecond = 0; sampleTime = now; sampleBytes = bytesDownloaded
+        } else if elapsed >= 0.5 {
+            bytesPerSecond = Double(max(0, bytesDownloaded - sampleBytes)) / elapsed
+            sampledAt = now; sampleTime = now; sampleBytes = bytesDownloaded
+        }
 	}
 }
 

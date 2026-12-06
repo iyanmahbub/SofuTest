@@ -348,3 +348,50 @@ class SettingsTargetedPolishTests(unittest.TestCase):
             sample = re.sub(pattern, '[redacted]', sample)
         for secret in ['privateBearer', 'private token', 'privateQuery', 'user:pass']:
             self.assertNotIn(secret, sample)
+
+class ModularToolsTargetedTests(unittest.TestCase):
+    def test_hub_routes_and_opt_in_download_tab(self):
+        hub = (ROOT/'RyukSign/Views/Modular/SofuToolsHubView.swift').read_text()
+        for destination in ['SofuTabCustomizationView()', 'GlobalSearchSheet()', 'SofuDownloadsView()', 'SofuUpdatesHubView()', 'WebManagerView()', 'TweakLibraryList()', 'LiveContainerSectionView()', 'SofuCloneLibraryView()']:
+            self.assertIn(destination, hub)
+        manager = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        self.assertIn('tools, downloads', manager)
+        self.assertIn('hidden.formUnion', manager)
+        root = (ROOT/'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
+        self.assertIn('case .downloads: NavigationStack { SofuDownloadsView()', root)
+        for term in ['AppUpdateRow(update: update)', 'UpdateMenuItems(update: update)', 'UpdateAllView(updates: checker.updates', 'UpdatePickerView(route:', 'SofuTest.updates.holdAll']:
+            self.assertIn(term, root)
+
+    def test_clone_review_does_not_discard_configuration(self):
+        wizard = (ROOT/'RyukSign/Views/Modular/SofuMultiCloneWizard.swift').read_text()
+        self.assertIn('SigningView(app: app, initialOptions: SofuCloneConfiguration.options(for: app))', wizard)
+        self.assertNotIn('Single-clone configuration:', wizard)
+        for term in ['options.ppqProtection = .disabled', 'options.post_deleteAppAfterSigned = false', 'options.post_installAppAfterSigned = false', 'while occupied.contains']:
+            self.assertIn(term, wizard)
+        menu = (ROOT/'RyukSign/Views/Library/LibraryAppMenu.swift').read_text()
+        self.assertIn('initialOptions: SofuCloneConfiguration.options(for: app)', menu)
+        signing = (ROOT/'RyukSign/Views/Signing/SigningView.swift').read_text()
+        self.assertIn('initialOptions ?? Options.batchBase.resolved(for: app)', signing)
+
+    def test_file_inspection_safety_and_tweak_import_types(self):
+        files = (ROOT/'RyukSign/Views/Settings/Files & Compression/InAppFileManagerView.swift').read_text()
+        for term in ['SofuLocalFilePreview(url: item.url)', 'IPAExplorerView(initialURL: url)', 'PropertyListSerialization.propertyList', 'StorageWorkLease.withCleanup', 'DestructiveConfirm.present', 'resolvingSymlinksInPath()', 'sqlite-wal', '2 * 1024 * 1024 + 1']:
+            self.assertIn(term, files)
+        tweaks = (ROOT/'RyukSign/Views/Tweaks/TweaksView.swift').read_text()
+        self.assertIn('UTType(filenameExtension: "framework")', tweaks)
+        self.assertIn('["dylib", "deb", "framework", "bundle"].contains', tweaks)
+        discover = (ROOT/'RyukSign/Views/Sources/AppStoreDiscoverView.swift').read_text()
+        self.assertIn('tweaked = "Tweaked"', discover)
+        self.assertIn('localizedCaseInsensitiveContains("game")', discover)
+
+    def test_download_surface_uses_existing_cards_and_per_transfer_rates(self):
+        overlay = (ROOT/'RyukSign/Views/Download/DownloadOverlayView.swift').read_text()
+        self.assertIn('struct SofuDownloadsView: View', overlay)
+        self.assertIn('DownloadItemCardView(download: download', overlay)
+        self.assertIn('DownloadRecordRow(record: record)', overlay)
+        model = (ROOT/'RyukSign/Views/Download/DownloadProgressModel.swift').read_text()
+        self.assertIn('bytesDownloaded - sampleBytes', model)
+        self.assertIn('phase != .downloading || bytesDownloaded < sampleBytes', model)
+        card = (ROOT/'RyukSign/Views/Download/DownloadItemCardView.swift').read_text()
+        self.assertIn('context.date.timeIntervalSince(model.sampledAt) < 5', card)
+        self.assertIn('remaining', card)

@@ -6,7 +6,7 @@ import NimbleViews
 import AltSourceKit
 
 enum SofuStoreSection: String, CaseIterable, Identifiable {
-    case today = "All", games = "Games", apps = "Apps", emulators = "Emulators", utilities = "Utilities", sources = "Sources"
+    case today = "All", games = "Games", apps = "Apps", tweaked = "Tweaked", emulators = "Emulators", utilities = "Utilities", sources = "Sources"
     var id: String { rawValue }
 }
 
@@ -26,7 +26,8 @@ struct AppStoreDiscoverView: View {
     private var entries: [ODCatalogApp] {
         let candidates = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? store.catalog.apps : store.catalog.search(query)
         return candidates.filter { entry in
-            let game = entry.category?.contains("game") == true
+            let game = entry.category?.localizedCaseInsensitiveContains("game") == true
+            if section == .tweaked { return entry.category?.localizedCaseInsensitiveContains("tweak") == true }
             if section == .emulators { return entry.category?.localizedCaseInsensitiveContains("emulat") == true }
             if section == .utilities { return entry.category?.localizedCaseInsensitiveContains("utilit") == true }
             return section == .games ? game : section == .apps ? !game : true

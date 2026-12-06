@@ -251,6 +251,7 @@ struct SofuModularRootView: View {
                 }
         case .games: AppStoreDiscoverView(initialSection: .games)
         case .sources: SourcesView().modifier(SofuAccountToolbar())
+        case .downloads: NavigationStack { SofuDownloadsView().modifier(SofuAccountToolbar()) }
         case .files: NavigationStack { InAppFileManagerView().modifier(SofuAccountToolbar()) }
         case .updates: NavigationStack { SofuUpdatesHubView().modifier(SofuAccountToolbar()) }
         case .liveContainer: NavigationStack { List { LiveContainerSectionView() }.navigationTitle("Container").modifier(SofuAccountToolbar()) }
@@ -289,13 +290,38 @@ struct SofuCombinedSettingsView: View {
 
 struct SofuUpdatesHubView: View {
     @ObservedObject private var checker = AppUpdateChecker.shared
+    @AppStorage("SofuTest.updates.holdAll") private var hold = false
+    @State private var updateAll = false
+    @State private var route: UpdateRoute?
     var body: some View {
         List {
-            LabeledContent("Available source updates", value: String(checker.updateCount))
-            NavigationLink("Review updates in Library") { LibraryView() }
-            NavigationLink("Update preferences") { AppUpdatesSettingsView() }
-            Button("Check source catalog now") { Task { await ODCatalogStore.shared.load(force: true) } }
+            Section {
+                Toggle("Hold Automatic Updates", isOn: $hold)
+                Text("Hold pauses automatic work, not the manual review actions below. iOS still requires install consent.").font(.caption).foregroundStyle(.secondary)
+                Button("Update All · Review", systemImage: "arrow.down.circle") { updateAll = true }.disabled(checker.updates.isEmpty)
+                Button("Check Source Catalog Now") { Task { await ODCatalogStore.shared.load(force: true) } }
+            }
+            Section("Available Updates") {
+                if checker.updates.isEmpty { Label("Up to Date in Loaded Sources", systemImage: "checkmark.circle").foregroundStyle(.secondary) }
+                ForEach(checker.updates) { update in
+                    AppUpdateRow(update: update) { route = UpdateRoute(key: update.id, sourceIDs: nil) }
+                        .contextMenu {
+                            UpdateMenuItems(update: update) { route = UpdateRoute(key: update.id, sourceIDs: nil) }
+                        }
+                }
+            }
+            Section {
+                NavigationLink("Review Library") { LibraryView() }
+                NavigationLink("Update Preferences & Recovery") { AppUpdatesSettingsView() }
+            }
         }.navigationTitle("Updates")
+            .sheet(isPresented: $updateAll) { UpdateAllView(updates: checker.updates, sort: .name, ascending: true) }
+            .sheet(item: $route) { selectedRoute in
+                NavigationStack {
+                    UpdatePickerView(route: selectedRoute)
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { route = nil } } }
+                }
+            }
     }
 }
 

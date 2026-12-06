@@ -1,10 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import SwiftUI
 import Network
+import NimbleViews
 
 struct SofuToolsHubView: View {
+    @State private var search = false
     var body: some View {
         List {
+            Section("Workspace") {
+                NavigationLink { SofuTabCustomizationView() } label: { Label { Text("Customize Tabs") } icon: { NBIconBadge("slider.horizontal.3") } }
+                Button { search = true } label: { Label { Text("Search All Sources & Library") } icon: { NBIconBadge("magnifyingglass") } }
+                NavigationLink { AppStoreDiscoverView(initialSection: .games) } label: { Label { Text("Games & Apps") } icon: { NBIconBadge("gamecontroller") } }
+                NavigationLink { SourcesView() } label: { Label { Text("Sources") } icon: { NBIconBadge("globe") } }
+                NavigationLink { SofuUpdatesHubView() } label: { Label { Text("Updates") } icon: { NBIconBadge("arrow.down.circle") } }
+                NavigationLink { SofuDownloadsView() } label: { Label { Text("Downloads") } icon: { NBIconBadge("arrow.down.to.line") } }
+            }
+            Section("Files & Runtime") {
+                NavigationLink { InAppFileManagerView() } label: { Label { Text("Files & Inspectors") } icon: { NBIconBadge("folder") } }
+                NavigationLink { WebManagerView() } label: { Label { Text("Browser / WebDAV Transfer") } icon: { NBIconBadge("wifi") } }
+                NavigationLink { TweakLibraryList().navigationTitle("Tweak Vault") } label: { Label { Text("Tweak Vault") } icon: { NBIconBadge("wrench.and.screwdriver") } }
+                NavigationLink { List { LiveContainerSectionView() }.navigationTitle("Container") } label: { Label { Text("Container Guest Library") } icon: { NBIconBadge("shippingbox") } }
+            }
             Section("Local utilities") {
                 NavigationLink("IPA Bundle Explorer") { IPAExplorerView() }
                 NavigationLink("1–20 Multi-Clone Wizard") { SofuCloneLibraryView() }
@@ -24,6 +40,7 @@ struct SofuToolsHubView: View {
                 NavigationLink("Existing deep utilities") { SettingsView() }
             }
         }.navigationTitle("Tools")
+            .sheet(isPresented: $search) { GlobalSearchSheet() }
     }
 }
 

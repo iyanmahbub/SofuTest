@@ -297,3 +297,28 @@ struct DownloadOverlaySheetContent: View {
         return formatter.string(fromByteCount: bytesPerSecond) + "/s"
     }
 }
+
+/// Persistent tab/hub surface sharing the same transfer models and card controls.
+struct SofuDownloadsView: View {
+    @ObservedObject private var manager = DownloadManager.shared
+    @State private var overlayPresented = true
+    var body: some View {
+        List {
+            Section("Transfers") {
+                if manager.downloads.isEmpty { Label("No Transfers", systemImage: "arrow.down.circle").foregroundStyle(.secondary) }
+                ForEach(manager.downloads) { download in
+                    DownloadItemCardView(download: download, isOverlayPresented: $overlayPresented,
+                                         cardBackgroundColor: Color(uiColor: .secondarySystemGroupedBackground))
+                }
+            }
+            Section("Recent Transfers") {
+                ForEach(manager.recent) { record in DownloadRecordRow(record: record) }
+            }
+            Section {
+                NavigationLink("Import URL / GitHub Release") { SofuDownloadImportView() }
+                NavigationLink("Download Preferences") { DownloadsSettingsView() }
+                Text("Recovered transfers use the existing on-disk rescue records and network policy. Pause/Resume applies only to controllable phases; signing cannot be paused safely.").font(.caption).foregroundStyle(.secondary)
+            }
+        }.navigationTitle("Downloads")
+    }
+}
