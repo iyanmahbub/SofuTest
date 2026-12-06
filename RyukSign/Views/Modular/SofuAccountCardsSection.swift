@@ -1,4 +1,5 @@
 import SwiftUI
+import NimbleViews
 
 struct SofuAccountCardsSection: View {
     @ObservedObject private var manager = ODAppleIDManager.shared
@@ -6,7 +7,7 @@ struct SofuAccountCardsSection: View {
     @State private var revision = 0
     private var records: [String: ODAppleIDSignedApps.Info] { ODAppleIDSignedApps.shared.all() }
     var body: some View {
-        Section("Apple ID & Accounts") {
+        NBSection("Apple ID & Accounts", systemName: "person.2") {
             ForEach(manager.savedAccounts, id: \.appleID) { account in
                 VStack(alignment: .leading, spacing: 10) {
                     Label(account.displayName, systemImage: "person.crop.circle")
@@ -14,8 +15,11 @@ struct SofuAccountCardsSection: View {
                     Text(account.appleID).font(.caption).foregroundStyle(.secondary)
                     let owned = ODAppleIDSignedApps.latestRecords(records, accountID: account.appleID, teamID: account.teamID)
                     let active = Set(owned.values.filter { $0.expiration > Date() }.map(\.bundleIdentifier)).count
-                    Text("\(active) active library profile(s) · \(account.teamIsFree ? "3-app free account limit" : "paid account")")
-                        .font(.caption)
+                    NBPillView(title: "\(active) active library profiles", icon: "app.badge", color: .accentColor, index: 0, count: 1)
+                    if account.teamIsFree {
+                        LabeledContent("Free app slots", value: "Not verified · limit 3")
+                            .font(.caption)
+                    }
                     if let expiry = owned.values.map(\.expiration).min() {
                         Text("Earliest library expiry: \(expiry.formatted(date: .abbreviated, time: .omitted))").font(.caption)
                     }

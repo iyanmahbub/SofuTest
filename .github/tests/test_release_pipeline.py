@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / '.github/scripts'))
 from ci_dashboard import dashboard
-from release_notes import categorize, gallery, render, sync_notes
+from release_notes import categorize, gallery, hero, render, sync_notes
 from sync_release import channel_for_tag
 
 
@@ -37,10 +37,16 @@ class ReleasePipelineTests(unittest.TestCase):
                 (root / name).write_bytes(magic)
             text = gallery('owner/repo', 'v1.0', root)
             self.assertIn('releases/download/v1.0/ui-walkthrough.gif', text)
-            self.assertIn('| Light Mode | Dark Mode |', text)
+            self.assertIn('| Animated Walkthrough | Light Mode | Dark Mode |', text)
             (root / 'dark.png').write_text('not an image')
             with self.assertRaises(ValueError):
                 gallery('owner/repo', 'v1.0', root)
+
+    def test_hero_has_brand_version_channel_and_date(self):
+        text = hero('owner/repo', 'abc123', 'beta', '1.2.3', '2026-12-04')
+        for value in ['SufoStore 1.2.3', 'Beta', '2026-12-04', '/abc123/Docs/assets/release-banner.svg']:
+            self.assertIn(value, text)
+        self.assertNotIn('<img', render('beta', {'filename': 'App.ipa', 'size': 100, 'sha256': 'a' * 64}, [], 'beta-1.2.3'))
 
     def test_notes_sync_only_current_channel(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -78,7 +84,7 @@ class ReleasePipelineTests(unittest.TestCase):
         self.assertIn('needs: [build, publish]', publish)
         self.assertIn('needs: [build, sign-ota]', publish)
         self.assertIn('softprops/action-gh-release@v2', publish)
-        catalog = (ROOT / '.github/workflows/update_repo.yml').read_text()
+        catalog = (ROOT / '.github/workflows/update-repo.yml').read_text()
         self.assertIn('needs: [sync]', catalog)
         self.assertIn('source-ref: ${{ needs.sync.outputs.commit }}', catalog)
 

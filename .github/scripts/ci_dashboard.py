@@ -16,6 +16,13 @@ def dashboard(stages, packages, artifacts):
         raise ValueError('Device build succeeded without its IPA')
     if stages['simulator-qa']['result'] == 'success' and not available:
         raise ValueError('Simulator QA succeeded without visual artifacts')
+    counts = Path('test-summary/test-counts.json')
+    if counts.exists():
+        tests = json.loads(counts.read_text())
+        rows += ['## Test executions', '', '| Runs | Total | Passed | Failed | Skipped |', '| ---: | ---: | ---: | ---: | ---: |',
+                 f"| {tests['runs']} | {tests['total']} | {tests['passed']} | {tests['failed']} | {tests['skipped']} |", '']
+    else:
+        rows += ['Test counts: not available for this run.', '']
     return '\n'.join(rows) + '\n'
 
 

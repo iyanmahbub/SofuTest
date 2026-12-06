@@ -103,10 +103,10 @@ struct SourcesAddView: View {
 						_premiumAPIKey = ""
 					}
 				} message: {
-					Text("Enter your RyukSign API key to unlock premium repositories.")
+					Text("Enter your SufoStore API key to unlock premium repositories.")
 				}
 				.alert("Error", isPresented: $_showPremiumError) {
-					Button("Contact \(RyukSignAPI.telegramUsername)") {
+					Button("Contact \(SufoStoreAPI.telegramUsername)") {
 						RyukSignAPI.openTelegram()
 					}
 					Button("OK", role: .cancel) { }
@@ -119,7 +119,7 @@ struct SourcesAddView: View {
 					}
 					Button("Cancel", role: .cancel) { }
 				} message: {
-					Text("This will remove all RyukSign premium repositories and clear your activation. You will need a new key to reactivate.")
+					Text("This will remove all SufoStore premium repositories and clear your activation. You will need a new key to reactivate.")
 				}
 				.alert("Premium Found", isPresented: $_showRestorePrompt) {
 					Button("Restore") {
@@ -129,7 +129,7 @@ struct SourcesAddView: View {
 						RyukSignAPI.clearPremiumIdentity()
 					}
 				} message: {
-					Text("A previous RyukSign premium activation was found on this device. Would you like to restore your premium repositories?")
+					Text("A previous SufoStore premium activation was found on this device. Would you like to restore your premium repositories?")
 				}
 				.task {
 					RyukSignAPI.migrateIfNeeded()

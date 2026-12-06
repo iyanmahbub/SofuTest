@@ -26,13 +26,13 @@ struct SofuActiveIdentityCard: View {
         return result.signatureVerified && result.checkedAt <= Date() && Date().timeIntervalSince(result.checkedAt) < 21600 && (result.nextUpdate ?? result.checkedAt.addingTimeInterval(21600)) > Date()
     }
     var body: some View {
-        SofuGlassCard {
+        Group {
             VStack(alignment: .leading, spacing: 12) {
                 HStack { Label("Store signing identity", systemImage: "person.crop.circle.badge.checkmark").font(.headline); Spacer(); Button("Switch") { switching = true } }
                 Text(selected.map { $0.nickname ?? "Imported .p12" } ?? (appleID.isSignedIn ? "\(appleID.account?.displayName ?? "Apple ID")" : "Choose a signing identity")).font(.title3.bold())
                 if let days {
                     Text("\(days) days remaining · profile/certificate expiry")
-                    ProgressView(value: min(Double(days), 365), total: 365).tint(days < 3 ? .red : days < 8 ? .orange : .green)
+                    ProgressView(value: min(Double(days), 365), total: selected == nil && appleID.account?.teamIsFree == true ? 7 : 365).tint(days < 3 ? .red : days < 8 ? .orange : .green)
                 } else { Text("No expiry available").foregroundStyle(.secondary) }
                 Label(fresh ? "OCSP · \(result?.title ?? "Unknown")" : "OCSP · Unknown / stale", systemImage: fresh ? (result?.icon ?? "questionmark.circle") : "questionmark.circle")
                     .foregroundStyle(fresh && result?.status == .valid ? Color.green : fresh && result?.status == .revoked ? Color.red : Color.secondary)
@@ -147,38 +147,41 @@ private enum SofuQuickImportRoute: String, Identifiable { case certificates, dow
 
 struct CertificatesHubView: View {
     @ObservedObject private var appleID = ODAppleIDManager.shared
+    @State private var signingIn = false
+    @State private var importingIdentity = false
     @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var pairs: FetchedResults<CertificatePair>
     var body: some View {
         NavigationStack {
-            List {
-                Section { SofuActiveIdentityCard() }
+            NBList("Certificates") {
+                CertificateReadinessSection(signingIn: $signingIn, importingIdentity: $importingIdentity)
+                NBSection("Signing identity", systemName: "person.crop.circle.badge.checkmark") { SofuActiveIdentityCard() }
                 SofuAccountCardsSection()
-                AnisetteHealthSection()
-                LocalTunnelModeCard()
-                Section("Installation route") {
+                NBSection("Installation route", systemName: "point.3.connected.trianglepath.dotted") {
                     let required = HybridTunnelPolicy.requiresTunnel(freeAccount: appleID.account?.teamIsFree, hasImportedCertificate: !pairs.isEmpty)
                     Label(required ? "Required for Free Apple ID" : "Optional · JIT Only", systemImage: "network.badge.shield.half.filled")
                     Text("Certificate-based OTA installation does not require a loopback VPN. Free Apple ID device installation requires a working route and an authenticated pairing handshake.").font(.caption).foregroundStyle(.secondary)
                     NavigationLink("Pairing record · import & setup") { List { TunnelView() }.navigationTitle("Tunnel & Pairing") }
                 }
-                Section("Signing identities") {
+                NBSection("Identity settings", systemName: "gearshape") {
                     NavigationLink("Apple ID · accounts & anisette failover") { ODAppleIDView() }
                     NavigationLink(".p12 certificates · profiles & feed importer") { CertificatesView() }
                     Text("Use certificate details to review profile membership. No pair-match badge is asserted without cryptographic verification.").font(.caption).foregroundStyle(.secondary)
                 }
-                Section("Certificate / profile membership") {
+                NBSection("Profile & device", systemName: "checkmark.shield") {
                     ForEach(pairs, id: \.objectID) { SofuPairMembershipRow(certificate: $0) }
                     Text("Membership compares the .p12 identity's DER certificate with the profile's certificate list. Profile signature, trust chain and device eligibility are not validated by this badge.").font(.caption)
                 }
-                Section("Network & trust") {
+                NBSection("Network & trust", systemName: "network.badge.shield.half.filled") {
                     DNSProtectionBannerView()
                     Text("A detected VPN interface is not proof of DNS filtering or protection against certificate revocation.").font(.caption)
                 }
-            }.navigationTitle("Certificates")
+            }
+            .sheet(isPresented: $signingIn) { ODAppleIDSignInView() }
+            .sheet(isPresented: $importingIdentity) { CertificatesAddView() }
             .modifier(SofuAccountToolbar())
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink { CertificatesView() } label: { Image(systemName: "plus") }.accessibilityLabel("Import Certificate")
+                    Button { importingIdentity = true } label: { Image(systemName: "plus") }.accessibilityLabel("Import Certificate")
                 }
             }
         }

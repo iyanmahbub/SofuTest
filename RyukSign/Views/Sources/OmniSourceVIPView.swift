@@ -27,7 +27,7 @@ struct OmniSourceVIPView: View {
                 }
                 SofuGlassCard {
                     VStack(alignment: .leading, spacing: 14) {
-                        Label("SofuTest VIP Membership", systemImage: "lock.shield.fill").font(.title2.bold())
+                        Label("SufoStore VIP Membership", systemImage: "lock.shield.fill").font(.title2.bold())
                         if manager.isUnlocked {
                             Label("Private feed unlocked", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
                             if let expiry = manager.expiresAt { Text("Payload expires \(expiry.formatted())").font(.caption) }

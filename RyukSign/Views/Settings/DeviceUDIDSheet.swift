@@ -23,7 +23,7 @@ struct DeviceUDIDSheet: View {
                 Button("Start Temporary Local Request") { enrollment.start() }
                 if let url = enrollment.profileURL {
                     Link("Open Request in Safari", destination: url)
-                    Text("If this device suspends SofuTest while you are in Settings, the callback may fail. Return here and retry; do not send a UDID to a public collection site.").font(.caption)
+                    Text("If this device suspends SufoStore while you are in Settings, the callback may fail. Return here and retry; do not send a UDID to a public collection site.").font(.caption)
                     Button("Stop Local Request", role: .destructive) { enrollment.stop() }
                 }
                 if let value = enrollment.udid {
@@ -32,7 +32,7 @@ struct DeviceUDIDSheet: View {
                 }
             }
             Section {
-                Text("After completing the request, remove any leftover SofuTest UDID request profile in Settings → General → VPN & Device Management. This helper never copies your private key or pairing record to the shared widget container.").font(.footnote)
+                Text("After completing the request, remove any leftover SufoStore UDID request profile in Settings → General → VPN & Device Management. This helper never copies your private key or pairing record to the shared widget container.").font(.footnote)
             }
         }
         .navigationTitle("Device UDID")

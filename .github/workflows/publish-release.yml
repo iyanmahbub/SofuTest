@@ -135,7 +135,7 @@ jobs:
       channel: ${{ inputs.channel }}
   catalog:
     needs: [build, sign-ota]
-    uses: ./.github/workflows/update_repo.yml
+    uses: ./.github/workflows/update-repo.yml
     with:
       tag: ${{ needs.build.outputs.tag }}
       channel: ${{ inputs.channel }}

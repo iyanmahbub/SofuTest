@@ -20,11 +20,13 @@ flowchart TD
     F --> W[Pages at the exact metadata commit]
 ```
 
+`update-repo.yml` is the catalog relay; workflow filenames use kebab-case.
+
 `ci-test-build.yml` validates feeds, site assets and build metadata on Linux before
 starting the two macOS jobs. Documentation-only changes skip heavy CI. Same-repo
 PR builds reuse the branch push checks rather than compiling twice; fork PRs
 build without secrets. The always-run dashboard reports stage results, real IPA
-metadata, SHA-256 and visual-artifact availability. Failed or skipped stages are
+metadata, SHA-256, test execution counts and visual-artifact availability. Failed or skipped stages are
 not presented as successful builds.
 
 A successful push build on `main` starts `release.yml`. It checks that the tested
@@ -64,6 +66,8 @@ publication. Never substitute mock screenshots for a failed simulator run.
 `publish-release.yml` verifies checksums and publishes the IPA, `SHA256SUMS`, GIF,
 and Light/Dark previews through `softprops/action-gh-release@v2`. Existing assets
 are not overwritten; a rerun with different bytes fails the checksum comparison.
+A logo hero includes the SufoStore version, channel and UTC release date above
+the categorized notes. Hero and gallery markup stay out of in-app text.
 Notes classify non-bot, user-facing commits since the previous tag into
 Highlights, System & Signing, Design & Interface, and Fixes & Stability. Package
 Verification records the channel, filename, actual MB and SHA-256. Release notes
@@ -126,3 +130,17 @@ macOS runners. A green native run validates builds and simulator tests, not a
 live signed install or production release. Release, signing and deployment
 require their own successful runs before claiming end-to-end publication.
 `README.md` is not changed by this pipeline work.
+
+## Native signing and readiness
+
+The Certificates hub uses native NimbleViews sections and pills for anisette
+health, server choice, route status, pairing import, Apple ID sign-in and identity
+import. A socket check is not an authenticated pairing result. Account cards show
+tracked library profiles separately from unverified installed-app slot usage;
+the app does not invent a live “X of 3” count from cached archives.
+
+Zsign is the default engine. Native Light is an independent, opt-in native C core
+with a Swift/Security.framework bridge, not a pure-Swift signer. Its GPL source,
+license and revision are vendored under `NimbleKit/Sources/CNativeSigning`.
+Engine fallback uses an untouched per-attempt workspace and never retries a
+cancelled operation. No paid-only extension target is added to unsigned CI builds.

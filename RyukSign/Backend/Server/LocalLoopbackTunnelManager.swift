@@ -3,6 +3,7 @@
 import Foundation
 import NetworkExtension
 import SwiftUI
+import NimbleViews
 import UIKit
 import IDeviceSwift
 
@@ -161,7 +162,7 @@ struct LocalTunnelModeCard: View {
     @ObservedObject private var tunnel = LocalLoopbackTunnelManager.shared
     @Environment(\.scenePhase) private var scenePhase
     var body: some View {
-        Section("Local Tunnel Mode") {
+        NBSection("Tunnel & Pairing", systemName: "network") {
             LabeledContent("Device route", value: tunnel.readiness.label)
             Button("Check Device Route", systemImage: "network") { Task { await tunnel.checkDeviceRoute() } }
                 .disabled(tunnel.checkingRoute)
@@ -175,6 +176,13 @@ struct LocalTunnelModeCard: View {
             }.disabled(tunnel.busy)
             if tunnel.mode == .builtIn {
                 Button("Disconnect Built-In Tunnel", role: .destructive) { tunnel.disconnect() }
+            }
+            Button("Import Pairing Record", systemImage: "square.and.arrow.down") {
+                DocumentPicker.open([.xmlPropertyList, .plist, .mobiledevicepairing], folder: .pairing) { urls in
+                    guard let url = urls.first else { return }
+                    FR.movePairing(url)
+                    Task { await tunnel.checkDeviceRoute() }
+                }
             }
             Button("Use External VPN Instead") { tunnel.openExternal() }
             Link("Get Loopback VPN", destination: URL(string: "https://apps.apple.com/app/id6755608044")!)

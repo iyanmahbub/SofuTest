@@ -185,6 +185,7 @@ extension SettingsView {
         }
 
         NBSection(.localized("Signing & Runtime")) {
+            SigningEngineControls()
             _link(.signingOptions)
             _link(.tweaks)
             _link(.installation)

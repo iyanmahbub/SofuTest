@@ -1,6 +1,7 @@
 import argparse
 import json
 from pathlib import Path
+from datetime import datetime, timezone
 import re
 import subprocess
 import sys
@@ -21,6 +22,7 @@ def categorize(commits):
             continue
         text = re.sub(r'^(?:feat|fix|perf)(?:\([^)]*\))?!?:\s*', '', subject, flags=re.I)
         text = re.sub(r'[<>`|\r\n]', '', text).strip()
+        text = ''.join(c for c in text if not (0x1F000 <= ord(c) <= 0x1FAFF or 0x2600 <= ord(c) <= 0x27BF or ord(c) in (0xFE0F, 0x200D)))
         if not text:
             continue
         if re.search(r'^fix|^perf|\b(fix|crash|stability|performance|leak)\b', subject, re.I):
@@ -51,6 +53,13 @@ def render(channel, info, commits, title):
     return text
 
 
+def hero(repository, revision, channel, version, date=None):
+    date = date or datetime.now(timezone.utc).date().isoformat()
+    banner = f'https://raw.githubusercontent.com/{repository}/{revision}/Docs/assets/release-banner.svg'
+    return (f'<!-- sofutest-release-train -->\n<p align="center"><img src="{banner}" alt="SufoStore" width="960"></p>\n\n'
+            f'<p align="center"><kbd>SufoStore {version}</kbd> · {channel.title()} · {date}</p>\n\n')
+
+
 def gallery(repository, tag, directory):
     required = {'ui-walkthrough.gif': b'GIF8', 'light.png': b'\x89PNG\r\n\x1a\n', 'dark.png': b'\x89PNG\r\n\x1a\n'}
     for name, magic in required.items():
@@ -58,9 +67,8 @@ def gallery(repository, tag, directory):
             if image.read(len(magic)) != magic:
                 raise ValueError('Invalid visual artifact: ' + name)
     base = f'https://github.com/{repository}/releases/download/{quote(tag, safe="")}'
-    return (f'\n## Animated Walkthrough\n\n![UI walkthrough]({base}/ui-walkthrough.gif)\n\n'
-            '| Light Mode | Dark Mode |\n| --- | --- |\n'
-            f'| ![Light mode]({base}/light.png) | ![Dark mode]({base}/dark.png) |\n')
+    return ('\n## UI Preview\n\n| Animated Walkthrough | Light Mode | Dark Mode |\n| --- | --- | --- |\n'
+            f'| ![UI walkthrough]({base}/ui-walkthrough.gif) | ![Light mode]({base}/light.png) | ![Dark mode]({base}/dark.png) |\n')
 
 
 def sync_notes(root, channel, text):
@@ -91,7 +99,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     lines = subprocess.check_output(['git', 'log', *commit_range(), '--no-merges', '--format=%an%x09%s'], text=True).splitlines()
     commits = [line.split('\t', 1) for line in lines if '\t' in line]
-    text = render(args.channel, package_info(args.ipa, args.channel), commits, args.tag)
-    args.output.write_text(text + (gallery(args.repository, args.tag, args.gallery) if args.gallery else ''))
+    info = package_info(args.ipa, args.channel)
+    text = render(args.channel, info, commits, args.tag)
+    revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+    args.output.write_text(hero(args.repository, revision, args.channel, info['version']) + text.replace('<!-- sofutest-release-train -->\n', '', 1) + (gallery(args.repository, args.tag, args.gallery) if args.gallery else ''))
     if args.sync_root:
         sync_notes(args.sync_root, args.channel, text)

@@ -48,6 +48,11 @@ jobs:
         with:
           name: device-test-ipa-${{ github.sha }}
           path: packages
+      - uses: actions/download-artifact@v4
+        if: needs.simulator-qa.result == 'success'
+        with:
+          name: test-summary
+          path: test-summary
       - name: Collect artifacts
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,4 +1,5 @@
 import SwiftUI
+import NimbleViews
 
 struct AnisetteHealthSection: View {
     @ObservedObject private var servers = ODAnisetteServers.shared
@@ -7,7 +8,7 @@ struct AnisetteHealthSection: View {
     @State private var invalidURL = false
 
     var body: some View {
-        Section {
+        NBSection("Anisette v3", systemName: "server.rack") {
             Picker("Server", selection: $choice) {
                 Text("Automatic · failover").tag(ODAnisetteServers.automatic)
                 ForEach(servers.servers) { server in
@@ -16,7 +17,7 @@ struct AnisetteHealthSection: View {
                 if choice != ODAnisetteServers.automatic, !servers.servers.contains(where: { $0.address == choice }) {
                     Text(choice).tag(choice)
                 }
-            }.pickerStyle(.navigationLink)
+            }.pickerStyle(.menu)
             HStack {
                 Image(systemName: healthSymbol).foregroundStyle(healthColor)
                 Text(healthLabel).font(.subheadline)
@@ -38,8 +39,6 @@ struct AnisetteHealthSection: View {
             Button("Check Anisette Health", systemImage: "arrow.clockwise") {
                 Task { await servers.checkHealth() }
             }.disabled(servers.checkingHealth)
-        } header: {
-            Label("Anisette v3", systemImage: "server.rack")
         } footer: {
             Text("Health checks verify client-info responses, not Apple authentication. Saved sessions and signing keys stay in this device’s Keychain; new authentication and profile renewal still require Apple services.")
         }

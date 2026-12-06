@@ -63,6 +63,7 @@ struct SigningView: View {
 					HStack(spacing: 0) {
 						Form {
 							_identity()
+                            SigningEnginePill()
 							_signBarSpace
 						}
 						.overlay { _signBar }
@@ -73,6 +74,7 @@ struct SigningView: View {
 				} else {
 					Form {
 						_identity()
+                            SigningEnginePill()
 						_advanced(proxy)
 						_signBarSpace
 					}

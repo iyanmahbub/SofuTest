@@ -15,6 +15,7 @@ let package = Package(
 		.library(name: "NimbleViews", targets: ["NimbleViews"]),
 	],
 	targets: [
+        .target(name: "CNativeSigning", exclude: ["LICENSE", "NOTICE"], linkerSettings: [.linkedLibrary("z")]),
         .target(name: "CNativeZstd", exclude: ["LICENSE"], cSettings: [.define("ZSTD_DISABLE_ASM")]),
 		.target(
 			name: "NimbleViews",
@@ -22,7 +23,7 @@ let package = Package(
 		),
 		.target(
 			name: "NimbleExtensions",
-			dependencies: ["CNativeZstd"]
+			dependencies: ["CNativeZstd", "CNativeSigning"]
 		),
 		.target(name: "NimbleJSON",
 			dependencies: []

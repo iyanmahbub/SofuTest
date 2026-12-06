@@ -25,6 +25,7 @@ def ipa_summary(path):
 def tests_summary(root):
     rows = []
     failures = 0
+    counts = dict(total=0, passed=0, failed=0, skipped=0, runs=0)
     for result in sorted(root.glob('*.xcresult')):
         data = subprocess.check_output(['xcrun', 'xcresulttool', 'get', 'test-results', 'summary', '--path', str(result)], text=True)
         summary = json.loads(data)
@@ -33,7 +34,14 @@ def tests_summary(root):
         if int(total) <= 0:
             raise ValueError('Test run contains no tests: ' + result.stem)
         failures += int(failed)
+        counts['total'] += int(total)
+        counts['passed'] += int(summary.get('passedTests', 0))
+        counts['failed'] += int(failed)
+        counts['skipped'] += int(summary.get('skippedTests', 0))
+        counts['runs'] += 1
         rows.append(f"| {result.stem} | {total} | {summary.get('passedTests', 0)} | {failed} | {summary.get('skippedTests', 0)} |")
+    root.mkdir(parents=True, exist_ok=True)
+    (root / 'test-counts.json').write_text(json.dumps(counts, indent=2) + '\n')
     if not rows:
         raise ValueError('No test results were produced')
     text = '## Simulator QA\n\n| Run | Total | Passed | Failed | Skipped |\n| --- | ---: | ---: | ---: | ---: |\n' + '\n'.join(rows) + '\n'

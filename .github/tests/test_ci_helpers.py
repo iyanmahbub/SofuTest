@@ -40,7 +40,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(job['needs'], ['preflight'])
             self.assertIn("github.event.pull_request.head.repo.full_name != github.repository", job['if'])
         self.assertEqual(workflow['jobs']['summary']['if'], 'always()')
-        for name in ['release.yml', 'auto-heal-release.yml', 'update_repo.yml']:
+        for name in ['release.yml', 'auto-heal-release.yml', 'update-repo.yml']:
             jobs = yaml.safe_load((ROOT / '.github/workflows' / name).read_text())['jobs']
             gated = [j for j in jobs.values() if {'simulator-qa', 'device-ipa'}.issubset(j.get('needs', []))]
             self.assertTrue(gated, name)

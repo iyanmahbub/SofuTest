@@ -40,7 +40,7 @@ final class OnDevicePairing: ObservableObject {
 	private var _timeout: Task<Void, Never>?
 
 	nonisolated private static let _serviceType = "_remotepairing-pairable-host._tcp"
-	nonisolated private static let _hostName = "RyukSign"
+	nonisolated private static let _hostName = "SufoStore"
 	nonisolated private static let _notificationID = "RyukSign.pairing"
 
 	// MARK: Control
@@ -56,7 +56,7 @@ final class OnDevicePairing: ObservableObject {
 		_keepAlive = BackgroundTaskManager(
 			taskName: "Pairing",
 			expirationTitle: .localized("Pairing paused"),
-			expirationBody: .localized("Open RyukSign to finish pairing.")
+			expirationBody: .localized("Open SufoStore to finish pairing.")
 		)
 		_keepAlive?.start()
 		_timeout = Task { [weak self] in

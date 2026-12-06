@@ -24,8 +24,8 @@ struct SelfBootstrapView: View {
 					.foregroundStyle(.secondary)
 			}
 
-			Section(.localized("Self-Sign SofuTest")) {
-				Button(.localized("Renew SofuTest Profile In-Place")) {
+			Section(.localized("Self-Sign SufoStore")) {
+				Button(.localized("Renew SufoStore Profile In-Place")) {
 					statusMessage = String.localized("No profile was changed. Renew through the Apple ID signing flow with a freshly issued matching profile; replacing a file alone does not renew an installed app.")
 				}
 			}

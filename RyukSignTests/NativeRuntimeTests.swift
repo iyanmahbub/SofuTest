@@ -57,7 +57,7 @@ final class NativeRuntimeTests: XCTestCase {
 
     func testArchivePathsCannotEscapeDestination() throws {
         let root = URL(fileURLWithPath: "/tmp/package", isDirectory: true)
-        XCTAssertEqual(try DebArchiveSafety.destination(for: "./Library/test.dylib", in: root).path, "/tmp/package/Library/test.dylib")
+        XCTAssertEqual(try DebArchiveSafety.destination(for: "./Library/test.dylib", in: root).path, root.resolvingSymlinksInPath().appendingPathComponent("Library/test.dylib").path)
         for name in ["../outside", "/absolute", "a/../../outside", "", "a\0b"] {
             XCTAssertThrowsError(try DebArchiveSafety.destination(for: name, in: root), name)
         }
@@ -100,4 +100,22 @@ final class NativeRuntimeTests: XCTestCase {
         XCTAssertEqual(HybridTunnelReadiness.evaluate(routeReachable: true, pairingPresent: false), .pairingMissing)
         XCTAssertEqual(HybridTunnelReadiness.evaluate(routeReachable: true, pairingPresent: true), .readyForHandshake)
     }
+    func testZstandardDebPayloadExtraction() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let payload = try XCTUnwrap(Data(base64Encoded: "KLUv/WAAJ60CAKQDTGlicmFyeS90ZXN0LmR5bGliADAwMDA2NDQwMDAwMDA1AAAwMTEzNTAAIDAAdXN0YXIAMGhlbGxvAAkA9wXwBQEKiDekBoDkQAQwaIBj5TIdBWE="))
+        func field(_ value: String, _ count: Int) -> String { value.padding(toLength: count, withPad: " ", startingAt: 0) }
+        let header = field("data.tar.zst/", 16) + field("0", 12) + field("0", 6) + field("0", 6) + field("100644", 8) + field(String(payload.count), 10) + "`\n"
+        var archive = Data("!<arch>\n".utf8) + Data(header.utf8) + payload
+        if payload.count % 2 != 0 { archive.append(10) }
+        let file = directory.appendingPathComponent("tweak.deb")
+        try archive.write(to: file)
+        let result = try await TweakManager.extractDeb(at: file, to: directory)
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(result.first).appendingPathComponent("Library/test.dylib")), Data("hello".utf8))
+        try Data([1, 2, 3]).write(to: file)
+        do { _ = try await AR(with: file).extract(); XCTFail("Malformed archive accepted") } catch {}
+    }
+
 }

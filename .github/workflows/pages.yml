@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages
+name: SufoStore Web Portal
 run-name: "Pages deployment · ${{ github.event.inputs.reason || github.event_name }}"
 
 on:

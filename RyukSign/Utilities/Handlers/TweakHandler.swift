@@ -398,27 +398,7 @@ class TweakHandler {
 
 	// Extract imported deb file, returns the extracted data directories to scan.
 	private func _handleDeb(at url: URL, baseTmpDir: URL) async throws -> [URL] {
-		let uniqueSubDir = baseTmpDir.appendingPathComponent(UUID().uuidString)
-		try _fileManager.createDirectoryIfNeeded(at: uniqueSubDir)
-
-		var directories: [URL] = []
-
-		let handler = try AR(with: url)
-		let arFiles = try await handler.extract()
-
-		for arFile in arFiles {
-			let outputPath = try DebArchiveSafety.destination(for: arFile.name, in: uniqueSubDir)
-			try arFile.content.write(to: outputPath)
-
-			if ["data.tar", "data.tar.lzma", "data.tar.gz", "data.tar.xz", "data.tar.bz2", "data.tar.zst", "data.tar.zstd"].contains(arFile.name) {
-				var fileToProcess = outputPath
-				try extractFile(at: &fileToProcess)
-                if !fileToProcess.hasDirectoryPath { try extractFile(at: &fileToProcess) }
-				directories.append(fileToProcess)
-			}
-		}
-
-		return directories
+        try await TweakManager.extractDeb(at: url, to: baseTmpDir)
 	}
 
 	// Read extracted deb directories, locate all necessary contents to copy over to the .app

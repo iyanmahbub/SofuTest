@@ -150,10 +150,16 @@ adapter caps output at 256 MiB and decoder windows at 256 MiB. Existing gzip,
 xz, lzma and bzip2 extraction remains in place. Archive paths are checked before
 writing; symlink archive entries are not materialized.
 
-SayoSign was inspected rather than presented as a Swift-only signing engine.
-Its `app/Sources/Core.swift` forwards to `core/src/sign.c`, `macho.c`, `cms.c`,
-and other C sources. No SayoSign signing code has been copied, and this change
-does not add an independent Native Light Signer or an engine selector.
+The optional Native Light Signer uses SayoSign's independent C signing core,
+revision `69fb936b56992dc6d287c0fce56408de76374344`, with its GPL license and
+provenance in `NimbleKit/Sources/CNativeSigning`. The Swift bridge imports PKCS#12
+and performs RSA signatures through Security.framework. Mach-O, resource hashing,
+DER/CMS and bundle traversal are native C, not a pure-Swift reimplementation.
+The upstream custom zstd, Debian extractor, login crypto and PKCS#12 parser are
+not linked. Zsign remains the default. Native Light is opt-in and may reject
+PKCS#12 formats or nested profiles supported by Zsign. Fallback is opt-in and
+retries a fresh copy; failed engines cannot commit partial signatures. Neither
+engine's unit tests establish acceptance by iOS on a real signed device.
 
 Keychain updates retain existing sessions when an update fails. Custom anisette
 ports and base paths have separate identity scopes; default HTTPS root endpoints
