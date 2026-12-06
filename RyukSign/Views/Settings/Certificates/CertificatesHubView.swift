@@ -2,6 +2,7 @@
 // The unified CertificatesHubView already lives in Modular/HomeDashboardView.swift.
 // Keep that implementation and its pair-membership review intact: this is an additive entry point.
 import SwiftUI
+import CoreData
 import NimbleViews
 
 extension CertificatesHubView {
@@ -57,5 +58,53 @@ struct CertificateOCSPSection: View {
                 await store.check(certificate)
             }
         }
+    }
+}
+
+struct SofuCertificateHealthSection: View {
+    @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var pairs: FetchedResults<CertificatePair>
+    @ObservedObject private var status = ODCertificateStatusStore.shared
+    @AppStorage(Storage.selectedCertificateKey) private var selected = ""
+    @State private var checking = false
+    @State private var detail: CertificatePair?
+    var body: some View {
+        Section {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                let revoked = pairs.filter { status.result(for: $0)?.isFresh(at: context.date) == true && status.result(for: $0)?.status == .revoked }.count
+                let expiring = pairs.filter { ($0.expiration ?? .distantFuture) <= context.date.addingTimeInterval(30 * 86400) }.count
+                let active = pairs.filter { ($0.expiration ?? .distantPast) > context.date && status.result(for: $0)?.isFresh(at: context.date) == true && status.result(for: $0)?.status == .valid }.count
+                Text("\(active) active · \(pairs.count) imported · \(expiring) expiring/expired · \(revoked) currently reported revoked").font(.subheadline)
+                Text("Counts can overlap. Active requires fresh OCSP evidence; unchecked or stale is Unknown.").font(.caption).foregroundStyle(.secondary)
+                ForEach(pairs, id: \.objectID) { pair in
+                    Button { detail = pair } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(pair.nickname ?? "Certificate").foregroundStyle(.primary)
+                            ViewThatFits(in: .horizontal) {
+                                HStack { badges(pair, now: context.date) }
+                                VStack(alignment: .leading) { badges(pair, now: context.date) }
+                            }
+                        }
+                    }.buttonStyle(.plain)
+                }
+            }
+            Button {
+                checking = true
+                Task { await status.checkAllIfNeeded(force: true); checking = false }
+            } label: {
+                HStack { Label("Check All OCSP", systemImage: "arrow.clockwise"); if checking { ProgressView() } }
+            }.disabled(checking || pairs.isEmpty)
+        } header: { Text("Certificate Health") } footer: {
+            Text("Expiry uses stored profile metadata; open details for leaf-certificate expiry. OCSP runs on this device against certificate responders. No p12 or password is uploaded. DNS blocking may prevent verification.")
+        }
+        .sheet(item: $detail) { CertificatesInfoView(cert: $0) }
+    }
+    @ViewBuilder private func badges(_ pair: CertificatePair, now: Date) -> some View {
+        let expiry = pair.expiration
+        let days = expiry.map { Int(ceil($0.timeIntervalSince(now) / 86400)) }
+        NBPillView(title: days.map { $0 <= 0 ? "Expired" : "\($0)d left" } ?? "Expiry unknown", icon: "clock",
+                   color: expiry.map { $0 <= now ? .red : $0 < now.addingTimeInterval(30 * 86400) ? .orange : .accentColor } ?? .secondary, index: 0, count: 1)
+        if selected == pair.uuid { Label("Default", systemImage: "checkmark.seal.fill").font(.caption).foregroundStyle(Color.accentColor) }
+        let result = status.result(for: pair)
+        Text(result?.isFresh(at: now) == true ? result?.title ?? "Unknown" : "OCSP unknown").font(.caption).foregroundStyle(.secondary)
     }
 }

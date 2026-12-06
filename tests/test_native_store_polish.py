@@ -233,3 +233,16 @@ class NativeStorePolishTests(unittest.TestCase):
         self.assertIn('if _serverMethod == 1 {', installer)
         self.assertIn('ManifestService.resolve', installer)
         self.assertIn('LocalCertificate.host', (ROOT/'RyukSign/Backend/Server/ServerInstaller+TLS.swift').read_text())
+
+    def test_certificates_polish_main_app_consumers(self):
+        hub = (ROOT/'RyukSign/Views/Modular/HomeDashboardView.swift').read_text()
+        self.assertIn('SofuCertificateHealthSection()', hub)
+        health = (ROOT/'RyukSign/Views/Settings/Certificates/CertificatesHubView.swift').read_text()
+        for token in ['Check All OCSP', 'checkAllIfNeeded(force: true)', 'NBPillView', 'isFresh(at: context.date)', 'Default']:
+            self.assertIn(token, health)
+        add = (ROOT/'RyukSign/Views/Settings/Certificates/CertificatesAddView.swift').read_text()
+        for token in ['Import Certificate ZIP Pack', 'leafCertificate(p12: key', 'SofuCertificatePairReview.membership', 'deviceMembership(', 'Task.sleep(nanoseconds:', 'keys.count == 1, profiles.count == 1', 'crc == entry.checksum', 'completeFileProtectionUnlessOpen', '!validated || working']:
+            self.assertIn(token, add)
+        info = (ROOT/'RyukSign/Views/Settings/Certificates/Info/CertificatesInfoView.swift').read_text()
+        for token in ['Bound Library Apps', '$0.certificate?.objectID == cert.objectID', 'SigningView(app: $0.base)', 'BatSignPolicySection()', 'leafExpiry', 'Authorized App Groups', 'Profile Type']:
+            self.assertIn(token, info)
