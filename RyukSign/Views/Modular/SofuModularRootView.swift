@@ -34,11 +34,12 @@ struct SofuModularRootView: View {
     @State private var selected: SofuEcosystemTab = SofuEcosystemTab.launchTab(defaults: .standard)
     @State private var lastContent: SofuEcosystemTab = SofuEcosystemTab.launchTab(defaults: .standard)
     @State private var showSettings = false
+    @State private var settingsCovering = false
     @State private var showSearch = false
-    @State private var showLegacy = false
-    private var resolved: SofuEcosystemTab { coreTabs.contains(selected) ? selected : .home }
+    private var resolved: SofuEcosystemTab { visibleTabs.contains(selected) ? selected : .home }
     var body: some View {
         shell
+            .environment(\.sofuSettingsPresented, $settingsCovering)
             .tint(Color(hex: nativeTint))
             .preferredColorScheme(nativeStyle == 1 ? .light : nativeStyle == 2 ? .dark : nil)
             .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
@@ -62,43 +63,35 @@ struct SofuModularRootView: View {
                 selected = mapped
             }
     }
-    @ViewBuilder private var shell: some View {
-        if #available(iOS 18.0, *) {
-            TabView(selection: $selected) {
-                ForEach(coreTabs) { tab in
-                    Tab(tab.title, systemImage: tab.icon, value: tab) {
-                        destination(tab)
-                    }
-                }
-                Tab(value: SofuEcosystemTab.tools, role: .search) {
-                    GlobalSearchSheet(initialScope: lastContent == .store ? .store : .all)
+    private var shell: some View {
+        destination(resolved)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !settingsCovering && !showSettings && !showSearch && pipeline.customizationApp == nil {
+                    HStack(spacing: 10) {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 4) {
+                                ForEach(visibleTabs) { tab in
+                                    Button {
+                                        AppHaptics.tabTouch()
+                                        if tab == .settings { showSettings = true } else { selected = tab }
+                                    } label: {
+                                        VStack(spacing: 4) {
+                                            Image(systemName: tab.icon)
+                                            Text(tab.title).font(.caption2).lineLimit(1)
+                                        }.frame(width: 62, height: 48)
+                                    }.buttonStyle(.plain)
+                                        .accessibilityLabel(tab.title)
+                                        .accessibilityAddTraits(resolved == tab ? .isSelected : [])
+                                }
+                            }.padding(6)
+                        }.background(.ultraThinMaterial, in: Capsule())
+                        NBSearchOrb { AppHaptics.navigation(); showSearch = true }
+                    }.padding(.horizontal, 12).padding(.bottom, 4)
+                        .accessibilityIdentifier("SufoStore.tabBar")
                 }
             }
-            .tabViewStyle(.sidebarAdaptable)
-        } else {
-            destination(resolved)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    HStack(spacing: 10) {
-                        HStack(spacing: 4) {
-                            ForEach(coreTabs) { tab in
-                                Button { AppHaptics.tabTouch(); withAnimation(.spring()) { selected = tab } } label: {
-                                    VStack(spacing: 4) {
-                                        Image(systemName: tab.icon)
-                                        Text(tab.title).font(.caption2)
-                                    }.frame(maxWidth: .infinity, minHeight: 48)
-                                }.buttonStyle(.plain)
-                                    .accessibilityAddTraits(resolved == tab ? .isSelected : [])
-                            }
-                        }.padding(6).background(.ultraThinMaterial, in: Capsule())
-                        NBSearchOrb { AppHaptics.navigation(); withAnimation(.spring()) { showSearch = true } }
-                    }.padding(.horizontal, 12).padding(.bottom, 4)
-                }
-        }
     }
-    private var coreTabs: [SofuEcosystemTab] {
-        let core: [SofuEcosystemTab] = [.home, .store, .library, .certificates]
-        return tabs.order.filter { core.contains($0) }
-    }
+    private var visibleTabs: [SofuEcosystemTab] { tabs.visible }
     @ViewBuilder private func destination(_ tab: SofuEcosystemTab) -> some View {
         switch tab {
         case .home: HomeDashboardView()
@@ -107,12 +100,12 @@ struct SofuModularRootView: View {
         case .certificates: CertificatesHubView()
         case .settings: SettingsView()
         case .games: AppStoreDiscoverView(initialSection: .games)
-        case .sources: SourcesView()
-        case .files: NavigationStack { InAppFileManagerView() }
-        case .updates: NavigationStack { SofuUpdatesHubView() }
-        case .liveContainer: NavigationStack { List { LiveContainerSectionView() }.navigationTitle("Container") }
-        case .cloner: NavigationStack { SofuCloneLibraryView() }
-        case .tools: NavigationStack { SofuToolsHubView() }
+        case .sources: SourcesView().modifier(SofuAccountToolbar())
+        case .files: NavigationStack { InAppFileManagerView().modifier(SofuAccountToolbar()) }
+        case .updates: NavigationStack { SofuUpdatesHubView().modifier(SofuAccountToolbar()) }
+        case .liveContainer: NavigationStack { List { LiveContainerSectionView() }.navigationTitle("Container").modifier(SofuAccountToolbar()) }
+        case .cloner: NavigationStack { SofuCloneLibraryView().modifier(SofuAccountToolbar()) }
+        case .tools: NavigationStack { SofuToolsHubView().modifier(SofuAccountToolbar()) }
         }
     }
 }
@@ -142,5 +135,15 @@ struct SofuUpdatesHubView: View {
             NavigationLink("Update preferences") { AppUpdatesSettingsView() }
             Button("Check source catalog now") { Task { await ODCatalogStore.shared.load(force: true) } }
         }.navigationTitle("Updates")
+    }
+}
+
+private struct SofuSettingsPresentationKey: EnvironmentKey {
+    static let defaultValue: Binding<Bool> = .constant(false)
+}
+extension EnvironmentValues {
+    var sofuSettingsPresented: Binding<Bool> {
+        get { self[SofuSettingsPresentationKey.self] }
+        set { self[SofuSettingsPresentationKey.self] = newValue }
     }
 }

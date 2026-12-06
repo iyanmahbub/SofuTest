@@ -9,8 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class NativeStorePolishTests(unittest.TestCase):
     def test_core_navigation_and_settings_avatar(self):
         root = (ROOT/'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
-        self.assertIn('role: .search', root)
-        self.assertIn('[.home, .store, .library, .certificates]', root)
+        self.assertIn('NBSearchOrb {', root)
+        self.assertNotIn('sidebarAdaptable', root)
+        self.assertIn('tabs.visible', root)
+        manager = (ROOT/'RyukSign/Backend/Modular/TabCustomizationManager.swift').read_text()
+        self.assertIn('static let core: [SofuEcosystemTab] = [.home, .store, .library, .certificates]', manager)
         self.assertNotIn('circle("Settings"', root)
         self.assertNotIn('Section("Modular workspace")', root)
         avatar = (ROOT/'RyukSign/Views/Modular/HomeDashboardView.swift').read_text()

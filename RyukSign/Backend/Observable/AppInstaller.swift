@@ -32,6 +32,7 @@ final class AppInstaller: ObservableObject {
 	private var _archive: ArchiveHandler?
 	private var _packageTask: Task<(package: URL, exported: URL?), Error>?
 	private var _progressTask: Task<Void, Never>?
+	private var _watchdog: DispatchWorkItem?
 	private var _statusObserver: AnyCancellable?
 	private var _completion: ((Result<Outcome, Error>) -> Void)?
 	private var _hasFinished = false
@@ -54,6 +55,7 @@ final class AppInstaller: ObservableObject {
 	deinit {
 		_archive?.cleanup()
 		_progressTask?.cancel()
+		_watchdog?.cancel()
 		_declineCheck?.cancel()
 		if let _declineObserver { NotificationCenter.default.removeObserver(_declineObserver) }
 	}
@@ -61,6 +63,11 @@ final class AppInstaller: ObservableObject {
 	func start(completion: @escaping (Result<Outcome, Error>) -> Void) {
 		guard _completion == nil, !_hasFinished else { return }
 		_completion = completion
+        let watchdog = DispatchWorkItem { [weak self] in
+            self?._finish(.failure(Self.error("Installation timed out. Review the device’s installed apps before trying again.")))
+        }
+        _watchdog = watchdog
+        DispatchQueue.main.asyncAfter(deadline: .now() + 600, execute: watchdog)
 
 		guard _isSharing || app.identifier != Bundle.main.bundleIdentifier! || _installationMethod == 1 else {
 			_finish(.failure(Self.error(.localized("You cannot update '%@' with itself, please use an alternative tool to update it.", arguments: Bundle.main.name))))
@@ -76,6 +83,8 @@ final class AppInstaller: ObservableObject {
 
 	func stop() {
 		_hasFinished = true
+        _watchdog?.cancel()
+        _watchdog = nil
 		_completion = nil
 		_disarmDeclineWatch()
 		_statusObserver = nil
@@ -106,6 +115,7 @@ final class AppInstaller: ObservableObject {
 		do {
             if !_isSharing, let problem = InstallFailureDiagnostics.preflight(app) { throw problem }
 			let (packageUrl, exported) = try await _package()
+            guard !_hasFinished else { return }
 
 			guard !_isSharing else {
 				_finish(.success(.exported(_useShareSheet ? exported : nil)))
@@ -158,11 +168,13 @@ final class AppInstaller: ObservableObject {
 			server.manifestUrl = await ManifestService.resolve(for: app, payload: server.payloadEndpoint)
 		}
 
+        guard !_hasFinished else { return }
 		var failure = server.startupError
 		if failure == nil {
 			failure = await server.selfCheck()
 		}
 
+        guard !_hasFinished else { return }
 		if let id = app.identifier {
 			_installedBefore = InstalledAppState.current(for: id)
 		}
@@ -207,7 +219,12 @@ final class AppInstaller: ObservableObject {
 		}
 
 		UIApplication.shared.open(url) { [weak self] opened in
-			if !opened {
+            if opened {
+                Task { @MainActor [weak self] in
+                    guard let self, InstallQueue.shared.installer === self, !self._hasFinished else { return }
+                    InstallQueue.shared.isSheetPresented = false
+                }
+            } else {
 				FileLogger.error("iOS refused the scheme, falling back to the redirect page", category: "install")
 				self?.fallbackPage = self?._server?.pageEndpoint
 			}
@@ -266,6 +283,8 @@ final class AppInstaller: ObservableObject {
 	private func _finish(_ result: Result<Outcome, Error>) {
 		guard !_hasFinished else { return }
 		_hasFinished = true
+        _watchdog?.cancel()
+        _watchdog = nil
 		_disarmDeclineWatch()
 		_statusObserver = nil
 		fallbackPage = nil

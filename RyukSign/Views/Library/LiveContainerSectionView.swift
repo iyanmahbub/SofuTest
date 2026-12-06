@@ -2,7 +2,7 @@
 //  LiveContainerSectionView.swift
 //  RyukSign
 //
-//  Ported from huzaifah1530-bot/SideKick
+//  Read-only container integration; see Docs/NATIVE-INTEGRATIONS.md.
 //
 
 import SwiftUI
@@ -60,6 +60,9 @@ struct LiveContainerSectionView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
+                        Button { _manager.togglePin(app) } label: {
+                            Image(systemName: _manager.pinnedIDs.contains(app.id) ? "pin.fill" : "pin")
+                        }.accessibilityLabel(_manager.pinnedIDs.contains(app.id) ? "Unpin from Home" : "Pin to Home")
                         Button(.localized("Launch")) {
                             _manager.launch(app: app)
                         }

@@ -178,11 +178,13 @@ struct LibraryView: View {
                 .sheet(isPresented: $_showFiles) { NavigationStack { InAppFileManagerView() } }
                 .safeAreaInset(edge: .top) {
                     HStack {
-                        ForEach(Scope.allCases, id: \.displayName) { scope in
+                        ForEach(Scope.allCases.filter { $0 != .updates }, id: \.displayName) { scope in
                             Button(scope.displayName) { _showContainer = false; _selectedScope = scope }
                                 .buttonStyle(.bordered).tint(!_showContainer && _selectedScope == scope ? .accentColor : .secondary)
                         }
-                        Button("Container") { _showContainer = true; _editMode = .inactive; _selectedAppUUIDs.removeAll() }.buttonStyle(.bordered).tint(_showContainer ? .accentColor : .secondary)
+                        Button("Container") { NBHaptic.tap(); _showContainer = true; _editMode = .inactive; _selectedAppUUIDs.removeAll() }.buttonStyle(.bordered).tint(_showContainer ? .accentColor : .secondary)
+                        Button("Updates") { NBHaptic.tap(); _showContainer = false; _selectedScope = .updates }
+                            .buttonStyle(.bordered).tint(!_showContainer && _selectedScope == .updates ? .accentColor : .secondary)
                     }.font(.caption).padding(.horizontal)
                 }
                 .safeAreaInset(edge: .bottom) {

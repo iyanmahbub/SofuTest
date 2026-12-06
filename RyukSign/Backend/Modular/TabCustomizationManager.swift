@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Additive SofuTest shell. Does not mutate the legacy TabEnum/preferences.
+// Persist the native shell independently of legacy tab preferences.
 import SwiftUI
 
 enum SofuEcosystemTab: String, CaseIterable, Codable, Identifiable {
@@ -44,6 +44,8 @@ extension SofuEcosystemTab {
 final class TabCustomizationManager: ObservableObject {
     static let shared = TabCustomizationManager()
     static let storageKey = "SofuTest.modular.tabs.v1"
+    static let core: [SofuEcosystemTab] = [.home, .store, .library, .certificates]
+    static let migrationKey = "SufoStore.navigation.schema"
     private struct Saved: Codable { var order: [SofuEcosystemTab]; var hidden: Set<SofuEcosystemTab> }
     @Published private(set) var order: [SofuEcosystemTab]
     @Published private(set) var hidden: Set<SofuEcosystemTab>
@@ -54,11 +56,18 @@ final class TabCustomizationManager: ObservableObject {
         var seen = Set<SofuEcosystemTab>()
         let restored = (saved?.order ?? []).filter { seen.insert($0).inserted }
         order = restored + SofuEcosystemTab.allCases.filter { !seen.contains($0) }
-        hidden = saved?.hidden ?? Set(SofuEcosystemTab.allCases.filter { ![.home, .store, .library, .certificates].contains($0) })
+        hidden = saved?.hidden ?? Set(SofuEcosystemTab.allCases.filter { !Self.core.contains($0) })
+        hidden.subtract(Self.core)
+        if defaults.integer(forKey: Self.migrationKey) < 2 {
+            defaults.set(true, forKey: "SofuTest.modular.primaryRoot.v1")
+            defaults.set(2, forKey: Self.migrationKey)
+            save()
+        }
     }
     private let defaults: UserDefaults
     func setEnabled(_ tab: SofuEcosystemTab, _ enabled: Bool) {
-        if enabled { hidden.remove(tab) } else { hidden.insert(tab) }
+        if Self.core.contains(tab) { hidden.remove(tab) }
+        else if enabled { hidden.remove(tab) } else { hidden.insert(tab) }
         save()
     }
     func move(from offsets: IndexSet, to destination: Int) { order.move(fromOffsets: offsets, toOffset: destination); save() }

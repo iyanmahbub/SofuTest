@@ -94,10 +94,10 @@ struct HomeDashboardView: View {
                     SofuGlassCard {
                         VStack(alignment: .leading, spacing: 12) {
                             Label("Container Quick Launch", systemImage: "shippingbox").font(.headline)
-                            if guests.guestApps.isEmpty {
-                                NavigationLink("Choose Guest Apps Folder") { List { LiveContainerSectionView() } }
+                            if guests.pinnedApps.isEmpty {
+                                NavigationLink("Choose & Pin Guest Apps") { List { LiveContainerSectionView() } }
                             } else {
-                                ForEach(Array(guests.guestApps.prefix(6))) { app in
+                                ForEach(Array(guests.pinnedApps.prefix(6))) { app in
                                     Button { NBHaptic.tap(); guests.launch(app: app) } label: { Label(app.displayName, systemImage: "play.circle") }
                                 }
                             }
@@ -224,6 +224,7 @@ private struct SofuPairMembershipRow: View {
 }
 
 struct SofuAccountToolbar: ViewModifier {
+    @Environment(\.sofuSettingsPresented) private var covering
     @State private var settings = false
     func body(content: Content) -> some View {
         content.toolbar {
@@ -231,7 +232,9 @@ struct SofuAccountToolbar: ViewModifier {
                 Button { settings = true } label: { SofuAccountAvatar() }
                     .accessibilityLabel("Settings")
             }
-        }.sheet(isPresented: $settings) { SettingsView() }
+        }
+        .sheet(isPresented: $settings) { SettingsView() }
+        .onChange(of: settings) { covering.wrappedValue = $0 }
     }
 }
 

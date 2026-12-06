@@ -20,7 +20,7 @@ final class SofuModularTests: XCTestCase {
         XCTAssertEqual(restored.order, manager.order)
         XCTAssertEqual(restored.hidden, manager.hidden)
         for tab in SofuEcosystemTab.allCases { restored.setEnabled(tab, false) }
-        XCTAssertTrue(restored.visible.isEmpty)
+        XCTAssertEqual(Set(restored.visible), Set(TabCustomizationManager.core))
         restored.reset()
         XCTAssertEqual(restored.visible, [.home, .store, .library, .certificates])
     }
@@ -37,6 +37,34 @@ final class SofuModularTests: XCTestCase {
         defaults.set(Data("invalid".utf8), forKey: TabCustomizationManager.storageKey)
         XCTAssertEqual(TabCustomizationManager(defaults: defaults).visible, [.home, .store, .library, .certificates])
     }
+    @MainActor
+    func testNavigationMigrationOverridesLegacyOptOut() throws {
+        let suite = "NavigationMigration.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: "SofuTest.modular.primaryRoot.v1")
+        let manager = TabCustomizationManager(defaults: defaults)
+        XCTAssertTrue(defaults.bool(forKey: "SofuTest.modular.primaryRoot.v1"))
+        XCTAssertEqual(defaults.integer(forKey: TabCustomizationManager.migrationKey), 2)
+        for tab in TabCustomizationManager.core { manager.setEnabled(tab, false) }
+        XCTAssertEqual(Set(manager.visible), Set(TabCustomizationManager.core))
+    }
+
+    @MainActor
+    func testGuestMetadataRejectsSigningStateAndRestoresOriginalIdentifier() throws {
+        let folder = URL(fileURLWithPath: "/Applications/Example.app")
+        let info: [String: Any] = ["CFBundleIdentifier": "temporary.id", "CFBundleVersion": "42"]
+        let app = try XCTUnwrap(LiveContainerManager.parseGuest(folder: folder, info: info,
+            supplemental: ["doUseLCBundleId": true, "LCOrignalBundleIdentifier": "com.example.original"]))
+        XCTAssertEqual(app.bundleID, "com.example.original")
+        XCTAssertEqual(app.version, "42")
+        XCTAssertEqual(app.build, "42")
+        XCTAssertNil(LiveContainerManager.parseGuest(folder: folder, info: info, supplemental: ["doUseLCBundleId": true]))
+        var signing = info
+        signing["LCBundleIdentifier"] = "com.example.original"
+        XCTAssertNil(LiveContainerManager.parseGuest(folder: folder, info: signing, supplemental: [:]))
+    }
+
     @MainActor
     func testContainerLaunchUsesFolderParameter() throws {
         let url = try XCTUnwrap(LiveContainerManager.launchURL(folder: "Guest & Test.app"))

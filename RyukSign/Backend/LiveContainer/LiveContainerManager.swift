@@ -2,7 +2,7 @@
 //  LiveContainerManager.swift
 //  RyukSign
 //
-//  Ported from huzaifah1530-bot/SideKick
+//  Read-only container integration; see Docs/NATIVE-INTEGRATIONS.md.
 //
 
 import Foundation
@@ -28,6 +28,14 @@ final class LiveContainerManager: ObservableObject {
     @Published private(set) var isFetchingCompanion = false
     @Published private(set) var companionMessage: String?
 
+    @Published private(set) var pinnedIDs = Set(UserDefaults.standard.stringArray(forKey: "SufoStore.guestPins") ?? [])
+    var pinnedApps: [LiveContainerGuestApp] { guestApps.filter { pinnedIDs.contains($0.id) } }
+
+    func togglePin(_ app: LiveContainerGuestApp) {
+        if !pinnedIDs.insert(app.id).inserted { pinnedIDs.remove(app.id) }
+        UserDefaults.standard.set(pinnedIDs.sorted(), forKey: "SufoStore.guestPins")
+    }
+
     private static let bookmarkKey = "SofuTest.liveContainer.bookmark"
 
     private init() {
@@ -42,6 +50,10 @@ final class LiveContainerManager: ObservableObject {
         let accessed = url.startAccessingSecurityScopedResource()
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
         do {
+            guard url.lastPathComponent == "Applications" else {
+                errorMessage = "Select the container’s Applications folder."
+                return
+            }
             let data = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
             UserDefaults.standard.set(data, forKey: Self.bookmarkKey)
             errorMessage = nil
@@ -71,24 +83,52 @@ final class LiveContainerManager: ObservableObject {
         }
 
         do {
+            guard url.lastPathComponent == "Applications" else {
+                errorMessage = "Select the container’s Applications folder again."
+                return
+            }
+            if isStale {
+                let renewed = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+                UserDefaults.standard.set(renewed, forKey: Self.bookmarkKey)
+            }
             let contents = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])
             var found: [LiveContainerGuestApp] = []
             for item in contents where item.pathExtension == "app" {
-                guard let values = try? item.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey]), values.isSymbolicLink != true, values.isDirectory == true else { continue }
-                let infoURL = item.appendingPathComponent("Info.plist")
-                guard let plistData = try? Data(contentsOf: infoURL),
-                      let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any],
-                      let bundleID = plist["CFBundleIdentifier"] as? String else { continue }
-                let name = (plist["CFBundleDisplayName"] as? String) ?? (plist["CFBundleName"] as? String) ?? item.deletingPathExtension().lastPathComponent
-                let version = (plist["CFBundleShortVersionString"] as? String) ?? "1.0"
-                let build = (plist["CFBundleVersion"] as? String) ?? "1"
-                found.append(LiveContainerGuestApp(bundleID: bundleID, displayName: name, version: version, build: build, folderURL: item))
+                guard let values = try? item.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey]), values.isSymbolicLink != true, values.isDirectory == true,
+                      let plist = Self.readMetadata(item.appendingPathComponent("Info.plist")) else { continue }
+                let supplementalURL = item.appendingPathComponent("LCAppInfo.plist")
+                let metadata = Self.readMetadata(supplementalURL)
+                if FileManager.default.fileExists(atPath: supplementalURL.path), metadata == nil { continue }
+                let supplemental = metadata ?? [:]
+                guard let app = Self.parseGuest(folder: item, info: plist, supplemental: supplemental) else { continue }
+                found.append(app)
             }
             guestApps = found.sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private static func readMetadata(_ url: URL) -> [String: Any]? {
+        guard let values = try? url.resourceValues(forKeys: [.isSymbolicLinkKey, .isRegularFileKey, .fileSizeKey]),
+              values.isSymbolicLink != true, values.isRegularFile == true,
+              let size = values.fileSize, size > 0, size <= 1_048_576,
+              let data = try? Data(contentsOf: url), data.count <= 1_048_576 else { return nil }
+        return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+    }
+
+    static func parseGuest(folder: URL, info: [String: Any], supplemental: [String: Any]) -> LiveContainerGuestApp? {
+        guard info["LCBundleIdentifier"] == nil else { return nil }
+        let usesContainerID = supplemental["doUseLCBundleId"] as? Bool == true
+        let identifier = usesContainerID
+            ? supplemental["LCOrignalBundleIdentifier"] as? String
+            : info["CFBundleIdentifier"] as? String
+        guard let identifier, !identifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let build = info["CFBundleVersion"] as? String ?? "Unknown"
+        let version = info["CFBundleShortVersionString"] as? String ?? build
+        let name = info["CFBundleDisplayName"] as? String ?? info["CFBundleName"] as? String ?? folder.deletingPathExtension().lastPathComponent
+        return LiveContainerGuestApp(bundleID: identifier, displayName: name, version: version, build: build, folderURL: folder)
     }
 
     static func launchURL(folder: String) -> URL? {

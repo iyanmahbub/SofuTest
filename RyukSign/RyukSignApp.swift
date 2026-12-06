@@ -17,7 +17,6 @@ struct RyukSignApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     let heartbeat = HeartbeatManager.shared
-    @AppStorage("SofuTest.modular.primaryRoot.v1") private var sofuPrimaryRootEnabled = true
 
     @StateObject var downloadManager = DownloadManager.shared
     @StateObject private var tabSelection = TabSelectionObserver.shared
@@ -87,12 +86,7 @@ struct RyukSignApp: App {
                         }
 
                         Group {
-                            if sofuPrimaryRootEnabled {
-                                SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
-                            } else {
-                        VariedTabbarView()
-                                    .environment(\.sofuLegacyNavigationOnly, true)
-                            }
+                            SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
                         }
                             .environment(\.managedObjectContext, storage.context)
                             .environmentObject(tabSelection)
@@ -104,12 +98,7 @@ struct RyukSignApp: App {
                 } else {
                     ZStack {
                         Group {
-                            if sofuPrimaryRootEnabled {
-                                SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
-                            } else {
-                        VariedTabbarView()
-                                    .environment(\.sofuLegacyNavigationOnly, true)
-                            }
+                            SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
                         }
                             .environment(\.managedObjectContext, storage.context)
                             .environmentObject(tabSelection)

@@ -30,6 +30,22 @@ struct TabBarSettingsView: View {
             } header: { Text("Core Tabs") } footer: {
                 Text("Home, Store, Library and Certificates stay available. Search remains separate; Settings opens from the account avatar.")
             }
+            NBSection("More tabs") {
+                ForEach(tabs.order.filter { !TabCustomizationManager.core.contains($0) }) { tab in
+                    Toggle(isOn: Binding(get: { !tabs.hidden.contains(tab) }, set: { tabs.setEnabled(tab, $0) })) {
+                        Label(tab.title, systemImage: tab.icon)
+                    }
+                }.onMove { offsets, destination in
+                    var extras = tabs.order.filter { !TabCustomizationManager.core.contains($0) }
+                    extras.move(fromOffsets: offsets, toOffset: destination)
+                    for (offset, tab) in extras.enumerated() {
+                        let index = core.count + offset
+                        if let current = tabs.order.firstIndex(of: tab), current != index {
+                            tabs.move(from: IndexSet(integer: current), to: current < index ? index + 1 : index)
+                        }
+                    }
+                }
+            }
         }
         .toolbar { EditButton() }
     }

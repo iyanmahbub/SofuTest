@@ -173,3 +173,21 @@ bound to the account, team, bundle identifier, UDID and PKCS#12 fingerprint. The
 profile is stored in the device-only Keychain. Transport failures can use this
 cache; authentication/2FA errors, expired certificates and known revocations
 cannot. Re-signing offline does not extend the cached profile's expiration.
+
+
+The container scanner was reviewed against SideKick revision
+`306e922f54c13d8d3a8bb676b6970a6464f1deac`. That checkout has no root license
+and its notices describe an incomplete licensing audit, so its scanner was not
+copied. The local implementation independently reads the selected Applications
+folder, renews stale security-scoped bookmarks, rejects symlinks and oversized
+metadata, skips temporary signing metadata and understands the documented
+`LCOrignalBundleIdentifier` spelling in `LCAppInfo.plist`. It never writes guest
+bundles. Pins are local preferences; launching submits a URL request and does
+not assert that the guest started or consumed an Apple provisioning slot.
+
+The capsule and detached Search control now use the same shell on supported
+OS versions. Legacy root opt-out defaults no longer select a second navigation
+system. Optional tabs are editable; the four primary destinations remain
+available. An accepted native install URL dismisses the progress sheet without
+marking the installation successful, and a ten-minute watchdog bounds stalled
+jobs. Runtime installation still requires a compatible device and identity.

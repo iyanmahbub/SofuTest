@@ -58,9 +58,9 @@ class ModularAdditionsTests(unittest.TestCase):
         self.assertIn('case home, store, library, certificates, settings, games, sources, files, updates, liveContainer, cloner, tools', text)
         self.assertIn('order.filter { !hidden.contains($0) }', text)
         root = (ROOT / 'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
-        self.assertIn('role: .search', root)
+        self.assertIn('NBSearchOrb {', root)
         self.assertNotIn('circle("Settings"', root)
-        self.assertIn('coreTabs.contains(selected) ? selected : .home', root)
+        self.assertIn('visibleTabs.contains(selected) ? selected : .home', root)
         self.assertIn('GlobalSearchSheet(initialScope: lastContent == .store ? .store : .all)', root)
 
     def test_store_pinned_switcher_search_and_legacy_routes(self):
