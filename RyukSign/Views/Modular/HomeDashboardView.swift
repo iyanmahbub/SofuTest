@@ -295,7 +295,6 @@ struct SofuAccountToolbar: ViewModifier {
         content.toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button { settings = true } label: { SofuAccountAvatar() }
-                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Settings")
                     .accessibilityIdentifier("Settings")
             }
