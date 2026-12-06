@@ -32,7 +32,7 @@ struct SettingsView: View {
     }
 
     private let _donationsUrl = "https://buymeacoffee.com/axryuk"
-    private let _githubUrl = "https://github.com/faroukbmiled/RyukSign"
+    private let _githubUrl = "https://github.com/iyanmahbub/SofuTest"
 
     @State private var _search = ""
     @State private var _route: SettingsRoute? = SettingsRoute(page: .about)
@@ -354,10 +354,8 @@ extension SettingsView {
 		
 		### Actual Behavior
 		"""
-        let encodedTitle = "[Bug] replace this with a descriptive title "
-			.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let encodedBody = body
-			.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        return "\(url)/issues/new?template=bug.yml&title=\(encodedTitle)&text=\(encodedBody)"
+        var components = URLComponents(string: url + "/issues/new")!
+        components.queryItems = [URLQueryItem(name: "title", value: "[Bug] Describe the problem"), URLQueryItem(name: "body", value: body)]
+        return components.url!.absoluteString
     }
 }

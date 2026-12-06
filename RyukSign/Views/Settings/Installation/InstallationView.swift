@@ -11,6 +11,7 @@ import NimbleViews
 // MARK: - View
 struct InstallationView: View {
 	@AppStorage("Feather.installationMethod") private var _installationMethod: Int = 0
+	@AppStorage("SofuTest.customManifestEndpoint") private var customManifest = ""
 	@State private var _showMethodChangedAlert = false
 
 	private let _installationMethods: [String] = [
@@ -21,6 +22,20 @@ struct InstallationView: View {
 	// MARK: Body
     var body: some View {
 		NBList(.localized("Installation")) {
+            Section("Custom HTTPS Manifest Fallback") {
+                TextField("https://your-host.example/genPlist", text: $customManifest)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                if !customManifest.isEmpty && ManifestService.validatedEndpoint(customManifest) == nil {
+                    Text("Enter an HTTPS endpoint without credentials, query or fragment.").foregroundStyle(.secondary)
+                }
+                Text("Used after default manifest providers fail. Must implement the same genPlist query protocol. Receives app name, bundle ID, version and the temporary payload URL. Use only a trusted host. No IPA upload is performed; this cannot repair blocked local payload access.").font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Library Search") {
+                Toggle("Index Library in Spotlight", isOn: Binding(
+                    get: { UserDefaults.standard.bool(forKey: "SofuTest.spotlightLibrary") },
+                    set: { UserDefaults.standard.set($0, forKey: "SofuTest.spotlightLibrary") }))
+                Text("Shares app names, identifiers and versions with the on-device system index. Off by default. Enabling app lock removes this index; Spotlight results open the Library, never install automatically.").font(.caption).foregroundStyle(.secondary)
+            }
             Section("Import & Install Automation") {
                 automationToggle("Open IPA Picker on Launch", key: "SofuTest.autoOpenPickerOnLaunch")
                 automationToggle("Open IPA Picker on Reopen", key: "SofuTest.autoOpenPickerOnReopen")

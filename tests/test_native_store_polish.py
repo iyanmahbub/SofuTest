@@ -193,3 +193,20 @@ class NativeStorePolishTests(unittest.TestCase):
         self.assertIn('info.accountID?.caseInsensitiveCompare(accountID) == .orderedSame', manager)
         self.assertIn('info.teamID == teamID', manager)
         self.assertIn('Self.latestRecords(all(), accountID: accountID, teamID: teamID).filter { $0.value.expiration <= deadline }', manager)
+
+    def test_final_repository_completion_consumers(self):
+        signer = (ROOT/'RyukSign/Utilities/Handlers/ZsignHandler.swift').read_text()
+        for token in ['SofuSigningResultCache.key(app:', 'SofuSigningResultCache.restore(cacheKey', 'SofuSigningResultCache.store(cacheKey', 'SHA256()', 'values.isSymbolicLink != true', 'read(upToCount:', 'posixPermissions', '2 * 1024 * 1024 * 1024']:
+            self.assertIn(token, signer)
+        library = (ROOT/'RyukSign/Views/Library/LibraryView.swift').read_text()
+        for token in ['PasteButton(payloadType: String.self)', 'AppLockManager.shared.isUnlocked', 'url.pathExtension.lowercased() == "ipa"', '_isDownloadingPresenting = true']:
+            self.assertIn(token, library)
+        root = (ROOT/'RyukSign/Views/Modular/SofuPrimaryRootLifecycle.swift').read_text()
+        for token in ['import CoreSpotlight', '.NSManagedObjectContextDidSave', '.onContinueUserActivity(CSSearchableItemActionType)', '!AppLockManager.shared.isAppLockEnabled', 'deleteSearchableItems(withDomainIdentifiers:', 'navigateToLibraryWithHighlight']:
+            self.assertIn(token, root)
+        manifest = (ROOT/'RyukSign/Backend/Server/ManifestService.swift').read_text()
+        for token in ['endpoints + extra', 'validatedEndpoint(custom)', 'c.user == nil, c.password == nil, c.query == nil, c.fragment == nil']:
+            self.assertIn(token, manifest)
+        settings = (ROOT/'RyukSign/Views/Settings/SettingsView.swift').read_text()
+        self.assertIn('https://github.com/iyanmahbub/SofuTest', settings)
+        self.assertIn('URLQueryItem(name: "body", value: body)', settings)

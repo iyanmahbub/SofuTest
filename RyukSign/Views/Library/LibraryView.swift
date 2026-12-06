@@ -108,6 +108,22 @@ struct LibraryView: View {
                 }
                 .onAppear { presentAutomaticPicker() }
                 .safeAreaInset(edge: .top, spacing: 0) {
+                    if UIPasteboard.general.hasURLs || UIPasteboard.general.hasStrings {
+                        HStack {
+                            Text("Copied IPA link?").font(.caption).foregroundStyle(.secondary)
+                            PasteButton(payloadType: String.self) { strings in
+                                guard AppLockManager.shared.isUnlocked,
+                                      let raw = strings.first,
+                                      let c = URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
+                                      ["https", "http"].contains(c.scheme?.lowercased() ?? ""),
+                                      c.host != nil, c.user == nil, c.password == nil,
+                                      let url = c.url, url.pathExtension.lowercased() == "ipa" else { return }
+                                _alertDownloadString = url.absoluteString
+                                _isDownloadingPresenting = true
+                            }
+                        }.padding(.horizontal)
+                    }
+
                     SofuLibrarySectionPicker().padding(.vertical, 8).frame(maxWidth: .infinity)
                         .background(.bar)
                 }

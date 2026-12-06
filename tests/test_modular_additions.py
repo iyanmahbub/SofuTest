@@ -97,6 +97,8 @@ class ModularAdditionsTests(unittest.TestCase):
             if path.name == 'TabCustomizationManager.swift':
                 for key in ['SufoStore.tabs.style', 'SofuTest.defaultLaunchTab', 'SufoStore.tabs.labels', 'SufoStore.tabs.haptics']:
                     text = text.replace(f'@AppStorage("{key}")', '')
+            if path.name == 'SofuPrimaryRootLifecycle.swift':
+                text = text.replace('@AppStorage("SofuTest.spotlightLibrary")', '')
             if path.name == 'IPAInspectorReportView.swift':
                 # Authorized ForgeSign gap-fill owns only these explicit retention settings.
                 for key in ['SofuOriginalIPAStore.enabledKey', 'SofuOriginalIPAStore.budgetKey']:

@@ -236,6 +236,8 @@ struct SofuSigningPreflightSection: View {
     private var key: String { (app.uuid ?? "") + (certificate?.uuid ?? "") + String(describing: options.appIdentifier) + options.removeFiles.joined() + String(options.removeAppGroups) }
     var body: some View {
         Section {
+            Text("Typical signing takes tens of seconds to several minutes; large apps, many files, injection and compression take longer. This is a broad estimate, not a device benchmark. Encrypted apps require a decrypted input; removing extensions or App Groups can disable features.")
+                .font(.caption).foregroundStyle(.secondary)
             if loading { ProgressView("Reviewing bundles…") }
             LabeledContent("Selected key/profile", value: membership).font(.caption)
             LabeledContent("Profile device membership", value: device).font(.caption)

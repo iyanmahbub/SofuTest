@@ -608,3 +608,44 @@ final class ForgeGapCompletionTests: XCTestCase {
         XCTAssertNil(SofuPreSignAudit.facts(at: file).1)
     }
 }
+
+final class FinalRepositoryCompletionTests: XCTestCase {
+    func testCustomManifestEndpointRejectsCredentialAndQueryURLs() {
+        XCTAssertNotNil(ManifestService.validatedEndpoint("https://example.com/genPlist"))
+        for raw in ["http://example.com", "https://user:pass@example.com", "https://example.com/?secret=1", "https://example.com/#fragment", "not a URL"] {
+            XCTAssertNil(ManifestService.validatedEndpoint(raw))
+        }
+    }
+
+    func testSigningCacheHashesContentAndSettingsRatherThanPaths() throws {
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: SofuSigningResultCache.enabledKey)
+        defaults.set(true, forKey: SofuSigningResultCache.enabledKey)
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            if let previous { defaults.set(previous, forKey: SofuSigningResultCache.enabledKey) }
+            else { defaults.removeObject(forKey: SofuSigningResultCache.enabledKey) }
+            try? fm.removeItem(at: root)
+        }
+        let app = root.appendingPathComponent("Input.app")
+        try fm.createDirectory(at: app, withIntermediateDirectories: true)
+        let binary = app.appendingPathComponent("binary")
+        let cert = root.appendingPathComponent("test.p12")
+        let profile = root.appendingPathComponent("test.mobileprovision")
+        try Data("binary".utf8).write(to: binary)
+        try Data("identity".utf8).write(to: cert)
+        try Data("profile".utf8).write(to: profile)
+        func key(_ engine: String = "zsign") -> String? {
+            SofuSigningResultCache.key(app: app, p12: cert.path, profile: profile.path, password: "test", entitlements: nil, engine: engine, remove: false)
+        }
+        let first = key()
+        XCTAssertNotNil(first)
+        XCTAssertEqual(first, key())
+        XCTAssertNotEqual(first, key("other"))
+        try Data("changed".utf8).write(to: binary)
+        XCTAssertNotEqual(first, key())
+        try fm.createSymbolicLink(at: app.appendingPathComponent("link"), withDestinationURL: binary)
+        XCTAssertNil(key())
+    }
+}

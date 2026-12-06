@@ -718,3 +718,47 @@ All paths below are existing modified files:
 116 Python tests and 15 CI-helper tests pass. Python pbxproj parse and explicit object-ID uniqueness pass. Changed Swift grammar has no new diagnostics versus pre-pass HEAD; no Swift/Xcode compiler is available, so this is not type checking. All 365 baseline paths retained, no files added/deleted, no new Swift membership/framework registration required, project/native slices/workflows unchanged. Temporary checkout removed before commit. Commit uses `[skip ci]`; requested push targets only arena/8538cf29-sofutest. No CI dispatch/wait commands used.
 
 Native XCTest/device checks are not executed. Untested: native compilation, profile CMS/trust chain/device eligibility, nested entitlement semantics of both signing engines, file-picker behavior, large-IPA peak memory/cancellation during original retention, interrupted copy/eviction recovery, audio/background transitions, actual OTA Range/token/Safari behavior, iPad pixels and installed app data survival. Optional retention failure or over-budget originals do not fail normal import; reimport is required if no original was retained. No claim of malware safety, universal provisioning, automatic certificate revocation, silent installation or guaranteed app-data continuity.
+
+## Final SwiftIPA / Quill / wax-signer verification — 2026-12-04
+
+Fresh `--depth 1` clones under `/tmp/final_repos_verify/` matched the existing inventories exactly for regular files:
+
+| Reference | Revision | Verified regular blobs | License |
+| --- | --- | ---: | --- |
+| xsxs18-dev/SwiftIPA | `7b2ccbdd42fd23da1ae20f4316a300fecc505d89` | 88 | MIT |
+| NuzProjects/Quill | `69c0e66cbafa9ac5cb409d89364266c365966c0e` | 357 | GPL-3.0 |
+| dylldev/wax-signer | `f5b745a15500cc48deda487ae6ad53e285d9fe6d` | 435 | Apache-2.0 with component notices |
+
+Reference inspection covered requested capability implementations and their consumers: SwiftIPA SigningEngine/SigningCache/IPAService/options/bug report, Quill clipboard app lifecycle/Spotlight index/slimming/signing UI, wax OTAInstallModel/InstallSection/manifest-host configuration. Full inventories remain in `Docs/source-audits/{swiftipa,quill,wax-signer}.json`; blob verification is not universal semantic/runtime parity. Implementations below are independent adaptations, not copied source or foreign UI. User approved targeted existing-file changes after the gap report; no duplicate file/folder or replacement engine/model introduced.
+
+| Requested capability | Decision | Main-app evidence and boundary |
+| --- | --- | --- |
+| Optional fast packaging | [ALREADY COMPLETE] | Files & Compression exposes Compression Level None/Speed; ArchiveHandler consumes this for export. Local-install archiving already forces NoCompression. Existing code untouched; no duplicate toggle. |
+| Deterministic identical-input result reuse | [ADDED / COMPLETED] | ZsignHandler computes streaming SHA256 over the fully modified bundle's relative paths, permissions, file kinds/sizes/content; P12/profile/password/entitlements and engine/fallback/remove-profile inputs are included. Thus options/icons/tweaks/slimming are represented by the exact bytes sent to the engine. Opt-in native Files & Compression toggle plus clear action. Hit restores a private copy and skips engine only, preserving review, registration and packaging. Does not reuse final IPA archives or skip preparation; no guaranteed speedup claim. Unknown/symlinked/over-100k-entry trees bypass; optional I/O failures fall back. Disposable 2-GiB cache clears on overflow; no credentials stored, only digest and signed bundle. |
+| Original-preserving repeated signing | [ALREADY COMPLETE] | SigningHandler.copy copies the library bundle into a unique workspace before mutation. AppArchiver wraps a copied bundle. Prior retained originals are protected copies. Existing source-preserving flow untouched. Re-signing an explicitly selected already-signed library artifact still intentionally uses that selected artifact. |
+| Prefilled Settings GitHub issue shortcut | [ADDED / COMPLETED] | Existing wired action incorrectly targeted upstream RyukSign; now targets iyanmahbub/SofuTest. URLComponents/queryItems correctly encode body/title. No new competing report screen or automatic submission. |
+| Clipboard IPA quick import | [ADDED / COMPLETED] | Library advertises native Paste when clipboard has text/URLs without reading content first. Deliberate tap accepts HTTP(S) IPA path with host/no credentials and opens existing import confirmation; existing DownloadManager handles confirmed import. No silent polling/download, no clipboard data logging. Native permission/invalid-input behavior requires device QA. |
+| CoreSpotlight library indexing/open | [ADDED / COMPLETED] | Opt-in Installation setting; shared primary-root lifecycle reconciles after saves, foreground and preference/lock changes. Own domain is rebuilt (including deleted-item cleanup), never all system indexes. Names/IDs/versions only; app-lock-enabled suppresses/purges, result handler checks unlocked/current library UUID and routes via existing Library highlight. No install side effect. System indexing is asynchronous; failures retry on later lifecycle events. |
+| Unused localization slimming | [ALREADY COMPLETE] | SigningAdvancedView owns existing toggle; SigningHandler.modify calls IPASlimmerService on the copied workspace. Current implementation strips root .lproj folders except en/Base; nested/localization-language selection parity is not claimed. Untouched. |
+| Plain-language compatibility / estimated time | [ADDED / COMPLETED] | Existing native pre-sign known-blocker section retained and augmented with broad tens-of-seconds-to-minutes estimate, factors and functionality-loss warnings. Not a measured per-device/size prediction or installation guarantee. |
+| Configurable HTTPS install-host fallback | [ADDED / COMPLETED] | Installation native Section stores validated credential/query/fragment-free HTTPS endpoint. ManifestService appends it after default provider candidates and probes same genPlist protocol. UI discloses metadata/temporary bearer payload URL sent to provider. This is custom manifest fallback only, not wax's authenticated remote-upload/bucket infrastructure; payload must remain reachable. No silent IPA upload or TLS trust bypass. |
+
+### Exact modified-file execution log
+
+- `RyukSign/Utilities/Handlers/ZsignHandler.swift`: independent optional snapshot-cache key/restore/store/clear in existing engine consumer, after input mutation and existing shared preflight; native engines otherwise unchanged.
+- `RyukSign/Views/Settings/Files & Compression/FilesCompressionView.swift`: native cache preference and clear button beside existing compression controls.
+- `RyukSign/Views/Library/LibraryView.swift`: deliberate native Paste action feeding existing URL confirmation/download path.
+- `RyukSign/Views/Modular/SofuPrimaryRootLifecycle.swift`: opt-in own-domain CoreSpotlight reconciliation, lock suppression, library-save/foreground observers and Spotlight continuation routing, retaining documents/VIP/catalog lifecycle.
+- `RyukSign/Views/Settings/Installation/InstallationView.swift`: native Spotlight preference and custom HTTPS manifest endpoint with validation/privacy/functional limitations.
+- `RyukSign/Backend/Server/ManifestService.swift`: endpoint validator plus fallback candidate integration into existing manifest probing.
+- `RyukSign/Views/Modular/IPAInspectorReportView.swift`: time-range/factors and plain-language warning in existing preflight Section; no replacement inspector.
+- `RyukSign/Views/Settings/SettingsView.swift`: correct repository destination and properly encoded prefilled issue body/title.
+- `RyukSign.xcodeproj/project.pbxproj`: registers CoreSpotlight SDK framework file reference `FADE00040000000000000001`, Frameworks group and main-app build-file entry `FADE00040000000000000002`. No new Swift file or sources membership needed; existing files retain membership.
+- `RyukSignTests/NativeRuntimeTests.swift`: authored endpoint rejection and deterministic cache-key/content/settings/symlink tests; native tests not run here.
+- `tests/test_native_store_polish.py`: consumer/privacy/cache/endpoint/report integration source regression.
+- `tests/test_modular_additions.py`: narrow explicit permission for one Spotlight AppStorage owner in authorized lifecycle file.
+- `README.md`, `SOURCE_AUDIT_TRACKER.md`: usage, decisions, provenance and exact limitations.
+
+Local verification: 117 Python tests, 15 CI-helper tests pass. PBX parse/unique uppercase object IDs and changed-Swift differential grammar checks pass; all 365 baseline paths retained, no file additions/deletions. No custom Rust, native slice or workflow modifications. Clones removed before commit. Direct current-branch commit/push uses [skip ci]; no CI dispatch/wait. Pre-existing untracked Docs/integrity remains excluded.
+
+No Xcode/Swift toolchain or native/device runtime certification. Remaining QA: native typechecking and XCTest, real cache-hit output equivalence/cancellation/disk-pressure races and corrupt-cache recovery, clipboard permissions, Spotlight results under both navigation modes/system index failures, remote manifest protocol/DNS/device installation and dynamic-type/iPad layout. Cache saves signed bundle snapshots (not final IPA), can be evicted by iOS, and does not cache the provisioning decision or promise data continuity. All complete baseline behaviors remain unless targeted correction is explicitly listed.
