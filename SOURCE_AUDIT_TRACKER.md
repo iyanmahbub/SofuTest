@@ -112,3 +112,63 @@ Authorized after Batch 1. Preservation checkpoint: `31cf6699e6d27cfea93824e5a595
 - Local checks: 110 Python tests pass; 15 CI-helper tests pass; Python project parse, unique-ID check, new Swift grammar parse, whitespace and byte-preservation checks pass. These are not Swift type checking or native runtime proof.
 - Five new XCTest methods are registered for native CI. Simulator/system Shortcuts discovery and certificate metadata access require native execution. No native success is claimed at this checkpoint.
 - Prior Batch 1 push run `47649221554`: preflight and device IPA build succeeded; simulator QA remained in progress when this checkpoint was recorded.
+
+## Batch 3 — additive preservation pass
+
+Authorized after Batch 2; this supersedes the earlier future-batch authorization notes. Checkpoint: `a0db31d9ef11e74f6c8d8ea4a20920e905859a57`. Existing implementation files remain byte-for-byte preserved. README/tracker and necessary project membership are the requested exceptions. Batch 4 remains outside scope. Inventories fingerprint every tracked blob; focused review is not exhaustive semantic/runtime certification.
+
+### 1. SideStore/SideStore
+
+- Reference `613382511840fe3a8bcbb604eeb16edee492ce8e`, AGPL-3.0 root license. [Inventory](Docs/source-audits/sidestore.json): 667 entries, eight different, 657 absent at mapped paths, two submodules; `AltStore/` mapped to `RyukSign/`. Different architecture explains most absent paths.
+- Focused review: refresh/install AppIntents, pairing metadata/storage and callback export, anisette server persistence/provider layout, native dependency and application-target boundaries.
+- Existing equivalents include Apple ID signing/anisette, refresh automation, pairing import and status. SideStore's database-backed operation graph, Minimuxer protocols, VPN integration and on-device anisette require dependency/entitlement/lifecycle replacement, not additive drop-ins. None imported.
+- Security exclusion: pairing callback export builds and logs a URL containing the pairing payload. It was inspected only; no pairing records were exported and no equivalent logging was added.
+- No code copied, no license boundary changed. Deferred: richer protocol-specific pairing metadata UI and install progress intents need explicit integration with current services. No disconnected helper/view added just to claim a port.
+- Checkout removed immediately after review, before SideKick.
+
+### 2. huzaifah1530-bot/SideKick
+
+- Reference `306e922f54c13d8d3a8bb676b6970a6464f1deac`. [Inventory](Docs/source-audits/sidekick.json): 369 entries; four different, 364 absent at mapped paths, one submodule. `SideKick/` maps to `RyukSign/`.
+- Root repository has no tracked LICENSE/COPYING grant. Third-party notices document AGPL SideStore-derived components; that does not establish a blanket reuse grant for every SideKick-owned source file. No implementation copied in this batch.
+- Focused review: GitHub update scanner's bounded task group and superseded-result checks; certificate export/replacement policy; managed-storage cleanup; Swift package test boundaries; upstream SideStore integration patches and supported-feature caveats.
+- Existing app has GitHub discovery, credentials, update controls, storage tools and sharing. Actions-artifact baselines, multi-token per-app selection and linked LiveContainer discovery are separate integration candidates, not functionality obtainable by duplicating the scanner struct.
+- Deferred pending license clarification and authorized model/navigation changes: those update/history and storage workflows. Existing install identity, credential isolation and source ownership are not replaced. No speculative UI or unsupported compatibility claim added.
+- Checkout removed immediately after review, before MultiStore.
+
+### 3. lungustefan/MultiStore
+
+- Reference `209df7374ce50fe26a675b77d1454f16fb0b5138`, AGPL-3.0. [Inventory](Docs/source-audits/multistore.json): 564 entries; eight different, 553 absent at mapped paths, three submodules. Actual app directory is `AltStore/`, mapped accordingly.
+- Focused review: account manager/context actions, persisted per-app signing-account relationships, grouped refresh design, Keychain namespace and account migration documentation.
+- Existing app already scopes saved Apple ID accounts, provisioning cache and owned records to account/team. MultiStore's Core Data account relationships and operation contexts cannot be transplanted without changing the existing model and signing lifecycle.
+- Deferred: independently grouped multi-account refresh requires explicit ownership migration and integration tests, not a duplicate AccountManager. Developer Portal App ID counts must not be represented as verified installed-device slots. No entitlement, account session or refresh behavior changed; no AGPL implementation copied.
+- Checkout removed immediately after review, before SideInstaller.
+
+### 4. FrizzleM/SideInstaller
+
+- Reference `5fb683b7c79a7351bd1b0de85464c24230d7189f`, custom `LICENSE.md` (non-commercial/source-distribution restrictions, not GPL). [Inventory](Docs/source-audits/sideinstaller.json): 413 entries; two different, 411 absent at mapped paths; actual `ios-app/` mapped to `RyukSign/`.
+- Focused review: device/app Shortcuts, pairing state and engine boundaries, real DeviceConnection FFI, live-activity files, Rust device/simulator packaging and license terms.
+- Real connection/install behavior depends on SideInstallerFFI, Rust slices and its engine lifecycle. It is not a Swift-only drop-in. Native source/target/toolchain replacement and license restrictions exclude copying this implementation into the preserved app.
+- Existing independent pairing wizard, PiP and Live Activity remain untouched. Observed in-memory connection state is not proof that a new service connection works; no stronger device-compatibility claim is made.
+- Deferred: device-derived app entities and tunnel verification automation require supported current-device APIs and integration tests. No copied FFI, scripts, pairing exports or dummy Shortcuts added.
+- Checkout removed immediately after review, before AltLoad.
+
+### 5. mirazbakis/AltLoad
+
+- Reference `630edf116ea966586c935db2e08ad325da39822f`, custom source-available license v6 (November 2026), explicitly not open source. [Inventory](Docs/source-audits/altload.json): 238 entries; 12 different, 225 absent at mapped paths, one submodule; actual `ios/App/` mapped to `RyukSign/`.
+- Focused review: in-place versus saved/latest refresh modes, account certificate inventory comparison, problem-report redaction/consent, JIT AppIntents and native FFI boundaries, reuse/build-distribution restrictions.
+- No implementation copied: license excludes unrestricted reuse/distribution into a similar application. Neither source availability nor the README's performance claims establish compatibility or measured improvements here.
+- In-place provisioning refresh is a substantive candidate, but needs device protocol support and changes to the current signing/install pipeline; it is not safely achieved by adding the reference's preference enum. JIT entities similarly require its debugger lifecycle. Both deferred rather than presented as working features.
+- Existing redacted diagnostics, Apple ID inventory/OCSP and signing paths remain untouched. Developer-account inventory is not substituted for verified OCSP revocation evidence. No credentials, pairing material or diagnostics sent to reference services.
+- Checkout removed immediately after review. All five references were cloned individually and removed before proceeding.
+
+### Batch 3 selection outcome
+
+This batch is **audit-only**: no demonstrated safe, licensed, independently reachable net-new app integration met the untouched-existing-source constraint. No dummy backend, duplicate navigation or disconnected Swift files were added to inflate the result. Deferred candidates and their concrete integration blockers are recorded above. This does not claim feature parity with any reference.
+
+### Batch 3 validation checkpoint
+
+- All existing implementation/project/workflow/test files are byte-identical to Batch 2 checkpoint `a0db31d`. Only README and this tracker receive additive text; five new JSON inventories are added. Zero deleted lines/files; no new Swift files, registrations, dependencies or frameworks required.
+- Local verification: 110 Python tests pass; 15 CI-helper tests pass; Python pbxproj parse/unique-ID checks, inventory revision/count consistency, checkout cleanup and whitespace checks pass.
+- Swift grammar scan: 374 files; six grammar diagnostics are byte-identical to the baseline (`AppInstaller`, `BatchJobRunner`, `OnDevicePairing`, `WebManagerServer`, `AppStoreHelper`, `AppFileHandler`). No new diagnostic. Grammar parsing is not native compilation.
+- Existing `ci-test-build.yml` supports push and workflow_dispatch. Documentation/Docs-only pushes are intentionally excluded, so this batch requires explicit dispatch on the active branch after push. Existing workflow files are preserved; device and simulator builds use macos-latest.
+- Batch 2 native run `47650524472` was still in progress at this checkpoint; native success is not inferred from local checks or PR dedup jobs. Final CI results will be reported separately.
