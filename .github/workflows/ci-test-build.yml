@@ -1,104 +1,22 @@
 name: Native build and tests
 on:
   workflow_call:
+  workflow_dispatch:
   push:
+    paths-ignore:
+      - 'Docs/**'
+      - '**/*.md'
   pull_request:
+    paths-ignore:
+      - 'Docs/**'
+      - '**/*.md'
 permissions:
   contents: read
+concurrency:
+  group: native-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  simulator:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    concurrency:
-      group: native-ci-${{ github.head_ref || github.ref_name }}
-      cancel-in-progress: true
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: recursive
-      - name: Identify toolchain
-        id: toolchain
-        run: echo "version=$(xcodebuild -version | shasum -a 256 | cut -c1-16)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v5
-        id: build-cache
-        with:
-          path: |
-            ${{ runner.temp }}/SourcePackages
-            ${{ runner.temp }}/NativeBuild
-            ~/Library/Caches/org.swift.swiftpm
-          key: native-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('**/Package.resolved', '**/Package.swift', '.gitmodules') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            native-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('**/Package.resolved', '**/Package.swift', '.gitmodules') }}-
-      - name: Resolve workspace packages
-        run: |
-          set -o pipefail
-          xcodebuild -version
-          xcodebuild -resolvePackageDependencies -workspace RyukSign.xcworkspace -scheme RyukSign -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" 2>&1 | tee resolve.log
-      - name: Build simulator application
-        run: |
-          set -o pipefail
-          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build 2>&1 | tee build.log
-      - name: Validate direct IPA resources and entitlements
-        run: |
-          set -euo pipefail
-          test ! -e "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphonesimulator/RyukSign.app/PrivacyInfo.xcprivacy"
-          plutil -lint "RyukSign/Supporting Files/RyukSign.entitlements"
-      - name: Build device test application
-        if: (github.event_name == 'push' || github.event_name == 'pull_request')
-        run: |
-          set -o pipefail
-          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee device.log
-      - name: Package downloadable device IPA
-        if: (github.event_name == 'push' || github.event_name == 'pull_request')
-        run: |
-          set -euo pipefail
-          lipo "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos/RyukSign.app/RyukSign" -verify_arch arm64
-          python3 scripts/package_release.py --channel stable --products "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphoneos" 2>&1 | tee package.log
-          (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
-          printf '%s\n' 'Unsigned arm64 device test build. Sign the IPA with your own valid certificate and provisioning profile before installation. Simulator builds cannot be installed on devices.' > packages/INSTALL.txt
-      - name: Select available iPhone simulator
-        run: |
-          xcrun simctl list devices available --json > devices.json
-          python3 - <<'PY'
-          import json, os
-          devices = json.load(open('devices.json'))['devices']
-          phones = [d for runtime, group in devices.items() if '.iOS-' in runtime for d in group if d.get('isAvailable') and d['name'].startswith('iPhone')]
-          if not phones: raise SystemExit('No available iPhone simulator runtime')
-          with open(os.environ['GITHUB_ENV'], 'a') as output: output.write('SIMULATOR_ID=' + phones[0]['udid'] + '\n')
-          PY
-      - name: Boot selected simulator
-        timeout-minutes: 8
-        run: |
-          xcrun simctl boot "$SIMULATOR_ID"
-          xcrun simctl bootstatus "$SIMULATOR_ID" -b
-      - name: Run native unit tests
-        run: |
-          set -o pipefail
-          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" -resultBundlePath "$RUNNER_TEMP/NativeTests.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log
-      - uses: actions/upload-artifact@v7
-        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
-        with:
-          name: device-test-ipa-${{ github.sha }}
-          path: packages/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
-      - uses: actions/cache/save@v5
-        if: always() && steps.build-cache.outcome == 'success'
-        with:
-          path: |
-            ${{ runner.temp }}/SourcePackages
-            ${{ runner.temp }}/NativeBuild
-            ~/Library/Caches/org.swift.swiftpm
-          key: ${{ steps.build-cache.outputs.cache-primary-key }}
-      - name: Report build errors
-        if: failure()
-        run: python3 scripts/report_xcode_errors.py resolve.log build.log device.log package.log test.log
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: native-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            *.log
-            ${{ runner.temp }}/NativeTests.xcresult
+  device-ipa:
+    uses: ./.github/workflows/native-device.yml
+  simulator-qa:
+    uses: ./.github/workflows/native-simulator.yml

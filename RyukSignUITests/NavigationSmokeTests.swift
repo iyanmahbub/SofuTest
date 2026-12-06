@@ -1,0 +1,87 @@
+import XCTest
+
+final class NavigationSmokeTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-SofuTest.defaultLaunchTab", "home", "-SofuTest.appLockEnabled", "NO",
+            "-Feather.userInterfaceStyle", "0", "-Feather.selfUpdateAutoCheck", "NO", "-RyukSign.checkUpdatesOnLaunch", "NO"
+        ]
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
+    }
+
+    override func tearDownWithError() throws {
+        if let app, app.state == .runningForeground { capture("final") }
+        app?.terminate()
+        app = nil
+    }
+
+    func testTabsAndSettings() throws {
+        for title in ["Home", "Store", "Library", "Certificates", "Search"] {
+            let tab = tabButton(title)
+            XCTAssertTrue(tab.waitForExistence(timeout: 15), "Missing \(title)")
+            XCTAssertTrue(tab.isHittable, "Unreachable \(title)")
+            assertInsideWindow(tab)
+            tab.tap()
+            XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 15))
+            capture(title.lowercased())
+            let settings = app.buttons["Settings"].firstMatch
+            XCTAssertTrue(settings.isHittable)
+            assertInsideWindow(settings)
+            settings.tap()
+            XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+            capture(title.lowercased() + "-settings")
+            let done = app.navigationBars["Settings"].buttons["Done"].firstMatch
+            XCTAssertTrue(done.isHittable)
+            done.tap()
+            XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 10))
+            XCTAssertEqual(app.state, .runningForeground)
+        }
+    }
+
+    func testSettingsRowsAreUnique() throws {
+        let avatar = app.buttons["Settings"].firstMatch
+        XCTAssertTrue(avatar.waitForExistence(timeout: 15))
+        avatar.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        let titles = ["Appearance", "App Icon", "App Lock", "Backup & Restore", "Revoked App Policy"]
+        var seen = Set<String>()
+        for _ in 0..<12 {
+            for title in titles {
+                let matches = app.staticTexts.matching(NSPredicate(format: "label == %@", title))
+                XCTAssertLessThanOrEqual(matches.count, 1, "Duplicate settings row: \(title)")
+                if matches.firstMatch.exists && matches.firstMatch.isHittable { seen.insert(title) }
+            }
+            if app.staticTexts["Reset"].isHittable { break }
+            app.swipeUp()
+        }
+        capture("settings-bottom")
+        XCTAssertEqual(seen, Set(titles), "Settings rows are missing or unreachable")
+        XCTAssertFalse(app.staticTexts["Appearance & Storage"].exists)
+        XCTAssertFalse(app.staticTexts["Auto-Update Controls"].exists)
+    }
+
+    private func tabButton(_ title: String) -> XCUIElement {
+        let tab = app.tabBars.buttons[title].firstMatch
+        return tab.exists ? tab : app.buttons[title].firstMatch
+    }
+
+    private func assertInsideWindow(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let bounds = app.windows.firstMatch.frame.insetBy(dx: -1, dy: -1)
+        XCTAssertGreaterThan(element.frame.width, 0, file: file, line: line)
+        XCTAssertGreaterThan(element.frame.height, 0, file: file, line: line)
+        XCTAssertTrue(bounds.contains(element.frame), "Clipped navigation control: \(element.label)", file: file, line: line)
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

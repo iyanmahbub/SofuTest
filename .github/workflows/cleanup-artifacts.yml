@@ -1,0 +1,31 @@
+name: Artifact retention
+on:
+  schedule:
+    - cron: '41 3 * * 0'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: artifact-retention
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const cutoff = Date.now() - 14 * 86400 * 1000;
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {...context.repo, per_page: 100});
+            let removed = 0;
+            for (const artifact of artifacts) {
+              if (Date.parse(artifact.created_at) >= cutoff) continue;
+              try {
+                await github.rest.actions.deleteArtifact({...context.repo, artifact_id: artifact.id});
+                removed++;
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+            await core.summary.addTable([['Artifacts removed', 'Retention'], [String(removed), '14 days']]).write();

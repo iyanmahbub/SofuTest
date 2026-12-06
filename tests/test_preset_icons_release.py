@@ -51,7 +51,9 @@ class PresetIconsReleaseTests(unittest.TestCase):
 
     def test_recursive_checkout_and_tracked_submodule_pins(self):
         workflow = (ROOT / '.github/workflows/release.yml').read_text()
-        self.assertRegex(workflow, r'uses: actions/checkout@[^\n]+\n\s+with:\n\s+submodules: recursive')
+        device = (ROOT / '.github/workflows/native-device.yml').read_text()
+        self.assertIn('submodules: recursive', device)
+        self.assertIn('fetch-depth: 1', device)
         self.assertRegex(workflow, r'on:\s*\n\s+workflow_dispatch:')
         modules = configparser.ConfigParser()
         modules.read(ROOT / '.gitmodules')

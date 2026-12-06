@@ -50,7 +50,8 @@ class PortalArchitectureTests(unittest.TestCase):
         self.assertNotRegex(workflow, r'(?m)^\s+push:')
         release = (ROOT / '.github/workflows/release.yml').read_text()
         self.assertRegex(release, r'on:\s*\n\s+workflow_dispatch:')
-        self.assertNotRegex(release, r'(?m)^\s+(push|workflow_run):')
+        self.assertNotRegex(release, r'(?m)^\s+workflow_run:')
+        self.assertIn("tags: ['v*', 'dev-*', 'nightly-*', 'beta-*']", release)
 
     def test_bilingual_and_shortcut_contracts(self):
         language = source('language.js').read_text()

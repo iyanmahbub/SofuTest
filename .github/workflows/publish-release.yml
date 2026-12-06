@@ -1,0 +1,121 @@
+name: Publish verified release
+on:
+  workflow_call:
+    inputs:
+      channel:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: sofutest-release-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    outputs:
+      filename: ${{ steps.identity.outputs.filename }}
+      channel: ${{ steps.identity.outputs.channel }}
+      tag: ${{ steps.identity.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          submodules: recursive
+      - name: Configure channel
+        id: identity
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/preflight_audit.py --require-submodules --output preflight.json
+          python3 scripts/configure_channel.py --channel "$CHANNEL" --version "$VERSION" --build-number "$GITHUB_RUN_NUMBER"
+          python3 - <<'PY'
+          import json, os
+          c=json.load(open('channel.json'))
+          tag=os.environ['GITHUB_REF_NAME'] if os.environ['GITHUB_REF_TYPE']=='tag' else ('v'+os.environ['VERSION'] if c['channel']=='stable' else c['channel']+'-'+os.environ['VERSION']+'-'+os.environ['GITHUB_RUN_NUMBER'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              for k,v in dict(filename=c['filename'],channel=c['channel'],tag=tag).items():out.write(k+'='+v+'\n')
+          PY
+      - uses: ./.github/actions/xcode-cache
+        with:
+          platform: release
+      - name: Build unsigned device application
+        run: |
+          set -o pipefail
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ReleaseBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee xcodebuild.log
+      - name: Package and verify
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          lipo "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos/RyukSign.app/RyukSign" -verify_arch arm64
+          test ! -e "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos/RyukSign.app/PrivacyInfo.xcprivacy"
+          python3 scripts/package_release.py --channel "$CHANNEL" --products "$RUNNER_TEMP/ReleaseBuild/Build/Products/Release-iphoneos"
+          (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
+      - if: failure()
+        run: python3 scripts/report_xcode_errors.py xcodebuild.log
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: unsigned-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            packages/
+            channel.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: release-errors-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            xcodebuild.log
+            preflight.json
+  publish:
+    if: inputs.channel != 'test-only'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigned-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish verified package and root feed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANNEL: ${{ needs.build.outputs.channel }}
+          TAG: ${{ needs.build.outputs.tag }}
+          FILENAME: ${{ needs.build.outputs.filename }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          (cd packages && sha256sum -c SHA256SUMS)
+          python3 scripts/generate_release_notes.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --title "$TAG" --output "$RUNNER_TEMP/notes.md"
+          prerelease=()
+          if [ "$CHANNEL" != stable ]; then prerelease+=(--prerelease); fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" --pattern SHA256SUMS --dir "$RUNNER_TEMP/published"
+            cmp packages/SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+          else
+            gh release create "$TAG" "packages/$FILENAME" packages/SHA256SUMS --target "$GITHUB_SHA" --title "SufoStore $TAG" --notes-file "$RUNNER_TEMP/notes.md" "${prerelease[@]}"
+          fi
+          python3 scripts/update_app_repo.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILENAME" --no-website
+          target="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then target=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name); fi
+          git fetch origin "$target"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add app-repo.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update $CHANNEL package integrity metadata"
+            git push origin "HEAD:refs/heads/$target"
+          fi

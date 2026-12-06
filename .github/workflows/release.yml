@@ -10,10 +10,15 @@ on:
       version:
         description: Numeric marketing version; empty uses the project version
         type: string
+  push:
+    tags: ['v*', 'dev-*', 'nightly-*', 'beta-*']
   schedule:
     - cron: '23 2 * * *'
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: release-entry-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -23,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: recursive
+          fetch-depth: 1
       - id: release
         env:
           REQUESTED_CHANNEL: ${{ inputs.channel }}
@@ -33,14 +38,24 @@ jobs:
           import os, re
           from pathlib import Path
           channel = 'nightly' if os.environ['GITHUB_EVENT_NAME'] == 'schedule' else os.environ['REQUESTED_CHANNEL']
+          if os.environ['GITHUB_REF_TYPE'] == 'tag':
+              match = re.fullmatch(r'(?:v|(?P<channel>dev|nightly|beta)-)(?P<version>\d+(?:\.\d+){0,2})(?:-\d+)?', os.environ['GITHUB_REF_NAME'])
+              if not match: raise SystemExit('Invalid release tag')
+              channel = match['channel'] or 'stable'
+              os.environ['REQUESTED_VERSION'] = match['version']
           version = os.environ['REQUESTED_VERSION'] or re.search(r'MARKETING_VERSION = ([0-9.]+);', Path('RyukSign.xcodeproj/project.pbxproj').read_text())[1]
           if channel not in ('dev','nightly','beta','stable') or not re.fullmatch(r'\d+(?:\.\d+){0,2}',version): raise SystemExit('Invalid release identity')
           with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write(f'channel={channel}\nversion={version}\n')
           PY
+  simulator-qa:
+    uses: ./.github/workflows/native-simulator.yml
+  device-ipa:
+    uses: ./.github/workflows/native-device.yml
   release:
-    needs: prepare
-    uses: ./.github/workflows/auto-heal-release.yml
+    needs: [prepare, simulator-qa, device-ipa]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-release.yml
     with:
       channel: ${{ needs.prepare.outputs.channel }}
       version: ${{ needs.prepare.outputs.version }}
-    secrets: inherit

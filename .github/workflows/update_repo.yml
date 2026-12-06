@@ -3,12 +3,21 @@ on:
   release:
     types: [published]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: sofutest-release-pipeline-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  simulator-qa:
+    if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
+    uses: ./.github/workflows/native-simulator.yml
+  device-ipa:
+    if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
+    uses: ./.github/workflows/native-device.yml
   sync:
+    needs: [simulator-qa, device-ipa]
+    permissions:
+      contents: write
     if: ${{ !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
     runs-on: ubuntu-latest
     steps:
@@ -35,7 +44,8 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          gh release download "$TAG" --pattern "$FILENAME" --dir packages
+          gh release download "$TAG" --pattern "$FILENAME" --pattern SHA256SUMS --dir packages
+          python3 .github/scripts/verify_checksum.py "packages/$FILENAME" packages/SHA256SUMS
           python3 scripts/update_app_repo.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILENAME" --no-website
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com

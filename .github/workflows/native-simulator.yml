@@ -1,0 +1,57 @@
+name: Simulator QA
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          submodules: recursive
+      - name: Shallow submodules
+        run: git submodule update --init --recursive --depth 1
+      - uses: ./.github/actions/xcode-cache
+        id: cache
+        with:
+          platform: simulator
+      - name: Build tests
+        run: |
+          set -euo pipefail
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build-for-testing 2>&1 | tee simulator-build.log
+      - name: Test devices and appearances
+        run: python3 .github/scripts/simulator_qa.py
+      - name: Test summary
+        if: always()
+        run: python3 .github/scripts/ci_summary.py tests "$RUNNER_TEMP/qa-results"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ui-screenshots
+          path: ${{ runner.temp }}/qa-results/screenshots/**/*.png
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: simulator-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            *.log
+            ${{ runner.temp }}/qa-results/*.xcresult
+            ${{ runner.temp }}/qa-results/*.json
+          retention-days: 14
+      - uses: actions/cache/save@v5
+        if: success() && github.event_name != 'pull_request' && steps.cache.outputs.hit != 'true'
+        with:
+          path: |
+            ${{ runner.temp }}/SourcePackages
+            ${{ runner.temp }}/DerivedData
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ steps.cache.outputs.key }}-${{ github.sha }}
+      - name: Report errors
+        if: failure()
+        run: python3 scripts/report_xcode_errors.py simulator-build.log test-*.log
