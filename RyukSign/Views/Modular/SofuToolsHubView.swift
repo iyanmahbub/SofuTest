@@ -63,7 +63,7 @@ struct SofuRefreshPolicyView: View {
         Form {
             Section {
                 Toggle("Refresh Over Mobile Data (Cellular)", isOn: $policy.allowsCellular)
-                Text("This shares the existing AltLoadRefreshEngine preference. The new metadata-check action honors the current observed path before starting. Other pre-existing download/signing flows keep their own policies; this is not a global cellular firewall.").font(.footnote)
+                Text("This shares the existing refresh preference. The new metadata-check action honors the current observed path before starting. Other pre-existing download/signing flows keep their own policies; this is not a global cellular firewall.").font(.footnote)
                 LabeledContent("Observed path", value: policy.connected ? (policy.cellular ? "Cellular" : "Wi-Fi / other") : "Offline")
                 Button("Check certificate & source metadata") { Task { await policy.refreshMetadata() } }.disabled(policy.busy)
                 if policy.busy { ProgressView() }

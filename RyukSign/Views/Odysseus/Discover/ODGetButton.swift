@@ -92,7 +92,7 @@ struct ODGetButton: View {
 		}
         .contextMenu {
             Button("Customize & Sign", systemImage: "slider.horizontal.3") { _pipeline.download(app, customize: true) }
-            Button("Install to LiveContainer", systemImage: "shippingbox") { _pipeline.download(app, container: true) }
+            Button("Install to Container", systemImage: "shippingbox") { _pipeline.download(app, container: true) }
             Button("Download IPA Only", systemImage: "arrow.down.doc") { _pipeline.download(app) }
             Button("Version History", systemImage: "clock") { history = true }
         }

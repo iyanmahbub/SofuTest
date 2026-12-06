@@ -7,9 +7,9 @@ struct PairingCodeLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PairingCodeAttributes.self) { context in
             VStack(alignment: .leading, spacing: 8) {
-                Label("SofuTest pairing", systemImage: "link")
+                Label("SufoStore pairing", systemImage: "link")
                 if context.isStale {
-                    Text("Code expired. Return to SofuTest.")
+                    Text("Code expired. Return to SufoStore.")
                 } else {
                     Text(context.state.code).font(.largeTitle.monospaced().bold()).privacySensitive()
                     Text("Settings → Privacy & Security → Developer Mode").font(.caption)
@@ -20,7 +20,7 @@ struct PairingCodeLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
                     VStack {
-                        Text("SofuTest pairing")
+                        Text("SufoStore pairing")
                         Text(context.isStale ? "Expired" : context.state.code)
                             .font(.title.monospaced().bold()).privacySensitive()
                         Text("Enter in Settings › Developer Mode").font(.caption)
