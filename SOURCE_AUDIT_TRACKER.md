@@ -1,5 +1,7 @@
 # Source audit tracker
 
+**Current status (Batch 2):** Batches 1 and 2 have now been processed sequentially. Earlier authorization/status notes below record the Batch 1 checkpoint; this update supersedes their future-Batch-2 wording. Batches 3–4 are not authorized.
+
 Work branch: `arena/8538cf29-sofutest`. Batch 1 is processed sequentially; later batches are not authorized for this run.
 
 ## Evidence and limits
@@ -58,3 +60,55 @@ The intact-base checkpoint is `a3b92c4477572bd47ad49e5154f5c13ba06b7c55`. This i
 - Prior native checkpoint `a3b92c4` had successful preflight/device stages while simulator QA was still running when this audit began. It cannot certify these new changes.
 
 Inventory manifests record the revision they compared against, rather than pretending to describe uncommitted changes. Full native CI and physical-device behavior must be reported separately; duplicate-skipped PR checks do not establish native success.
+
+## Batch 2 — additive preservation pass
+
+Authorized after Batch 1. Preservation checkpoint: `31cf6699e6d27cfea93824e5a595a849dd41de9e`. Existing implementation files are not to be edited. Only README/tracker and necessary project membership changes are explicit exceptions. File inventories cover every tracked blob; focused semantic review does not certify every upstream behavior.
+
+### 1. NexSideloading/NexStore
+
+- Reference `d4c7fc15cf187de1f0704ed6d23b36236e614a16`, GPL-3.0. Cloned alone under `/tmp/audit/NexStore`.
+- [Inventory](Docs/source-audits/nexstore.json): 222 entries; 34 identical, 148 different, 38 absent at mapped paths, two submodules. `NexStore/` is mapped to `RyukSign/`.
+- Focused review: dynamic DNS, certificate status/catalog, signing entitlements, install preview, download/storage paths and dependency boundaries.
+- Dynamic DNS already exists locally. The current entitlement editor adds profile comparisons beyond the reference's file picker. Certificate feeds, install preview and downloads already have local equivalents; no duplicate managers/views were added.
+- Important security difference: the reference certificate checker posts the `.p12` contents **and password** to a remote checker. This was inspected, not executed or ported. Existing local certificate/verified-OCSP behavior is retained; no private signing material was transmitted during this audit.
+- Decision: no demonstrated additive improvement from this reference within the untouched-source constraint. Branding, native dependency swaps and background-audio changes are not improvements by themselves.
+- Checkout removed before the next reference is cloned.
+
+### 2. Nyasami/Ksign
+
+- Reference `c14dedc0c9dadb669021cce83435b14f781b8412`, GPL-3.0. NexStore checkout removed first.
+- [Inventory](Docs/source-audits/ksign.json): 253 entries; 42 identical, 116 different, 93 absent at mapped paths, two submodules. `Ksign/` maps to `RyukSign/`.
+- Focused review: file models, hex/plist/text editors, archive extraction/repacking, batch signing/install UI, download browser, source import and entitlements.
+- Existing equivalents: file browser, bounded IPA/plist/hex inspection, tweak/dependency UI, download/import tools and batch signing/install queues. File names alone are not counted as net-new features.
+- Writable general-purpose editors are a potential extension, not an established speed/safety improvement. Integrating them would change current read-only behavior and existing navigation, so they are not grafted into this preservation pass.
+- Rejected as a drop-in: app repacking through a shared temporary `Payload` directory with pre-emptive destination removal. Current unique workspaces and collision-safe exports remain untouched. No native/archive dependency was switched.
+- Checkout removed before the next reference is cloned.
+
+### 3. NuzProjects/Quill
+
+- Reference `69c0e66cbafa9ac5cb409d89364266c365966c0e`, GPL-3.0. Ksign checkout removed first.
+- [Inventory](Docs/source-audits/quill.json): 359 entries; 12 identical, 82 different, 263 absent at mapped paths, two submodules. Its reorganized `Core/Features/Services` layout makes path absence particularly unsuitable as a feature-parity metric.
+- Focused review: `Services/Shortcuts/QuillShortcuts.swift`, app inspection, source-health/source-creation tools, change history, package tests, sharing/widgets and their registration dependencies.
+- Selected additive feature: a real certificate-expiry Shortcuts/Siri action, adapted from Quill's `CertificateDaysLeftIntent`. It reads the existing selected identity (imported certificate or Apple ID certificate), returns calendar days, requires authentication, makes no network request and does not sign, renew or mutate an identity. Missing metadata is an error, not a false zero-day success.
+- Entry point: Shortcuts → Apps → SufoStore → Certificate Expiry; AppShortcutsProvider supplies the system tile/Siri phrase. No existing toolbar, navigation root, source manager or AppIntent was changed.
+- New deterministic native tests cover expiry boundaries, same-day expiry, midnight, the 23-hour daylight-saving transition and metadata/action registration. This is an added automation capability, not a measured speed benchmark or a claim that every Quill feature was ported.
+- Deferred under preservation: iCloud capability/data migration, share-extension targets, Spotlight indexing, source-creator/health navigation, and signing/update replacement. These need existing app/entitlement/storage changes or further integration review. Current modules are left intact.
+- Checkout removed before the next reference is cloned.
+
+### 4. claration/feather
+
+- Reference `2cdc50c712033ab0f5079d02daaf4cf89c2f5a8d`, GPL-3.0. Quill checkout removed first.
+- [Inventory](Docs/source-audits/feather.json): 226 entries; 69 identical, 128 different, 27 absent at mapped paths, two submodules. `Feather/` maps to `RyukSign/`.
+- Focused review: original signing/options, certificate handling, source metadata, update manager, entitlements picker, archive/install views and native package references.
+- Existing descendants cover signing, certificate import, sources, updates and entitlements. No duplicate UpdateManager, alternate application root or older archive/install presentation was introduced.
+- Package pins and native submodule URLs were deliberately not reverted to the reference versions. Those would replace existing behavior rather than add a demonstrated improvement.
+- Decision: no additional port from this reference within the untouched-source constraint. Checkout removed after inspection.
+
+### Batch 2 validation checkpoint
+
+- Existing tracked files modified: only the expressly authorized README, tracker and additive project registrations. All pre-existing implementation, UI, tests, services, workflow and script bytes match `31cf669`.
+- Zero deleted lines/files. No dependency pins, entitlements, resources or privacy manifest changed. Both new Swift files have explicit source membership with unique uppercase 24-hex IDs; synchronization exceptions avoid duplicate compilation. AppIntents.framework is linked for the app.
+- Local checks: 110 Python tests pass; 15 CI-helper tests pass; Python project parse, unique-ID check, new Swift grammar parse, whitespace and byte-preservation checks pass. These are not Swift type checking or native runtime proof.
+- Five new XCTest methods are registered for native CI. Simulator/system Shortcuts discovery and certificate metadata access require native execution. No native success is claimed at this checkpoint.
+- Prior Batch 1 push run `47649221554`: preflight and device IPA build succeeded; simulator QA remained in progress when this checkpoint was recorded.

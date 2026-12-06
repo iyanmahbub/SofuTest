@@ -210,3 +210,9 @@ New XCTest architecture fixtures require Xcode and have not been executed in the
 ### Release train automation
 
 See [the release-train operation and safety guide](Docs/RELEASE_TRAIN.md) for Stable/Nightly/Dev identities, required repository variables and signing secrets, bounded build repair, integrity feeds, and manual-only sequential orchestration.
+
+## Batch 2: additive source audit
+
+NexStore, Ksign, Quill and feather were inventoried and reviewed sequentially at pinned revisions; temporary checkouts were removed. Existing implementation files, dependencies and UI are unchanged from the Batch 1 checkpoint. [Decisions and limits](SOURCE_AUDIT_TRACKER.md#batch-2--additive-preservation-pass) distinguish equivalent functionality and deferred integrations from actual additions.
+
+The new **Certificate Expiry** Shortcuts action reads the selected imported/Apple ID signing certificate and returns calendar days until expiry. It requires authentication, does not upload credentials or renew a certificate, and reports missing expiry metadata as an error. Expiry is not proof of revocation status, provisioning eligibility or installation. Find it under Shortcuts → Apps → SufoStore after installing a build containing this change. Native build, test and system discovery remain subject to CI/device verification.

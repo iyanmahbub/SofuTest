@@ -25,6 +25,9 @@
 		FADE000100000000000F0001 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = FADE000100000000000F0002 /* ZIPFoundation */; };
 		FADE0002000000000000C003 /* X509 in Frameworks */ = {isa = PBXBuildFile; productRef = FADE0002000000000000C002 /* X509 */; };
 		FADE00030000000000000003 /* SideSign in Frameworks */ = {isa = PBXBuildFile; productRef = FADE00030000000000000002 /* SideSign */; };
+		2DFE0D8A6A88E0B3A97FB495 /* SufoCertificateExpiryIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54528B2143C452B17B4AFF7E /* SufoCertificateExpiryIntent.swift */; };
+		FC2EF25797148C8BF660069A /* CertificateExpiryIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34771E7E8412E6584869A610 /* CertificateExpiryIntentTests.swift */; };
+		F334F99B81E28CBE510E5F5B /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FE8B47E97783F025C4527087 /* AppIntents.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,6 +70,9 @@
 		3A2F0EE52E96DA5A009DE4CE /* RyukSignWidgetExtensionExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RyukSignWidgetExtensionExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AABA5D192DB3C87800BFCD2C /* RyukSignTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RyukSignTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FADE00100000000000000002 /* RyukSignUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RyukSignUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		54528B2143C452B17B4AFF7E /* SufoCertificateExpiryIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RyukSign/Backend/AppIntents/SufoCertificateExpiryIntent.swift; sourceTree = "<group>"; };
+		34771E7E8412E6584869A610 /* CertificateExpiryIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RyukSignTests/CertificateExpiryIntentTests.swift; sourceTree = "<group>"; };
+		FE8B47E97783F025C4527087 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -75,6 +81,7 @@
 			membershipExceptions = (
 				Resources/ellekit.deb,
 				Resources/Info.plist,
+                Backend/AppIntents/SufoCertificateExpiryIntent.swift,
 			);
 			target = 3379C1B82DA869A1004372DA /* RyukSign */;
 		};
@@ -92,6 +99,7 @@
 			);
 			target = 3A2F0EE42E96DA5A009DE4CE /* RyukSignWidgetExtensionExtension */;
 		};
+		79287237176B43361F4F9769 /* Explicit Batch 2 test membership */ = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (CertificateExpiryIntentTests.swift, ); target = AABA5D182DB3C87800BFCD2C /* RyukSignTests */; };
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
@@ -130,6 +138,7 @@
 		};
 		AABA5D1A2DB3C87800BFCD2C /* RyukSignTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+            exceptions = (79287237176B43361F4F9769 /* Explicit Batch 2 test membership */, );
 			path = RyukSignTests;
 			sourceTree = "<group>";
 		};
@@ -141,6 +150,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                F334F99B81E28CBE510E5F5B /* AppIntents.framework in Frameworks */,
 				330F68FE2DBF7C8600D8C35D /* NimbleViews in Frameworks */,
 				FADE00030000000000000003 /* SideSign in Frameworks */,
 				330F68FC2DBF7C8600D8C35D /* NimbleExtensions in Frameworks */,
@@ -182,6 +192,7 @@
 		3371F7302DA9ECDD00281AC6 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+                FE8B47E97783F025C4527087 /* AppIntents.framework */,
 				336D43972DB7454A00206400 /* MobileCoreServices.framework */,
 				3A2F0EBE2E96DA0B009DE4CE /* WidgetKit.framework */,
 				3A2F0EC02E96DA0B009DE4CE /* SwiftUI.framework */,
@@ -192,6 +203,7 @@
 		3379C1B02DA869A1004372DA = {
 			isa = PBXGroup;
 			children = (
+                842785075B2A188D4F426F1A /* Batch 2 Additions */,
 				3379C1BB2DA869A1004372DA /* RyukSign */,
 				AABA5D1A2DB3C87800BFCD2C /* RyukSignTests */,
                 FADE00100000000000000003 /* RyukSignUITests */,
@@ -213,6 +225,7 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		842785075B2A188D4F426F1A /* Batch 2 Additions */ = {isa = PBXGroup; children = (54528B2143C452B17B4AFF7E /* SufoCertificateExpiryIntent.swift */, 34771E7E8412E6584869A610 /* CertificateExpiryIntentTests.swift */, ); name = "Batch 2 Additions"; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -466,6 +479,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                2DFE0D8A6A88E0B3A97FB495 /* SufoCertificateExpiryIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -480,6 +494,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                FC2EF25797148C8BF660069A /* CertificateExpiryIntentTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
