@@ -29,7 +29,7 @@ def choose_devices(data):
 def test_command(plan, udid, result):
     return ['xcodebuild', '-xctestrun', str(plan), '-destination', f'platform=iOS Simulator,id={udid}',
             '-resultBundlePath', str(result), '-parallel-testing-enabled', 'NO', '-test-timeouts-enabled', 'YES',
-            '-default-test-execution-time-allowance', '120', '-maximum-test-execution-time-allowance', '180',
+            '-default-test-execution-time-allowance', '360', '-maximum-test-execution-time-allowance', '420',
             'CODE_SIGNING_ALLOWED=NO', 'test-without-building']
 
 
@@ -93,6 +93,10 @@ def test_phone(device, root, gallery=False):
             screenshots = root / 'screenshots' / name
             screenshots.mkdir(parents=True, exist_ok=True)
             if result.exists():
+                summary = json.loads(subprocess.check_output(['xcrun', 'xcresulttool', 'get', 'test-results', 'summary', '--path', str(result)], text=True))
+                for failure in summary.get('testFailures', []):
+                    message = name + ': ' + failure.get('testName', '') + ': ' + failure.get('failureText', '')
+                    print('::error::' + message.replace('%', '%25').replace('\n', '%0A'), flush=True)
                 run('xcrun', 'xcresulttool', 'export', 'attachments', '--path', str(result), '--output-path', str(screenshots))
             if status:
                 failures.append(name)

@@ -2,11 +2,6 @@ name: iOS Build & Simulator QA
 on:
   workflow_call:
   workflow_dispatch:
-    inputs:
-      inspect_run:
-        description: Saved simulator run to inspect, without rebuilding
-        required: false
-        type: string
   push:
     paths-ignore: ['Docs/**', '**/*.md']
   pull_request:
@@ -17,40 +12,7 @@ concurrency:
   group: native-ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
-  inspect:
-    if: github.event_name == 'workflow_dispatch' && inputs.inspect_run != ''
-    runs-on: macos-latest
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: simulator-diagnostics-${{ inputs.inspect_run }}-1
-          run-id: ${{ inputs.inspect_run }}
-          github-token: ${{ github.token }}
-          path: saved-results
-      - name: Read saved failures
-        shell: python
-        run: |
-          import json, subprocess
-          from pathlib import Path
-          for result in Path('saved-results').rglob('*.xcresult'):
-              data = subprocess.check_output(['xcrun', 'xcresulttool', 'get', 'test-results', 'summary', '--path', str(result)], text=True)
-              summary = json.loads(data)
-              for failure in summary.get('testFailures', []):
-                  message = (result.name + ': ' + json.dumps(failure)).replace('%', '%25').replace('\n', '%0A')
-                  print('::warning::' + message)
-                  if 'exceeded execution' not in failure.get('failureText', ''):
-                      detail = subprocess.check_output(['xcrun', 'xcresulttool', 'get', 'test-results', 'test-details', '--path', str(result), '--test-id', failure['testIdentifierString']], text=True)
-                      for index in range(0, len(detail), 3000):
-                          print('::warning::DETAIL ' + detail[index:index+3000].replace('%', '%25').replace('\n', '%0A'))
-          for log in Path('saved-results').rglob('test-*.log'):
-              for line in log.read_text(errors='replace').splitlines():
-                  if any(token in line for token in ['failed -', 'XCTAssert', 'Timed out', 'Failed to', 'error:']):
-                      print('::warning::' + (log.name + ': ' + line)[:3500].replace('%', '%25'))
   preflight:
-    if: github.event_name != 'workflow_dispatch' || inputs.inspect_run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,7 +34,7 @@ jobs:
     uses: ./.github/workflows/native-simulator.yml
   summary:
     needs: [preflight, simulator-qa, device-ipa]
-    if: always() && (github.event_name != 'workflow_dispatch' || inputs.inspect_run == '')
+    if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: read

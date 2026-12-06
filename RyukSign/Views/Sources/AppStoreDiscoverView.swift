@@ -10,6 +10,7 @@ enum SofuStoreSection: String, CaseIterable, Identifiable {
 }
 
 struct AppStoreDiscoverView: View {
+    @Environment(\.sofuScopedSearchActive) private var scopedSearchActive
     @Environment(\.sofuScopedQuery) private var scopedQuery
     @Environment(\.sofuScopedSearchVisible) private var scopedSearchVisible
     @ObservedObject private var store = ODCatalogStore.shared
@@ -69,8 +70,16 @@ struct AppStoreDiscoverView: View {
                 }
                 .refreshable { await store.load(force: true) }
             }
-            .navigationTitle("Store")
+            .navigationTitle(scopedSearchVisible ? "Search" : "Store")
             .toolbar {
+                if scopedSearchVisible {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") {
+                            UIApplication.shared.endEditing()
+                            scopedSearchActive.wrappedValue = false
+                        }
+                    }
+                }
                 ToolbarItem(placement: .topBarLeading) { NavigationLink { SourcesView() } label: {
                     Label("Sources", systemImage: "globe").labelStyle(.titleAndIcon)
                         .font(.subheadline.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 6)

@@ -49,6 +49,7 @@ struct SofuModularRootView: View {
             .environment(\.sofuSettingsPresented, $settingsCovering)
             .environment(\.sofuScopedQuery, $scopedQuery)
             .environment(\.sofuScopedSearchVisible, scopedSearch)
+            .environment(\.sofuScopedSearchActive, $scopedSearch)
             .tint(Color(hex: nativeTint))
             .preferredColorScheme(nativeStyle == 1 ? .light : nativeStyle == 2 ? .dark : nil)
             .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
@@ -251,8 +252,15 @@ extension EnvironmentValues {
 private struct SofuScopedQueryKey: EnvironmentKey {
     static let defaultValue: Binding<String> = .constant("")
 }
+private struct SofuScopedSearchActiveKey: EnvironmentKey {
+    static let defaultValue: Binding<Bool> = .constant(false)
+}
 private struct SofuScopedSearchVisibleKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
+    var sofuScopedSearchActive: Binding<Bool> {
+        get { self[SofuScopedSearchActiveKey.self] }
+        set { self[SofuScopedSearchActiveKey.self] = newValue }
+    }
     var sofuScopedQuery: Binding<String> {
         get { self[SofuScopedQueryKey.self] }
         set { self[SofuScopedQueryKey.self] = newValue }

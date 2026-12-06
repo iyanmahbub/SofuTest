@@ -82,7 +82,7 @@ final class NavigationSmokeTests: XCTestCase {
                     : matches.firstMatch
                 if element.exists && element.isHittable { seen.insert(title) }
             }
-            if app.staticTexts["Reset"].isHittable { break }
+            if seen == Set(titles) || app.staticTexts["Reset"].isHittable { break }
             app.swipeUp(velocity: .slow)
         }
         capture("settings-bottom")
