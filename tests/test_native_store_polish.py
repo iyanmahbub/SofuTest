@@ -30,8 +30,9 @@ class NativeStorePolishTests(unittest.TestCase):
 
     def test_get_and_library_use_existing_engines(self):
         button = (ROOT/'RyukSign/Views/Odysseus/Discover/ODGetButton.swift').read_text()
-        for action in ['Customize & Sign', 'Install to LiveContainer', 'Download IPA Only', 'Version History']:
+        for action in ['Customize & Sign', 'Install to Container', 'Download IPA Only', 'Version History']:
             self.assertIn(action, button)
+        self.assertIn('_pipeline.download(app, container: true)', button)
         library = (ROOT/'RyukSign/Views/Library/LibraryView.swift').read_text()
         for token in ['checklist', 'wand.and.stars', 'ellipsis.circle', 'LiveContainerSectionView()', 'BatchSigningView', 'bulkDeleteSelectedApps']:
             self.assertIn(token, library)
