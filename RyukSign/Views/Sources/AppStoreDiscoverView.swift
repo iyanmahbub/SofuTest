@@ -110,7 +110,7 @@ struct AppStoreDiscoverView: View {
             }
                 }
             .onAppear { query = scopedQuery.wrappedValue }
-            .task { await store.load() }
+            .task { await store.refreshIfNeeded() }
         }
     }
     private var charts: some View {

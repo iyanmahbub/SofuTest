@@ -193,4 +193,56 @@ final class NativeRuntimeTests: XCTestCase {
         XCTAssertFalse(AppleIDProfileCache.isOffline(SigningFileHandlerError.signFailed))
     }
 
+    func testExportNamesAreBoundedAndCannotEscapeArchiveDirectory() {
+        XCTAssertEqual(ArchiveHandler.exportStem(name: nil, version: nil), "App")
+        XCTAssertEqual(ArchiveHandler.exportStem(name: " App/Name ", version: " 2.0 "), "App_Name 2.0")
+        let name = ArchiveHandler.exportStem(name: String(repeating: "é", count: 300), version: "1")
+        XCTAssertLessThanOrEqual(name.decomposedStringWithCanonicalMapping.utf8.count, 180)
+        XCTAssertFalse(ArchiveHandler.exportStem(name: "../a\\b:*?", version: nil).contains("/"))
+    }
+
+    func testExportsKeepExistingFilesAndPropagateFailure() throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? manager.removeItem(at: root) }
+        try manager.createDirectory(at: root, withIntermediateDirectories: true)
+        let directory = root.appendingPathComponent("Exports")
+        var saved: [URL] = []
+        for byte in [UInt8(1), 2] {
+            let package = root.appendingPathComponent(UUID().uuidString + ".ipa")
+            try Data([byte]).write(to: package)
+            saved.append(try ArchiveHandler.storeExport(package, in: directory, name: "App", version: "1"))
+        }
+        XCTAssertEqual(saved.map(\.lastPathComponent), ["App 1.ipa", "App 1 (2).ipa"])
+        XCTAssertEqual(try Data(contentsOf: saved[0]), Data([1]))
+        XCTAssertEqual(try Data(contentsOf: saved[1]), Data([2]))
+        XCTAssertThrowsError(try ArchiveHandler.storeExport(root.appendingPathComponent("missing"), in: directory, name: "App", version: "1"))
+    }
+
+    func testImportProgressCoalescesTinyUpdatesAndIncludesCompletion() {
+        let gate = ProgressGate()
+        var accepted = 0
+        for value in 0...10000 where gate.admit(Double(value) / 10000) { accepted += 1 }
+        XCTAssertLessThanOrEqual(accepted, 102)
+        XCTAssertGreaterThan(accepted, 90)
+        XCTAssertTrue(gate.admit(1))
+    }
+
+    func testCatalogLayoutRejectsDuplicateAndUnknownSections() {
+        let defaults = ODPrefs.DiscoverRow.defaultOrder
+        let first = defaults[0].rawValue
+        let restored = ODPrefs.resolvedDiscoverOrder("invalid,\(first),\(first)")
+        XCTAssertEqual(restored, defaults)
+        XCTAssertEqual(Set(restored).count, defaults.count)
+        XCTAssertEqual(ODPrefs.resolvedDiscoverOrder(""), defaults)
+    }
+
+    func testCatalogRefreshHandlesDisabledIntervalsAndClockChanges() {
+        XCTAssertFalse(ODPrefs.sourceRefreshDue(hours: 0, last: 0, now: 100))
+        XCTAssertFalse(ODPrefs.sourceRefreshDue(hours: 1, last: 100, now: 3699))
+        XCTAssertTrue(ODPrefs.sourceRefreshDue(hours: 1, last: 100, now: 3700))
+        XCTAssertTrue(ODPrefs.sourceRefreshDue(hours: 6, last: 0, now: 100))
+        XCTAssertTrue(ODPrefs.sourceRefreshDue(hours: 6, last: 200, now: 100))
+    }
+
 }

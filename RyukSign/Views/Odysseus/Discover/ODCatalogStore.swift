@@ -82,7 +82,7 @@ final class ODCatalogStore: ObservableObject {
 	func refreshIfNeeded() async {
 		let hours = UserDefaults.standard.integer(forKey: ODPrefs.sourceAutoRefreshHours)
 		let last = UserDefaults.standard.double(forKey: ODPrefs.sourcesLastRefresh)
-		let due = hours > 0 && Date().timeIntervalSince1970 - last > Double(hours) * 3600
+		let due = ODPrefs.sourceRefreshDue(hours: hours, last: last)
 		await load(force: due)
 	}
 }

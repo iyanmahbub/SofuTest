@@ -1,14 +1,14 @@
-# SofuTest
+# SufoStore
 
 [![GitHub Release](https://img.shields.io/github/v/release/iyanmahbub/SofuTest?include_prereleases)](https://github.com/iyanmahbub/SofuTest/releases)
 [![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/iyanmahbub/SofuTest/total)](https://github.com/iyanmahbub/SofuTest/releases)
 [![GitHub License](https://img.shields.io/github/license/iyanmahbub/SofuTest?color=%23C96FAD)](./LICENSE)
 
-SofuTest is an on-device iOS signing, installation and app-management workspace built on [RyukSign](https://github.com/faroukbmiled/RyukSign), itself a fork of [Feather](https://github.com/claration/Feather) by [claration](https://github.com/claration). It preserves the existing signing pipeline, Library, sources, tweak tools and update controls while adding a modular interface and the official OmniSource catalog.
+SufoStore (the SofuTest repository) is an on-device iOS signing, installation and app-management workspace built on [RyukSign](https://github.com/faroukbmiled/RyukSign), itself a fork of [Feather](https://github.com/claration/Feather) by [claration](https://github.com/claration). It preserves the existing signing pipeline, Library, sources, tweak tools and update controls while adding a modular interface and the official OmniSource catalog.
 
 **Quick links:** [Web portal](https://iyanmahbub.github.io/SofuTest/) · [Releases](https://github.com/iyanmahbub/SofuTest/releases) · [Public app source](app-repo.json) · [Repository directory](repos.json) · [VIP setup & security](VIP_SECURITY.md)
 
-> **Implementation status:** features described below are implemented on disk unless explicitly marked otherwise. Recent changes passed offline tests and Swift grammar checks, not an Xcode build or iPhone validation. Installation, signing, Keychain, widgets and device-specific behavior still require native testing.
+> **Implementation status:** the cumulative app has passed native device builds, but full simulator QA has not yet been verified green. Source inspection and offline tests do not establish signing, installation, pairing or hardware compatibility. See [the audit tracker](SOURCE_AUDIT_TRACKER.md) for pinned references, selected changes, candidates not ported and validation limits.
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/Image-dark.png"><source media="(prefers-color-scheme: light)" srcset=".github/images/Image-light.png"><img alt="RyukSign" src=".github/images/Image-light.png"></picture></p>
 
 *Upstream RyukSign artwork; not a screenshot of the current modular SofuTest interface.*
@@ -33,6 +33,19 @@ Added in RyukSign:
 - Curated repositories and a configurable tab bar
 
 ## Latest changes
+
+### Sequential source audit — Batch 1
+
+References were cloned one at a time under `/tmp/audit/` and removed after each pass. No backup branch was created, and no native dependency was switched. The [tracker](SOURCE_AUDIT_TRACKER.md) and [file inventories](Docs/source-audits/) distinguish complete blob coverage from focused code review and runtime evidence.
+
+- **RyukSign base:** all upstream application source paths remain. Restored the structured Activity Logs entry point and existing legacy repository-key restore/reset controls, kept separate from OmniSource and STVIP1. Log history displays and exports redacted data.
+- **KorSign adaptations:** safe, bounded `App Name Version.ipa` exports, collision suffixes without overwriting, visible export errors, and coalesced import progress. Removed a task-group extraction timeout that could not cancel its synchronous worker. These are selected adaptations, not a port of the custom ZIP/native dependency forks or a claimed benchmark speedup.
+- **Odysseus adaptations:** surfaced existing catalog controls for duplicate combining, refresh interval, hidden sources and Browse All Apps section order. Scheduled Store refresh now records successful network updates; section-order recovery rejects duplicates and invalid rows. Primary Store styling stays intact.
+- **Preserved custom layers:** twelve-tab modular workspace, IPA Vault, Cloner, Documents snapshots, public sources and encrypted private VIP feeds. No new Swift file or extra native build script was added in this batch.
+
+This pass does **not** certify 100% upstream behavior or implement every discovered candidate. Extraction pause/resume, alternative native transports, broader persistence/ownership refactors and remaining semantic differences are explicitly recorded rather than represented by stubs. Batches 2–4 are reserved for later runs.
+
+The older change notes below describe their named revisions; their historical navigation descriptions are not the current UI contract.
 
 ### Modular workspace (`648146c`)
 

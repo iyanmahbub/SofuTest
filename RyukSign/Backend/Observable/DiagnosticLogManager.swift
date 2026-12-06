@@ -40,6 +40,9 @@ struct DiagnosticConsoleView: View {
     @State private var exportURL: URL?
     var body: some View {
         NBList("Diagnostic Console") {
+            NBSection("History", systemName: "clock.arrow.circlepath") {
+                NavigationLink("Browse Activity History") { LogsHistoryView() }
+            }
             NBSection("Report", systemName: "waveform.path.ecg") {
                 if report.isEmpty { Text("No diagnostics recorded.").foregroundStyle(.secondary) }
                 else { Text(report).font(.caption.monospaced()).textSelection(.enabled) }

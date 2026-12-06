@@ -273,3 +273,12 @@ references. This pass adds local NimbleViews icon badges and compact Home cards;
 it does not copy unlicensed source or claim identical implementations where
 none were found. Original license notices and third-party acknowledgments stay
 intact; UI branding does not change provenance.
+
+Batch 1 source inspection is recorded in `SOURCE_AUDIT_TRACKER.md` and the
+fingerprint manifests in `Docs/source-audits/`. KorSign's root LICENSE at
+`f20892f43177476ef769b2ac76fc038f87d963ec` is GPL-3.0. This batch adapts its
+bounded export naming/collision handling and synchronous-extractor lifetime
+lesson, while retaining the current compression and native dependency stack.
+Odysseus `6ec6d6062ed6ccc3460fdb6b16323c03dbcc4cbd` supplies the GPL-3.0
+Discover-layout control reference, adapted into the existing Sources settings.
+No alternate app root, copied private-feed storage, or dependency fork is added.

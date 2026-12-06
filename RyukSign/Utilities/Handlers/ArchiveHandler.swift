@@ -92,23 +92,49 @@ final class ArchiveHandler: NSObject {
 	}
 	
 	func moveToArchive(_ package: URL, shouldOpen: Bool = false) async throws -> URL? {
-		let appendingString = "\(_app.name!)_\(_app.version!)_\(Int(Date().timeIntervalSince1970)).ipa"
-		let dest = _fileManager.archives.appendingPathComponent(appendingString)
-		
-		try? _fileManager.moveItem(
-			at: package,
-			to: dest
-		)
-		
-		if shouldOpen {
-			await MainActor.run {
-				UIApplication.open(FileManager.default.archives.toSharedDocumentsURL()!)
-			}
-		}
-		
-		return dest
-	}
-	
+        let destination = try Self.storeExport(package, in: _fileManager.archives, name: _app.name, version: _app.version)
+        if shouldOpen {
+            await MainActor.run {
+                if let url = FileManager.default.archives.toSharedDocumentsURL() { UIApplication.open(url) }
+            }
+        }
+        return destination
+    }
+
+    // Adapted from KorSign's GPL-3.0 export naming and collision handling.
+    static func storeExport(_ package: URL, in directory: URL, name: String?, version: String?) throws -> URL {
+        let manager = FileManager.default
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        let stem = exportStem(name: name, version: version)
+        var number = 1
+        while true {
+            let suffix = number == 1 ? "" : " (\(number))"
+            let destination = directory.appendingPathComponent("\(stem)\(suffix).ipa")
+            do { try manager.moveItem(at: package, to: destination) }
+            catch let error as NSError where error.domain == NSCocoaErrorDomain && error.code == NSFileWriteFileExistsError {
+                number += 1
+                continue
+            }
+            return destination
+        }
+    }
+
+    static func exportStem(name: String?, version: String?) -> String {
+        let parts = [name, version].compactMap { value -> String? in
+            guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+            return value
+        }
+        let unsafe = CharacterSet.controlCharacters.union(CharacterSet(charactersIn: "/\\:*?\"<>|"))
+        var stem = ""
+        for character in parts.joined(separator: " ") {
+            let text = character.unicodeScalars.contains(where: unsafe.contains) ? "_" : String(character)
+            guard (stem + text).decomposedStringWithCanonicalMapping.utf8.count <= 180 else { break }
+            stem += text
+        }
+        stem = stem.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        return stem.isEmpty ? "App" : stem
+    }
+
 	func cleanup() {
 		let workDir = _uniqueWorkDir
 		DispatchQueue.global(qos: .utility).async {

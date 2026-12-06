@@ -122,20 +122,24 @@ enum ODPrefs {
 		SigningIdentityKind(rawValue: UserDefaults.standard.integer(forKey: signingIdentity)) ?? .certificate
 	}
 
-	static var discoverOrder: [DiscoverRow] {
-		let stored = (UserDefaults.standard.string(forKey: discoverRowOrder) ?? "")
-			.split(separator: ",")
-			.compactMap { DiscoverRow(rawValue: String($0)) }
-		var order = stored
-		for row in DiscoverRow.defaultOrder where !order.contains(row) {
-			order.append(row)
-		}
-		return order
-	}
+    static var discoverOrder: [DiscoverRow] {
+        resolvedDiscoverOrder(UserDefaults.standard.string(forKey: discoverRowOrder) ?? "")
+    }
 
-	static func setDiscoverOrder(_ rows: [DiscoverRow]) {
-		UserDefaults.standard.set(rows.map(\.rawValue).joined(separator: ","), forKey: discoverRowOrder)
-	}
+    static func resolvedDiscoverOrder(_ raw: String) -> [DiscoverRow] {
+        var seen = Set<DiscoverRow>()
+        let stored = raw.split(separator: ",").compactMap { DiscoverRow(rawValue: String($0)) }
+        return (stored + DiscoverRow.defaultOrder).filter { seen.insert($0).inserted }
+    }
+
+    static func setDiscoverOrder(_ rows: [DiscoverRow]) {
+        let raw = rows.map(\.rawValue).joined(separator: ",")
+        UserDefaults.standard.set(resolvedDiscoverOrder(raw).map(\.rawValue).joined(separator: ","), forKey: discoverRowOrder)
+    }
+
+    static func sourceRefreshDue(hours: Int, last: TimeInterval, now: TimeInterval = Date().timeIntervalSince1970) -> Bool {
+        hours > 0 && (last <= 0 || last > now || now - last >= Double(hours) * 3600)
+    }
 
 	static var hiddenSourceIDs: Set<String> {
 		get {

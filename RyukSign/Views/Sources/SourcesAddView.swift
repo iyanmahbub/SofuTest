@@ -103,7 +103,7 @@ struct SourcesAddView: View {
 						_premiumAPIKey = ""
 					}
 				} message: {
-					Text("Enter your SufoStore API key to unlock premium repositories.")
+					Text("Enter an existing legacy repository key. This is separate from SufoStore VIP access.")
 				}
 				.alert("Error", isPresented: $_showPremiumError) {
 					Button("Contact \(RyukSignAPI.telegramUsername)") {
@@ -214,6 +214,13 @@ struct SourcesAddView: View {
             NavigationLink("Public Sources & SufoStore VIP") { OmniSourceVIPView() }
             if _premium.isActive {
                 NavigationLink("Manage existing legacy premium access") { PremiumSettingsView() }
+                Button("Reset Legacy Access", role: .destructive) { _showResetConfirmation = true }
+            }
+            DisclosureGroup("Restore Legacy Repository Access") {
+                Button("Use Existing Legacy Key") {
+                    if RyukSignAPI.hasStoredPremiumButNotLocal { _showRestorePrompt = true }
+                    else { _premiumAPIKey = ""; _showPremiumKeyPrompt = true }
+                }.disabled(_isValidatingAPIKey)
             }
         } footer: {
             Text("OmniSource is free. Private VIP feeds use owner-issued encrypted payloads; no third-party redemption is required.")

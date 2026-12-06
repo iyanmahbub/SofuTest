@@ -168,8 +168,10 @@ final class SourcesViewModel: ObservableObject {
 			}
 		}
 
-		for startIndex in stride(from: 0, to: items.count, by: batchSize) {
-			let endIndex = min(startIndex + batchSize, items.count)
+        var networkUpdated = false
+        let concurrency = max(1, min(batchSize, 8))
+		for startIndex in stride(from: 0, to: items.count, by: concurrency) {
+			let endIndex = min(startIndex + concurrency, items.count)
 			let batch = Array(items[startIndex..<endIndex])
 
 			// Child tasks touch only Sendable values, never the NSManagedObject.
@@ -211,6 +213,7 @@ final class SourcesViewModel: ObservableObject {
 
 			for (idx, repo) in fetched {
 				if let repo {
+                    networkUpdated = true
 					working[items[idx].source] = repo
 				}
 			}
@@ -218,6 +221,7 @@ final class SourcesViewModel: ObservableObject {
 			self.sources = working
 		}
 
+        if networkUpdated { UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: ODPrefs.sourcesLastRefresh) }
 		Logger.misc.info("fetchSources DONE: \(working.count, privacy: .public)/\(items.count, privacy: .public) loaded")
 	}
 }

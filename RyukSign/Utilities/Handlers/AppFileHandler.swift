@@ -108,47 +108,22 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 
 		let download = self._download
 
-		do {
-            try SofuPackageIntegrity.validateIPA(at: _ipa)
-			// Timeout protection against an indefinite hang.
-			try await withThrowingTaskGroup(of: Void.self) { group in
-				group.addTask {
-					try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-						DispatchQueue.global(qos: .utility).async {
-							do {
-								try Zip.unzipFile(
-									self._ipa,
-									destination: self._uniqueWorkDir,
-									overwrite: true,
-									password: nil,
-									progress: { progress in
-										if let download = download {
-											DispatchQueue.main.async {
-												download.unpackageProgress = progress
-											}
-										}
-									}
-								)
-
-								self.uniqueWorkDirPayload = self._uniqueWorkDir.appendingPathComponent("Payload")
-								continuation.resume()
-							} catch {
-								continuation.resume(throwing: error)
-							}
-						}
-					}
-				}
-
-				// 5-minute timeout for large files.
-				group.addTask {
-					try await Task.sleep(for: .seconds(300))
-					throw self._error(.extract, reason: .localized("Extraction timed out after 5 minutes. The file may be very large, incomplete, or corrupted."))
-				}
-
-				try await group.next()!
-
-				group.cancelAll()
-			}
+        do {
+            // Wait for the extractor before its caller can remove the working directory.
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                DispatchQueue.global(qos: .utility).async {
+                    do {
+                        try SofuPackageIntegrity.validateIPA(at: self._ipa)
+                        let gate = ProgressGate()
+                        try Zip.unzipFile(self._ipa, destination: self._uniqueWorkDir, overwrite: true, password: nil, progress: { progress in
+                            guard let download, gate.admit(progress) else { return }
+                            DispatchQueue.main.async { download.unpackageProgress = progress }
+                        })
+                        self.uniqueWorkDirPayload = self._uniqueWorkDir.appendingPathComponent("Payload")
+                        continuation.resume()
+                    } catch { continuation.resume(throwing: error) }
+                }
+            }
 		} catch let error as ImportError {
             DiagnosticLogManager.record(error, phase: "Extract", file: _ipa)
 			throw error

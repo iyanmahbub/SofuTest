@@ -89,7 +89,7 @@ enum SettingsPage: CaseIterable {
 		case .appIcon: []
 		case .tabBar: ["Open On Launch"]
 		case .notifications: ["Success", "Info", "Errors", "Undo", "Style", "Position", "Timer Bar", "Duration", "When Busy", "Haptics", "History"]
-		case .sources: ["Show App Counts", "News in All Repositories", "Keep Sources Offline", "Refresh"]
+		case .sources: ["Show App Counts", "News in All Repositories", "Combine Duplicate Apps", "Refresh Catalog", "Keep Sources Offline", "Refresh"]
 		case .downloads: ["Download Display Style", "Background Downloads Initial State", "Show in Sources Tab", "Overlay Theme", "Dynamic Overlay Size"]
 		case .selfUpdates: ["All Versions", "Automatic Update Checks", "Install Method", "Signing Certificate"]
 		case .appUpdates: ["Check on Launch", "Show in Library", "Update From", "Skip Choice for One Source", "Group by App", "Show Update All", "Ignored Updates"]
