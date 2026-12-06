@@ -36,6 +36,7 @@ final class DiagnosticLogManager: ObservableObject {
 struct DiagnosticConsoleView: View {
     @ObservedObject private var diagnostics = DiagnosticLogManager.shared
     @State private var report = ""
+    @State private var exportURL: URL?
     var body: some View {
         NBList("Diagnostic Console") {
             NBSection("Report", systemName: "waveform.path.ecg") {
@@ -47,8 +48,10 @@ struct DiagnosticConsoleView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { UIPasteboard.general.string = report } label: { Image(systemName: "doc.on.doc") }
                     .accessibilityLabel("Copy Report")
-                ShareLink(item: FileLogger.logFileURL) { Image(systemName: "square.and.arrow.up") }
-                    .accessibilityLabel("Export .log")
+                if let exportURL {
+                    ShareLink(item: exportURL) { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel("Export .log")
+                }
             }
         }
         .task { report = DiagnosticLogManager.redact(FileLogger.readAll()) }
@@ -56,5 +59,10 @@ struct DiagnosticConsoleView: View {
             Task { try? await Task.sleep(for: .milliseconds(150)); report = DiagnosticLogManager.redact(FileLogger.readAll()) }
         }
         .refreshable { report = DiagnosticLogManager.redact(FileLogger.readAll()) }
+        .onChange(of: report) { text in
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("SufoStore-diagnostics.log")
+            do { try Data(text.utf8).write(to: url, options: .atomic); exportURL = url }
+            catch { exportURL = nil }
+        }
     }
 }
