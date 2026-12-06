@@ -1,5 +1,7 @@
 # Source audit tracker
 
+**Final scope status:** Batches 1–4 completed as bounded audit passes (18 references). Batch 4 and the final completion table below supersede earlier authorization/status notes, which are retained as history. Batches 3–4 are audit-only; deferred features are not claimed implemented. Native CI evidence is recorded separately from source review.
+
 **Current status (Batch 2):** Batches 1 and 2 have now been processed sequentially. Earlier authorization/status notes below record the Batch 1 checkpoint; this update supersedes their future-Batch-2 wording. Batches 3–4 are not authorized.
 
 Work branch: `arena/8538cf29-sofutest`. Batch 1 is processed sequentially; later batches are not authorized for this run.
@@ -172,3 +174,71 @@ This batch is **audit-only**: no demonstrated safe, licensed, independently reac
 - Swift grammar scan: 374 files; six grammar diagnostics are byte-identical to the baseline (`AppInstaller`, `BatchJobRunner`, `OnDevicePairing`, `WebManagerServer`, `AppStoreHelper`, `AppFileHandler`). No new diagnostic. Grammar parsing is not native compilation.
 - Existing `ci-test-build.yml` supports push and workflow_dispatch. Documentation/Docs-only pushes are intentionally excluded, so this batch requires explicit dispatch on the active branch after push. Existing workflow files are preserved; device and simulator builds use macos-latest.
 - Batch 2 native run `47650524472` was still in progress at this checkpoint; native success is not inferred from local checks or PR dedup jobs. Final CI results will be reported separately.
+
+## Batch 4 — final preservation pass
+
+Authorized after Batch 3. Preservation checkpoint `2860a9413690ab9fd12eff9c1de55f4a1af8fc97`. The six repositories listed below are the entire remaining Batch 4 list in this tracker. Existing implementation files remain untouched; README/tracker updates and any necessary new-file membership are the explicit requested exceptions. Inventory coverage is not exhaustive semantic/runtime certification.
+
+### 1. LiveContainer/LiveContainer
+
+- Reference `5e25b29094b47cce3112de078d5cf63ac363bb8d`, AGPL-3.0. [Inventory](Docs/source-audits/livecontainer.json): 252 entries; four different, 247 absent at mapped paths, one submodule; `LiveContainer/` maps to `RyukSign/`. SwiftUI, loader and extension directories are independently inventoried too.
+- Focused review: guest/container models, storage management, shared utility/signing layout, SideStore hooks and native launch/multitasking boundaries; compared local LiveContainer manager and consent-based certificate import.
+- Existing app already provides LiveContainer handoff/management entry points. The reference runs guests through loader hooks, private UIKit interfaces, entitlements and additional processes/extensions; copying guest UI alone does not supply that runtime.
+- Deferred: real guest/container hosting and shared-account integration require explicit lifecycle, storage and entitlement changes. No duplicate guest store, app-group access assumption, native hook or AGPL implementation copied. Existing independent integrations remain intact.
+- Checkout removed immediately after review, before DLiPA.
+
+### 2. AhmedBafkir/DLiPA
+
+- Reference `8bc61ee9d4642f2706b99e9012425c58077015b7`. [Inventory](Docs/source-audits/dlipa.json): seven tracked blobs, one different and six absent: README plus six images. No app source, project or reuse license is present in this checkout.
+- Reviewed the complete tracked documentation/file list. README describes App Store commerce login, storefront search, free acquisition and historical-version downloads, but offers no implementation to audit or port. Release binaries were not reverse-engineered or executed.
+- Existing App Store Fetcher explicitly states that authenticated commerce/download is unavailable; that honest limitation remains. Apple Developer signing login is not reused as a purchase session. No fake search results, download buttons or unsupported commerce backend added.
+- Checkout removed immediately after review, before StikJIT.
+
+### 3. StikDebug/StikJIT
+
+- Reference `a9ccad90c7a8cb547f77ff338890e6633a65ac43`, MPL-2.0. [Inventory](Docs/source-audits/stikjit.json): 29 entries, three different and 26 absent; `Sources/` maps to `RyukSign/`.
+- Focused review: public API/integration requirements, endpoint probing, DDI and debugger session layout, bundled script/FFI resources, project and release compatibility requirements.
+- This is a real debugger implementation, not just a URL handler. It requires its idevice FFI, DDI/script resources, tunnel lifecycle and iOS 17.4+ deployment; README recommends Xcode 27.1 and uses xcode-27 CI rather than proving compatibility with this app's macos-latest pipeline.
+- Deferred rather than replacing the current explicit unavailable-adapter state: linkage/deployment/resource integration and physical-device debugger validation. A probe-only helper would not make JIT work. No Rust/native build scripts, opaque binaries or misleading Enable JIT success added.
+- Checkout removed immediately after review, before AppInspect.
+
+### 4. iCrazeiOS/AppInspect
+
+- Reference `31a6f57dca0d01a1b83960fe24a83ebc27d154a6`. [Inventory](Docs/source-audits/appinspect.json): 216 entries, two different and 214 absent. This is an Electron/Bun TypeScript desktop application, not an iOS Swift target. No tracked root reuse license found.
+- Focused review: Mach-O parser/load-command layout, security-analysis boundaries, JSON export and safe-regex implementation, desktop packaging and README feature scope. No package lifecycle scripts executed.
+- Existing IPA Explorer supplies bounded architecture, plist/privacy/scheme and framework hints plus read-only audit UI. Full symbols, relocations, decompilation-adjacent metadata and desktop file analysis are not equivalent and are not claimed implemented.
+- Deferred pending reuse permission and independent bounded native-parser design: richer binary/security reporting. No unlicensed parser/regex tables copied, Electron bundled into the portal, or heuristic hints relabelled as a malware verdict.
+- Checkout removed immediately after review, before Feather-Installer.
+
+### 5. yodaluca23/Feather-Installer
+
+- Reference `31a2a8dd2748cb2773f39b65bb4690fab9945903`, MIT. [Inventory](Docs/source-audits/feather-installer.json): eight tracked blobs, three different and five absent.
+- Focused review: entire small file inventory, signing/upload and polling flow, certificate/password handling, encrypted fragment/QR handoff and Cloudflare download proxy. No JavaScript executed or remote signing services contacted.
+- The core signing flow uploads the p12, profile and password to ipasign.cc; encrypted handoff uses additional third-party image hosting. This is a materially different trust boundary from the existing portal's no-credential-upload design, not an automatic improvement.
+- Existing portal has responsive/themed install guidance, QR/handoff and source links. Remote private-key upload, worker deployment and new CDN/runtime dependencies were not added. No supported signing backend is implied by an install-link button.
+- Checkout removed immediately after review, before Purple-Installer.
+
+### 6. username252510/Purple-Installer
+
+- Reference `572ab3a0abb6d99b380ae8cdd29630693d51e76a`, MIT. [Inventory](Docs/source-audits/purple-installer.json): 19 entries; two different and 17 absent.
+- Focused review: inline release-selection and signing JavaScript, certificate persistence, API request construction, OTA/QR links, stylesheet and complete asset inventory. No signing endpoint contacted or credentials supplied.
+- The reference stores p12/profile/password records in browser localStorage and sends signing material to a third-party signing backend. That persistence/trust model is not adopted. Existing portal release links, QR, appearance and installation guidance already cover non-signing presentation needs.
+- No replacement portal, third-party branding, hosted signing facade or private certificate browser cache added. Release selection alone would not justify duplicating the existing feed/release system.
+- Checkout removed immediately after review. No additional Batch 4 references were listed in the tracker.
+
+### Final audit scope and completion
+
+- **Batch 1: completed selected implementation pass** — three references; focused adaptations and explicit deferrals recorded above.
+- **Batch 2: completed additive implementation pass** — four references; certificate-expiry automation and explicit exclusions recorded above.
+- **Batch 3: completed audit-only pass** — five references; no safe selected app port within preservation/license boundaries.
+- **Batch 4: completed audit-only pass** — six references; no safe selected app/portal port within preservation/license boundaries.
+- All 18 requested references have tracked-blob inventories and focused-review decisions. “Completed” describes these bounded audit passes, not exhaustive semantic review, runtime certification, feature parity or implementation of deferred candidates.
+- Existing implementation/project/workflow files remain byte-identical to `2860a94`. No new Swift files or framework registrations are required. All six temporary checkouts were removed sequentially. No reference app, browser script or native build script was executed.
+
+### Batch 4 local validation and native handoff
+
+- 110 Python tests pass; 15 CI-helper tests pass. Python pbxproj loading, unique project IDs, manifest revision/count consistency, whitespace and sequential-checkout cleanup checks pass.
+- Swift grammar: 374 files scanned; six baseline diagnostics remain byte-identical to `2860a94`; no new diagnostic. This does not replace Swift type checking.
+- Existing tracked changes are additive README/tracker text only; zero deleted lines/files. All implementation, tests, project membership, workflows, scripts and dependencies are preserved. Six inventory JSON files are new.
+- Existing workflow supports workflow_dispatch; documentation-only pushes are excluded automatically. Explicit dispatch on the active branch follows the final audit push. Device and simulator native jobs use macos-latest; no local Mac or native/Rust scripts introduced.
+- Prior push `47650524472` (Batch 2) and dispatch `47650816521` (Batch 3) both completed their device IPA jobs successfully. Simulator QA was still in progress at this checkpoint; neither PR dedup nor local grammar results are reported as simulator success.

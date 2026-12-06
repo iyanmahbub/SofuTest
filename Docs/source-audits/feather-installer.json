@@ -1,0 +1,99 @@
+{
+  "revision": "31a2a8dd2748cb2773f39b65bb4690fab9945903",
+  "compared_revision": "2860a9413690ab9fd12eff9c1de55f4a1af8fc97",
+  "scope": "Every tracked blob fingerprinted and UTF-8 files inventoried; this is not semantic or runtime certification.",
+  "counts": {
+    "different": 3,
+    "not-present-at-mapped-path": 5
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "target": ".gitignore",
+      "mode": "100644",
+      "git_object": "2fff0395779e9183aae1c3dd7912d2a278d4b28a",
+      "bytes": 15,
+      "sha256": "965aadf65cded6e76b4ffd33518e726bd4ba098aa5f8750328eef91995c1d749",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 1
+    },
+    {
+      "path": "CNAME",
+      "target": "CNAME",
+      "mode": "100644",
+      "git_object": "2c343960cb379c5ddbb51d7a74c7179208d7fef2",
+      "bytes": 20,
+      "sha256": "38083887a6458ddff849647a08d643261071d70ec1e2b7f485005d956ddaf7ae",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 1
+    },
+    {
+      "path": "LICENSE",
+      "target": "LICENSE",
+      "mode": "100644",
+      "git_object": "d66a80b3a45ce120b27b08a2ddb7676d9291d388",
+      "bytes": 1067,
+      "sha256": "567493205adf3fd0e7b4f6b3ee9af185a42ae8b0980485cfb65101d4c4cc6433",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 21
+    },
+    {
+      "path": "README.md",
+      "target": "README.md",
+      "mode": "100644",
+      "git_object": "171d6eae83b44ca512b6e065b660c3d44de6d90e",
+      "bytes": 3572,
+      "sha256": "d79072a9c07e2a73dd453b0b16a12b8294bb032c72113c6cf70ccdd0d998793f",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 89
+    },
+    {
+      "path": "argon2-browser.min.js",
+      "target": "argon2-browser.min.js",
+      "mode": "100644",
+      "git_object": "607e16f59b951c778b5129da4ad6300e59afcaa2",
+      "bytes": 45921,
+      "sha256": "77c64b946baf1a5116dc591f4b9965d636b1b455f75edd2d4a587cb75e01687b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 1
+    },
+    {
+      "path": "cf-worker.js",
+      "target": "cf-worker.js",
+      "mode": "100644",
+      "git_object": "5f476001d14bb67c00e306605cef416b8d7332c5",
+      "bytes": 3026,
+      "sha256": "2b60d0551cc3c3662b6307c91ba6d72eabadd62dd9013f8007dda13098f60b16",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 117
+    },
+    {
+      "path": "index.html",
+      "target": "index.html",
+      "mode": "100644",
+      "git_object": "ecf280a10b80b39e39179ad1cc66cf520ace1710",
+      "bytes": 5079,
+      "sha256": "4498caf131bf69938b6bedc2ebb7f94abfde42371e88d56be838ef90cc18dd2b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 88
+    },
+    {
+      "path": "script.js",
+      "target": "script.js",
+      "mode": "100644",
+      "git_object": "7914a7dbef929cf0f64e64b514bbf99574d3e7a7",
+      "bytes": 23077,
+      "sha256": "5db2270adc4a3aff7657fc33aee0e3bb7725bec3c5c9bc008d1c695b76ea8645",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 614
+    }
+  ]
+}

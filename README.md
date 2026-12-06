@@ -1,5 +1,13 @@
 # SufoStore
 
+## Current audit summary
+
+All four requested source-audit batches are complete: 18 pinned references, cloned and removed one at a time. Batches 1–2 contain selected functional additions; Batches 3–4 are audit-only because the reviewed candidates required existing-behavior changes, unresolved reuse permission, incompatible trust boundaries or further native integration. No feature parity, benchmark gain or hardware certification is implied. See [decisions and validation](SOURCE_AUDIT_TRACKER.md#final-audit-scope-and-completion) and [tracked-blob inventories](Docs/source-audits/).
+
+Batch 4 preserves every pre-existing implementation, UI, service, script, dependency and project file. No remote certificate-signing upload, browser credential cache, guest loader, commerce downloader or unlinked debugger facade was added. The existing App Store Fetcher and JIT limitations remain explicit. Device builds for Batches 2 and 3 passed; their simulator results and the final Batch 4 run must be assessed independently.
+
+The feature/release notes below retain their named historical scope. Earlier references to later batches being reserved or unauthorized are superseded by this final audit summary. Runtime claims require the corresponding CI/device evidence.
+
 [![GitHub Release](https://img.shields.io/github/v/release/iyanmahbub/SofuTest?include_prereleases)](https://github.com/iyanmahbub/SofuTest/releases)
 [![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/iyanmahbub/SofuTest/total)](https://github.com/iyanmahbub/SofuTest/releases)
 [![GitHub License](https://img.shields.io/github/license/iyanmahbub/SofuTest?color=%23C96FAD)](./LICENSE)
@@ -220,3 +228,7 @@ The new **Certificate Expiry** Shortcuts action reads the selected imported/Appl
 ## Batch 3: preservation-first audit
 
 SideStore, SideKick, MultiStore, SideInstaller and AltLoad were inventoried sequentially at pinned revisions and their temporary checkouts removed. This pass adds audit evidence only—not new app functionality. Existing code, UI, signing behavior, dependencies and project membership are unchanged from Batch 2. Native engine/model replacements and source with unresolved or restrictive reuse terms were not grafted into the app. [The tracker](SOURCE_AUDIT_TRACKER.md#batch-3--additive-preservation-pass) records reviewed areas, existing equivalents, deferred candidates and license boundaries; an absent mapped path is not proof of a missing feature.
+
+## Batch 4: final source review
+
+LiveContainer, DLiPA, StikJIT, AppInspect, Feather-Installer and Purple-Installer were reviewed sequentially. DLiPA provides documentation/images rather than app source; AppInspect lacks a tracked root reuse license; StikJIT and LiveContainer need substantial native lifecycle/target integration. The web installers rely on third-party signing services that receive private signing material, so those flows were not adopted. No application code was copied in this batch. Detailed per-reference decisions, revisions and validation limits are in the [tracker](SOURCE_AUDIT_TRACKER.md#batch-4--final-preservation-pass).
