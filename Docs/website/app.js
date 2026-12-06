@@ -128,7 +128,7 @@
 		}),
 	);
 
-	// Handcrafted, deterministic interface previews. They never represent device state.
+	// Preview data only; no files are processed.
 	const row = (symbol, name, detail, badge, color = "") =>
 		`<div class="ui-row"><div class="ui-icon ${color}">${symbol}</div><div><b>${name}</b><small>${detail}</small></div><em>${badge}</em></div>`;
 	const heading = (label, title) =>
@@ -779,10 +779,12 @@
 	}
 	let sourceLabel = "";
 	async function loadCatalog() {
+        let catalogConfig = {};
+        try { catalogConfig = await P.request("./site-config.json"); } catch {}
 		for (const [url, label] of [
 			[
-				"https://raw.githubusercontent.com/iyanmahbub/OmniSource/main/apps.json",
-				"OmniSource",
+				catalogConfig.catalogURL || "./app-repo.json",
+                catalogConfig.brand || "SufoStore",
 			],
 			["./app-repo.json", "Local collection"],
 		]) {
@@ -797,21 +799,8 @@
 				}
 			} catch {}
 		}
-		if (
-			document.getElementById("companions") &&
-			!apps.some((a) => a.name.toLowerCase() === "zeus")
-		)
-			apps.push({
-				name: "Zeus",
-				version: "3.6",
-				category: "Utilities",
-				subtitle: "Companion signer · official publisher release",
-				publisher: "Zeus",
-				icon: "https://getzeus.app/zeus-mark.svg",
-				url: "https://repo.getzeus.app/assets/apps/zeus/Zeus-3.6-25.ipa",
-				description:
-					"Official publisher download listed at getzeus.app. Visit the publisher for newer versions and requirements.",
-			});
+        const hidden = new Set((catalogConfig.hiddenCatalogNames || []).map((name) => name.toLowerCase()));
+        apps = apps.filter((app) => !hidden.has(app.name.toLowerCase()));
 		window.SofuCatalogItems = apps;
 		renderDiscovery();
 		const query = new URLSearchParams(location.search).get("q");

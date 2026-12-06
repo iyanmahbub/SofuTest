@@ -130,6 +130,13 @@ class Handler(BaseHTTPRequestHandler):
         return self.rfile.read(n) if n else b""
 
     def do_GET(self):
+        if self.path == "/sufo-store-health":
+            host = self.headers.get("Host", "")
+            origin = self.headers.get("Origin", "")
+            if host != "127.0.0.1:%d" % self.server.web.port or origin != "https://iyanmahbub.github.io":
+                return self._send(403)
+            return self._send(200, json.dumps({"service": "SufoStore", "ready": True}), "application/json",
+                              extra=[("Access-Control-Allow-Origin", origin), ("Vary", "Origin")])
         if self.path.startswith("/share/") and (self.headers.get("Host") or "").startswith(("127.0.0.1:",
                                                                                             "localhost:")):
             return self._share(self.path[len("/share/"):])

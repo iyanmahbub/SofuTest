@@ -35,5 +35,5 @@ class HardwareShowcaseTests(unittest.TestCase):
         self.assertIn('transform-style: preserve-3d', css)
         self.assertIn('.tour-visual', css)
         language = (ROOT / 'Docs/assets/js/language.js').read_text()
-        for key in ['Native App', 'Zero-PC Terminal', 'Customize App', 'Saved & Ready']:
+        for key in ['Native App', 'On-Device (No PC)', 'Customize App', 'Saved & Ready']:
             self.assertRegex(language, r'"'+re.escape(key)+r'":\s*"[^"\n]*[\u0980-\u09ff]')

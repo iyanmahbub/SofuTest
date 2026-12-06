@@ -207,7 +207,7 @@
 		"Download Stable IPA": "স্টেবল IPA ডাউনলোড",
 		"Download Nightly IPA": "নাইটলি IPA ডাউনলোড",
 		Retry: "আবার চেষ্টা করুন",
-		"Companion signer": "সহযোগী সাইনার",
+		"Package signing": "সহযোগী সাইনার",
 		"Visit the publisher for the current release and device requirements.":
 			"বর্তমান রিলিজ ও ডিভাইসের প্রয়োজনীয়তা জানতে প্রকাশকের সাইট দেখুন।",
 		"Get Zeus ↗": "Zeus নিন ↗",
@@ -326,7 +326,7 @@
 		"Checking connection…": "সংযোগ দেখা হচ্ছে…",
 		"Certificate report pending": "সার্টিফিকেট রিপোর্টের অপেক্ষায়",
 		"Next scheduled check: —": "পরের নির্ধারিত পরীক্ষা: —",
-		"Firmware Explorer": "ফার্মওয়্যার এক্সপ্লোরার",
+		"iOS Firmware": "ফার্মওয়্যার এক্সপ্লোরার",
 		"Find signed releases for your device.":
 			"আপনার ডিভাইসের সাইন করা রিলিজ খুঁজুন।",
 		"Profile Inspector": "প্রোফাইল ইন্সপেক্টর",
@@ -335,7 +335,7 @@
 		"DNS Profile Builder": "DNS প্রোফাইল বিল্ডার",
 		"Your resolver. Your domain list.":
 			"আপনার রিজলভার। আপনার ডোমেইনের তালিকা।",
-		"Source Builder": "সোর্স বিল্ডার",
+		"Source Maker": "সোর্স বিল্ডার",
 		"Publish a collection in JSON.": "JSON-এ অ্যাপের সংগ্রহ তৈরি করুন।",
 		"Firmware signing": "ফার্মওয়্যার সাইনিং",
 		"Choose a device in the explorer to check signing status.":
@@ -538,7 +538,7 @@
 			"স্টোরের প্রিভিউ বড় করে দেখুন",
 		"Featured Store": "বাছাই করা অ্যাপ",
 		"Find your next favorite.": "পরের পছন্দের অ্যাপটি খুঁজুন।",
-		"Expand On-Device Signing product preview":
+		"Expand signing preview":
 			"ডিভাইসে সাইনিংয়ের প্রিভিউ বড় করে দেখুন",
 		"On-Device Signing": "ডিভাইসেই সাইনিং",
 		"Make it yours. Sign it here.": "নিজের মতো করুন। এখানেই সাইন করুন।",
@@ -558,9 +558,9 @@
 		"Choose your route.": "আপনার উপায় বেছে নিন।",
 		"We’ll keep it short.": "ধাপগুলো সংক্ষিপ্তই থাক।",
 		"Installation method": "ইনস্টল করার উপায়",
-		"Zero-PC Terminal": "কম্পিউটার ছাড়া টার্মিনাল",
+		"On-Device (No PC)": "কম্পিউটার ছাড়া টার্মিনাল",
 		Computer: "কম্পিউটার",
-		"Anti-Revoke DNS": "অ্যান্টি-রিভোক DNS",
+		"Enterprise & DNS": "অ্যান্টি-রিভোক DNS",
 		"ON YOUR iPHONE · NO COMPUTER": "আপনার iPHONE-এ · কম্পিউটার ছাড়াই",
 		"A tap away.": "এক ট্যাপেই শুরু।",
 		"Open in Safari. Install SofuTest.":
@@ -639,7 +639,7 @@
 		"Browse Gallery ↗": "গ্যালারি দেখুন ↗",
 		"After setup, say “Siri, SofuTest” or add the shortcut to your Home Screen.":
 			"সেটআপ শেষে বলুন “Siri, SofuTest”, অথবা শর্টকাটটি হোম স্ক্রিনে রাখুন।",
-		"THE APP COLLECTION · OMNISOURCE": "অ্যাপের সংগ্রহ · OMNISOURCE",
+		"APPS YOU’LL LOVE": "অ্যাপের সংগ্রহ · OMNISOURCE",
 		"A new favorite": "নতুন পছন্দের অ্যাপ",
 		"is waiting.": "অপেক্ষায় আছে।",
 		"Browse the collection.": "সংগ্রহ ঘুরে দেখুন।",
@@ -673,7 +673,7 @@
 		"Check build requirements": "বিল্ডের প্রয়োজনীয়তা দেখুন",
 		"Use a compatible release and signing identity. Pairing varies by build.":
 			"উপযুক্ত রিলিজ ও সাইনিং পরিচয় ব্যবহার করুন। পেয়ারিং বিল্ডভেদে আলাদা।",
-		"Enterprise / TrollStore": "এন্টারপ্রাইজ / TrollStore",
+		"Enterprise & DNS": "এন্টারপ্রাইজ / TrollStore",
 		"Device-dependent": "ডিভাইসের ওপর নির্ভরশীল",
 		"Enterprise needs a valid certificate. Persistent installs require an eligible OS.":
 			"এন্টারপ্রাইজে বৈধ সার্টিফিকেট লাগবে। স্থায়ী ইনস্টলে সমর্থিত OS প্রয়োজন।",
@@ -904,7 +904,7 @@
 	Object.assign(dictionary, {
 		"Native · Private · Precise": "নেটিভ · ব্যক্তিগত · নির্ভুল",
 		Downloads: "ডাউনলোড",
-		"Local SHA-256 Verifier": "লোকাল SHA-256 যাচাই",
+		"Verify IPA": "লোকাল SHA-256 যাচাই",
 		"Verify your download locally. Your file never leaves this browser.":
 			"ডাউনলোড করা ফাইল এখানেই যাচাই করুন। ফাইল এই ব্রাউজারের বাইরে যায় না।",
 		"Choose or drop an IPA": "IPA বেছে নিন বা এখানে ছেড়ে দিন",
@@ -930,15 +930,15 @@
 		"Calculating SHA-256 locally…": "ব্রাউজারেই SHA-256 হিসাব হচ্ছে…",
 		"Could not read this file. Try again or use a desktop hash tool.":
 			"ফাইল পড়া যায়নি। আবার চেষ্টা করুন বা কম্পিউটারের হ্যাশ টুল ব্যবহার করুন।",
-		"Local Keys": "লোকাল কী",
+		"Keys Stay Local": "লোকাল কী",
 		"Never Uploaded": "কখনো আপলোড হয় না",
 		"This portal never asks for your signing keys.":
 			"এই পোর্টাল কখনো আপনার সাইনিং কী চায় না।",
-		"Zero Telemetry": "টেলিমেট্রি নেই",
+		"No Tracking": "টেলিমেট্রি নেই",
 		"No Tracking": "ট্র্যাকিং নেই",
 		"No analytics scripts or tracking cookies. External services receive requests when used.":
 			"অ্যানালিটিক্স স্ক্রিপ্ট বা ট্র্যাকিং কুকি নেই। বাইরের সেবা ব্যবহার করলে সেখানে অনুরোধ পাঠানো হয়।",
-		"Verifiable Releases": "যাচাইযোগ্য রিলিজ",
+		"Checked Downloads": "যাচাইযোগ্য রিলিজ",
 		"Compare a local hash with the publisher’s digest, when available.":
 			"প্রকাশকের হ্যাশ দেওয়া থাকলে লোকাল হ্যাশের সঙ্গে মিলিয়ে দেখুন।",
 		"Privacy and release integrity": "গোপনীয়তা ও রিলিজের অখণ্ডতা",
@@ -988,7 +988,7 @@
 			Utilities: "Utilidades",
 			Games: "Juegos",
 			"Native App": "App nativa",
-			"Zero-PC Terminal": "Terminal sin PC",
+			"On-Device (No PC)": "Terminal sin PC",
 			"Walkthrough mode": "Modo de recorrido",
 			"Import & Inspect": "Importar e inspeccionar",
 			"Select Identity": "Elegir identidad",
@@ -1096,7 +1096,7 @@
 			"Direct Install": "Instalación directa",
 			"Zero-PC Setup": "Sin ordenador",
 			Computer: "Ordenador",
-			"Anti-Revoke DNS": "DNS antirrevocación",
+			"Enterprise & DNS": "DNS antirrevocación",
 			"Choose your channel and save the package.":
 				"Elige un canal y guarda el paquete.",
 			"Open Signer": "Abrir app de firma",
@@ -1116,7 +1116,7 @@
 			"Copy source URL": "Copiar URL de la fuente",
 			"All source clients": "Todos los clientes",
 			"SHA-256 & release notes": "SHA-256 y notas de versión",
-			"Local SHA-256 Verifier": "Verificador SHA-256 local",
+			"Verify IPA": "Verificador SHA-256 local",
 			"Verify your download locally. Your file never leaves this browser.":
 				"Verifica la descarga localmente. El archivo no sale del navegador.",
 			"Choose or drop an IPA": "Elige o suelta un IPA",
@@ -1150,15 +1150,15 @@
 			"Visit Releases for published notes.":
 				"Consulta las notas en la página de versiones.",
 			"Full release notes": "Notas de versión completas",
-			"Local Keys": "Claves locales",
+			"Keys Stay Local": "Claves locales",
 			"Never Uploaded": "Nunca se suben",
 			"This portal never asks for your signing keys.":
 				"Este portal nunca te pide tus claves de firma.",
-			"Zero Telemetry": "Sin telemetría",
+			"No Tracking": "Sin telemetría",
 			"No Tracking": "Sin rastreo",
 			"No analytics scripts or tracking cookies. External services receive requests when used.":
 				"Sin scripts de analítica ni cookies de rastreo. Los servicios externos reciben solicitudes al usarlos.",
-			"Verifiable Releases": "Versiones verificables",
+			"Checked Downloads": "Versiones verificables",
 			"Compare a local hash with the publisher’s digest, when available.":
 				"Compara el hash local con el del editor, si está disponible.",
 			"Privacy and release integrity": "Privacidad e integridad",
@@ -1276,14 +1276,14 @@
 			"Send to iPhone (QR)": "Enviar al iPhone (QR)",
 			"Download Stable IPA": "Descargar IPA estable",
 			"Download Nightly IPA": "Descargar IPA nocturno",
-			"Companion signer": "Firmador complementario",
+			"Package signing": "Firmador complementario",
 			"Visit the publisher for the current release and device requirements.":
 				"Consulta al editor para ver la versión y los requisitos actuales.",
 			"Get Zeus": "Obtener Zeus",
 			"Find Zeus in catalog": "Buscar Zeus en el catálogo",
 			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
 				"Las versiones estable y nocturna deben incluir LiveContainer+SideStore.ipa. Las nocturnas pueden ser inestables. Descargar no firma, instala ni renueva una app.",
-			"THE APP COLLECTION · OMNISOURCE": "LA COLECCIÓN · OMNISOURCE",
+			"APPS YOU’LL LOVE": "LA COLECCIÓN · OMNISOURCE",
 			"A new favorite": "Tu próxima app favorita",
 			"is waiting.": "te espera.",
 			"Browse the collection.": "Explora la colección.",
@@ -1318,7 +1318,7 @@
 				"La versión indicada y el botón de descarga siguen la última publicación de GitHub.",
 			"More from SofuTest": "Más de SofuTest",
 			"Product story": "El producto",
-			"Source Builder": "Creador de fuentes",
+			"Source Maker": "Creador de fuentes",
 			"IPSW Firmware Explorer": "Explorador de firmware IPSW",
 			"Web IPA Signer": "Enlace de firma IPA",
 			"Profile & UDID Viewer": "Visor de perfiles y UDID",
@@ -1327,7 +1327,7 @@
 			"Apple Shortcuts": "Atajos de Apple",
 			"Device desk & reminders": "Dispositivo y recordatorios",
 			"Sources & clients": "Fuentes y clientes",
-			"Firmware Explorer": "Explorador de firmware",
+			"iOS Firmware": "Explorador de firmware",
 			"Profile Inspector": "Inspector de perfiles",
 			"DNS Profile Builder": "Creador de perfiles DNS",
 			"IPA Inspector": "Inspector de IPA",
@@ -1362,7 +1362,7 @@
 			"Bring the collection.": "Llévate la colección.",
 			"OmniSource · use a compatible client to add the feed.":
 				"OmniSource · añade la fuente con un cliente compatible.",
-			"Release notes": "Notas de versión",
+			"What's New": "Notas de versión",
 			"LATEST RELEASE": "ÚLTIMA VERSIÓN",
 			"What changed.": "Qué ha cambiado.",
 			"Loading release notes…": "Cargando notas de versión…",
@@ -1770,7 +1770,7 @@
 			"App preview gallery": "Galería de vistas previas",
 			"Expand Featured Store product preview":
 				"Ampliar catálogo destacado",
-			"Expand On-Device Signing product preview":
+			"Expand signing preview":
 				"Ampliar firma en dispositivo",
 			"Expand My Apps & LiveContainer product preview":
 				"Ampliar Mis apps y LiveContainer",
@@ -1960,7 +1960,7 @@
 			Utilities: "أدوات",
 			Games: "ألعاب",
 			"Native App": "التطبيق الأصلي",
-			"Zero-PC Terminal": "الطرفية دون كمبيوتر",
+			"On-Device (No PC)": "الطرفية دون كمبيوتر",
 			"Walkthrough mode": "وضع العرض",
 			"Import & Inspect": "الاستيراد والفحص",
 			"Select Identity": "اختيار الهوية",
@@ -2068,7 +2068,7 @@
 			"Direct Install": "التثبيت المباشر",
 			"Zero-PC Setup": "الإعداد دون كمبيوتر",
 			Computer: "كمبيوتر",
-			"Anti-Revoke DNS": "DNS للحدّ من الإبطال",
+			"Enterprise & DNS": "DNS للحدّ من الإبطال",
 			"Choose your channel and save the package.":
 				"اختر القناة واحفظ الحزمة.",
 			"Open Signer": "فتح تطبيق التوقيع",
@@ -2088,7 +2088,7 @@
 			"Copy source URL": "نسخ رابط المصدر",
 			"All source clients": "كل عملاء المصادر",
 			"SHA-256 & release notes": "SHA-256 وملاحظات الإصدار",
-			"Local SHA-256 Verifier": "فاحص SHA-256 محلي",
+			"Verify IPA": "فاحص SHA-256 محلي",
 			"Verify your download locally. Your file never leaves this browser.":
 				"افحص تنزيلك محليًا. ملفك لا يغادر المتصفّح.",
 			"Choose or drop an IPA": "اختر ملف IPA أو أفلته",
@@ -2122,15 +2122,15 @@
 			"Visit Releases for published notes.":
 				"راجع صفحة الإصدارات للاطّلاع على الملاحظات.",
 			"Full release notes": "ملاحظات الإصدار الكاملة",
-			"Local Keys": "مفاتيح محلية",
+			"Keys Stay Local": "مفاتيح محلية",
 			"Never Uploaded": "لا تُرفع أبدًا",
 			"This portal never asks for your signing keys.":
 				"لا تطلب هذه البوابة مفاتيح توقيعك أبدًا.",
-			"Zero Telemetry": "دون قياس عن بُعد",
+			"No Tracking": "دون قياس عن بُعد",
 			"No Tracking": "دون تتبّع",
 			"No analytics scripts or tracking cookies. External services receive requests when used.":
 				"لا نصوص تحليل أو ملفات تتبّع. تتلقّى الخدمات الخارجية طلبات عند استخدامها.",
-			"Verifiable Releases": "إصدارات قابلة للتحقّق",
+			"Checked Downloads": "إصدارات قابلة للتحقّق",
 			"Compare a local hash with the publisher’s digest, when available.":
 				"قارن القيمة المحلية بقيمة الناشر، إن توفّرت.",
 			"Privacy and release integrity": "الخصوصية وسلامة الإصدارات",
@@ -2245,14 +2245,14 @@
 			"Send to iPhone (QR)": "إرسال إلى iPhone ‏(QR)",
 			"Download Stable IPA": "تنزيل IPA المستقر",
 			"Download Nightly IPA": "تنزيل IPA الليلي",
-			"Companion signer": "تطبيق توقيع مكمّل",
+			"Package signing": "تطبيق توقيع مكمّل",
 			"Visit the publisher for the current release and device requirements.":
 				"زر موقع الناشر للإصدار الحالي ومتطلّبات الجهاز.",
 			"Get Zeus": "الحصول على Zeus",
 			"Find Zeus in catalog": "ابحث عن Zeus في الكتالوج",
 			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
 				"يجب أن يتضمّن الإصداران المستقر والليلي ملف LiveContainer+SideStore.ipa المدمج. قد لا تكون الإصدارات الليلية مستقرة. التنزيل لا يوقّع التطبيق أو يثبّته أو يجدّده.",
-			"THE APP COLLECTION · OMNISOURCE": "مجموعة التطبيقات · OMNISOURCE",
+			"APPS YOU’LL LOVE": "مجموعة التطبيقات · OMNISOURCE",
 			"A new favorite": "تطبيقك المفضّل القادم",
 			"is waiting.": "بانتظارك.",
 			"Browse the collection.": "تصفّح المجموعة.",
@@ -2287,7 +2287,7 @@
 				"تتبع شارة الإصدار وزر التنزيل أحدث إصدار على GitHub.",
 			"More from SofuTest": "المزيد من SofuTest",
 			"Product story": "عن المنتج",
-			"Source Builder": "منشئ المصادر",
+			"Source Maker": "منشئ المصادر",
 			"IPSW Firmware Explorer": "مستكشف البرامج الثابتة IPSW",
 			"Web IPA Signer": "تسليم IPA للتوقيع",
 			"Profile & UDID Viewer": "عارض الملفات وUDID",
@@ -2296,7 +2296,7 @@
 			"Apple Shortcuts": "اختصارات Apple",
 			"Device desk & reminders": "الجهاز والتذكيرات",
 			"Sources & clients": "المصادر والعملاء",
-			"Firmware Explorer": "مستكشف البرامج الثابتة",
+			"iOS Firmware": "مستكشف البرامج الثابتة",
 			"Profile Inspector": "فاحص الملفات",
 			"DNS Profile Builder": "منشئ ملفات DNS",
 			"IPA Inspector": "فاحص IPA",
@@ -2331,7 +2331,7 @@
 			"Bring the collection.": "أضف المجموعة.",
 			"OmniSource · use a compatible client to add the feed.":
 				"OmniSource · أضف المصدر بعميل متوافق.",
-			"Release notes": "ملاحظات الإصدار",
+			"What's New": "ملاحظات الإصدار",
 			"LATEST RELEASE": "أحدث إصدار",
 			"What changed.": "ما الجديد.",
 			"Loading release notes…": "جارٍ تحميل ملاحظات الإصدار…",
@@ -2730,7 +2730,7 @@
 			"App preview gallery": "معرض معاينات التطبيقات",
 			"Expand Featured Store product preview":
 				"توسيع معاينة مختارات المتجر",
-			"Expand On-Device Signing product preview":
+			"Expand signing preview":
 				"توسيع معاينة التوقيع على الجهاز",
 			"Expand My Apps & LiveContainer product preview":
 				"توسيع معاينة تطبيقاتي وLiveContainer",
@@ -2918,7 +2918,7 @@
 			Utilities: "ユーティリティ",
 			Games: "ゲーム",
 			"Native App": "ネイティブアプリ",
-			"Zero-PC Terminal": "PC不要のターミナル",
+			"On-Device (No PC)": "PC不要のターミナル",
 			"Walkthrough mode": "ガイドのモード",
 			"Import & Inspect": "読み込みと確認",
 			"Select Identity": "署名情報を選択",
@@ -3026,7 +3026,7 @@
 			"Direct Install": "直接インストール",
 			"Zero-PC Setup": "PCなしでセットアップ",
 			Computer: "コンピュータ",
-			"Anti-Revoke DNS": "失効対策DNS",
+			"Enterprise & DNS": "失効対策DNS",
 			"Choose your channel and save the package.":
 				"チャンネルを選んでパッケージを保存。",
 			"Open Signer": "署名アプリを開く",
@@ -3046,7 +3046,7 @@
 			"Copy source URL": "ソースURLをコピー",
 			"All source clients": "対応クライアント一覧",
 			"SHA-256 & release notes": "SHA-256とリリースノート",
-			"Local SHA-256 Verifier": "ローカルSHA-256検証",
+			"Verify IPA": "ローカルSHA-256検証",
 			"Verify your download locally. Your file never leaves this browser.":
 				"ブラウザ内でダウンロードを検証。ファイルは送信されません。",
 			"Choose or drop an IPA": "IPAを選択またはドロップ",
@@ -3080,15 +3080,15 @@
 			"Visit Releases for published notes.":
 				"リリースページで公開ノートをご覧ください。",
 			"Full release notes": "すべてのリリースノート",
-			"Local Keys": "鍵はローカルに",
+			"Keys Stay Local": "鍵はローカルに",
 			"Never Uploaded": "アップロードなし",
 			"This portal never asks for your signing keys.":
 				"このポータルが署名鍵を求めることはありません。",
-			"Zero Telemetry": "テレメトリなし",
+			"No Tracking": "テレメトリなし",
 			"No Tracking": "トラッキングなし",
 			"No analytics scripts or tracking cookies. External services receive requests when used.":
 				"解析スクリプトや追跡Cookieは使用しません。外部サービスの利用時にはリクエストが送信されます。",
-			"Verifiable Releases": "検証できるリリース",
+			"Checked Downloads": "検証できるリリース",
 			"Compare a local hash with the publisher’s digest, when available.":
 				"公開されている場合は、配布元のハッシュと比較できます。",
 			"Privacy and release integrity": "プライバシーとリリースの整合性",
@@ -3201,14 +3201,14 @@
 			"Send to iPhone (QR)": "iPhoneに送る（QR）",
 			"Download Stable IPA": "安定版IPAをダウンロード",
 			"Download Nightly IPA": "ナイトリーIPAをダウンロード",
-			"Companion signer": "連携用署名アプリ",
+			"Package signing": "連携用署名アプリ",
 			"Visit the publisher for the current release and device requirements.":
 				"最新版と対応デバイスは配布元をご確認ください。",
 			"Get Zeus": "Zeusを入手",
 			"Find Zeus in catalog": "カタログでZeusを探す",
 			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
 				"安定版・ナイトリーともに統合版LiveContainer+SideStore.ipaが必要です。ナイトリー版は不安定な場合があります。ダウンロードでは署名・インストール・更新は行われません。",
-			"THE APP COLLECTION · OMNISOURCE":
+			"APPS YOU’LL LOVE":
 				"アプリコレクション · OMNISOURCE",
 			"A new favorite": "次のお気に入りが、",
 			"is waiting.": "待っています。",
@@ -3243,7 +3243,7 @@
 				"バージョン表示とダウンロードボタンはGitHubの最新リリースに連動します。",
 			"More from SofuTest": "SofuTestをもっと見る",
 			"Product story": "プロダクトについて",
-			"Source Builder": "ソースビルダー",
+			"Source Maker": "ソースビルダー",
 			"IPSW Firmware Explorer": "IPSWファームウェア検索",
 			"Web IPA Signer": "Web IPA署名への引き渡し",
 			"Profile & UDID Viewer": "プロファイル・UDIDビューア",
@@ -3252,7 +3252,7 @@
 			"Apple Shortcuts": "Appleショートカット",
 			"Device desk & reminders": "デバイスとリマインダー",
 			"Sources & clients": "ソースとクライアント",
-			"Firmware Explorer": "ファームウェア検索",
+			"iOS Firmware": "ファームウェア検索",
 			"Profile Inspector": "プロファイル検査",
 			"DNS Profile Builder": "DNSプロファイルビルダー",
 			"IPA Inspector": "IPA検査",
@@ -3288,7 +3288,7 @@
 			"Bring the collection.": "コレクションを持ち込もう。",
 			"OmniSource · use a compatible client to add the feed.":
 				"OmniSource · 対応クライアントでフィードを追加できます。",
-			"Release notes": "リリースノート",
+			"What's New": "リリースノート",
 			"LATEST RELEASE": "最新リリース",
 			"What changed.": "今回の変更点。",
 			"Loading release notes…": "リリースノートを読み込み中…",
@@ -3694,7 +3694,7 @@
 			"App preview gallery": "アプリプレビュー一覧",
 			"Expand Featured Store product preview":
 				"おすすめストアのプレビューを拡大",
-			"Expand On-Device Signing product preview":
+			"Expand signing preview":
 				"デバイス上の署名プレビューを拡大",
 			"Expand My Apps & LiveContainer product preview":
 				"マイアプリとLiveContainerのプレビューを拡大",
@@ -3882,7 +3882,7 @@
 			Utilities: "Utilitaires",
 			Games: "Jeux",
 			"Native App": "App native",
-			"Zero-PC Terminal": "Terminal sans PC",
+			"On-Device (No PC)": "Terminal sans PC",
 			"Walkthrough mode": "Mode du guide",
 			"Import & Inspect": "Importer et inspecter",
 			"Select Identity": "Choisir une identité",
@@ -3991,7 +3991,7 @@
 			"Direct Install": "Installation directe",
 			"Zero-PC Setup": "Configuration sans PC",
 			Computer: "Ordinateur",
-			"Anti-Revoke DNS": "DNS anti-révocation",
+			"Enterprise & DNS": "DNS anti-révocation",
 			"Choose your channel and save the package.":
 				"Choisissez un canal et enregistrez le paquet.",
 			"Open Signer": "Ouvrir l’app de signature",
@@ -4011,7 +4011,7 @@
 			"Copy source URL": "Copier l’URL de la source",
 			"All source clients": "Tous les clients",
 			"SHA-256 & release notes": "SHA-256 et notes de version",
-			"Local SHA-256 Verifier": "Vérification SHA-256 locale",
+			"Verify IPA": "Vérification SHA-256 locale",
 			"Verify your download locally. Your file never leaves this browser.":
 				"Vérifiez votre téléchargement en local. Le fichier ne quitte pas le navigateur.",
 			"Choose or drop an IPA": "Choisissez ou déposez un IPA",
@@ -4045,15 +4045,15 @@
 			"Visit Releases for published notes.":
 				"Consultez les notes sur la page des versions.",
 			"Full release notes": "Notes de version complètes",
-			"Local Keys": "Clés locales",
+			"Keys Stay Local": "Clés locales",
 			"Never Uploaded": "Jamais envoyées",
 			"This portal never asks for your signing keys.":
 				"Ce portail ne vous demande jamais vos clés de signature.",
-			"Zero Telemetry": "Zéro télémétrie",
+			"No Tracking": "Zéro télémétrie",
 			"No Tracking": "Sans suivi",
 			"No analytics scripts or tracking cookies. External services receive requests when used.":
 				"Aucun script d’analyse ni cookie de suivi. Les services externes reçoivent des requêtes lorsque vous les utilisez.",
-			"Verifiable Releases": "Versions vérifiables",
+			"Checked Downloads": "Versions vérifiables",
 			"Compare a local hash with the publisher’s digest, when available.":
 				"Comparez votre empreinte locale à celle de l’éditeur, si elle est disponible.",
 			"Privacy and release integrity": "Confidentialité et intégrité",
@@ -4172,14 +4172,14 @@
 			"Send to iPhone (QR)": "Envoyer à l’iPhone (QR)",
 			"Download Stable IPA": "Télécharger l’IPA stable",
 			"Download Nightly IPA": "Télécharger l’IPA nightly",
-			"Companion signer": "App de signature complémentaire",
+			"Package signing": "App de signature complémentaire",
 			"Visit the publisher for the current release and device requirements.":
 				"Consultez l’éditeur pour la version actuelle et les appareils compatibles.",
 			"Get Zeus": "Obtenir Zeus",
 			"Find Zeus in catalog": "Trouver Zeus dans le catalogue",
 			"Stable and Nightly must include the combined LiveContainer+SideStore.ipa asset. Nightly builds may be unstable. Downloading does not sign, install or renew an app.":
 				"Les versions stable et nightly doivent inclure LiveContainer+SideStore.ipa. Les nightly peuvent être instables. Télécharger ne signe, n’installe ni ne renouvelle une app.",
-			"THE APP COLLECTION · OMNISOURCE": "LA COLLECTION · OMNISOURCE",
+			"APPS YOU’LL LOVE": "LA COLLECTION · OMNISOURCE",
 			"A new favorite": "Votre prochaine app préférée",
 			"is waiting.": "vous attend.",
 			"Browse the collection.": "Parcourez la collection.",
@@ -4214,7 +4214,7 @@
 				"Le badge de version et le bouton de téléchargement suivent la dernière version GitHub.",
 			"More from SofuTest": "Plus de SofuTest",
 			"Product story": "Le produit",
-			"Source Builder": "Créateur de sources",
+			"Source Maker": "Créateur de sources",
 			"IPSW Firmware Explorer": "Explorateur de firmwares IPSW",
 			"Web IPA Signer": "Transfert IPA pour signature",
 			"Profile & UDID Viewer": "Lecteur de profils et d’UDID",
@@ -4223,7 +4223,7 @@
 			"Apple Shortcuts": "Raccourcis Apple",
 			"Device desk & reminders": "Appareil et rappels",
 			"Sources & clients": "Sources et clients",
-			"Firmware Explorer": "Explorateur de firmwares",
+			"iOS Firmware": "Explorateur de firmwares",
 			"Profile Inspector": "Inspecteur de profils",
 			"DNS Profile Builder": "Créateur de profils DNS",
 			"IPA Inspector": "Inspecteur d’IPA",
@@ -4259,7 +4259,7 @@
 			"Bring the collection.": "Emportez la collection.",
 			"OmniSource · use a compatible client to add the feed.":
 				"OmniSource · ajoutez le flux avec un client compatible.",
-			"Release notes": "Notes de version",
+			"What's New": "Notes de version",
 			"LATEST RELEASE": "DERNIÈRE VERSION",
 			"What changed.": "Les nouveautés.",
 			"Loading release notes…": "Chargement des notes de version…",
@@ -4667,7 +4667,7 @@
 			"App preview gallery": "Galerie d’aperçus",
 			"Expand Featured Store product preview":
 				"Agrandir l’aperçu du catalogue",
-			"Expand On-Device Signing product preview":
+			"Expand signing preview":
 				"Agrandir l’aperçu de signature",
 			"Expand My Apps & LiveContainer product preview":
 				"Agrandir l’aperçu Mes apps et LiveContainer",
@@ -5345,10 +5345,10 @@
 		dictionary,
 		Object.fromEntries(
 			Object.entries({
-				"Launch Store (a-Shell)": "স্টোর চালু করুন (a-Shell)",
+				"Install": "স্টোর চালু করুন (a-Shell)",
 				"Get Shortcut": "শর্টকাট নিন",
 				"Store settings": "স্টোর সেটিংস",
-				"Sideloading, Reimagined.": "সাইডলোডিং, নতুনভাবে।",
+				"Your apps. Your way.": "সাইডলোডিং, নতুনভাবে।",
 				"Wi-Fi & VPN": "ওয়াই-ফাই ও ভিপিএন",
 				"Pair iPhone": "আইফোন পেয়ার করুন",
 				"Apple ID": "অ্যাপল আইডি",
@@ -5363,13 +5363,13 @@
 				"Pairing, refresh & trust": "পেয়ারিং, নবায়ন ও ট্রাস্ট",
 				"Setup acknowledged—not installation confirmation.":
 					"সেটআপ নিশ্চিত করেছেন—ইনস্টলেশনের নিশ্চয়তা নয়।",
-				"Local Keys": "স্থানীয় কী",
+				"Keys Stay Local": "স্থানীয় কী",
 				"Never uploaded by this portal.":
 					"এই পোর্টাল কখনো আপলোড করে না।",
-				"Zero Telemetry": "কোনো টেলিমেট্রি নেই",
+				"No Tracking": "কোনো টেলিমেট্রি নেই",
 				"No analytics or tracking scripts.":
 					"অ্যানালিটিক্স বা ট্র্যাকিং স্ক্রিপ্ট নেই।",
-				"Verifiable Releases": "যাচাইযোগ্য রিলিজ",
+				"Checked Downloads": "যাচাইযোগ্য রিলিজ",
 				"Compare SHA-256 before installation.":
 					"ইনস্টলের আগে SHA-256 মিলিয়ে নিন।",
 				"Refresh daily. Keep your week clear.":
@@ -5382,10 +5382,10 @@
 		locales.es,
 		Object.fromEntries(
 			Object.entries({
-				"Launch Store (a-Shell)": "Abrir tienda (a-Shell)",
+				"Install": "Abrir tienda (a-Shell)",
 				"Get Shortcut": "Obtener atajo",
 				"Store settings": "Ajustes de la tienda",
-				"Sideloading, Reimagined.": "Sideloading, reinventado.",
+				"Your apps. Your way.": "Sideloading, reinventado.",
 				"Wi-Fi & VPN": "Wi-Fi y VPN",
 				"Pair iPhone": "Enlazar iPhone",
 				"Apple ID": "Cuenta Apple",
@@ -5400,12 +5400,12 @@
 				"Pairing, refresh & trust": "Enlace, renovación y confianza",
 				"Setup acknowledged—not installation confirmation.":
 					"Configuración confirmada; no confirma la instalación.",
-				"Local Keys": "Claves locales",
+				"Keys Stay Local": "Claves locales",
 				"Never uploaded by this portal.": "Este portal nunca las sube.",
-				"Zero Telemetry": "Sin telemetría",
+				"No Tracking": "Sin telemetría",
 				"No analytics or tracking scripts.":
 					"Sin analítica ni scripts de seguimiento.",
-				"Verifiable Releases": "Versiones verificables",
+				"Checked Downloads": "Versiones verificables",
 				"Compare SHA-256 before installation.":
 					"Compara SHA-256 antes de instalar.",
 				"Refresh daily. Keep your week clear.":
@@ -5418,10 +5418,10 @@
 		locales.ar,
 		Object.fromEntries(
 			Object.entries({
-				"Launch Store (a-Shell)": "فتح المتجر (a-Shell)",
+				"Install": "فتح المتجر (a-Shell)",
 				"Get Shortcut": "الحصول على اختصار",
 				"Store settings": "إعدادات المتجر",
-				"Sideloading, Reimagined.": "تثبيت جانبي برؤية جديدة.",
+				"Your apps. Your way.": "تثبيت جانبي برؤية جديدة.",
 				"Wi-Fi & VPN": "Wi-Fi وVPN",
 				"Pair iPhone": "إقران iPhone",
 				"Apple ID": "حساب Apple",
@@ -5436,13 +5436,13 @@
 				"Pairing, refresh & trust": "الإقران والتجديد والثقة",
 				"Setup acknowledged—not installation confirmation.":
 					"تم تأكيد الإعداد، وليس التثبيت.",
-				"Local Keys": "مفاتيح محلية",
+				"Keys Stay Local": "مفاتيح محلية",
 				"Never uploaded by this portal.":
 					"لا ترفعها هذه البوابة مطلقًا.",
-				"Zero Telemetry": "دون قياس عن بُعد",
+				"No Tracking": "دون قياس عن بُعد",
 				"No analytics or tracking scripts.":
 					"لا تحليلات ولا نصوص تتبع.",
-				"Verifiable Releases": "إصدارات قابلة للتحقق",
+				"Checked Downloads": "إصدارات قابلة للتحقق",
 				"Compare SHA-256 before installation.":
 					"قارن SHA-256 قبل التثبيت.",
 				"Refresh daily. Keep your week clear.":
@@ -5455,10 +5455,10 @@
 		locales.ja,
 		Object.fromEntries(
 			Object.entries({
-				"Launch Store (a-Shell)": "ストアを開く (a-Shell)",
+				"Install": "ストアを開く (a-Shell)",
 				"Get Shortcut": "ショートカットを入手",
 				"Store settings": "ストア設定",
-				"Sideloading, Reimagined.": "サイドローディングを、新しく。",
+				"Your apps. Your way.": "サイドローディングを、新しく。",
 				"Wi-Fi & VPN": "Wi-Fi と VPN",
 				"Pair iPhone": "iPhone をペアリング",
 				"Apple ID": "Apple ID",
@@ -5473,13 +5473,13 @@
 				"Pairing, refresh & trust": "ペアリング、更新、信頼",
 				"Setup acknowledged—not installation confirmation.":
 					"設定の確認であり、インストールの確認ではありません。",
-				"Local Keys": "ローカルキー",
+				"Keys Stay Local": "ローカルキー",
 				"Never uploaded by this portal.":
 					"このポータルからアップロードされません。",
-				"Zero Telemetry": "テレメトリなし",
+				"No Tracking": "テレメトリなし",
 				"No analytics or tracking scripts.":
 					"分析や追跡スクリプトはありません。",
-				"Verifiable Releases": "検証可能なリリース",
+				"Checked Downloads": "検証可能なリリース",
 				"Compare SHA-256 before installation.":
 					"インストール前に SHA-256 を比較。",
 				"Refresh daily. Keep your week clear.":
@@ -5492,10 +5492,10 @@
 		locales.fr,
 		Object.fromEntries(
 			Object.entries({
-				"Launch Store (a-Shell)": "Ouvrir la boutique (a-Shell)",
+				"Install": "Ouvrir la boutique (a-Shell)",
 				"Get Shortcut": "Obtenir le raccourci",
 				"Store settings": "Réglages de la boutique",
-				"Sideloading, Reimagined.": "Le sideloading, réinventé.",
+				"Your apps. Your way.": "Le sideloading, réinventé.",
 				"Wi-Fi & VPN": "Wi-Fi et VPN",
 				"Pair iPhone": "Jumeler l’iPhone",
 				"Apple ID": "Compte Apple",
@@ -5511,13 +5511,13 @@
 					"Jumelage, renouvellement et confiance",
 				"Setup acknowledged—not installation confirmation.":
 					"Configuration confirmée, pas l’installation.",
-				"Local Keys": "Clés locales",
+				"Keys Stay Local": "Clés locales",
 				"Never uploaded by this portal.":
 					"Jamais envoyées par ce portail.",
-				"Zero Telemetry": "Aucune télémétrie",
+				"No Tracking": "Aucune télémétrie",
 				"No analytics or tracking scripts.":
 					"Aucun script d’analyse ou de suivi.",
-				"Verifiable Releases": "Versions vérifiables",
+				"Checked Downloads": "Versions vérifiables",
 				"Compare SHA-256 before installation.":
 					"Comparez le SHA-256 avant d’installer.",
 				"Refresh daily. Keep your week clear.":
@@ -5526,6 +5526,282 @@
 			}).filter(([key]) => !Object.hasOwn(locales.fr, key)),
 		),
 	);
+	// Shared labels for navigation and installation.
+	Object.assign(dictionary, {
+  "On-Device (No PC)": "ডিভাইসেই (কম্পিউটার ছাড়াই)",
+  "Direct Install": "সরাসরি ইনস্টল",
+  "Desktop (Mac · Win · Linux)": "কম্পিউটার (Mac · Win · Linux)",
+  "Enterprise & DNS": "এন্টারপ্রাইজ ও DNS",
+  "Verify IPA": "IPA যাচাই",
+  "Sign Package": "প্যাকেজ সাইন",
+  "Device ID (UDID)": "ডিভাইস আইডি (UDID)",
+  "iOS Firmware": "iOS ফার্মওয়্যার",
+  "Source Maker": "সোর্স তৈরি",
+  "My Apps": "আমার অ্যাপ",
+  "Fix an Issue": "সমস্যার সমাধান",
+  "What's New": "নতুন কী আছে",
+  "Privacy First": "গোপনীয়তা আগে",
+  "Device Setup": "ডিভাইস সেটআপ",
+  "Keep your three app slots free": "তিনটি অ্যাপের স্লটই খালি রাখুন",
+  "Pair and prepare your iPhone": "iPhone পেয়ার করে প্রস্তুত করুন",
+  "Check a signed package": "সাইন করা প্যাকেজ পরীক্ষা করুন",
+  "Your apps. Your way.": "আপনার অ্যাপ। আপনার মতো।",
+  "MADE FOR YOUR IPHONE": "আপনার IPHONE-এর জন্য",
+  "Keys Stay Local": "কী থাকে ডিভাইসেই",
+  "No Tracking": "কোনো ট্র্যাকিং নেই",
+  "Checked Downloads": "যাচাই করা ডাউনলোড",
+  "Install": "ইনস্টল",
+  "Recommended for this device": "এই ডিভাইসের জন্য প্রস্তাবিত",
+  "Checking your local store…": "লোকাল স্টোর খোঁজা হচ্ছে…",
+  "Local store is ready": "লোকাল স্টোর প্রস্তুত",
+  "Open a-Shell to start your local store.": "লোকাল স্টোর চালু করতে a-Shell খুলুন।",
+  "Open LocalDevVPN": "LocalDevVPN খুলুন",
+  "Open Local Store": "লোকাল স্টোর খুলুন",
+  "Downloading": "ডাউনলোড হচ্ছে",
+  "Signing": "সাইন হচ্ছে",
+  "Installing": "ইনস্টল হচ্ছে",
+  "Installed": "ইনস্টল হয়েছে",
+  "More setup help": "সেটআপে আরও সাহায্য",
+  "7-Day Refresh": "৭ দিনের রিফ্রেশ",
+  "Your keys stay on your device": "আপনার কী আপনার ডিভাইসেই থাকে",
+  "INSTALL PREVIEW": "ইনস্টলের নমুনা",
+  "Signing your app…": "আপনার অ্যাপ সাইন হচ্ছে…"
+});
+	Object.assign(locales.es, {
+  "On-Device (No PC)": "En el dispositivo (sin PC)",
+  "Direct Install": "Instalación directa",
+  "Desktop (Mac · Win · Linux)": "Ordenador (Mac · Win · Linux)",
+  "Enterprise & DNS": "Empresa y DNS",
+  "Verify IPA": "Verificar IPA",
+  "Sign Package": "Firmar paquete",
+  "Device ID (UDID)": "ID del dispositivo (UDID)",
+  "iOS Firmware": "Firmware de iOS",
+  "Source Maker": "Crear fuente",
+  "My Apps": "Mis apps",
+  "Fix an Issue": "Resolver un problema",
+  "What's New": "Novedades",
+  "Privacy First": "Tu privacidad primero",
+  "Device Setup": "Configurar dispositivo",
+  "Keep your three app slots free": "Conserva tus tres espacios para apps",
+  "Pair and prepare your iPhone": "Empareja y prepara tu iPhone",
+  "Check a signed package": "Revisa un paquete firmado",
+  "Your apps. Your way.": "Tus apps. A tu manera.",
+  "MADE FOR YOUR IPHONE": "PARA TU IPHONE",
+  "Keys Stay Local": "Tus claves, en tu dispositivo",
+  "No Tracking": "Sin rastreo",
+  "Checked Downloads": "Descargas verificadas",
+  "Install": "Instalar",
+  "Recommended for this device": "Recomendado para este dispositivo",
+  "Checking your local store…": "Buscando tu tienda local…",
+  "Local store is ready": "Tu tienda local está lista",
+  "Open a-Shell to start your local store.": "Abre a-Shell para iniciar tu tienda local.",
+  "Open LocalDevVPN": "Abrir LocalDevVPN",
+  "Open Local Store": "Abrir tienda local",
+  "Downloading": "Descargando",
+  "Signing": "Firmando",
+  "Installing": "Instalando",
+  "Installed": "Instalada",
+  "More setup help": "Más ayuda para configurar",
+  "7-Day Refresh": "Renovación de 7 días",
+  "Your keys stay on your device": "Tus claves no salen de tu dispositivo",
+  "INSTALL PREVIEW": "VISTA PREVIA",
+  "Signing your app…": "Firmando tu app…"
+});
+	Object.assign(locales.ar, {
+  "On-Device (No PC)": "على الجهاز (دون كمبيوتر)",
+  "Direct Install": "تثبيت مباشر",
+  "Desktop (Mac · Win · Linux)": "الكمبيوتر (Mac · Win · Linux)",
+  "Enterprise & DNS": "المؤسسات وDNS",
+  "Verify IPA": "فحص IPA",
+  "Sign Package": "توقيع الحزمة",
+  "Device ID (UDID)": "معرّف الجهاز (UDID)",
+  "iOS Firmware": "نظام iOS",
+  "Source Maker": "إنشاء مصدر",
+  "My Apps": "تطبيقاتي",
+  "Fix an Issue": "حل مشكلة",
+  "What's New": "ما الجديد",
+  "Privacy First": "الخصوصية أولًا",
+  "Device Setup": "إعداد الجهاز",
+  "Keep your three app slots free": "احتفظ بخانات تطبيقاتك الثلاث",
+  "Pair and prepare your iPhone": "إقران iPhone وتجهيزه",
+  "Check a signed package": "فحص حزمة موقّعة",
+  "Your apps. Your way.": "تطبيقاتك. بطريقتك.",
+  "MADE FOR YOUR IPHONE": "مصمم لجهاز IPHONE",
+  "Keys Stay Local": "مفاتيحك تبقى على جهازك",
+  "No Tracking": "بلا تتبّع",
+  "Checked Downloads": "تنزيلات موثوقة",
+  "Install": "تثبيت",
+  "Recommended for this device": "موصى به لهذا الجهاز",
+  "Checking your local store…": "جارٍ البحث عن متجرك المحلي…",
+  "Local store is ready": "متجرك المحلي جاهز",
+  "Open a-Shell to start your local store.": "افتح a-Shell لتشغيل متجرك المحلي.",
+  "Open LocalDevVPN": "فتح LocalDevVPN",
+  "Open Local Store": "فتح المتجر المحلي",
+  "Downloading": "جارٍ التنزيل",
+  "Signing": "جارٍ التوقيع",
+  "Installing": "جارٍ التثبيت",
+  "Installed": "تم التثبيت",
+  "More setup help": "مساعدة إضافية للإعداد",
+  "7-Day Refresh": "تجديد كل 7 أيام",
+  "Your keys stay on your device": "مفاتيحك لا تغادر جهازك",
+  "INSTALL PREVIEW": "معاينة التثبيت",
+  "Signing your app…": "جارٍ توقيع تطبيقك…"
+});
+	Object.assign(locales.ja, {
+  "On-Device (No PC)": "デバイス上で（PC不要）",
+  "Direct Install": "直接インストール",
+  "Desktop (Mac · Win · Linux)": "パソコン（Mac · Win · Linux）",
+  "Enterprise & DNS": "エンタープライズとDNS",
+  "Verify IPA": "IPAを確認",
+  "Sign Package": "パッケージに署名",
+  "Device ID (UDID)": "デバイスID（UDID）",
+  "iOS Firmware": "iOSファームウェア",
+  "Source Maker": "ソースを作成",
+  "My Apps": "マイアプリ",
+  "Fix an Issue": "問題を解決",
+  "What's New": "新機能",
+  "Privacy First": "プライバシーを大切に",
+  "Device Setup": "デバイスを設定",
+  "Keep your three app slots free": "3つのアプリ枠をそのままに",
+  "Pair and prepare your iPhone": "iPhoneをペアリングして準備",
+  "Check a signed package": "署名済みパッケージを確認",
+  "Your apps. Your way.": "アプリを、あなたらしく。",
+  "MADE FOR YOUR IPHONE": "あなたのIPHONEのために",
+  "Keys Stay Local": "鍵はデバイスの中に",
+  "No Tracking": "追跡なし",
+  "Checked Downloads": "確認済みのダウンロード",
+  "Install": "インストール",
+  "Recommended for this device": "このデバイスにおすすめ",
+  "Checking your local store…": "ローカルストアを確認中…",
+  "Local store is ready": "ローカルストアの準備ができました",
+  "Open a-Shell to start your local store.": "a-Shellを開いてローカルストアを起動してください。",
+  "Open LocalDevVPN": "LocalDevVPNを開く",
+  "Open Local Store": "ローカルストアを開く",
+  "Downloading": "ダウンロード中",
+  "Signing": "署名中",
+  "Installing": "インストール中",
+  "Installed": "インストール済み",
+  "More setup help": "設定のヘルプ",
+  "7-Day Refresh": "7日間の更新",
+  "Your keys stay on your device": "鍵はデバイスから出ません",
+  "INSTALL PREVIEW": "インストールのプレビュー",
+  "Signing your app…": "アプリに署名中…"
+});
+	Object.assign(locales.fr, {
+  "On-Device (No PC)": "Sur l’appareil (sans PC)",
+  "Direct Install": "Installation directe",
+  "Desktop (Mac · Win · Linux)": "Ordinateur (Mac · Win · Linux)",
+  "Enterprise & DNS": "Entreprise et DNS",
+  "Verify IPA": "Vérifier l’IPA",
+  "Sign Package": "Signer le paquet",
+  "Device ID (UDID)": "Identifiant de l’appareil (UDID)",
+  "iOS Firmware": "Programme interne iOS",
+  "Source Maker": "Créer une source",
+  "My Apps": "Mes apps",
+  "Fix an Issue": "Résoudre un problème",
+  "What's New": "Nouveautés",
+  "Privacy First": "La confidentialité d’abord",
+  "Device Setup": "Configurer l’appareil",
+  "Keep your three app slots free": "Gardez vos trois emplacements libres",
+  "Pair and prepare your iPhone": "Jumelez et préparez votre iPhone",
+  "Check a signed package": "Vérifiez un paquet signé",
+  "Your apps. Your way.": "Vos apps. À votre façon.",
+  "MADE FOR YOUR IPHONE": "POUR VOTRE IPHONE",
+  "Keys Stay Local": "Vos clés restent sur l’appareil",
+  "No Tracking": "Sans suivi",
+  "Checked Downloads": "Téléchargements vérifiés",
+  "Install": "Installer",
+  "Recommended for this device": "Recommandé pour cet appareil",
+  "Checking your local store…": "Recherche de votre boutique locale…",
+  "Local store is ready": "Votre boutique locale est prête",
+  "Open a-Shell to start your local store.": "Ouvrez a-Shell pour lancer votre boutique locale.",
+  "Open LocalDevVPN": "Ouvrir LocalDevVPN",
+  "Open Local Store": "Ouvrir la boutique locale",
+  "Downloading": "Téléchargement",
+  "Signing": "Signature",
+  "Installing": "Installation",
+  "Installed": "Installée",
+  "More setup help": "Aide à la configuration",
+  "7-Day Refresh": "Renouvellement de 7 jours",
+  "Your keys stay on your device": "Vos clés ne quittent pas votre appareil",
+  "INSTALL PREVIEW": "APERÇU DE L’INSTALLATION",
+  "Signing your app…": "Signature de votre app…"
+});
+Object.assign(dictionary, {
+  "Saved on this device. Open the local store to see installation status.": "এই ডিভাইসে সেভ করা। ইনস্টলের অবস্থা দেখতে লোকাল স্টোর খুলুন।",
+  "Choose an app to add it here.": "এখানে যোগ করতে একটি অ্যাপ বেছে নিন।",
+  "Profile expired": "প্রোফাইলের মেয়াদ শেষ",
+  "Profile expiry not added": "প্রোফাইলের মেয়াদ যোগ করা হয়নি",
+  "Expiry from your provisioning profile": "প্রোভিশনিং প্রোফাইল অনুযায়ী মেয়াদ",
+  "Remove": "সরান",
+  "These steps track setup, not installation confirmation. Follow download, signing and installation progress in your local store.": "এগুলো সেটআপের ধাপ, ইনস্টলের নিশ্চয়তা নয়। ডাউনলোড, সাইনিং ও ইনস্টলের অবস্থা লোকাল স্টোরে দেখুন।",
+  "Your store runs locally in a-Shell and uses none of your three free Apple ID app slots. Installed apps still count toward Apple’s limit.": "আপনার স্টোর a-Shell-এর ভেতরে চলে। বিনামূল্যের Apple ID-এর তিনটি অ্যাপ স্লটের কোনোটিই লাগে না। ইনস্টল করা অ্যাপগুলো Apple-এর সীমার মধ্যে পড়ে।",
+  "Prepare pairing and signing on your device. This optional setup may install a native helper, which uses an app slot.": "ডিভাইসে পেয়ারিং ও সাইনিং প্রস্তুত করুন। এই ঐচ্ছিক সেটআপে একটি সহায়ক অ্যাপ লাগতে পারে, যা একটি স্লট ব্যবহার করবে।",
+  "Your apps. Your way.": "আপনার অ্যাপ। আপনার মতো।",
+  "Sources": "সোর্স",
+  "Add a Source": "সোর্স যোগ করুন",
+  "YOUR WEEK, SORTED": "সপ্তাহজুড়েই নিশ্চিন্ত"
+});
+Object.assign(locales.es, {
+  "Saved on this device. Open the local store to see installation status.": "Guardado en este dispositivo. Abre la tienda local para ver el estado de instalación.",
+  "Choose an app to add it here.": "Elige una app para añadirla aquí.",
+  "Profile expired": "Perfil caducado",
+  "Profile expiry not added": "Sin fecha de caducidad",
+  "Expiry from your provisioning profile": "Caducidad del perfil de aprovisionamiento",
+  "Remove": "Eliminar",
+  "These steps track setup, not installation confirmation. Follow download, signing and installation progress in your local store.": "Estos pasos indican la configuración, no confirman la instalación. Sigue la descarga, firma e instalación en tu tienda local.",
+  "Your store runs locally in a-Shell and uses none of your three free Apple ID app slots. Installed apps still count toward Apple’s limit.": "Tu tienda funciona en a-Shell y no ocupa ninguno de los tres espacios de tu Apple ID gratuito. Las apps instaladas sí cuentan para el límite de Apple.",
+  "Prepare pairing and signing on your device. This optional setup may install a native helper, which uses an app slot.": "Prepara el emparejamiento y la firma en tu dispositivo. Esta opción puede instalar una app auxiliar que ocupa un espacio.",
+  "Your apps. Your way.": "Tus apps. A tu manera.",
+  "Sources": "Fuentes",
+  "Add a Source": "Añadir fuente",
+  "YOUR WEEK, SORTED": "TU SEMANA, RESUELTA"
+});
+Object.assign(locales.ar, {
+  "Saved on this device. Open the local store to see installation status.": "محفوظ على هذا الجهاز. افتح المتجر المحلي لمعرفة حالة التثبيت.",
+  "Choose an app to add it here.": "اختر تطبيقًا لإضافته هنا.",
+  "Profile expired": "انتهت صلاحية الملف",
+  "Profile expiry not added": "لم يُضف تاريخ انتهاء الصلاحية",
+  "Expiry from your provisioning profile": "تاريخ انتهاء ملف التزويد",
+  "Remove": "إزالة",
+  "These steps track setup, not installation confirmation. Follow download, signing and installation progress in your local store.": "هذه خطوات إعداد وليست تأكيدًا للتثبيت. تابع التنزيل والتوقيع والتثبيت في متجرك المحلي.",
+  "Your store runs locally in a-Shell and uses none of your three free Apple ID app slots. Installed apps still count toward Apple’s limit.": "يعمل متجرك داخل a-Shell ولا يشغل أيًا من خانات Apple ID المجاني الثلاث. تظل التطبيقات المثبّتة ضمن حد Apple.",
+  "Prepare pairing and signing on your device. This optional setup may install a native helper, which uses an app slot.": "جهّز الإقران والتوقيع على جهازك. قد يثبّت هذا الإعداد الاختياري تطبيقًا مساعدًا يشغل خانة.",
+  "Your apps. Your way.": "تطبيقاتك. بطريقتك.",
+  "Sources": "المصادر",
+  "Add a Source": "إضافة مصدر",
+  "YOUR WEEK, SORTED": "أسبوعك، بكل سهولة"
+});
+Object.assign(locales.ja, {
+  "Saved on this device. Open the local store to see installation status.": "このデバイスに保存されます。インストール状況はローカルストアで確認してください。",
+  "Choose an app to add it here.": "アプリを選ぶとここに追加されます。",
+  "Profile expired": "プロファイルの有効期限切れ",
+  "Profile expiry not added": "有効期限が未入力です",
+  "Expiry from your provisioning profile": "プロビジョニングプロファイルの有効期限",
+  "Remove": "削除",
+  "These steps track setup, not installation confirmation. Follow download, signing and installation progress in your local store.": "これは設定の手順であり、インストール完了の確認ではありません。ダウンロード、署名、インストールの状況はローカルストアで確認できます。",
+  "Your store runs locally in a-Shell and uses none of your three free Apple ID app slots. Installed apps still count toward Apple’s limit.": "ストアはa-Shell内で動作し、無料Apple IDの3つのアプリ枠を使いません。インストールしたアプリにはAppleの制限が適用されます。",
+  "Prepare pairing and signing on your device. This optional setup may install a native helper, which uses an app slot.": "デバイスでペアリングと署名を準備します。この任意の設定で、アプリ枠を使う補助アプリをインストールする場合があります。",
+  "Your apps. Your way.": "アプリを、あなたらしく。",
+  "Sources": "ソース",
+  "Add a Source": "ソースを追加",
+  "YOUR WEEK, SORTED": "一週間を、もっと気軽に"
+});
+Object.assign(locales.fr, {
+  "Saved on this device. Open the local store to see installation status.": "Enregistré sur cet appareil. Ouvrez la boutique locale pour voir l’état de l’installation.",
+  "Choose an app to add it here.": "Choisissez une app pour l’ajouter ici.",
+  "Profile expired": "Profil expiré",
+  "Profile expiry not added": "Date d’expiration non renseignée",
+  "Expiry from your provisioning profile": "Expiration du profil d’approvisionnement",
+  "Remove": "Supprimer",
+  "These steps track setup, not installation confirmation. Follow download, signing and installation progress in your local store.": "Ces étapes suivent la configuration, pas l’installation. Consultez la progression du téléchargement, de la signature et de l’installation dans votre boutique locale.",
+  "Your store runs locally in a-Shell and uses none of your three free Apple ID app slots. Installed apps still count toward Apple’s limit.": "Votre boutique fonctionne dans a-Shell et n’occupe aucun des trois emplacements de votre compte Apple gratuit. Les apps installées restent soumises à la limite d’Apple.",
+  "Prepare pairing and signing on your device. This optional setup may install a native helper, which uses an app slot.": "Préparez le jumelage et la signature sur votre appareil. Cette option peut installer une app d’aide qui occupe un emplacement.",
+  "Your apps. Your way.": "Vos apps. À votre façon.",
+  "Sources": "Sources",
+  "Add a Source": "Ajouter une source",
+  "YOUR WEEK, SORTED": "VOTRE SEMAINE, EN TOUTE SIMPLICITÉ"
+});
 	const supported = ["en", "bn", "es", "ar", "ja", "fr"];
 
 	const reverse = new Map(

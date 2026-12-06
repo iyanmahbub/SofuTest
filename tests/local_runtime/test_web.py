@@ -71,6 +71,18 @@ class Web(unittest.TestCase):
         self.assertEqual(json.loads(data)["busy"], False)
         self.assertTrue(self.web.answers())
 
+    def test_public_health_is_origin_bound_and_has_no_session_data(self):
+        route = '/sufo-store-health'
+        headers = {'Origin': 'https://iyanmahbub.github.io'}
+        response, body = self.request('GET', route, headers=headers)
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(body), {'service': 'SufoStore', 'ready': True})
+        self.assertEqual(response.getheader('Access-Control-Allow-Origin'), headers['Origin'])
+        self.assertNotIn(KEY.encode(), body)
+        self.assertEqual(self.request('GET', route)[0].status, 403)
+        self.assertEqual(self.request('GET', route, headers={'Origin': 'https://other.example'})[0].status, 403)
+        self.assertEqual(self.request('GET', route, host='other.example', headers=headers)[0].status, 403)
+
     def test_upload_and_share(self):
         src = os.path.join(helpers.scratch("web"), "A.ipa")
         info = plistlib.dumps({"CFBundleIdentifier": "com.example.a", "CFBundleExecutable": "A",

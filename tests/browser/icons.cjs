@@ -16,7 +16,8 @@ const entries = require(
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	await page.route("https://**", (route) => route.abort());
-	const unique = [...new Set(entries.map((entry) => entry.name))];
+	const hidden = require("../../Docs/website/site-config.json").hiddenCatalogNames.map((name) => name.toLowerCase());
+    const unique = [...new Set(entries.map((entry) => entry.name))].filter((name) => !hidden.includes(name.toLowerCase()));
 	await page.route("**/app-repo.json", (route) =>
 		route.fulfill({
 			json: {

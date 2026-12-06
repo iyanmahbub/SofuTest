@@ -281,3 +281,14 @@
 		transform: none;
 	}
 }
+
+.tab-btn[data-recommended="true"] { box-shadow: inset 0 -3px var(--accent, #25734b); }
+.store-app-queue { list-style: none; padding: 0; display: grid; gap: 12px; }
+.store-app-queue li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; }
+.store-app-queue strong { flex: 1 1 180px; overflow-wrap: anywhere; }
+.store-app-queue label { display: grid; gap: 6px; font-size: .8rem; }
+.store-app-queue input { max-width: 100%; min-width: 0; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.catalog-icon, .app-card img, [data-app-icon] { border-radius: 23%; overflow: hidden; }
+.store-my-apps { scroll-margin-top: 90px; }
+[dir="rtl"] .store-header-actions { direction: rtl; }
+@media (max-width: 420px) { .store-tracks { grid-template-columns: 1fr; } .store-app-queue li > * { max-width: 100%; } }

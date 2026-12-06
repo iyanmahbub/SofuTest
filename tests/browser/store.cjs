@@ -58,7 +58,7 @@ const { chromium } = require("playwright"),
 				),
 			);
 			await p.click(
-				'.store-header-actions [aria-label="Store settings"]',
+				'.store-header-actions [aria-label="Settings"]',
 			);
 			for (const lang of ["en", "bn", "es", "ar", "ja", "fr"]) {
 				await p.selectOption("#portal-language", lang);

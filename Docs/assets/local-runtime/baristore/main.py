@@ -195,6 +195,8 @@ def free_port(saved):
         finally:
             s.close()
 
+    if not saved and not taken(8765):
+        return 8765
     if saved and not taken(saved):
         return saved
     while True:

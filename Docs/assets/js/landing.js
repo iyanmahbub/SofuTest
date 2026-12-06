@@ -445,7 +445,7 @@
 			if (announce)
 				$("walkthrough-status").textContent =
 					text(
-						mode === "native" ? "Native App" : "Zero-PC Terminal",
+						mode === "native" ? "Native App" : "On-Device (No PC)",
 					) +
 					": " +
 					(step + 1) +

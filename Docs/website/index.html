@@ -57,6 +57,7 @@
 		</script>
 		<link rel="stylesheet" href="./assets/css/sufo-store.css" />
 		<script src="./assets/js/sufo-store.js" defer></script>
+        <script src="./assets/js/store-experience.js" defer></script>
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
@@ -72,20 +73,20 @@
 				>
 				<div class="nav-links">
 					<a href="#install">Install</a><a href="#store">Apps</a
-					><a href="#companions">Companions</a>
+					><a href="#my-apps">My Apps</a>
 					<details class="tools-menu">
 						<summary>Tools ▾</summary>
 						<div class="tools-dropdown">
-							<a href="./ipsw.html">IPSW Firmware Explorer</a
-							><a href="./signer.html">Web IPA Signer</a
+							<a href="./ipsw.html">iOS Firmware</a
+							><a href="./signer.html">Sign Package</a
 							><a href="./profile-viewer.html"
-								>Profile & UDID Viewer</a
+								>Device ID (UDID)</a
 							><a href="./dns-builder.html">DNS Builder</a
-							><a href="./repo-builder.html">Source Builder</a
+							><a href="./repo-builder.html">Source Maker</a
 							><a href="./itunes-lookup.html">iTunes App Lookup</a
 							><a href="#shortcuts">Apple Shortcuts</a
 							><a href="#portal-tools">Device desk & reminders</a
-							><a href="#sources">Sources & clients</a>
+							><a href="#sources">Sources</a>
 						</div>
 					</details>
 					<button class="settings-open" aria-haspopup="dialog">
@@ -258,7 +259,7 @@
 								class="button secondary"
 								href="#install"
 								data-install="terminal"
-								>Zero-PC Setup <span>⌁</span></a
+								>On-Device (No PC) <span>⌁</span></a
 							>
 						</div>
 					</details>
@@ -329,7 +330,7 @@
 											data-tour-mode="terminal"
 											aria-pressed="false"
 										>
-											Zero-PC Terminal
+											On-Device (No PC)
 										</button>
 									</div>
 									<div
@@ -453,7 +454,7 @@
 						</div>
 					</details>
 					<details class="landing-drawer">
-						<summary>AltStore / SideStore source</summary>
+						<summary>Add a Source</summary>
 						<p>
 							Add this public SofuTest source URL in a compatible
 							client.
@@ -575,7 +576,7 @@
 							aria-selected="false"
 							tabindex="-1"
 						>
-							<span>02</span>Zero-PC Terminal</button
+							<span>02</span>On-Device (No PC)</button
 						><button
 							role="tab"
 							class="tab-btn"
@@ -585,7 +586,7 @@
 							aria-selected="false"
 							tabindex="-1"
 						>
-							<span>03</span>Computer</button
+							<span>03</span>Desktop (Mac · Win · Linux)</button
 						><button
 							role="tab"
 							class="tab-btn"
@@ -595,7 +596,7 @@
 							aria-selected="false"
 							tabindex="-1"
 						>
-							<span>04</span>Anti-Revoke DNS
+							<span>04</span>Enterprise & DNS
 						</button>
 					</div>
 					<div class="install-body">
@@ -817,7 +818,8 @@
 					</div>
 				</div>
 			</section>
-			<section class="section companions-section" id="companions">
+			<section class="section-shell store-my-apps" id="my-apps"><h2>My Apps</h2><p>Choose an app to add it here.</p></section>
+            <section class="section companions-section" id="companions" hidden>
 				<div class="section-heading">
 					<div>
 						<span class="eyebrow">BETTER TOGETHER</span>
@@ -896,7 +898,7 @@
 							><span class="sr-only">Z</span></span
 						>
 						<h3>Zeus</h3>
-						<span class="channel-label">Companion signer</span>
+						<span class="channel-label">Package signing</span>
 						<p>
 							Visit the publisher for the current release and
 							device requirements.
@@ -924,7 +926,7 @@
 				<div class="section-heading reveal">
 					<div>
 						<span class="eyebrow"
-							>THE APP COLLECTION · OMNISOURCE</span
+							>APPS YOU’LL LOVE</span
 						>
 						<h2>A new favorite<br />is waiting.</h2>
 					</div>
@@ -1024,7 +1026,7 @@
 						<p>
 							It needs a signed release, matching package metadata
 							and a current verified certificate report. The
-							Computer tab offers the release download.
+							Desktop (Mac · Win · Linux) tab offers the release download.
 						</p>
 					</details>
 					<details>
@@ -1194,7 +1196,7 @@
 							>
 								<a class="rail-card" href="./ipsw.html"
 									><span class="rail-symbol">↓</span>
-									<h3>Firmware Explorer</h3>
+									<h3>iOS Firmware</h3>
 									<p>
 										Find signed releases for your device.
 									</p></a
@@ -1264,7 +1266,7 @@
 								><button
 									class="preview-card reveal"
 									data-expand="signing"
-									aria-label="Expand On-Device Signing product preview"
+									aria-label="Expand signing preview"
 								>
 									<div class="card-label">
 										<span>02</span><span>↗</span>
@@ -1281,12 +1283,12 @@
 								><button
 									class="preview-card reveal"
 									data-expand="library"
-									aria-label="Expand My Apps & LiveContainer product preview"
+									aria-label="Expand My Apps product preview"
 								>
 									<div class="card-label">
 										<span>03</span><span>↗</span>
 									</div>
-									<h3>My Apps & LiveContainer</h3>
+									<h3>My Apps</h3>
 									<p>Everything in its place.</p>
 									<div class="mini-device">
 										<div class="mini-island"></div>
@@ -1446,7 +1448,7 @@
 							<div class="tool-grid">
 								<a class="tool-tile" href="./ipsw.html"
 									><span>↧</span>
-									<h3>Firmware Explorer</h3>
+									<h3>iOS Firmware</h3>
 									<p>
 										Find signed releases for your device.
 									</p></a
@@ -1464,7 +1466,7 @@
 									<p>Your resolver. Your domain list.</p></a
 								><a class="tool-tile" href="./repo-builder.html"
 									><span>▦</span>
-									<h3>Source Builder</h3>
+									<h3>Source Maker</h3>
 									<p>Publish a collection in JSON.</p></a
 								>
 							</div>
@@ -1505,30 +1507,26 @@
 						</section>
 					</details>
 					<details class="portal-more">
-						<summary>Sources & clients</summary>
+						<summary>Sources</summary>
 						<section class="section" id="sources">
 							<span class="eyebrow"
-								>ONE SOURCE. YOUR CLIENT.</span
+								>YOUR COLLECTION, TO GO</span
 							>
 							<h2>Bring the collection.</h2>
 							<p>
-								OmniSource · use a compatible client to add the
-								feed.
+								Copy the collection’s source link to use it in another app.
 							</p>
-							<div id="source-clients" class="button-row"></div>
+							<div id="source-clients" class="button-row" hidden></div>
 							<button id="copy-source" class="text-link">
 								Copy source URL ↗
 							</button>
 							<p class="fine">
-								Client URL handlers vary by version. If a
-								handoff fails, paste the source URL in the
-								client. LiveContainer has no universal
-								source-import URL; use its companion installer.
+								If an app does not open the link, paste it into that app’s source settings.
 							</p>
 						</section>
 					</details>
 					<details class="portal-more">
-						<summary>Release notes</summary>
+						<summary>What's New</summary>
 						<section class="section" id="release-notes">
 							<div class="section-heading">
 								<div>
@@ -1538,7 +1536,7 @@
 								<a
 									class="text-link"
 									href="https://github.com/iyanmahbub/SofuTest/releases/latest"
-									>Release notes ↗</a
+									>What's New ↗</a
 								>
 							</div>
 							<pre
@@ -1551,7 +1549,7 @@ Loading release notes…</pre
 						</section>
 					</details>
 					<details class="portal-more">
-						<summary>Troubleshooting</summary>
+						<summary>Fix an Issue</summary>
 						<section class="section" id="troubleshoot">
 							<span class="eyebrow">A USEFUL NEXT STEP</span>
 							<h2>Let’s narrow it down.</h2>
@@ -1631,7 +1629,7 @@ Loading release notes…</pre
 										</tr>
 										<tr>
 											<th scope="row">
-												Enterprise / TrollStore
+												Enterprise & DNS
 											</th>
 											<td>Device-dependent</td>
 											<td>
@@ -1810,18 +1808,18 @@ Loading release notes…</pre
 
 		<section class="trust-strip" aria-label="Privacy and release integrity">
 			<div>
-				<strong>Local Keys</strong><span>Never Uploaded</span>
+				<strong>Keys Stay Local</strong><span>Never Uploaded</span>
 				<p>This portal never asks for your signing keys.</p>
 			</div>
 			<div>
-				<strong>Zero Telemetry</strong><span>No Tracking</span>
+				<strong>No Tracking</strong><span>No Tracking</span>
 				<p>
 					No analytics scripts or tracking cookies. External services
 					receive requests when used.
 				</p>
 			</div>
 			<div>
-				<strong>Verifiable Releases</strong><span>SHA-256</span>
+				<strong>Checked Downloads</strong><span>SHA-256</span>
 				<p>
 					Compare a local hash with the publisher’s digest, when
 					available.
@@ -1852,19 +1850,19 @@ Loading release notes…</pre
 					<section>
 						<h3>Install & Setup</h3>
 						<a href="#install">Direct Install</a
-						><a href="#install">Zero-PC Setup</a
+						><a href="#install">On-Device (No PC)</a
 						><a href="#shortcuts">Shortcuts</a>
 					</section>
 					<section>
 						<h3>Catalog & Sources</h3>
 						<a href="#store">Store</a
 						><a href="#sources">Source hub</a
-						><a href="./repo-builder.html">Source Builder</a>
+						><a href="./repo-builder.html">Source Maker</a>
 					</section>
 					<section>
 						<h3>Browser Tools</h3>
 						<a href="./itunes-lookup.html">iTunes App Lookup</a>
-						<a href="./ipsw.html">Firmware Explorer</a
+						<a href="./ipsw.html">iOS Firmware</a
 						><a href="./signer.html">IPA Inspector</a
 						><a href="./profile-viewer.html">Profile Inspector</a
 						><a href="./dns-builder.html">DNS Profile Builder</a>
@@ -1872,7 +1870,7 @@ Loading release notes…</pre
 					<section>
 						<h3>Compatibility & Help</h3>
 						<a href="#compatibility">Compatibility</a
-						><a href="#troubleshoot">Troubleshooting</a
+						><a href="#troubleshoot">Fix an Issue</a
 						><a href="#portal-tools">Certificate status</a>
 					</section>
 					<section>
@@ -1880,7 +1878,7 @@ Loading release notes…</pre
 						<a href="https://github.com/iyanmahbub">Iyan Mahbub</a
 						><a href="https://github.com/iyanmahbub/SofuTest"
 							>GitHub</a
-						><a href="#release-notes">Release notes</a>
+						><a href="#release-notes">What's New</a>
 					</section>
 				</div>
 				<div class="footer-bottom">
@@ -1988,7 +1986,7 @@ Loading release notes…</pre
 							>
 						</div>
 						<details id="wizard-verifier">
-							<summary>Local SHA-256 Verifier</summary>
+							<summary>Verify IPA</summary>
 							<div id="wizard-verifier-slot"></div>
 						</details>
 						<a

@@ -36,12 +36,12 @@ const { chromium } = require("playwright"),
 		assert.equal(
 			trustLabel,
 			{
-				en: "Local Keys",
-				bn: "লোকাল কী",
-				es: "Claves locales",
-				ar: "مفاتيح محلية",
-				ja: "鍵はローカルに",
-				fr: "Clés locales",
+				en: "Keys Stay Local",
+				bn: "কী থাকে ডিভাইসেই",
+				es: "Tus claves, en tu dispositivo",
+				ar: "مفاتيحك تبقى على جهازك",
+				ja: "鍵はデバイスの中に",
+				fr: "Vos clés restent sur l’appareil",
 			}[lang],
 		);
 		for (const tourWidth of [320, 1440]) {
@@ -191,7 +191,7 @@ const { chromium } = require("playwright"),
 	});
 	assert.equal(uploads, 0);
 	await p
-		.locator('.store-header-actions [aria-label="Store settings"]')
+		.locator('.store-header-actions [aria-label="Settings"]')
 		.click();
 	await p
 		.locator("#customizer-panel button")

@@ -27,7 +27,8 @@ class GuidedPortalTests(unittest.TestCase):
         helper = (ROOT / 'Docs/assets/js/app-icons.js').read_text()
         self.assertIn('createElementNS', helper)
         self.assertIn('text.textContent', helper)
-        self.assertIn('new Set', helper)
+        self.assertIn('./assets/app-icons/', helper)
+        self.assertNotIn('https://', helper)
 
     def test_pairing_stays_in_native_tools(self):
         script = (ROOT / 'Docs/assets/js/landing.js').read_text()
@@ -71,6 +72,5 @@ class GuidedPortalTests(unittest.TestCase):
         self.assertIn('step === 6', script)
         self.assertIn('head -c 4', (ROOT / 'Docs/methods/install.sh').read_text())
         icons = (ROOT / 'Docs/assets/js/app-icons.js').read_text()
-        self.assertIn('https://getzeus.app/icon-192.png', icons)
-        self.assertIn('https://getzeus.app/zeus-mark.svg', icons)
+        self.assertNotIn('https://getzeus.app', icons)
         self.assertIn('livecontainer-1024.png', icons)

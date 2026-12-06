@@ -29,7 +29,7 @@ class EngineeringPortalTests(unittest.TestCase):
 
     def test_trust_and_offline_states_remain_qualified(self):
         html = (ROOT / 'Docs/website/index.html').read_text()
-        for label in ['Local Keys', 'Zero Telemetry', 'Verifiable Releases',
+        for label in ['Keys Stay Local', 'No Tracking', 'Checked Downloads',
                       'Matching hashes do not prove who signed an app.',
                       'A reminder does not renew a certificate;',
                       'initial pairing may still need another setup.']:
@@ -39,4 +39,4 @@ class EngineeringPortalTests(unittest.TestCase):
         self.assertIn('Offline setup unavailable', script)
         self.assertIn('sofutest:tour-jump', script)
         self.assertIn('ArrowDown', script)
-        self.assertIn('Local SHA-256 Verifier', script)
+        self.assertIn('Verify IPA', script)

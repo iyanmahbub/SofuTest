@@ -166,26 +166,7 @@
 		const cached = Object.hasOwn(originals, app.name)
 			? originals[app.name]
 			: null;
-		const original =
-			app.name === "Zeus"
-				? "https://getzeus.app/icon-192.png"
-				: window.SofuPortal.httpsURL(app.icon)?.href;
-		const urls = [
-			...new Set(
-				[
-					original,
-					app.name === "Zeus"
-						? "https://getzeus.app/zeus-mark.svg"
-						: null,
-					cached
-						? new URL(
-								"./assets/app-icons/" + cached,
-								document.baseURI,
-							).href
-						: null,
-				].filter(Boolean),
-			),
-		];
+		const urls = cached ? [new URL("./assets/app-icons/" + cached, document.baseURI).href] : [];
 		let index = 0;
 		image.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(monogram(app.name)))}")`;
 		image.style.backgroundSize = "cover";

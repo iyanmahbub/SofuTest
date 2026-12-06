@@ -44,7 +44,7 @@
 		root.replaceChildren();
 		const tools = [
 			["Downloads", "./#channel-download"],
-			["Local SHA-256 Verifier", "./#hash-verifier"],
+			["Verify IPA", "./#hash-verifier"],
 			["Questions, answered", "./#faq"],
 			["Install", "./#install"],
 			["Catalog", "./#store"],
@@ -52,18 +52,18 @@
 			["Identity & manifest", "./engineering.html#signer"],
 			["Repository builder", "./engineering.html#repository"],
 			["Device inspector", "./engineering.html#device"],
-			["Firmware Explorer", "./ipsw.html"],
+			["iOS Firmware", "./ipsw.html"],
 			["Profile Inspector", "./profile-viewer.html"],
 			["DNS Profile Builder", "./dns-builder.html"],
-			["Source Builder", "./repo-builder.html"],
+			["Source Maker", "./repo-builder.html"],
 			["Shortcuts", "./#shortcuts"],
 			["iTunes App Lookup", "./itunes-lookup.html"],
-			["Companions", "./#companions"],
+			["My Apps", "./#my-apps"],
 		];
 		for (const [label, url] of tools.filter(
 			([label]) =>
 				!q ||
-				(label + " " + (window.SofuLanguage?.text(label) || label))
+				(label + " " + (label === "Verify IPA" ? "SHA-256 hash checksum integrity" : "") + " " + (window.SofuLanguage?.text(label) || label))
 					.toLowerCase()
 					.includes(q),
 		)) {
@@ -118,7 +118,7 @@
 						(window.SofuLanguage?.text(
 							mode === "native"
 								? "Native App"
-								: "Zero-PC Terminal",
+								: "On-Device (No PC)",
 						) || mode) +
 						" · " +
 						(step + 1) +
@@ -279,7 +279,7 @@
 		}
 		const b = document.createElement("button");
 		b.className = "button secondary";
-		b.textContent = "LiveContainer · copy for companion";
+		b.textContent = "Copy Source Link";
 		b.addEventListener("click", async () =>
 			notify(
 				(await P.copy(feed))

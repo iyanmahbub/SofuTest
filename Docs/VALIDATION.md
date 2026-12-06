@@ -1,132 +1,87 @@
-# QA checklist
+# SufoStore checks
 
-## Build and tests
+## Automated checks
 
-```sh
-python3 -m unittest discover -s tests -q
-python3 scripts/build_portal.py --output _site
-```
-
-- [ ] Tests pass and the staged site has no broken local links or duplicate element IDs.
-- [ ] JSON, plist, JavaScript and shell files parse correctly.
-- [ ] Install payloads from `Docs/methods/` retain their public root URLs.
-
-## Layout and navigation
-
-- [ ] Check English, বাংলা, Español, العربية, 日本語 and Français at 320, 390, 768 and 1440 px.
-- [ ] Confirm language and theme preferences survive reloads and page navigation.
-- [ ] Test keyboard navigation, focus indicators, Escape and dialog focus restoration.
-- [ ] Open quick jump with ⌘K, Ctrl+K and `/`; use arrow keys to jump to a tour step or hash verifier.
-- [ ] Check Arabic RTL mirroring, readable commands and English restoration.
-- [ ] Check Auto, Light and OLED True Dark appearance modes.
-- [ ] Check Tools, Settings, expandable panels and all four installation tabs.
-- [ ] Open Install and check all seven steps in both guided tracks, Next/Back, channel sync, safe handoffs and Escape restoration.
-- [ ] Confirm pairing files stay in native tools and local identity inspection makes no upload or fabricated device claim.
-- [ ] Check all five native-app steps and four terminal steps in all six languages.
-- [ ] Test walkthrough controls, native preview tabs, search and accent swatches.
-- [ ] Check tilt stays within ±4° and resets on touch, scrolling and reduced motion.
-- [ ] Confirm autoplay pauses offscreen, in the background and during interaction; reduced motion disables autoplay.
-
-## Releases and installation
-
-- [ ] Check Stable, Nightly and Dev selection, persistence and unpublished-channel states.
-- [ ] Verify version, size, checksum and download URL against the selected release.
-- [ ] Test unavailable feeds and ensure stale download or signing actions are cleared.
-- [ ] Copy each terminal command and run it in a-Shell, a-Shell mini and iSH.
-- [ ] Check Documents output, existing-file protection, signed fallback and corrupt-download rejection.
-- [ ] Confirm pairing handoff requires consent and preserves the encoded record.
-- [ ] Confirm Direct Install requires matching package metadata and a fresh verified certificate report.
-- [ ] Complete an install on a compatible iPhone and check the resulting app and trust prompts.
-
-## Catalog, sharing and tools
-
-- [ ] Test catalog search, filters, pagination, original icons and deterministic SVG fallbacks.
-- [ ] Check cached source icons and companion logos offline; confirm their provenance in `assets/app-icons/sources.json`.
-- [ ] Check app details with complete, missing and long metadata.
-- [ ] Scan QR links on an iPhone; verify channel selection and Unicode/query-string round trips.
-- [ ] Test native sharing, copy fallback and source-client handoffs.
-- [ ] Check companion Stable/Nightly assets, API failures, retry and Zeus links.
-- [ ] Test firmware filters, unknown signing states and download URLs.
-- [ ] Check IPA/profile inspection, malformed files, DNS/source downloads and iTunes lookup.
-- [ ] Verify Shortcuts setup, seven-day calendar reminders, troubleshooting and release notes.
-
-## Offline and data handling
-
-- [ ] Install the PWA over HTTPS, then check offline navigation and local tools.
-- [ ] Confirm certificate reports, OTA metadata, catalog feeds and private query links are not cached.
-- [ ] Confirm local file inspection makes no upload requests and source text renders as text.
-- [ ] Compare a known SHA-256, then test mismatch, malformed digest, drop, replacement and file-size rejection.
-- [ ] Confirm Offline Ready appears only after service-worker activation; distinguish it from live-data availability.
-- [ ] Keep preview labels and signing, renewal and certificate-status descriptions accurate.
-
-See [FEATURES.md](FEATURES.md) for the feature map and [RELEASE_TRAIN.md](RELEASE_TRAIN.md) for release checks.
-
-## Browser regression
-
-With Playwright available and a staged portal served locally:
-
-```sh
-SOFUTEST_BASE_URL=http://127.0.0.1:4174/ node tests/browser/engineering.cjs
-```
-
-The suite checks six-language layouts, all nine tour scenes, RTL persistence, quick jumps, local SHA-256 results and OLED appearance. Set `SOFUTEST_BROWSER_EXECUTABLE` when using a separately installed Chromium binary.
-
-```sh
-node tests/browser/wizard.cjs
-node tests/browser/handoff.cjs
-node tests/browser/icons.cjs
-```
-
-These suites cover both setup tracks, handoff eligibility, restoration of the shared preview and verifier, cached original artwork, and safe SVG fallbacks. They use the same base URL and Chromium options as the engineering suite.
-
-
-## Engineering workspace
-
-```sh
-node tests/browser/workspace.cjs
-```
-
-This suite generates a temporary RSA identity with OpenSSL. It exercises the
-PKCS12 password and key check, binary IPA metadata, manifest acknowledgment,
-input invalidation, session clearing, multi-app decoding, malformed feed safety,
-UDID collector consent and zero-upload behavior. It also checks six-language
-layouts from 320 to 1440px. Temporary private fixtures are removed after the run.
-The tool’s supported formats and trust boundaries are recorded in
-[ENGINEERING-WORKSPACE.md](ENGINEERING-WORKSPACE.md).
-
-## SufoStore shell and local runtime
+Run from the repository root:
 
 ```sh
 python -m unittest discover -s tests -q
-python scripts/build_portal.py
-node tests/browser/store.cjs
 python -m unittest discover -s tests/local_runtime -q
+python scripts/build_portal.py --output _site
+node --check Docs/assets/js/store-experience.js
+sh -n Docs/methods/install.sh
 ```
 
-The runtime tests require `cryptography`, Pillow and OpenSSL. They use scratch
-homes, local mock Apple/device services and generated signing fixtures. Optional
-Rust/smoltcp differential tests need their separate oracle binaries. Three
-Python SSL-PSK server tests require Python 3.13; the custom TLS client is also
-tested against OpenSSL on older Python versions.
+The runtime suite needs cryptography, Pillow and OpenSSL. Optional differential
+tests need their Rust binaries; three SSL-PSK server tests need Python 3.13.
+Skipped optional tests are not device-install verification.
 
-The shell suite checks the two-icon header, settings-only languages, responsive
-three-track sheet, acknowledged setup progress, Cancel, search and trust strip.
-The detailed guide, engineering tools and icon suites remain separate. No
-browser test can certify on-device pairing, account login, app installation,
-background execution or JIT on physical iOS hardware. Verify those on an iPhone
-in a-Shell before advertising a supported device/OS combination.
-
-See [SUFOSTORE.md](SUFOSTORE.md) for configuration, source provenance, app-slot
-limits, scheme registration and the public-page/local-runtime boundary.
-
-To test the configured distributable rather than just the pinned source:
+Serve `_site`, then run each suite with Playwright and Chromium:
 
 ```sh
-python scripts/build_portal.py
-python scripts/test_packaged_runtime.py
+SOFUTEST_BASE_URL=http://127.0.0.1:4175/ node tests/browser/polish.cjs
+node tests/browser/store.cjs
+node tests/browser/engineering.cjs
+node tests/browser/handoff.cjs
+node tests/browser/icons.cjs
+node tests/browser/wizard.cjs
+node tests/browser/workspace.cjs
 ```
 
-The imported runtime fixtures can emit Python ResourceWarnings for mock sockets
-and a shared test log at interpreter shutdown. They are not deployment or
-browser warnings. Optional oracle/SSL-server skips and physical-device testing
-remain visible rather than being treated as proof of device support.
+Export `SOFUTEST_BASE_URL` for the remaining commands. A separate Chromium install
+can be selected with `SOFUTEST_BROWSER_EXECUTABLE` and `SOFUTEST_CHROMIUM_ARGS`.
+The suites cover English, বাংলা, Español, العربية, 日本語 and Français from
+320 to 1440px, including RTL, keyboard navigation, dialog focus, device advice,
+local artwork, queue persistence, expiry dates and local file inspection.
+
+## Installation and privacy
+
+- The public page checks only `http://127.0.0.1:8765/sufo-store-health`.
+  It does not scan ports, discover session keys or read account information.
+  The local service accepts the configured site origin and an exact loopback Host.
+- Browser policy or a suspended a-Shell session may prevent detection. The app
+  handoff remains available; a failed probe does not mean installation failed.
+- The local store uses no free Apple ID app slot. Native apps and optional native
+  helpers still count toward Apple's limits.
+- Setup acknowledgments are not installation progress. Downloading, signing,
+  installing, cancellation and completion are reported by the local store itself.
+  This site never marks an app installed merely because a link opened.
+- My Apps is a local list, not a device inventory. Expiry countdowns use the date
+  entered from the provisioning profile; no seven-day expiry is invented.
+- The Shortcuts guide explains daily refresh and JIT handoffs. iOS may require
+  foreground time or confirmation. Scheduling is not a renewal guarantee.
+
+## Deployment
+
+`site-config.json` controls branding, catalog selection, handoffs and labels.
+Icons come from `assets/app-icons/`; missing artwork uses a local SVG monogram.
+License and artwork provenance files remain intact.
+
+Every built page has a CSP meta policy with hashes for inline scripts. A portable
+`_headers` file adds CSP, framing and content-type protections on hosts that
+support it. GitHub Pages ignores `_headers`; it cannot set custom response
+headers. The page-level CSP is enforced there, but `frame-ancestors` needs a
+header-capable host.
+
+The build writes `.well-known/apple-app-site-association`. Its app list stays
+empty until `universalLinks.teamID` is set to the verified Apple signing team.
+The associated domain must serve this file at its root with JSON content type,
+without redirects, and the app needs a matching entitlement. Project Pages under
+`/SofuTest/` alone cannot activate Universal Links for the domain root.
+
+Before announcing device support, test pairing, signing, installation, expiry,
+refresh and JIT on the target iOS versions. Browser fixtures and mock-device tests
+do not replace those checks.
+
+## Latest local results
+
+- Portal: 95 tests passed.
+- Local runtime: 144 tests run, nine optional tests skipped; all others passed.
+  Test fixtures emit non-fatal socket/log ResourceWarnings on teardown.
+- Seven browser suites passed: store, polish, engineering, handoff, icons,
+  wizard and workspace. The offline artwork check loaded 125 cached icons with
+  upstream requests blocked.
+- All portal JavaScript and browser scripts passed syntax checks. The installer
+  passed `sh -n`; `_site` built successfully; `git diff --check` was clean.
+- Native build remains covered by successful run `47562086388`. This polish
+  does not change Swift or native build workflows.
