@@ -23,7 +23,7 @@ func extractFile(at fileURL: inout URL) throws {
 
 	// A .tar (already decompressed) → unpack into a directory.
 	if fileURL.pathExtension.lowercased() == "tar" || _looksLikeTar(data) {
-		let extractionDirectory = fileURL.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+		let extractionDirectory = fileURL.deletingLastPathComponent().appendingPathComponent(UUID().uuidString, isDirectory: true)
 		try fileManager.createDirectory(at: extractionDirectory, withIntermediateDirectories: true)
 
 		let tarContainer = try TarContainer.open(container: data)

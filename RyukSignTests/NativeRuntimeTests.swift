@@ -33,6 +33,28 @@ final class NativeRuntimeTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: file), Data("hello".utf8))
     }
 
+    func testGzipAndXZPayloadsExtractBeforeInjection() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixtures: [(String, String)] = [
+            ("gz", "H4sIAAAAAAACA+3NwQnCQBQE0C3FCnSDiVXYRIIBAwvCZj2kez+exLMI4nuXGeYy52WqY90ObV7b/rKVZUofl8Op758Z3jMMLz32rjsOOe1y+oL72sYa9+k/XedSbgkAAAAAAAAAAIBf8wALrECmACgAAA=="),
+            ("xz", "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AGtdACYaSEdVZdfkQEpptwqpkOZP6jClmpSOHGutj/IkeE0IigOcuRbNY+eOlguKwBVlMR8PL3psSi0zVFqgmiveng5gRFSigXMr/Z/lYOHr8DT4G8Z4Hp/4VERo342a535kYb/NqbRrLZHOMGAAAADHGU0NYUoh+AABhwGAUAAAhkFlfLHEZ/sCAAAAAARZWg==")
+        ]
+        for (ext, encoded) in fixtures {
+            var file = directory.appendingPathComponent("data.tar." + ext)
+            try XCTUnwrap(Data(base64Encoded: encoded)).write(to: file)
+            try extractFile(at: &file)
+            let plainTar = file
+            try extractFile(at: &file)
+            XCTAssertTrue(file.hasDirectoryPath)
+            XCTAssertEqual(try Data(contentsOf: file.appendingPathComponent("Library/test.dylib")), Data("hello".utf8))
+            var uncompressed = plainTar
+            try extractFile(at: &uncompressed)
+            XCTAssertTrue(uncompressed.hasDirectoryPath)
+        }
+    }
+
     func testArchivePathsCannotEscapeDestination() throws {
         let root = URL(fileURLWithPath: "/tmp/package", isDirectory: true)
         XCTAssertEqual(try DebArchiveSafety.destination(for: "./Library/test.dylib", in: root).path, "/tmp/package/Library/test.dylib")
