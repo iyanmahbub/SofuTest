@@ -13,6 +13,9 @@ import NimbleViews
 struct LibraryCellView: View {
 	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@Environment(\.editMode) private var editMode
+    @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var installed = InstalledAppRegistry.shared
+    @State private var installedStatus: InstalledAppRegistry.Status?
 
 	var certInfo: Date.ExpirationInfo? {
 		Storage.shared.getCertificate(from: app)?.expiration?.expirationInfo()
@@ -94,6 +97,10 @@ struct LibraryCellView: View {
 				_buttonActions(for: app)
 			}
 		}
+        .onAppear(perform: refreshInstalled)
+        .onChange(of: scenePhase) { if $0 == .active { refreshInstalled() } }
+        .onChange(of: installed.revision) { _ in refreshInstalled() }
+        .onChange(of: update?.best.version) { _ in refreshInstalled() }
 		.padding(isRegular ? NBSpacing.cellPadding : 0)
 		.background(_cellBackground(isRegular: isRegular, isEditing: isEditing))
 		.contentShape(Rectangle())
@@ -142,6 +149,11 @@ struct LibraryCellView: View {
 			.animation(.easeInOut(duration: 0.3), value: isHighlighted)
 	}
 	
+    private func refreshInstalled() {
+        guard let identifier = app.identifier else { installedStatus = nil; return }
+        installedStatus = installed.status(source: identifier, version: update?.best.version ?? app.version)
+    }
+
 	private var _desc: String {
 		if let version = app.version, let id = app.identifier {
 			return "\(version) • \(id)"
@@ -176,7 +188,16 @@ extension LibraryCellView {
 	@ViewBuilder
 	private func _buttonActions(for app: AppInfoPresentable) -> some View {
 		Group {
-			if app.isSigned {
+            if let installedStatus {
+                Button(installedStatus.title) {
+                    NBHaptic.tap()
+                    if installedStatus.updateAvailable {
+                        if let update, let onUpdate { onUpdate(update) }
+                        else if app.isSigned { InstallQueue.shared.enqueue(app) }
+                        else { selectedSigningAppPresenting = AnyApp(base: app) }
+                    } else { UIApplication.openApp(with: installedStatus.identifier) }
+                }.font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor)
+            } else if app.isSigned {
 				Button {
 					NBHaptic.tap()
 					InstallQueue.shared.enqueue(app)

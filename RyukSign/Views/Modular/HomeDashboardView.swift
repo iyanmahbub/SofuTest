@@ -39,7 +39,7 @@ struct SofuActiveIdentityCard: View {
                 if let result { Text("Last checked \(result.checkedAt.formatted())").font(.caption).foregroundStyle(.secondary) }
                 Button("Check OCSP now") { Task { await status.checkAllIfNeeded(force: true) } }
                     .disabled(!status.checking.isEmpty)
-                Text("Library signing can use a separately selected .p12. Expiry and OCSP do not establish device eligibility or profile matching.").font(.caption).foregroundStyle(.secondary)
+                NBInfoCaption("Trust checks do not guarantee device eligibility.", detail: "Library signing can use a separately selected .p12. Expiry and OCSP do not establish device eligibility or profile matching.").font(.caption).foregroundStyle(.secondary)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in preferencesRevision &+= 1 }
@@ -162,17 +162,17 @@ struct CertificatesHubView: View {
                 NBSection("Installation route", systemName: "point.3.connected.trianglepath.dotted") {
                     let required = HybridTunnelPolicy.requiresTunnel(freeAccount: appleID.account?.teamIsFree, hasImportedCertificate: !pairs.isEmpty)
                     Label(required ? "Required for Free Apple ID" : "Optional · JIT Only", systemImage: "network.badge.shield.half.filled")
-                    Text("Certificate-based OTA installation does not require a loopback VPN. Free Apple ID device installation requires a working route and an authenticated pairing handshake.").font(.caption).foregroundStyle(.secondary)
+                    NBInfoCaption("Device installation needs a verified connection.", detail: "Certificate-based OTA installation does not require a loopback VPN. Free Apple ID device installation requires a working route and an authenticated pairing handshake.").font(.caption).foregroundStyle(.secondary)
                     NavigationLink("Pairing record · import & setup") { List { TunnelView() }.navigationTitle("Tunnel & Pairing") }
                 }
                 NBSection("Identity settings", systemName: "gearshape") {
                     NavigationLink("Apple ID · accounts & anisette failover") { ODAppleIDView() }
                     NavigationLink(".p12 certificates · profiles & feed importer") { CertificatesView() }
-                    Text("Use certificate details to review profile membership. No pair-match badge is asserted without cryptographic verification.").font(.caption).foregroundStyle(.secondary)
+                    NBInfoCaption("Device installation needs a verified connection.", detail: "Use certificate details to review profile membership. No pair-match badge is asserted without cryptographic verification.").font(.caption).foregroundStyle(.secondary)
                 }
                 NBSection("Profile & device", systemName: "checkmark.shield") {
                     ForEach(pairs, id: \.objectID) { SofuPairMembershipRow(certificate: $0) }
-                    Text("Membership compares the .p12 identity's DER certificate with the profile's certificate list. Profile signature, trust chain and device eligibility are not validated by this badge.").font(.caption)
+                    NBInfoCaption("Review your signing identity before installation.", detail: "Membership compares the .p12 identity's DER certificate with the profile's certificate list. Profile signature, trust chain and device eligibility are not validated by this badge.").font(.caption)
                 }
                 NBSection("Network & trust", systemName: "network.badge.shield.half.filled") {
                     DNSProtectionBannerView()

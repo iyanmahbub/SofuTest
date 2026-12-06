@@ -24,6 +24,7 @@ final class DiagnosticLogManager: ObservableObject {
             FileLogger.error(redact("\(device.model) · \(device.systemName) \(device.systemVersion)\n\(message)\n\(context)\n\(String(reflecting: error))"), category: "diagnostic")
             shared.latest = redact(message)
             shared.errorCount += 1
+            Toast.error(String(shared.latest.prefix(180)))
         }
     }
 

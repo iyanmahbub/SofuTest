@@ -63,6 +63,7 @@ final class ODSignPipeline: ObservableObject {
 	/// Download id (app unique id) → what the Get button should show.
 	@Published var customizationApp: AnyApp?
     private var installingGets: [String: String] = [:]
+    private var requestedBundleIDs: [String: String] = [:]
     @Published private(set) var installedBundleIDs: [String: String] = [:]
     private var advancedGets: [String: Bool] = [:]
 	@Published private(set) var phases: [String: GetPhase] = [:]
@@ -295,7 +296,9 @@ final class ODSignPipeline: ObservableObject {
 			return
 		}
 
+        if phases[id] == .installed { phases[id] = nil }
         guard phases[id] == nil, !_pendingGets.contains(id), !DownloadManager.shared.downloads.contains(where: { $0.url == url }) else { return }
+        requestedBundleIDs[id] = app.bundleIdentifier
 		_pendingGets.insert(id)
 		phases[id] = .downloading
         _ = DownloadManager.shared.startDownload(for: app, then: .keep)
@@ -310,6 +313,7 @@ final class ODSignPipeline: ObservableObject {
 
 	func cancelGet(_ id: String) {
 		_pendingGets.remove(id)
+        requestedBundleIDs.removeValue(forKey: id)
         advancedGets.removeValue(forKey: id)
 		phases[id] = nil
 		if let download = DownloadManager.shared.getDownload(by: id) {
@@ -319,13 +323,18 @@ final class ODSignPipeline: ObservableObject {
 
     func installationFinished(uuid: String?, error: Error? = nil, cancelled: Bool = false) {
         guard let uuid, let downloadID = installingGets.removeValue(forKey: uuid) else { return }
+        defer { requestedBundleIDs.removeValue(forKey: downloadID) }
         if cancelled { phases[downloadID] = nil; DownloadManager.shared.stopPipelineActivity() }
         else if let error { phases[downloadID] = .failed(error.localizedDescription); DownloadManager.shared.stopPipelineActivity() }
         else {
             if let app = Storage.shared.getAllApps().first(where: { $0.uuid == uuid }), let identifier = app.identifier {
                 installedBundleIDs[downloadID] = identifier
+                if let source = requestedBundleIDs[downloadID] ?? app.originalIdentifier {
+                    InstalledAppRegistry.shared.remember(source: source, installed: identifier)
+                }
             }
             phases[downloadID] = .installed
+            Toast.success("App installed")
             DownloadManager.shared.reportPipelinePhase(.completed, name: "Installed")
         }
     }

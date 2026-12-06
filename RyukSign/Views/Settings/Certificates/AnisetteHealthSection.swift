@@ -40,7 +40,7 @@ struct AnisetteHealthSection: View {
                 Task { await servers.checkHealth() }
             }.disabled(servers.checkingHealth)
         } footer: {
-            Text("Health checks verify client-info responses, not Apple authentication. Saved sessions and signing keys stay in this device’s Keychain; new authentication and profile renewal still require Apple services.")
+            NBInfoCaption("Saved sessions stay in this device’s Keychain.", detail: "Health checks verify client-info responses, not Apple authentication. Saved sessions and signing keys stay in this device’s Keychain; new authentication and profile renewal still require Apple services.")
         }
         .task { if servers.checkedAt == nil { await servers.checkHealth() } }
     }

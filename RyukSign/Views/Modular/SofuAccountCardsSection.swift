@@ -52,7 +52,7 @@ struct SofuAccountCardsSection: View {
             if let error = manager.portalInventoryError { Text(error).font(.caption).foregroundStyle(.secondary) }
             if refresh.busy { ProgressView("Signing account-owned apps…") }
             if let message = refresh.message { Text(message).font(.caption).foregroundStyle(.secondary) }
-            Text("Portal App IDs and certificates are not installed-app slots. Library profiles are not a live installed-app slot count. Refresh signs retained archives and queues the native installer. Re-assignment needs an authenticated target account and does not automatically remove an old installation.")
+            NBInfoCaption("Installed free-app slots are not verified.", detail: "Portal App IDs and certificates are not installed-app slots. Library profiles are not a live installed-app slot count. Refresh signs retained archives and queues the native installer. Re-assignment needs an authenticated target account and does not automatically remove an old installation.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in revision &+= 1 }

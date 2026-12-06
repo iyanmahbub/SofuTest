@@ -18,6 +18,9 @@ struct ODGetButton: View {
 
 	@ObservedObject private var _downloadManager = DownloadManager.shared
 	@ObservedObject private var _pipeline = ODSignPipeline.shared
+    @ObservedObject private var installed = InstalledAppRegistry.shared
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var installedStatus: InstalledAppRegistry.Status?
 	@State private var history = false
 	@State private var _progress: Double = 0
 	@State private var _cancellable: AnyCancellable?
@@ -61,14 +64,11 @@ struct ODGetButton: View {
 					}
 				}
 				.transition(.opacity)
-            } else if _pipeline.phases[_id] == .installed {
-                if let identifier = _pipeline.installedBundleIDs[_id] {
-                    Button("OPEN") { UIApplication.openApp(with: identifier) }
-                        .buttonStyle(ODCapsuleButtonStyle(filled: prominent))
-                } else {
-                    Label("Installed", systemImage: "checkmark.circle.fill")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                }
+            } else if let installedStatus {
+                Button(installedStatus.title) {
+                    if installedStatus.updateAvailable { _get() }
+                    else { UIApplication.openApp(with: installedStatus.identifier) }
+                }.buttonStyle(ODCapsuleButtonStyle(filled: prominent))
 			} else if case .failed(let message) = _pipeline.phases[_id] {
 				Button {
 					_pipeline.clearFailure(_id)
@@ -102,12 +102,20 @@ struct ODGetButton: View {
                 else { Text("No version history is available from this source.") }
             }
         }
-		.onAppear(perform: _observe)
+        .onAppear { _observe(); refreshInstalled() }
+        .onChange(of: scenePhase) { if $0 == .active { refreshInstalled() } }
+        .onChange(of: installed.revision) { _ in refreshInstalled() }
+        .onChange(of: app.currentVersion) { _ in refreshInstalled() }
+        .onChange(of: _pipeline.phases[_id]) { _ in refreshInstalled() }
 		.onDisappear { _cancellable?.cancel() }
 		.onChange(of: _downloadManager.downloads.count) { _ in _observe() }
 		.animation(.easeInOut(duration: 0.25), value: _downloadManager.getDownload(by: _id) != nil)
 		.animation(.easeInOut(duration: 0.25), value: _pipeline.phases[_id])
 	}
+
+    private func refreshInstalled() {
+        installedStatus = installed.status(source: app.bundleIdentifier, version: app.currentVersion)
+    }
 
 	private func _get() {
 		ODTheme.lightImpact()

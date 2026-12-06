@@ -9,6 +9,7 @@ import SwiftUI
 
 @available(iOS 27.0, *)
 struct OnDevicePairingSection: View {
+    @ObservedObject private var floatingCode = PairingPiPController.shared
 	@ObservedObject private var _pairing = OnDevicePairing.shared
 	@Binding var hasPairingFile: Bool
 	@State private var _isResetPresenting = false
@@ -23,6 +24,10 @@ struct OnDevicePairingSection: View {
 				}
 				_cancelButton
 			case .pin(let pin):
+                PairingPiPPreview().frame(height: 150).clipShape(RoundedRectangle(cornerRadius: 16))
+                    .accessibilityLabel("Pairing code \(pin)")
+                Button("Float Pairing Code", systemImage: "pip.enter") { floatingCode.start() }
+                if let message = floatingCode.message { Text(message).font(.caption).foregroundStyle(.secondary) }
 				LabeledContent(.localized("PIN")) {
 					Text(pin)
 						.font(.title2.monospaced().weight(.semibold))

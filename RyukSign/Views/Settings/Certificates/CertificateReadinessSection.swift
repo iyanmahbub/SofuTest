@@ -62,7 +62,7 @@ struct CertificateReadinessSection: View {
                 }
             }
         } footer: {
-            Text("Socket reachability is not authenticated pairing. A valid imported certificate can use OTA without a VPN; free Apple ID device installation needs a working tunnel and pairing handshake.")
+            NBInfoCaption("Device installation needs a verified connection.", detail: "Socket reachability is not authenticated pairing. A valid imported certificate can use OTA without a VPN; free Apple ID device installation needs a working tunnel and pairing handshake.")
         }
         .task {
             await tunnel.checkDeviceRoute()

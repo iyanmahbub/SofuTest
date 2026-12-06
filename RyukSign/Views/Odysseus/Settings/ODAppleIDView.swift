@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import NimbleViews
 import SideSign
 import LocalAuthentication
 
@@ -62,7 +63,7 @@ struct ODAppleIDView: View {
                 }
                 Button("Share Existing Certificate…") { _isExportWarningPresented = true }
                     .disabled(_manager.certificate == nil)
-                Text("Reuse an existing certificate instead of creating or revoking one. Export remains password-protected and requires device authentication. The external certificate handoff depends on the installed tool’s version; use its export controls if needed. Import returned .p12 and profile files in Settings → Certificates.").font(.footnote)
+                NBInfoCaption("Reuse or export an existing signing identity.", detail: "Reuse an existing certificate instead of creating or revoking one. Export remains password-protected and requires device authentication. The external certificate handoff depends on the installed tool’s version; use its export controls if needed. Import returned .p12 and profile files in Settings → Certificates.").font(.footnote)
             }
 			_deviceSection
 			_anisetteSection
@@ -86,7 +87,7 @@ struct ODAppleIDView: View {
 				_authenticateThenAskPassword()
 			}
 		} message: {
-			Text(.localized("A .p12 holds your certificate AND its private key. Anyone who has it can sign apps as you, and Apple may revoke the certificate if it gets shared. Free accounts can only have a couple of certificates, and a revoked one stops every app signed with it. Only keep it somewhere private."))
+			Text("A .p12 includes your private signing key. Keep the exported file private.")
 		}
 		.alert(.localized("Choose a password"), isPresented: $_isExportPasswordPresented) {
 			SecureField(.localized("Password"), text: $_exportPassword)
@@ -124,7 +125,7 @@ struct ODAppleIDView: View {
 				Text(.localized("Use your own Apple ID"))
 					.font(.system(.title3, design: .rounded).weight(.bold))
 					.foregroundStyle(.primary)
-				Text(.localized("SufoStore makes a development certificate on your Apple ID and signs apps for this device with it. Free Apple IDs: apps last 7 days, up to 3 at a time, 10 new App IDs a week."))
+				NBInfoCaption("Sign apps for this device using your Apple ID.", detail: "SufoStore makes a development certificate on your Apple ID and signs apps for this device with it. Free Apple IDs: apps last 7 days, up to 3 at a time, 10 new App IDs a week.")
 					.font(.subheadline)
 					.foregroundStyle(.secondary)
 				Button(.localized("Sign In")) { _isSigningIn = true }
@@ -284,7 +285,7 @@ struct ODAppleIDView: View {
 		} header: {
 			Text(.localized("This Device"))
 		} footer: {
-			Text(.localized("Profiles only work on registered devices. SufoStore gets the UDID by pairing with this device, or from your pairing file (Settings → Installation). Leave the field empty to use it."))
+			NBInfoCaption("Device identifiers must match your provisioning profile.", detail: "Profiles only work on registered devices. SufoStore gets the UDID by pairing with this device, or from your pairing file (Settings → Installation). Leave the field empty to use it.")
 		}
 		.listRowBackground(ODTheme.navy)
 	}
@@ -311,7 +312,7 @@ struct ODAppleIDView: View {
 		} header: {
 			Text(.localized("Anisette"))
 		} footer: {
-			Text(.localized("Automatic tries the servers that answer, Anisette v3 endpoints first, and moves on when Apple refuses one. If Apple keeps turning down the sign-in, reset anisette data and wait a few minutes."))
+			NBInfoCaption("Automatic selection retries compatible Anisette v3 servers.", detail: "Automatic tries the servers that answer, Anisette v3 endpoints first, and moves on when Apple refuses one. If Apple keeps turning down the sign-in, reset anisette data and wait a few minutes.")
 		}
 		.listRowBackground(ODTheme.navy)
 		.task { await _anisette.refresh() }
