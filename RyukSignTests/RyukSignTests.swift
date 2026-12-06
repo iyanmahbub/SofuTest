@@ -12,7 +12,7 @@ final class RyukSignTests: XCTestCase {
     }
 
     func testVersionOnlyDownloadsHaveStableIDsAndChecksums() throws {
-        let data = Data(#"{"name":"Fixture","apps":[{"name":"App","bundleIdentifier":"com.example.fixture","sha256":"app-digest","versions":[{"version":"2.0","downloadURL":"https://example.com/v2.ipa","sha256":"version-digest"}]}]}"#.utf8)
+        let data = Data(#"{"name":"Fixture","apps":[{"name":"App","bundleIdentifier":"com.example.fixture","sha256":"app-digest","iconURL":"https://example.com/icon.png","versions":[{"version":"2.0","downloadURL":"https://example.com/v2.ipa","sha256":"version-digest"}]}]}"#.utf8)
         let repository = try JSONDecoder().decode(ASRepository.self, from: data)
         let app = try XCTUnwrap(repository.apps.first)
         XCTAssertEqual(app.sha256, "app-digest")

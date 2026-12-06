@@ -178,6 +178,7 @@ final class ODSignPipeline: ObservableObject {
 				bundleIdentifier: base,
 				appName: options.appName ?? app.name ?? "App"
 			)
+            appleIDMaterial = material
 			if let status = ODCertificateStatusStore.shared.results[ODCertificateStatusStore.appleIDKey] {
 				try await _revocationGate(result: status, name: .localized("Your Apple ID certificate"))
 			}
@@ -188,7 +189,6 @@ final class ODSignPipeline: ObservableObject {
 					options.removeFiles.append(folder)
 				}
 			}
-			appleIDMaterial = material
 		}
 
 		let signedUUID: String = try await withCheckedThrowingContinuation { continuation in
