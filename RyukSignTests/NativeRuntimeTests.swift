@@ -301,7 +301,8 @@ final class KorSignImportAndCleanupTests: XCTestCase {
         let finished = DispatchSemaphore(value: 0)
         DispatchQueue.global(qos: .utility).async {
             entered.signal()
-            XCTAssertNoThrow(try control.checkpoint())
+            do { try control.checkpoint() }
+            catch { XCTFail("Resumed import unexpectedly failed: \(error)") }
             finished.signal()
         }
         XCTAssertEqual(entered.wait(timeout: .now() + 2), .success)
@@ -311,7 +312,10 @@ final class KorSignImportAndCleanupTests: XCTestCase {
         XCTAssertTrue(control.setPaused(true))
         let cancelled = DispatchSemaphore(value: 0)
         DispatchQueue.global(qos: .utility).async {
-            XCTAssertThrowsError(try control.checkpoint()) { XCTAssertTrue($0 is CancellationError) }
+            do {
+                try control.checkpoint()
+                XCTFail("Cancelled import did not throw")
+            } catch { XCTAssertTrue(error is CancellationError) }
             cancelled.signal()
         }
         control.cancel()
