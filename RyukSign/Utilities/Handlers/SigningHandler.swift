@@ -88,6 +88,19 @@ final class SigningHandler: NSObject {
 			throw SigningFileHandlerError.appNotFound
 		}
 		
+        if _options.signingOption == .default || appleIDMaterial != nil {
+            let decoded = appleIDMaterial.flatMap { CertificateReader($0.provisionURL).decoded }
+                ?? appCertificate.flatMap { Storage.shared.getProvisionFileDecoded(for: $0) }
+            let profile = decoded.map {
+                SofuPreSignProfile(identifier: $0.Entitlements?["application-identifier"]?.value as? String ?? "", team: $0.ApplicationIdentifierPrefix?.first ?? $0.TeamIdentifier.first ?? "", groups: $0.Entitlements?["com.apple.security.application-groups"]?.value as? [String] ?? [], expiration: $0.ExpirationDate)
+            }
+            let rows = try SofuPreSignAudit.inspect(directory: movedAppPath, options: _options, profile: profile)
+            let blockers = rows.filter { $0.encrypted == true || $0.missingGroups || $0.issues.contains("Selected profile expired") || $0.issues.contains("Selected profile does not cover this bundle ID") }
+            if !blockers.isEmpty {
+                throw NSError(domain: "SufoStore.Preflight", code: 1, userInfo: [NSLocalizedDescriptionKey: blockers.map { $0.path + ": " + $0.issues.joined(separator: "; ") }.joined(separator: "\n")])
+            }
+        }
+
 		guard
 			let infoDictionary = NSDictionary(
 				contentsOf: movedAppPath.appendingPathComponent("Info.plist")
@@ -163,6 +176,15 @@ final class SigningHandler: NSObject {
 		if _options.keychainIsolation {
 			try await _isolateKeychainGroups(for: movedAppPath)
 		}
+
+        if let entitlements = _baseEntitlements() {
+            let original = entitlements as? [String: Any] ?? [:]
+            let cleaned = SofuICloudEntitlements.sanitized(original)
+            if !NSDictionary(dictionary: original).isEqual(to: cleaned) {
+                try _useEntitlements(NSDictionary(dictionary: cleaned))
+                SigningLog.shared.info("Removed wildcard/placeholder iCloud entitlements")
+            }
+        }
 
 		let handler = ZsignHandler(appUrl: movedAppPath, options: _options, cert: appCertificate)
         handler.appleIDMaterial = appleIDMaterial
@@ -601,4 +623,22 @@ enum SigningFileHandlerError: Error, LocalizedError {
 		case .signFailed: .localized("Signing failed.")
 		}
 	}
+}
+
+
+/// Placeholder capabilities are not real containers. Preserve concrete entitlements.
+enum SofuICloudEntitlements {
+    static func sanitized(_ input: [String: Any]) -> [String: Any] {
+        var result = input
+        for (key, value) in input where key.hasPrefix("com.apple.developer.icloud-") || key.hasPrefix("com.apple.developer.ubiquity-") {
+            if let list = value as? [String] {
+                let concrete = list.filter { !$0.contains("*") && !$0.contains("$(") }
+                if concrete.isEmpty { result.removeValue(forKey: key) }
+                else { result[key] = concrete }
+            } else if let string = value as? String, string.contains("*") || string.contains("$(") {
+                result.removeValue(forKey: key)
+            }
+        }
+        return result
+    }
 }

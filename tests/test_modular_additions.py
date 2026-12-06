@@ -97,6 +97,10 @@ class ModularAdditionsTests(unittest.TestCase):
             if path.name == 'TabCustomizationManager.swift':
                 for key in ['SufoStore.tabs.style', 'SofuTest.defaultLaunchTab', 'SufoStore.tabs.labels', 'SufoStore.tabs.haptics']:
                     text = text.replace(f'@AppStorage("{key}")', '')
+            if path.name == 'IPAInspectorReportView.swift':
+                # Authorized ForgeSign gap-fill owns only these explicit retention settings.
+                for key in ['SofuOriginalIPAStore.enabledKey', 'SofuOriginalIPAStore.budgetKey']:
+                    text = text.replace(f'@AppStorage({key})', '')
             self.assertNotIn('@AppStorage', text, str(path))
         # This historical scope guard applies to the modular milestone, not later authorized portal work.
         result = subprocess.check_output(['git', 'diff', BASE, '648146c', '--name-only', '--', 'docs', '.github/workflows'], cwd=ROOT, text=True)

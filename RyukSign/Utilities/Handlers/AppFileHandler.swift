@@ -18,6 +18,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 	private let _uniqueWorkDir: URL
 	var uniqueWorkDirPayload: URL?
 
+    var importedArchiveURL: URL { _ipa }
 	private var _ipa: URL
 	/// Captured before `copy()` relocates `_ipa`, so errors name the file the user shared.
 	private let _fileName: String

@@ -167,6 +167,7 @@ struct LibraryCellView: View {
                 } ?? false
                 VStack(alignment: .leading, spacing: 4) {
                     ODExpiryPill(expiration: [cert.expiration, Storage.shared.getProvisionFileDecoded(for: cert)?.ExpirationDate].compactMap { $0 }.min())
+                    SofuEmbeddedProfileExpiryView(app: app)
                     ODPill(
                         text: fresh ? "OCSP · \(result?.title ?? "Unknown")" : "OCSP · Unknown / stale",
                         color: fresh && result?.status == .valid ? .green : fresh && result?.status == .revoked ? .red : .secondary,

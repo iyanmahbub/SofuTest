@@ -27,6 +27,8 @@ enum FR {
 				try await handler.extract()
 				try await handler.move()
 				let app = try await handler.addToDatabase()
+                do { try SofuOriginalIPAStore.keep(handler.importedArchiveURL, name: app.name ?? app.identifier ?? "App") }
+                catch { FileLogger.log("Original IPA retention failed; imported Library app was kept", category: "import") }
 				try? await handler.clean()
 				await MainActor.run {
 					completion(.success(app))

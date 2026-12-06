@@ -8,6 +8,7 @@ struct SofuToolsHubView: View {
             Section("Local utilities") {
                 NavigationLink("IPA Bundle Explorer") { IPAExplorerView() }
                 NavigationLink("1–20 Multi-Clone Wizard") { SofuCloneLibraryView() }
+                NavigationLink("Retained Original IPAs") { SofuOriginalIPAsView() }
                 NavigationLink("Private IPA Vault") { HiddenAppsVaultView() }
                 NavigationLink("Documents snapshots & native backup") { SofuDocumentsBackupView() }
             }

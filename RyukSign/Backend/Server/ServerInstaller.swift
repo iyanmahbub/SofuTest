@@ -56,6 +56,8 @@ class ServerInstaller: Identifiable, ObservableObject {
 	private func _configureRoutes() throws {
 		_server?.get("*") { [weak self] req in
 			guard let self else { return Response(status: .badGateway) }
+            let token = try? req.query.get(String.self, at: "token")
+            guard Self.authorizes(path: req.url.path, token: token, installID: self.id) else { return Response(status: .notFound) }
 
 			switch req.url.path {
 			case plistEndpoint.path:
@@ -98,6 +100,14 @@ class ServerInstaller: Identifiable, ObservableObject {
 		}
 	}
 	
+    static func authorizes(path: String, token: String?, installID: UUID) -> Bool {
+        if path == "/healthz" { return true } // no identity or payload data
+        if path == "/\(installID).ipa" || path == "/\(installID).plist" {
+            return token == nil || token == installID.uuidString
+        }
+        return ["/install", "/app57x57.png", "/app512x512.png"].contains(path) && token == installID.uuidString
+    }
+
 	private func _payload(_ file: URL, for req: Request) -> Response {
 		let response = req.fileio.streamFile(at: file.path)
 		guard

@@ -561,3 +561,50 @@ final class BatSignCompletionTests: XCTestCase {
         XCTAssertNil(fields["action"])
     }
 }
+
+
+final class ForgeGapCompletionTests: XCTestCase {
+    func testWildcardICloudSanitizationPreservesConcreteCapabilities() {
+        let input: [String: Any] = [
+            "com.apple.developer.icloud-container-identifiers": ["iCloud.*", "iCloud.org.example.app"],
+            "com.apple.developer.ubiquity-kvstore-identifier": "$(TeamIdentifierPrefix)*",
+            "com.apple.developer.icloud-services": ["CloudDocuments"],
+            "keychain-access-groups": ["TEAM.*"], "unrelated": "*"]
+        let result = SofuICloudEntitlements.sanitized(input)
+        XCTAssertEqual(result["com.apple.developer.icloud-container-identifiers"] as? [String], ["iCloud.org.example.app"])
+        XCTAssertNil(result["com.apple.developer.ubiquity-kvstore-identifier"])
+        XCTAssertEqual(result["com.apple.developer.icloud-services"] as? [String], ["CloudDocuments"])
+        XCTAssertEqual(result["keychain-access-groups"] as? [String], ["TEAM.*"])
+        XCTAssertEqual(result["unrelated"] as? String, "*")
+    }
+
+    func testOTAPageAndImagesRequireThisInstallToken() {
+        let id = UUID()
+        XCTAssertTrue(ServerInstaller.authorizes(path: "/\(id).ipa", token: nil, installID: id))
+        XCTAssertTrue(ServerInstaller.authorizes(path: "/\(id).plist", token: nil, installID: id))
+        for path in ["/install", "/app57x57.png", "/app512x512.png"] {
+            XCTAssertFalse(ServerInstaller.authorizes(path: path, token: nil, installID: id))
+            XCTAssertFalse(ServerInstaller.authorizes(path: path, token: UUID().uuidString, installID: id))
+            XCTAssertTrue(ServerInstaller.authorizes(path: path, token: id.uuidString, installID: id))
+        }
+        XCTAssertFalse(ServerInstaller.authorizes(path: "/\(UUID()).ipa", token: id.uuidString, installID: id))
+        XCTAssertFalse(ServerInstaller.authorizes(path: "/\(id).ipa", token: "wrong", installID: id))
+    }
+
+    func testBoundedMachOEncryptionReview() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("binary")
+        var data = Data()
+        func put(_ value: UInt32) { var number = value.littleEndian; withUnsafeBytes(of: &number) { data.append(contentsOf: $0) } }
+        for value: UInt32 in [0xfeedfacf, 0x0100000c, 0, 2, 1, 24, 0, 0, 0x2c, 24, 0, 0, 1, 0] { put(value) }
+        try data.write(to: file)
+        XCTAssertEqual(SofuPreSignAudit.facts(at: file).1, true)
+        data[48] = 0
+        try data.write(to: file)
+        XCTAssertEqual(SofuPreSignAudit.facts(at: file).1, false)
+        try Data([0, 1]).write(to: file)
+        XCTAssertNil(SofuPreSignAudit.facts(at: file).1)
+    }
+}
