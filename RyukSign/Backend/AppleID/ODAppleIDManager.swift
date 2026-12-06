@@ -186,11 +186,9 @@ final class ODAppleIDManager: ObservableObject {
 			return try await ODAnisetteServers.fetch(from: server)
 		}
 		let servers = await ODAnisetteServers.shared.signInList()
-		var lastError: Error = ODAppleIDError.notSignedIn
-		for server in servers {
-			do { return try await ODAnisetteServers.fetch(from: server) } catch { lastError = error }
-		}
-		throw lastError
+        return try await ODAnisetteServers.firstAvailable(servers: servers) {
+            try await ODAnisetteServers.fetch(from: $0)
+        }
 	}
 
 	/// Forgets every anisette identity (Settings → Apple ID → Reset Anisette Data).
@@ -537,6 +535,42 @@ final class ODAppleIDManager: ObservableObject {
 			return try await body(newSession, newTeam)
 		}
 	}
+
+    struct PortalInventory {
+        let accountID: String
+        let teamID: String
+        let appIDs: [String]
+        let certificateCount: Int
+        let checkedAt: Date
+
+        static func activeIdentifiers(_ records: [AppID], now: Date) -> [String] {
+            Array(Set(records.filter { $0.expirationDate.map { $0 > now } ?? true }
+                .map(\.bundleIdentifier).filter { !$0.isEmpty })).sorted()
+        }
+    }
+
+    @Published private(set) var portalInventories: [String: PortalInventory] = [:]
+    @Published private(set) var portalInventoryError: String?
+
+    func refreshPortalInventory() async {
+        guard !isWorking, !isSigningOperationActive, let owner = account else { return }
+        portalInventoryError = nil
+        do {
+            let inventory = try await _withSession { session, team in
+                let appIDs = try await _portal.fetchAppIDs(for: team, session: session)
+                let certificates = try await _portal.fetchCertificates(for: team, session: session)
+                return PortalInventory(accountID: owner.appleID.lowercased(), teamID: team.identifier,
+                    appIDs: PortalInventory.activeIdentifiers(appIDs, now: Date()),
+                    certificateCount: certificates.count, checkedAt: Date())
+            }
+            guard account?.appleID.caseInsensitiveCompare(owner.appleID) == .orderedSame,
+                  account?.teamID == inventory.teamID else { return }
+            portalInventories[owner.appleID.lowercased()] = inventory
+        } catch {
+            portalInventories.removeValue(forKey: owner.appleID.lowercased())
+            portalInventoryError = error.localizedDescription
+        }
+    }
 
 	// MARK: Certificate
 	/// Makes sure Odysseus has a development certificate (with its

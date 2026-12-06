@@ -12,8 +12,8 @@ on:
     inputs:
       channel:
         type: choice
-        options: [dev, nightly, beta, stable, test-only]
-        default: test-only
+        options: [dev, nightly, beta, stable]
+        default: dev
         required: true
       version:
         description: Numeric marketing version

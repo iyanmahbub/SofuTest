@@ -1,10 +1,47 @@
 import XCTest
 import Security
+import SideSign
 import NimbleExtensions
 @testable import RyukSign
 
 final class NativeRuntimeTests: XCTestCase {
     private let frame = Data([0x28, 0xb5, 0x2f, 0xfd, 0x20, 5, 0x29, 0, 0] + Array("hello".utf8))
+
+    func testAnisetteFailoverUsesNextServerOnlyForEndpointFailures() async throws {
+        let first = URL(string: "https://first.example")!
+        let second = URL(string: "https://second.example")!
+        var attempted: [URL] = []
+        let result = try await ODAnisetteServers.firstAvailable(servers: [first, second]) { server in
+            attempted.append(server)
+            if server == first { throw URLError(.timedOut) }
+            return "fresh headers"
+        }
+        XCTAssertEqual(result, "fresh headers")
+        XCTAssertEqual(attempted, [first, second])
+        attempted = []
+        do {
+            let _: String = try await ODAnisetteServers.firstAvailable(servers: [first, second]) { server in
+                attempted.append(server)
+                throw URLError(.userAuthenticationRequired)
+            }
+            XCTFail("Authentication error ignored")
+        } catch { XCTAssertEqual((error as? URLError)?.code, .userAuthenticationRequired) }
+        XCTAssertEqual(attempted, [first])
+    }
+
+    @MainActor
+    func testPortalCountsDeduplicateActiveIDsWithoutInferringInstalledSlots() {
+        let now = Date(timeIntervalSince1970: 1000)
+        let records = [
+            AppID(identifier: "one", name: "One", bundleIdentifier: "app.one", expirationDate: now.addingTimeInterval(60)),
+            AppID(identifier: "duplicate", name: "One", bundleIdentifier: "app.one"),
+            AppID(identifier: "expired", name: "Expired", bundleIdentifier: "app.expired", expirationDate: now),
+            AppID(identifier: "extension", name: "Extension", bundleIdentifier: "app.one.extension"),
+            AppID(identifier: "empty", name: "Empty", bundleIdentifier: "")
+        ]
+        XCTAssertEqual(ODAppleIDManager.PortalInventory.activeIdentifiers(records, now: now), ["app.one", "app.one.extension"])
+        XCTAssertEqual(ODAppleIDManager.PortalInventory.activeIdentifiers([], now: now), [])
+    }
 
     func testZstandardRawFrameAndConcatenatedFrames() throws {
         XCTAssertEqual(try Zstandard.decompress(frame), Data("hello".utf8))

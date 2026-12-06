@@ -20,8 +20,10 @@ final class TweakManager: ObservableObject {
     static func extractDeb(at url: URL, to directory: URL) async throws -> [URL] {
         let payloads: Set<String> = ["data.tar", "data.tar.zst", "data.tar.zstd", "data.tar.xz", "data.tar.gz", "data.tar.lzma", "data.tar.bz2"]
         let files = try await AR(with: url).extract()
+        let candidates = files.filter { payloads.contains($0.name) }
+        guard candidates.count == 1 else { throw ARError.badArchive("Expected one supported data payload") }
         var results: [URL] = []
-        for member in files where payloads.contains(member.name) {
+        for member in candidates {
             let workspace = directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
             try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
             var complete = false

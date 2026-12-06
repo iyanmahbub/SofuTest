@@ -19,10 +19,10 @@ class ReleasePipelineTests(unittest.TestCase):
                    ('Dev', 'ci: Tune cache'), ('Dev', 'chore: Update metadata')]
         highlights, groups = categorize(commits)
         self.assertEqual(highlights, ['Add certificate import', 'Refine tab navigation'])
-        self.assertEqual(groups['Fixes & Stability'], ['Prevent signing crash'])
+        self.assertEqual(groups['Fixes'], ['Prevent signing crash'])
         info = {'filename': 'SofuTest.ipa', 'size': 1_500_000, 'sha256': 'a' * 64}
         text = render('stable', info, commits, 'v1.0')
-        for heading in ['Highlights', 'System & Signing', 'Design & Interface', 'Fixes & Stability', 'Package Verification']:
+        for heading in ['Highlights', 'System & Signing', 'Design & Interface', 'Fixes', 'SHA-256']:
             self.assertIn('## ' + heading, text)
         self.assertNotIn('Tune cache', text)
         self.assertIn('1.50', text)

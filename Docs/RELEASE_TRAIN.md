@@ -144,3 +144,21 @@ with a Swift/Security.framework bridge, not a pure-Swift signer. Its GPL source,
 license and revision are vendored under `NimbleKit/Sources/CNativeSigning`.
 Engine fallback uses an untouched per-attempt workspace and never retries a
 cancelled operation. No paid-only extension target is added to unsigned CI builds.
+
+
+### Identity and portal checks
+
+Certificates includes a custom HTTPS anisette field, an explicit health refresh,
+and Free Apple ID / imported-identity route guidance before login. Server health
+is a v3 client-info probe, not an Apple authentication guarantee. Account cards
+can fetch live Developer Portal App IDs and certificate records, scoped to the
+selected account and team; failures discard the displayed snapshot. Registered
+IDs (including extension IDs) are not the three installed free-app slots.
+MultiStore itself counts active installed apps separately from portal App IDs.
+A trustworthy “X of 3” device count still requires authenticated device inventory
+and provisioning ownership; it is deliberately not inferred from portal records.
+
+Release categories are Highlights, System & Signing, Design & Interface, Fixes,
+and SHA-256. Release recovery and manual catalog sync expose dev/nightly/beta/
+stable choices; manual catalog sync reruns both native gates before updating
+notes. Weekly dependency review and 14-day artifact pruning remain enabled.

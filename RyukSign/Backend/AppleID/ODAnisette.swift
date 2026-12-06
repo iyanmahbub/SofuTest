@@ -211,6 +211,18 @@ final class ODAnisetteServers: ObservableObject {
         }
 	}
 
+    nonisolated static func firstAvailable<T>(servers: [URL], fetch: (URL) async throws -> T) async throws -> T {
+        var lastError: Error = URLError(.cannotFindHost)
+        for server in servers {
+            do { return try await fetch(server) }
+            catch {
+                lastError = error
+                guard isTransientEndpointFailure(error) || (!(error is URLError) && ODSignInFailure.classify(error) == .anisette) else { throw error }
+            }
+        }
+        throw lastError
+    }
+
 	/// Forgets every anisette identity, so the next sign-in starts clean.
 	/// Useful after Apple rejects one.
 	nonisolated static func resetProvisioning() {

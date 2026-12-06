@@ -15,7 +15,7 @@ NOISE = re.compile(r'^(?:chore|ci|build|docs|test|style|refactor|deps)(?:\([^)]*
 
 
 def categorize(commits):
-    groups = {name: [] for name in ['System & Signing', 'Design & Interface', 'Fixes & Stability']}
+    groups = {name: [] for name in ['System & Signing', 'Design & Interface', 'Fixes']}
     highlights = []
     for author, subject in commits:
         if '[bot]' in author or NOISE.search(subject):
@@ -26,14 +26,14 @@ def categorize(commits):
         if not text:
             continue
         if re.search(r'^fix|^perf|\b(fix|crash|stability|performance|leak)\b', subject, re.I):
-            group = 'Fixes & Stability'
+            group = 'Fixes'
         elif re.search(r'\b(ui|design|interface|navigation|tab|layout|theme|settings)\b', subject, re.I):
             group = 'Design & Interface'
         else:
             group = 'System & Signing'
         if text not in groups[group]:
             groups[group].append(text)
-        if group != 'Fixes & Stability' and text not in highlights:
+        if group != 'Fixes' and text not in highlights:
             highlights.append(text)
     return highlights[:3], groups
 
@@ -46,7 +46,7 @@ def render(channel, info, commits, title):
         body = '\n'.join('- ' + entry for entry in entries) if entries else 'No user-facing changes in this category.'
         text += f'## {heading}\n\n{body}'
         text += '\n\n'
-    text += ('## Package Verification\n\n| Channel | Package | Size (MB) | SHA-256 |\n'
+    text += ('## SHA-256\n\n| Channel | Package | Size (MB) | SHA-256 |\n'
              '| --- | --- | ---: | --- |\n'
              f'| {channel} | {info["filename"]} | {info["size"] / 1_000_000:.2f} | `{info["sha256"]}` |\n\n'
              'Unsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.\n')

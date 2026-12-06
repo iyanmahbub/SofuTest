@@ -5,6 +5,9 @@ import IDeviceSwift
 struct CertificateReadinessSection: View {
     @Binding var signingIn: Bool
     @Binding var importingIdentity: Bool
+    @ObservedObject private var appleID = ODAppleIDManager.shared
+    @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var pairs: FetchedResults<CertificatePair>
+    @State private var customURL = ""
     @ObservedObject private var anisette = ODAnisetteServers.shared
     @ObservedObject private var tunnel = LocalLoopbackTunnelManager.shared
     @AppStorage(ODAnisetteServers.choiceKey) private var choice = ODAnisetteServers.automatic
@@ -24,6 +27,17 @@ struct CertificateReadinessSection: View {
                     Text(anisette.name(for: choice)).tag(choice)
                 }
             }.pickerStyle(.menu)
+            HStack {
+                TextField("Custom HTTPS anisette URL", text: $customURL)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                Button("Use") { choice = customURL; Task { await anisette.checkHealth() } }
+                    .disabled(!ODAnisetteServers.isValidEndpoint(customURL))
+            }
+            Button("Check Server Health", systemImage: "arrow.clockwise") {
+                Task { await anisette.checkHealth() }
+            }.disabled(anisette.checkingHealth)
+            Label(HybridTunnelPolicy.requiresTunnel(freeAccount: appleID.account?.teamIsFree, hasImportedCertificate: !pairs.isEmpty)
+                ? "Required · Free Apple ID" : "Optional · JIT Only", systemImage: "network.badge.shield.half.filled")
             Text(tunnel.readiness.label).font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("Connect", systemImage: "network") {

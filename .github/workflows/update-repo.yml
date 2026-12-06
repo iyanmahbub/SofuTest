@@ -1,5 +1,16 @@
 name: Signed OTA & Catalog Sync
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag at this source commit
+        required: true
+        type: string
+      channel:
+        type: choice
+        options: [dev, nightly, beta, stable]
+        default: dev
+        required: true
   workflow_call:
     inputs:
       tag:

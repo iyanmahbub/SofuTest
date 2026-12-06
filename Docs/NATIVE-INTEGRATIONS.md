@@ -191,3 +191,33 @@ system. Optional tabs are editable; the four primary destinations remain
 available. An accepted native install URL dismisses the progress sheet without
 marking the installation successful, and a ten-minute watchdog bounds stalled
 jobs. Runtime installation still requires a compatible device and identity.
+
+
+Source comparison for the Certificates follow-up:
+
+- SideStore `2436049516ee527afaed8fbd5f20711838a34c15`,
+  `SideStore/Core/Anisette/AnisetteProvider.swift`, calls SideSign's remote v3
+  provider. This app retains the same provider boundary with per-server
+  Keychain provisioning blobs and an injected failover seam for mock tests.
+  Existing Apple sessions remain pinned; cached headers are not fresh login.
+- SayoSign `69fb936b56992dc6d287c0fce56408de76374344`,
+  `app/Sources/AppleID.swift`, independently implements remote v3 and per-server
+  Keychain state. Its entire login stack is not copied over the existing
+  SRP/2FA implementation. Its licensed signing core and Security bridge remain
+  the actual vendored port, not a pure-Swift signing claim.
+- MultiStore `209df7374ce50fe26a675b77d1454f16fb0b5138`,
+  `AltStoreCore/Managers/AccountManager.swift` and
+  `AltStoreCore/Model/InstalledApp.swift`, isolates credentials and computes
+  active slots from installed apps, optionally including extensions. It does
+  not derive installed occupancy from portal App IDs or certificate counts.
+  The local account switching, refresh/reassignment and portal snapshots are
+  adaptations to the existing storage model, not a wholesale CoreData port.
+- NexStore `d4c7fc15cf187de1f0704ed6d23b36236e614a16`, SideInstaller
+  `5fb683b7c79a7351bd1b0de85464c24230d7189f` and ForgeSign
+  `a2d3913d4a22e85051956dbbe1904436a42d3478` remain UI/workflow references.
+  The native readiness sections are local implementations. No license was
+  found at ForgeSign's root; no source from that checkout is copied here.
+- KorSign `f20892f43177476ef769b2ac76fc038f87d963ec` remains an injection
+  workflow reference. Debian decoding uses the existing local archive layer
+  and licensed official zstd decoder; it is not attributed as a copied KorSign
+  decompressor. Ambiguous archives with multiple data payloads fail closed.

@@ -20,6 +20,16 @@ struct SofuAccountCardsSection: View {
                         LabeledContent("Free app slots", value: "Not verified · limit 3")
                             .font(.caption)
                     }
+                    if let inventory = manager.portalInventories[account.appleID.lowercased()], inventory.teamID == account.teamID {
+                        LabeledContent("Registered App IDs", value: String(inventory.appIDs.count))
+                        LabeledContent("Development certificates", value: String(inventory.certificateCount))
+                        Text("Portal checked \(inventory.checkedAt.formatted(date: .abbreviated, time: .shortened))")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Button("Check Developer Portal", systemImage: "arrow.clockwise.circle") {
+                        manager.switchActiveAccount(to: account.appleID)
+                        Task { await manager.refreshPortalInventory() }
+                    }
                     if let expiry = owned.values.map(\.expiration).min() {
                         Text("Earliest library expiry: \(expiry.formatted(date: .abbreviated, time: .omitted))").font(.caption)
                     }
@@ -39,9 +49,10 @@ struct SofuAccountCardsSection: View {
             }
             .disabled(refresh.busy || manager.isWorking || manager.isSigningOperationActive)
             NavigationLink { ODAppleIDView() } label: { Label("Manage Accounts", systemImage: "person.crop.circle.badge.plus") }
+            if let error = manager.portalInventoryError { Text(error).font(.caption).foregroundStyle(.secondary) }
             if refresh.busy { ProgressView("Signing account-owned apps…") }
             if let message = refresh.message { Text(message).font(.caption).foregroundStyle(.secondary) }
-            Text("Library profiles are not a live installed-app slot count. Refresh signs retained archives and queues the native installer. Re-assignment needs an authenticated target account and does not automatically remove an old installation.")
+            Text("Portal App IDs and certificates are not installed-app slots. Library profiles are not a live installed-app slot count. Refresh signs retained archives and queues the native installer. Re-assignment needs an authenticated target account and does not automatically remove an old installation.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in revision &+= 1 }
