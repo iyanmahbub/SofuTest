@@ -1,0 +1,63 @@
+# Native integrations
+
+SufoStore keeps migration keys, URL schemes and framework module names stable.
+Those are not display branding. Copyright and license notices remain intact.
+
+## Source review
+
+The source revisions below were fetched directly from GitHub for this change.
+The navigation uses the `Tab(value:role: .search)` declaration from the referenced
+root views, adapted to Home, Store, Library and Certificates. iOS owns its glass
+rendering and search expansion; older versions use system material capsules.
+Library expiry sorting follows the reference's nil-last ordering.
+
+- https://github.com/mirazbakis/AltLoad/tree/630edf116ea966586c935db2e08ad325da39822f
+- https://github.com/barismd/BariStore/tree/aa1092c8ff348b31e49112a18460ae20c845766f
+- https://github.com/8yy/BatSign/tree/d60dbee57228e74d4502c24ff825f154fa33c45b
+- https://github.com/AhmedBafkir/DLiPA/tree/8bc61ee9d4642f2706b99e9012425c58077015b7
+- https://github.com/korboybeats/KorSign/tree/f20892f43177476ef769b2ac76fc038f87d963ec
+- https://github.com/Nyasami/Ksign/tree/c14dedc0c9dadb669021cce83435b14f781b8412
+- https://github.com/LiveContainer/LiveContainer/tree/5e25b29094b47cce3112de078d5cf63ac363bb8d
+- https://github.com/lungustefan/MultiStore/tree/209df7374ce50fe26a675b77d1454f16fb0b5138
+- https://github.com/NexSideloading/NexStore/tree/d4c7fc15cf187de1f0704ed6d23b36236e614a16
+- https://github.com/mirazbakis/Odysseus/tree/6ec6d6062ed6ccc3460fdb6b16323c03dbcc4cbd
+- https://github.com/NuzProjects/Quill/tree/69c0e66cbafa9ac5cb409d89364266c365966c0e
+- https://github.com/faroukbmiled/RyukSign/tree/4f4df5af8a88dd13e02b1d2b04a66b07dbe9c53f
+- https://github.com/FrizzleM/SideInstaller/tree/5fb683b7c79a7351bd1b0de85464c24230d7189f
+- https://github.com/huzaifah1530-bot/SideKick/tree/306e922f54c13d8d3a8bb676b6970a6464f1deac
+
+## What changed
+
+- Search-role navigation replaces the extra bottom Settings button. The account
+  avatar opens Settings directly; no Profile tab or renamed Settings screen.
+- Store keeps Sources at left and Updates beside the account button. Categories
+  and existing editorial cards/details use the shared catalog and GET pipeline.
+- Library exposes Import, Presets, Select and Sort & Files. Batch signing and
+  deletion retain the existing engines. Container opens the guest-app browser.
+- Apple ID switching restores the matching keychain session, signing material
+  and anisette endpoint, rather than changing only the displayed account.
+- Signing checks profile expiry, certificate membership, identifier eligibility
+  and storage. Temporary Apple ID signing files are removed on failure as well
+  as success. These checks do not establish the profile CMS trust chain.
+- The privacy manifest already belongs to the Xcode synchronized Resources group.
+  CI validates the manifest in the built application; no duplicate resource entry
+  is needed.
+
+## Remaining boundaries
+
+This is not a wholesale port of every listed project. File management, permissions,
+cloning, locking, local runtime and batch signing reuse existing integrations.
+No new third-party binary is silently installed. Multi-account renewal grouping,
+background native re-sign/install, automatic revocation repair and full reference
+layout parity still need implementation and device validation. Replacing an exported
+profile file is not renewal of an installed app.
+
+Automation exposes existing policies plus foreground catalog check intervals.
+Imported apps sign serially; collecting apps first uses Library's batch workflow.
+The interval loop is cancelled with its view and is not an iOS background scheduler.
+GET advanced actions reuse the import/sign/container routes. Mandatory native
+installation consent remains; no silent installation or checksum guarantee is made
+when a source supplies no trusted digest.
+
+`S3BucketInstallService` and `VIPAccessManager` are referenced by existing settings,
+installation, and store flows, so deleting them as “unused” would break those paths.

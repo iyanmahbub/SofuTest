@@ -6,8 +6,15 @@ import Foundation
 enum InstallFailureDiagnostics {
     static func preflight(_ app: AppInfoPresentable) -> Error? {
         guard let directory = Storage.shared.getAppDirectory(for: app) else { return issue("The app bundle is missing. Reimport the IPA before installing.") }
+        let capacity = (try? directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage) ?? 0
+        guard capacity > max(128 * 1024 * 1024, FileManager.default.allocatedSize(at: directory) * 2) else { return issue("Not enough storage to package and install this app.") }
         let profileURL = directory.appendingPathComponent("embedded.mobileprovision")
         if let profile = CertificateReader(profileURL).decoded {
+            if let identifier = profile.Entitlements?["application-identifier"]?.value as? String,
+               let bundleID = app.identifier, let team = profile.ApplicationIdentifierPrefix?.first ?? profile.TeamIdentifier.first,
+               !SofuCertificatePairReview.matches(profileIdentifier: identifier, team: team, bundleID: bundleID) {
+                return issue("The embedded provisioning profile does not match this app’s bundle identifier. Re-sign it before installing.")
+            }
             if profile.ExpirationDate <= Date() {
                 return issue("The app’s embedded provisioning profile has expired. Sign the app with a fresh matching profile before installing. The certificate’s days remaining do not extend an expired app profile.")
             }

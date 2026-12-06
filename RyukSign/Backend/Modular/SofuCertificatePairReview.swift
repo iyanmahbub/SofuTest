@@ -5,6 +5,27 @@ import Security
 // Membership evidence only: does not validate the provisioning CMS signature,
 // device eligibility, app identifier, key usage or Apple trust chain.
 enum SofuCertificatePairReview {
+    static func validate(p12: URL, profile: URL, password: String, bundleID: String?) throws {
+        let message = membership(p12: p12, profile: profile, password: password)
+        guard message.hasPrefix("Key certificate listed") else {
+            throw NSError(domain: "SufoStore.Signing", code: 3, userInfo: [NSLocalizedDescriptionKey: message])
+        }
+        guard let decoded = CertificateReader(profile).decoded, decoded.ExpirationDate > Date() else {
+            throw NSError(domain: "SufoStore.Signing", code: 4, userInfo: [NSLocalizedDescriptionKey: "The provisioning profile is expired or unreadable."])
+        }
+        if let identifier = decoded.Entitlements?["application-identifier"]?.value as? String,
+           let bundleID, let team = decoded.ApplicationIdentifierPrefix?.first ?? decoded.TeamIdentifier.first {
+            guard matches(profileIdentifier: identifier, team: team, bundleID: bundleID) else {
+                throw NSError(domain: "SufoStore.Signing", code: 5, userInfo: [NSLocalizedDescriptionKey: "The provisioning profile does not match this app’s bundle identifier."])
+            }
+        }
+    }
+    static func matches(profileIdentifier: String, team: String, bundleID: String) -> Bool {
+        let expected = team + "." + bundleID
+        if profileIdentifier == expected { return true }
+        guard profileIdentifier.hasSuffix("*") else { return false }
+        return expected.hasPrefix(String(profileIdentifier.dropLast()))
+    }
     static func membership(p12: URL, profile: URL, password: String) -> String {
         do {
             for file in [p12, profile] {

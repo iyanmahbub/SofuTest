@@ -75,7 +75,7 @@ enum ODAppleIDError: LocalizedError {
 	var errorDescription: String? {
 		switch self {
 		case .signInPaused(let minutes):
-			return .localized("Odysseus paused sign-ins for this Apple ID to help keep it from being locked. Try again in %@ min.", arguments: String(minutes))
+			return .localized("SufoStore paused sign-ins for this Apple ID to help keep it from being locked. Try again in %@ min.", arguments: String(minutes))
 		case .passwordOrAnisette:
 			return .localized("Apple turned down the sign-in. Apple answers the same way for a wrong password and for anisette data it won't accept, so check your Apple ID and password, then pick a different anisette server in Settings → Apple ID. Too many failed tries can lock your account.")
 		case .locked:
@@ -83,13 +83,13 @@ enum ODAppleIDError: LocalizedError {
 		case .rateLimited:
 			return .localized("Apple is receiving too many requests from this account. Try again later.")
 		case .allServersFailed(let details):
-			return .localized("Apple ID sign-in failed with every anisette server Odysseus tried.\n\n%@", arguments: details)
+			return .localized("Apple ID sign-in failed with every anisette server SufoStore tried.\n\n%@", arguments: details)
 		case .notSignedIn:
 			return .localized("Sign in with your Apple ID in Settings → Apple ID first.")
 		case .sessionExpired:
 			return .localized("Your Apple ID session expired. Sign in again in Settings → Apple ID.")
 		case .missingUDID:
-			return .localized("Odysseus needs this device's UDID to make a profile. Import a pairing file (it includes the UDID) or enter the UDID in Settings → Apple ID.")
+			return .localized("SufoStore needs this device's UDID to make a profile. Import a pairing file (it includes the UDID) or enter the UDID in Settings → Apple ID.")
 		case .tooManyCertificates:
 			return .localized("Your Apple ID already has the maximum number of development certificates. Revoke one in Settings → Apple ID → Certificates, then try again.")
 		case .noCertificate:
@@ -139,6 +139,22 @@ final class ODAppleIDManager: ObservableObject {
 	private func _beginWork() { _workDepth += 1 }
 	private func _endWork() { _workDepth = max(0, _workDepth - 1) }
 
+    private struct SavedSession: Codable {
+        var values: [String: Data]
+        var server: String?
+    }
+    private static let accountIndexKey = "SufoStore.appleID.accounts"
+    private static let sessionKeys = [Key.authSession, Key.password, Key.account, Key.certificate, Key.p12, Key.p12Password]
+    private func sessionKey(_ appleID: String) -> String { "SufoStore.appleID.session." + appleID.lowercased() }
+    private func saveActiveAccount() {
+        guard let account, _authSession != nil else { return }
+        let values = Self.sessionKeys.reduce(into: [String: Data]()) { result, key in result[key] = ODKeychain.data(for: key) }
+        ODKeychain.setCodable(SavedSession(values: values, server: UserDefaults.standard.string(forKey: ODAnisetteServers.sessionServerKey)), for: sessionKey(account.appleID))
+        savedAccounts.removeAll { $0.appleID.caseInsensitiveCompare(account.appleID) == .orderedSame }
+        savedAccounts.append(account)
+        ODKeychain.setCodable(savedAccounts, for: Self.accountIndexKey)
+    }
+
 	private var _twoFactorContinuation: CheckedContinuation<TwoFactorResponse, Error>?
 	private var _authSession: AuthSession?
 	private var _team: Team?
@@ -147,6 +163,7 @@ final class ODAppleIDManager: ObservableObject {
 	var isSignedIn: Bool { account != nil && _authSession != nil }
 
 	private init() {
+		savedAccounts = ODKeychain.codable([ODAppleIDAccountInfo].self, for: Self.accountIndexKey) ?? []
 		_authSession = ODKeychain.codable(AuthSession.self, for: Key.authSession)
 		account = ODKeychain.codable(ODAppleIDAccountInfo.self, for: Key.account)
 		certificate = ODKeychain.codable(ODAppleIDCertificateInfo.self, for: Key.certificate)
@@ -184,20 +201,34 @@ final class ODAppleIDManager: ObservableObject {
 
 	// MARK: Device UDID
 	/// The UDID from the pairing file, or the one entered by hand.
-	func switchActiveAccount(to appleID: String) {
-		guard !isSigningOperationActive else {
-			lastError = .localized("Cannot switch Apple ID while a signing operation is in progress.")
-			return
-		}
-		if let match = savedAccounts.first(where: { $0.appleID.caseInsensitiveCompare(appleID) == .orderedSame }) {
-			account = match
-		}
-	}
+    func switchActiveAccount(to appleID: String) {
+        guard !isSigningOperationActive, !isWorking else {
+            lastError = .localized("Wait for the current Apple ID operation to finish.")
+            return
+        }
+        guard account?.appleID.caseInsensitiveCompare(appleID) != .orderedSame,
+              let saved = ODKeychain.codable(SavedSession.self, for: sessionKey(appleID)),
+              let encoded = saved.values[Key.authSession],
+              !encoded.isEmpty else { return }
+        saveActiveAccount()
+        for key in Self.sessionKeys { ODKeychain.set(saved.values[key], for: key) }
+        _authSession = ODKeychain.codable(AuthSession.self, for: Key.authSession)
+        account = ODKeychain.codable(ODAppleIDAccountInfo.self, for: Key.account)
+        certificate = ODKeychain.codable(ODAppleIDCertificateInfo.self, for: Key.certificate)
+        _team = account.map { Team(identifier: $0.teamID, name: $0.teamName, type: $0.teamIsFree ? .free : .individual, account: _authSession?.account) }
+        availableTeams = []
+        UserDefaults.standard.set(saved.server, forKey: ODAnisetteServers.sessionServerKey)
+        AnisetteDataManager.shared.clearCache()
+        ODCertificateStatusStore.shared.removeValue(forKey: ODCertificateStatusStore.appleIDKey)
+    }
 
-	func removeSavedAccount(_ appleID: String) {
-		guard !isSigningOperationActive else { return }
-		savedAccounts.removeAll { $0.appleID.caseInsensitiveCompare(appleID) == .orderedSame }
-	}
+    func removeSavedAccount(_ appleID: String) {
+        guard !isSigningOperationActive, !isWorking else { return }
+        if account?.appleID.caseInsensitiveCompare(appleID) == .orderedSame { signOut() }
+        ODKeychain.set(nil, for: sessionKey(appleID))
+        savedAccounts.removeAll { $0.appleID.caseInsensitiveCompare(appleID) == .orderedSame }
+        ODKeychain.setCodable(savedAccounts, for: Self.accountIndexKey)
+    }
 
 	var deviceUDID: String? {
 		if let manual = UserDefaults.standard.string(forKey: Self.manualUDIDKey)?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -219,7 +250,9 @@ final class ODAppleIDManager: ObservableObject {
 	}
 
 	// MARK: Sign in
-	func signIn(appleID: String, password: String, rememberPassword: Bool) async throws {
+	func signIn(appleID: String, password: String, rememberPassword: Bool, duringSigning: Bool = false) async throws {
+        guard !isWorking, !isSigningOperationActive || duringSigning else { throw ODAppleIDError.cancelled }
+        saveActiveAccount()
 		_beginWork()
 		lastError = nil
 		defer { _endWork() }
@@ -303,6 +336,9 @@ final class ODAppleIDManager: ObservableObject {
 			_clearCertificate()
 		}
 
+        if account?.appleID.caseInsensitiveCompare(authSession.account.appleID) != .orderedSame {
+            _clearCertificate()
+        }
 		_authSession = authSession
 		ODKeychain.setCodable(authSession, for: Key.authSession)
 		UserDefaults.standard.set(rememberPassword, forKey: Self.rememberPasswordKey)
@@ -317,6 +353,7 @@ final class ODAppleIDManager: ObservableObject {
 		} catch {
 			lastError = error.localizedDescription
 		}
+        saveActiveAccount()
 	}
 
 	func select(team: Team) {
@@ -340,9 +377,12 @@ final class ODAppleIDManager: ObservableObject {
 		)
 		self.account = info
 		ODKeychain.setCodable(info, for: Key.account)
+        saveActiveAccount()
 	}
 
 	func signOut(keepCertificate: Bool = false) {
+        guard !isSigningOperationActive, !isWorking else { return }
+        saveActiveAccount()
 		_authSession = nil
 		_team = nil
 		account = nil
@@ -461,7 +501,7 @@ final class ODAppleIDManager: ObservableObject {
 			guard let password = ODKeychain.string(for: Key.password) else {
 				throw ODAppleIDError.sessionExpired
 			}
-			try await signIn(appleID: authSession.account.appleID, password: password, rememberPassword: true)
+			try await signIn(appleID: authSession.account.appleID, password: password, rememberPassword: true, duringSigning: true)
 			guard let renewed = _authSession, let renewedTeam = _team else { throw ODAppleIDError.sessionExpired }
 			authSession = renewed
 			return (renewed.session, renewedTeam)
@@ -481,7 +521,7 @@ final class ODAppleIDManager: ObservableObject {
 			guard let password = ODKeychain.string(for: Key.password), let appleID = account?.appleID else {
 				throw ODAppleIDError.sessionExpired
 			}
-			try await signIn(appleID: appleID, password: password, rememberPassword: true)
+			try await signIn(appleID: appleID, password: password, rememberPassword: true, duringSigning: true)
 			let (newSession, newTeam) = try await _freshSession()
 			return try await body(newSession, newTeam)
 		}
@@ -501,7 +541,7 @@ final class ODAppleIDManager: ObservableObject {
 			}
 
 			let deviceName = UIDevice.current.name
-			let machineName = "Odysseus - \(deviceName)"
+			let machineName = "SufoStore - \(deviceName)"
 
 			let keyStore: KeyStore
 			do {
@@ -593,7 +633,7 @@ final class ODAppleIDManager: ObservableObject {
 		let keyStore = try KeyStore(p12Data: p12, password: storedPassword)
 		let exported = try keyStore.exportP12(password: password)
 
-		let name = "Odysseus-AppleID-\(account?.teamID ?? "certificate").p12"
+		let name = "SufoStore-AppleID-\(account?.teamID ?? "certificate").p12"
 		let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
 		try? FileManager.default.removeItem(at: url)
 		try exported.write(to: url, options: .completeFileProtection)
@@ -678,7 +718,7 @@ final class ODAppleIDManager: ObservableObject {
 		let allowed = CharacterSet.alphanumerics.union(.whitespaces)
 		let cleaned = String(name.unicodeScalars.filter { allowed.contains($0) })
 			.trimmingCharacters(in: .whitespaces)
-		return cleaned.isEmpty ? "Odysseus App" : String(cleaned.prefix(50))
+		return cleaned.isEmpty ? "SufoStore App" : String(cleaned.prefix(50))
 	}
 }
 

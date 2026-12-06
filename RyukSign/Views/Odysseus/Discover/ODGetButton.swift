@@ -17,6 +17,7 @@ struct ODGetButton: View {
 
 	@ObservedObject private var _downloadManager = DownloadManager.shared
 	@ObservedObject private var _pipeline = ODSignPipeline.shared
+	@State private var history = false
 	@State private var _progress: Double = 0
 	@State private var _cancellable: AnyCancellable?
 
@@ -80,6 +81,18 @@ struct ODGetButton: View {
 				.transition(.opacity)
 			}
 		}
+        .contextMenu {
+            Button("Customize & Sign", systemImage: "slider.horizontal.3") { _pipeline.download(app, customize: true) }
+            Button("Install to LiveContainer", systemImage: "shippingbox") { _pipeline.download(app, container: true) }
+            Button("Download IPA Only", systemImage: "arrow.down.doc") { _pipeline.download(app) }
+            Button("Version History", systemImage: "clock") { history = true }
+        }
+        .sheet(isPresented: $history) {
+            NavigationStack {
+                if let entry = ODCatalogStore.shared.catalog.apps.first(where: { $0.app.currentUniqueId == _id }) { ODAppPageView(entry: entry) }
+                else { Text("No version history is available from this source.") }
+            }
+        }
 		.onAppear(perform: _observe)
 		.onDisappear { _cancellable?.cancel() }
 		.onChange(of: _downloadManager.downloads.count) { _ in _observe() }

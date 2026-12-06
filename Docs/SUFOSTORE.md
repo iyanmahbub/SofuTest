@@ -16,7 +16,7 @@ sh "$HOME/Documents/store-install.sh" --store
 sufostore
 ```
 
-The pinned BariStore engine is in `assets/local-runtime/`, with its MIT license
+The pinned local store engine is in `assets/local-runtime/`, with its MIT license
 and source commit. It includes its original authenticated loopback web server,
 four-stage setup, real signing/install task progress, cancellation, pairing,
 refresh and JIT implementation. The build brands its distributable and command,
@@ -25,7 +25,8 @@ to update this fork. The installer checks the archive SHA-256 and rejects unsafe
 archive members. A digest fetched from the same host detects corruption, not a
 compromised publisher.
 
-The public Pages shell never connects to a device loopback endpoint. A random,
+The public Pages shell probes only the origin-bound `/sufo-store-health` route on
+loopback port 8765. It receives readiness, not account or session data. A random,
 private runtime URL is opened inside a-Shell, where the runtime owns the server
 and credentials. Do not expose that endpoint to a LAN or add permissive CORS.
 The public setup sheet only records user acknowledgments. Its percentages are
@@ -48,7 +49,7 @@ check expiry rather than assuming a scheduled refresh ran.
 - AltLoad: `https://github.com/mirazbakis/AltLoad`, README native AltServer,
   pairing and renewal workflow. The sheet links to its authoritative setup;
   its native application is not rebuilt here.
-- IyanZign: the existing reference-based engineering workspace remains intact.
+- The existing reference-based engineering workspace remains intact.
   See `ENGINEERING-WORKSPACE.md` for crypto and manifest boundaries.
 - Zeus: official runtime artwork endpoints retain the local original/vector
   fallback described in `assets/app-icons/README.md`.

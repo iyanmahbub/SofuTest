@@ -26,7 +26,7 @@ struct SofuActiveIdentityCard: View {
         SofuGlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack { Label("Store signing identity", systemImage: "person.crop.circle.badge.checkmark").font(.headline); Spacer(); Button("Switch") { switching = true } }
-                Text(selected.map { $0.nickname ?? "Imported .p12" } ?? (appleID.isSignedIn ? "\(appleID.account?.displayName ?? "Apple ID") · SideSign" : "Choose a signing identity")).font(.title3.bold())
+                Text(selected.map { $0.nickname ?? "Imported .p12" } ?? (appleID.isSignedIn ? "\(appleID.account?.displayName ?? "Apple ID")" : "Choose a signing identity")).font(.title3.bold())
                 if let days {
                     Text("\(days) days remaining · profile/certificate expiry")
                     ProgressView(value: min(Double(days), 365), total: 365).tint(days < 3 ? .red : days < 8 ? .orange : .green)
@@ -94,6 +94,7 @@ struct HomeDashboardView: View {
                     }
                 }.padding(20)
             }.navigationTitle("Home")
+                .modifier(SofuAccountToolbar())
                 .task { await tunnel.refresh() }
                 .confirmationDialog("Quick Import", isPresented: $importing, titleVisibility: .visible) {
                     Button("Import .ipa from Files") {
@@ -141,6 +142,7 @@ struct CertificatesHubView: View {
                     Text("A detected VPN interface is not proof of DNS filtering or protection against certificate revocation.").font(.caption)
                 }
             }.navigationTitle("Certificates")
+            .modifier(SofuAccountToolbar())
         }
     }
 }
@@ -164,5 +166,41 @@ private struct SofuPairMembershipRow: View {
                 }
             }.disabled(busy)
         }
+    }
+}
+
+struct SofuAccountToolbar: ViewModifier {
+    @State private var settings = false
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { settings = true } label: { SofuAccountAvatar() }
+                    .accessibilityLabel("Settings")
+            }
+        }.sheet(isPresented: $settings) { SettingsView() }
+    }
+}
+
+struct SofuAccountAvatar: View {
+    @ObservedObject private var manager = ODAppleIDManager.shared
+    private var initials: String {
+        guard let account = manager.account else { return "" }
+        let letters = [account.firstName, account.lastName].compactMap { $0.first }.map(String.init).joined()
+        return letters.isEmpty ? String(account.appleID.prefix(2)).uppercased() : letters.uppercased()
+    }
+    private var photo: UIImage? {
+        guard let account = manager.account,
+              let data = UserDefaults.standard.data(forKey: "SufoStore.avatar." + account.appleID.lowercased()) else { return nil }
+        return UIImage(data: data)
+    }
+    var body: some View {
+        Group {
+            if let photo { Image(uiImage: photo).resizable().scaledToFill() }
+            else if manager.isSignedIn {
+                Text(initials).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(LinearGradient(colors: [.indigo, .blue], startPoint: .topLeading, endPoint: .bottomTrailing))
+            } else { Image(systemName: "person.crop.circle").resizable().scaledToFit().foregroundStyle(.secondary) }
+        }.frame(width: 32, height: 32).clipShape(Circle())
     }
 }

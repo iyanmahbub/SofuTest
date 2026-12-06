@@ -37,6 +37,12 @@ final class SofuModularTests: XCTestCase {
         defaults.set(Data("invalid".utf8), forKey: TabCustomizationManager.storageKey)
         XCTAssertEqual(TabCustomizationManager(defaults: defaults).visible, [.home, .store, .library, .certificates])
     }
+    func testProvisioningIdentifierMatch() {
+        XCTAssertTrue(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.com.example.app", team: "TEAM", bundleID: "com.example.app"))
+        XCTAssertTrue(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.com.example.*", team: "TEAM", bundleID: "com.example.app"))
+        XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "OTHER.*", team: "TEAM", bundleID: "com.example.app"))
+        XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.com.example.app", team: "TEAM", bundleID: "com.example.app2"))
+    }
     func testPublicTelegramValidation() {
         XCTAssertNotNil(SofuPublicTelegramCatalog.channelURL("https://t.me/s/example_channel"))
         for bad in ["http://t.me/s/example", "https://t.me.evil.test/s/example", "https://u:p@t.me/s/example", "https://t.me/c/123/456", "https://t.me/s/example?before=1", "https://t.me/s/../example", "https://t.me:443/s/example"] {

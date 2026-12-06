@@ -515,8 +515,8 @@ class DownloadManager: NSObject, ObservableObject {
 		var request = URLRequest(url: url)
 		request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
 		request.networkServiceType = .responsiveData
-		request.allowsExpensiveNetworkAccess = true
-		request.allowsConstrainedNetworkAccess = true
+		request.allowsExpensiveNetworkAccess = !(UserDefaults.standard.object(forKey: "SofuTest.updates.wifiOnly") as? Bool ?? true)
+		request.allowsConstrainedNetworkAccess = !(UserDefaults.standard.object(forKey: "SofuTest.updates.wifiOnly") as? Bool ?? true)
 		request.setValue("gzip, deflate, br", forHTTPHeaderField: "Accept-Encoding")
 
 		// Auth headers for premium sources.

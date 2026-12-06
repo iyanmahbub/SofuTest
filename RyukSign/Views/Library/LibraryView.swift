@@ -29,6 +29,8 @@ struct LibraryView: View {
     @State private var _batchRequest: BatchRequest?
 
     @State private var _searchText = ""
+    @State private var _showFiles = false
+    @State private var _showContainer = false
     @State private var _selectedScope: Scope = .all
     @AppStorage("RyukSign.librarySort") private var _sortRaw = ""
     @State private var _sizes: [String: Int64] = [:]
@@ -60,7 +62,7 @@ struct LibraryView: View {
     }
 
     private var _canReorder: Bool {
-        _searchText.isEmpty && _sort == nil
+        _searchText.isEmpty && _sortRaw.isEmpty
     }
 
     private func _matches(_ app: AppInfoPresentable) -> Bool {
@@ -89,7 +91,7 @@ struct LibraryView: View {
         NBNavigationView(.localized("Library")) {
             mainContent
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         if _editMode.isEditing {
                             HStack(spacing: 12) {
                                 Button("Done") {
@@ -103,15 +105,15 @@ struct LibraryView: View {
                                 }
                             }
                         } else {
-                            Button("Batch Sign / Select") {
+                            Button {
                                 withAnimation {
                                     _editMode = .active
                                 }
-                            }
+                            } label: { Image(systemName: "checklist").accessibilityLabel("Select") }
                         }
                     }
 
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .topBarLeading) {
                         if !_editMode.isEditing {
                             Menu {
                                 importMenuActions
@@ -133,23 +135,55 @@ struct LibraryView: View {
                                 Section {
                                     Picker(.localized("Sort By"), selection: $_sortRaw) {
                                         Label(.localized("Manual"), systemImage: "hand.draw").tag("")
+                                        Label("Expiry", systemImage: "clock").tag("expiry")
                                         ForEach(ItemSortOption.allCases) { option in
                                             Label(option.label, systemImage: option.systemImage).tag(option.rawValue)
                                         }
                                     }
                                     .pickerStyle(.menu)
                                 }
+                                Button("Open File Manager", systemImage: "folder") { _showFiles = true }
                                 Section {
                                     Toggle(isOn: $_showsUpdates) {
                                         Label(.localized("Show Updates"), systemImage: "arrow.down.circle")
                                     }
                                 }
                             } label: {
-                                Image(systemName: "line.3.horizontal.decrease")
-                                    .accessibilityLabel(String.localized("Options"))
+                                Image(systemName: "ellipsis.circle")
+                                    .accessibilityLabel(String.localized("Sort & Files"))
                             }
                         }
                     }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu {
+                            ForEach(SigningPresetManager.quickPresets) { preset in
+                                Button(preset.rawValue) {
+                                    var options = OptionsManager.shared.options
+                                    options.removeFiles.removeAll { ["PlugIns", "Extensions"].contains($0) }
+                                    if preset.removeAppExtensions { options.removeFiles += ["PlugIns", "Extensions"] }
+                                    options.ppqProtection = preset.ppqProtection ? .default : .disabled
+                                    OptionsManager.shared.options = options
+                                    OptionsManager.shared.saveOptions()
+                                }
+                            }
+                        } label: { Label("Presets", systemImage: "wand.and.stars") }
+                    }
+                }
+                .modifier(SofuAccountToolbar())
+                .sheet(isPresented: $_showFiles) { NavigationStack { InAppFileManagerView() } }
+                .sheet(isPresented: $_showContainer) {
+                    NavigationStack { List { LiveContainerSectionView() }.navigationTitle("Container") }
+                }
+                .safeAreaInset(edge: .top) {
+                    HStack {
+                        ForEach(Scope.allCases, id: \.displayName) { scope in
+                            Button(scope.displayName) { _selectedScope = scope }
+                                .buttonStyle(.bordered).tint(_selectedScope == scope ? .accentColor : .secondary)
+                        }
+                        Button("Container") { _showContainer = true }.buttonStyle(.bordered)
+                    }.font(.caption).padding(.horizontal)
                 }
                 .safeAreaInset(edge: .bottom) {
                     if _editMode.isEditing {
@@ -403,6 +437,7 @@ struct LibraryView: View {
                 }
             }
         }
+        Button("In-App File Manager", systemImage: "folder") { _showFiles = true }
         Button(.localized("Import from URL"), systemImage: "globe") {
             Presentation.afterDismiss { _isDownloadingPresenting = true }
         }
@@ -536,6 +571,17 @@ extension LibraryView {
     }
 
     private func _sorted<T: AppInfoPresentable>(_ apps: [T]) -> [T] {
+        if _sortRaw == "expiry" {
+            return apps.sorted {
+                let a = ($0 as? Signed)?.certificate?.expiration
+                let b = ($1 as? Signed)?.certificate?.expiration
+                switch (a, b) {
+                case let (a?, b?): return a < b
+                case (_?, nil): return true
+                default: return false
+                }
+            }
+        }
         guard let sort = _sort else { return apps }
         return apps
             .map { SortableApp(app: $0, sortSize: $0.uuid.flatMap { _sizes[$0] } ?? 0) }

@@ -71,7 +71,7 @@ struct SofuTabCustomizationView: View {
                         Label(tab.title, systemImage: tab.icon)
                     }
                 }.onMove(perform: manager.move)
-            } footer: { Text("All twelve tabs, including Settings, can be hidden and reordered. The independent Settings circle always remains available. If all tabs are hidden, Home is displayed as a recovery screen.") }
+            } footer: { Text("The four core tabs can be reordered. Additional destinations remain available through search and Settings. The account avatar always opens Settings. If all tabs are hidden, Home is displayed as a recovery screen.") }
             Button("Restore default layout") { manager.reset() }
         }
         .navigationTitle("Customize Tabs")

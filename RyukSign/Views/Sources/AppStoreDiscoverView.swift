@@ -4,12 +4,13 @@ import SwiftUI
 import CoreData
 
 enum SofuStoreSection: String, CaseIterable, Identifiable {
-    case today = "Today", games = "Games", apps = "Apps", sources = "Sources"
+    case today = "All", games = "Games", apps = "Apps", emulators = "Emulators", utilities = "Utilities", sources = "Sources"
     var id: String { rawValue }
 }
 
 struct AppStoreDiscoverView: View {
     @ObservedObject private var store = ODCatalogStore.shared
+    @ObservedObject private var updateChecker = AppUpdateChecker.shared
     @FetchRequest(entity: AltSource.entity(), sortDescriptors: [NSSortDescriptor(keyPath: \AltSource.name, ascending: true)]) private var sources: FetchedResults<AltSource>
     @State private var section: SofuStoreSection
     @State private var query = ""
@@ -20,6 +21,8 @@ struct AppStoreDiscoverView: View {
         let candidates = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? store.catalog.apps : store.catalog.search(query)
         return candidates.filter { entry in
             let game = entry.category?.contains("game") == true
+            if section == .emulators { return entry.category?.localizedCaseInsensitiveContains("emulat") == true }
+            if section == .utilities { return entry.category?.localizedCaseInsensitiveContains("utilit") == true }
             return section == .games ? game : section == .apps ? !game : true
         }
     }
@@ -31,9 +34,14 @@ struct AppStoreDiscoverView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 // Outside the scrolling content: pinned directly below the navigation header.
-                Picker("Store category", selection: $section) {
-                    ForEach(SofuStoreSection.allCases) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.segmented).padding().background(.ultraThinMaterial)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(SofuStoreSection.allCases.filter { $0 != .sources }) { category in
+                            Button(category.rawValue) { section = category }
+                                .buttonStyle(.bordered).tint(section == category ? .accentColor : .secondary)
+                        }
+                    }.padding(.horizontal)
+                }.padding(.vertical, 8)
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 22) {
                         if section == .sources { sourceResults }
@@ -51,7 +59,7 @@ struct AppStoreDiscoverView: View {
                             }
                         }
                         Divider()
-                        NavigationLink("Original Discover · all existing features") { ODDiscoverView(showsSearch: true) }
+                        NavigationLink("Browse all apps") { ODDiscoverView(showsSearch: true) }
                         NavigationLink("Browse source directory") { BariStoreDirectoryView() }
                         NavigationLink("App Store Fetcher · availability") { AppStoreFetcherView() }
                     }.padding(20)
@@ -59,7 +67,20 @@ struct AppStoreDiscoverView: View {
                 .refreshable { await store.load(force: true) }
             }
             .navigationTitle("Store")
-            .toolbar { ToolbarItem(placement: .navigationBarLeading) { NavigationLink { OmniSourceVIPView() } label: { Label("OmniSource", systemImage: "sparkles") } } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { NavigationLink("Sources") { SourcesView() } }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { SofuUpdatesHubView() } label: {
+                        Image(systemName: "arrow.down.circle")
+                            .overlay(alignment: .topTrailing) {
+                                if updateChecker.updateCount > 0 {
+                                    Text(String(updateChecker.updateCount)).font(.caption2).padding(3).background(.red, in: Circle()).foregroundStyle(.white).offset(x: 8, y: -8)
+                                }
+                            }
+                    }.accessibilityLabel("Updates")
+                }
+            }
+            .modifier(SofuAccountToolbar())
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")

@@ -15,6 +15,7 @@ import IDeviceSwift
 // MARK: - View
 struct SettingsView: View {
     @AppStorage(Storage.selectedCertificateKey) private var _storedSelectedCert: String = ""
+    @ObservedObject private var appleID = ODAppleIDManager.shared
     @ObservedObject private var _selfUpdate = SelfUpdateManager.shared
     @Environment(\.horizontalSizeClass) private var _sizeClass
 
@@ -95,8 +96,9 @@ struct SettingsView: View {
 extension SettingsView {
     @ViewBuilder
     private func _sections() -> some View {
-        Section("OmniSource") { NavigationLink("Public Store & VIP Membership") { OmniSourceVIPView() } }
+        Section { NavigationLink { ODAppleIDView() } label: { HStack { SofuAccountAvatar(); VStack(alignment: .leading) { Text("Apple ID & Accounts").font(.headline); Text(appleID.account?.displayName ?? "Sign in to SufoStore").font(.caption) } } } }
         SofuModularSettingsLinks()
+        SofuAutomationSettingsSection()
         #if !NIGHTLY && !DEBUG
         SettingsDonationCellView(site: _donationsUrl)
         #endif
@@ -113,7 +115,7 @@ extension SettingsView {
             } label: {
                 Label(.localized("Haptics"), systemImage: "iphone.radiowaves.left.and.right")
             }
-            Toggle(.localized("Use NovaDNS Dynamic"), isOn: Binding(
+            Toggle(.localized("🌐 Dynamic DNS"), isOn: Binding(
                 get: { UserDefaults.standard.bool(forKey: "SofuTest.useNovaDNSDynamic") },
                 set: { UserDefaults.standard.set($0, forKey: "SofuTest.useNovaDNSDynamic") }
             ))

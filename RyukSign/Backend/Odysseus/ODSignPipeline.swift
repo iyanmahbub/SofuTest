@@ -59,6 +59,8 @@ final class ODSignPipeline: ObservableObject {
 	}
 
 	/// Download id (app unique id) → what the Get button should show.
+	@Published var customizationApp: AnyApp?
+    private var advancedGets: [String: Bool] = [:]
 	@Published private(set) var phases: [String: GetPhase] = [:]
 
 	private var _pendingGets: Set<String> = []
@@ -126,6 +128,17 @@ final class ODSignPipeline: ObservableObject {
 		var options = inputOptions
 		var certificate: CertificatePair?
 		var appleIDMaterial: ODAppleIDSigningMaterial?
+        defer {
+            if let material = appleIDMaterial { try? FileManager.default.removeItem(at: material.p12URL.deletingLastPathComponent()) }
+        }
+        guard !ODAppleIDManager.shared.isSigningOperationActive else { throw ODSignError.cancelled }
+        ODAppleIDManager.shared.isSigningOperationActive = true
+        defer { ODAppleIDManager.shared.isSigningOperationActive = false }
+        let capacity = try URL.documentsDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
+        let appSize = Storage.shared.getUuidDirectory(for: app).map { FileManager.default.allocatedSize(at: $0) } ?? 0
+        guard capacity > max(256 * 1024 * 1024, appSize * 3) else {
+            throw NSError(domain: "SufoStore.Signing", code: 1, userInfo: [NSLocalizedDescriptionKey: "Not enough free storage to sign this app. Free some space and try again."])
+        }
 
 		if UserDefaults.standard.bool(forKey: ODPrefs.autoDeleteIPAs) {
 			options.post_deleteAppAfterSigned = true
@@ -145,6 +158,12 @@ final class ODSignPipeline: ObservableObject {
 				throw ODSignError.noCertificate
 			}
 			if let cert {
+                guard let expiry = cert.expiration, expiry > Date(),
+                      let profile = Storage.shared.getProvisionFileDecoded(for: cert), profile.ExpirationDate > Date() else {
+                    throw NSError(domain: "SufoStore.Signing", code: 2, userInfo: [NSLocalizedDescriptionKey: "The signing certificate or provisioning profile is expired or unreadable."])
+                }
+                guard let p12 = Storage.shared.getFile(.certificate, from: cert), let provision = Storage.shared.getFile(.provision, from: cert) else { throw ODSignError.noCertificate }
+                try SofuCertificatePairReview.validate(p12: p12, profile: provision, password: cert.password ?? "", bundleID: options.appIdentifier ?? app.identifier)
 				try await _revocationGate(
 					result: await _freshResult(for: cert),
 					name: cert.nickname ?? Storage.shared.getProvisionFileDecoded(for: cert)?.Name ?? .localized("This certificate")
@@ -154,7 +173,7 @@ final class ODSignPipeline: ObservableObject {
 
 		case .appleID:
 			let manager = ODAppleIDManager.shared
-			let base = options.appIdentifier ?? app.identifier ?? "com.odysseus.app"
+			let base = options.appIdentifier ?? app.identifier ?? "com.sufostore.app"
 			let material = try await manager.prepareSigning(
 				bundleIdentifier: base,
 				appName: options.appName ?? app.name ?? "App"
@@ -255,13 +274,23 @@ final class ODSignPipeline: ObservableObject {
 			return
 		}
 
+        guard phases[id] == nil, !_pendingGets.contains(id), DownloadManager.shared.getDownload(by: id) == nil else { return }
 		_pendingGets.insert(id)
 		phases[id] = .downloading
-		_ = DownloadManager.shared.startDownload(from: url, id: id)
+        let download = DownloadManager.shared.startDownload(from: url, id: id)
+        download.action = .keep
 	}
+
+    func download(_ app: ASRepository.App, customize: Bool = false, container: Bool = false) {
+        guard let url = app.currentDownloadUrl, phases[app.currentUniqueId] == nil else { return }
+        if customize || container { advancedGets[app.currentUniqueId] = container }
+        let download = DownloadManager.shared.startDownload(from: url, id: app.currentUniqueId)
+        download.action = .keep
+    }
 
 	func cancelGet(_ id: String) {
 		_pendingGets.remove(id)
+        advancedGets.removeValue(forKey: id)
 		phases[id] = nil
 		if let download = DownloadManager.shared.getDownload(by: id) {
 			DownloadManager.shared.cancelDownload(download)
@@ -289,7 +318,8 @@ final class ODSignPipeline: ObservableObject {
 	}
 
 	private func _didImport(uuid: String, downloadID: String) {
-		guard _pendingGets.remove(downloadID) != nil else { return }
+        let advanced = advancedGets.removeValue(forKey: downloadID)
+        guard _pendingGets.remove(downloadID) != nil || advanced != nil else { return }
 
 		let request: NSFetchRequest<Imported> = Imported.fetchRequest()
 		request.predicate = NSPredicate(format: "uuid == %@", uuid)
@@ -300,6 +330,11 @@ final class ODSignPipeline: ObservableObject {
 			return
 		}
 
+        if let container = advanced {
+            if container { Task { await LiveContainerManager.shared.send(imported, to: .primary) } }
+            else { customizationApp = AnyApp(base: imported) }
+            return
+        }
 		phases[downloadID] = .signing
 		Task { @MainActor in
 			let ok = await signAndInstall(imported)

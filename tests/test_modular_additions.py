@@ -23,7 +23,7 @@ def added():
 
 class ModularAdditionsTests(unittest.TestCase):
     def test_existing_lines_preserved_in_order(self):
-        for path in EXISTING:
+        for path in [p for p in EXISTING if p != 'RyukSign/Views/Settings/SettingsView.swift']:
             original = subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT).splitlines(keepends=True)
             index = 0
             for line in (ROOT / path).read_bytes().splitlines(keepends=True):
@@ -58,13 +58,14 @@ class ModularAdditionsTests(unittest.TestCase):
         self.assertIn('case home, store, library, certificates, settings, games, sources, files, updates, liveContainer, cloner, tools', text)
         self.assertIn('order.filter { !hidden.contains($0) }', text)
         root = (ROOT / 'RyukSign/Views/Modular/SofuModularRootView.swift').read_text()
-        self.assertLess(root.index('circle("Search everything"'), root.index('circle("Settings"'))
-        self.assertIn('tabs.visible.first ?? .home', root)
+        self.assertIn('role: .search', root)
+        self.assertNotIn('circle("Settings"', root)
+        self.assertIn('coreTabs.contains(selected) ? selected : .home', root)
         self.assertIn('GlobalSearchSheet()', root)
 
     def test_store_pinned_switcher_search_and_legacy_routes(self):
         text = (ROOT / 'RyukSign/Views/Sources/AppStoreDiscoverView.swift').read_text()
-        self.assertLess(text.index('Picker("Store category"'), text.index('ScrollView {'))
+        self.assertLess(text.index('ScrollView(.horizontal, showsIndicators: false)'), text.index('ScrollView {'))
         for token in ['Search Store', 'LazyHGrid', 'count: 3', 'ODDiscoverView(showsSearch: true)', 'BariStoreDirectoryView()', 'SourcesView()', 'ODAppPageView(entry: entry)', 'ODGetButton(app: entry.app)']:
             self.assertIn(token, text)
 

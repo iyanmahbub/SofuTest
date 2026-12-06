@@ -37,8 +37,8 @@ struct GlobalSearchSheet: View {
                     }
                 }
                 Section("Settings") {
-                    if query.isEmpty || "OmniSource VIP Membership".localizedCaseInsensitiveContains(query) {
-                        NavigationLink("OmniSource & VIP Membership") { OmniSourceVIPView() }
+                    if query.isEmpty || "Store Membership".localizedCaseInsensitiveContains(query) {
+                        NavigationLink("Store Membership") { OmniSourceVIPView() }
                     }
                     ForEach(SettingsPage.allCases.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.settings.contains(where: { $0.localizedCaseInsensitiveContains(query) }) }, id: \.self) { page in
                         NavigationLink(page.title) { SettingsView() }
@@ -50,7 +50,8 @@ struct GlobalSearchSheet: View {
                     }
                 }
             }
-            .navigationTitle("Global Search")
+            .navigationTitle("Search")
+            .modifier(SofuAccountToolbar())
             .searchable(text: $query, prompt: "Apps, games, IPAs, sources, certificates, settings")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
             .task { await store.load() }

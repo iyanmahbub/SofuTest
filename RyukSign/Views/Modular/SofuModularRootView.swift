@@ -27,57 +27,71 @@ struct SofuModularRootView: View {
     let legacy: AnyView
     @ObservedObject private var tabs = TabCustomizationManager.shared
     @ObservedObject private var theme = ThemeManager.shared
+    @ObservedObject private var pipeline = ODSignPipeline.shared
     @ObservedObject private var legacySelection = TabSelectionObserver.shared
     @State private var selected: SofuEcosystemTab = .home
     @State private var showSettings = false
     @State private var showSearch = false
     @State private var showLegacy = false
-    private var resolved: SofuEcosystemTab { tabs.visible.contains(selected) ? selected : tabs.visible.first ?? .home }
+    private var resolved: SofuEcosystemTab { coreTabs.contains(selected) ? selected : .home }
     var body: some View {
-        destination(resolved)
+        shell
             .tint(theme.preset.color)
-            .accentColor(theme.preset.color)
             .preferredColorScheme(theme.colorScheme)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                HStack(alignment: .bottom, spacing: 10) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 4) {
-                            ForEach(tabs.visible) { tab in
-                                Button { selected = tab } label: {
-                                    VStack(spacing: 4) {
-                                        Image(systemName: tab.icon).font(.title3)
-                                        Text(tab.title).font(.caption2).lineLimit(1)
-                                    }.frame(minWidth: 62, minHeight: 52)
-                                        .foregroundStyle(resolved == tab ? theme.preset.color : Color.secondary)
-                                }.buttonStyle(.plain)
-                                    .accessibilityAddTraits(resolved == tab ? .isSelected : [])
-                            }
-                        }.padding(6)
-                    }.background(.ultraThinMaterial, in: Capsule())
-                    VStack(spacing: 10) {
-                        circle("Search everything", icon: "magnifyingglass") { showSearch = true }
-                        circle("Settings", icon: "gearshape.fill") { showSettings = true }
-                    }
-                }.padding(.horizontal, 12).padding(.bottom, 4)
-            }
-            .sheet(isPresented: $showSettings) { SofuCombinedSettingsView(openLegacy: { showSettings = false; showLegacy = true }) }
+            .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
+            .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showSearch) { GlobalSearchSheet() }
-            .fullScreenCover(isPresented: $showLegacy) {
-                legacy.safeAreaInset(edge: .top) { Button("Return to modular workspace") { showLegacy = false }.padding(10).frame(maxWidth: .infinity).background(.regularMaterial) }
-            }
+            .fullScreenCover(item: $pipeline.customizationApp) { app in SigningView(app: app.base) }
             .onReceive(legacySelection.$selectedTab.dropFirst()) { tab in
                 let mapped: SofuEcosystemTab
                 switch tab {
-                case .sources: mapped = .sources
+                case .sources: mapped = .store
                 case .library: mapped = .library
-                case .tweaks: mapped = .tools
-                case .settings: mapped = .settings
+                case .tweaks: showSearch = true; return
+                case .settings: showSettings = true; return
                 case .certificates: mapped = .certificates
                 }
                 // External URL/download navigation must not disappear into the legacy observer.
                 if tabs.hidden.contains(mapped) { tabs.setEnabled(mapped, true) }
                 selected = mapped
             }
+    }
+    @ViewBuilder private var shell: some View {
+        if #available(iOS 18.0, *) {
+            TabView(selection: $selected) {
+                ForEach(coreTabs) { tab in
+                    Tab(tab.title, systemImage: tab.icon, value: tab) {
+                        destination(tab)
+                    }
+                }
+                Tab(value: SofuEcosystemTab.tools, role: .search) {
+                    GlobalSearchSheet()
+                }
+            }
+            .tabViewStyle(.sidebarAdaptable)
+        } else {
+            destination(resolved)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    HStack(spacing: 10) {
+                        HStack(spacing: 4) {
+                            ForEach(coreTabs) { tab in
+                                Button { withAnimation(.spring()) { selected = tab } } label: {
+                                    VStack(spacing: 4) {
+                                        Image(systemName: tab.icon)
+                                        Text(tab.title).font(.caption2)
+                                    }.frame(maxWidth: .infinity, minHeight: 48)
+                                }.buttonStyle(.plain)
+                                    .accessibilityAddTraits(resolved == tab ? .isSelected : [])
+                            }
+                        }.padding(6).background(.ultraThinMaterial, in: Capsule())
+                        circle("Search", icon: "magnifyingglass") { showSearch = true }
+                    }.padding(.horizontal, 12).padding(.bottom, 4)
+                }
+        }
+    }
+    private var coreTabs: [SofuEcosystemTab] {
+        let core: [SofuEcosystemTab] = [.home, .store, .library, .certificates]
+        return tabs.order.filter { core.contains($0) }
     }
     private func circle(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: icon).font(.title3).frame(width: 50, height: 50).background(.ultraThinMaterial, in: Circle()) }
@@ -89,7 +103,7 @@ struct SofuModularRootView: View {
         case .store: AppStoreDiscoverView()
         case .library: SofuLibraryWorkspaceView()
         case .certificates: CertificatesHubView()
-        case .settings: SofuCombinedSettingsView(openLegacy: { showLegacy = true })
+        case .settings: SettingsView()
         case .games: AppStoreDiscoverView(initialSection: .games)
         case .sources: SourcesView()
         case .files: NavigationStack { InAppFileManagerView() }
@@ -107,41 +121,26 @@ struct SofuLibraryWorkspaceView: View {
         VStack(spacing: 0) {
             Picker("Library section", selection: $files) { Text("Apps").tag(false); Text("Files").tag(true) }
                 .pickerStyle(.segmented).padding().background(.regularMaterial)
-            if files { NavigationStack { InAppFileManagerView() } } else { LibraryView() }
+            if files { NavigationStack { InAppFileManagerView().modifier(SofuAccountToolbar()) } } else { LibraryView() }
         }
     }
 }
 
 struct SofuCombinedSettingsView: View {
     var openLegacy: () -> Void = {}
-    var body: some View {
-        NavigationStack {
-            List {
-                Section { SofuActiveIdentityCard() }
-                Section("OmniSource") { NavigationLink("Public Store & VIP Membership") { OmniSourceVIPView() } }
-                SofuModularSettingsLinks()
-                Section("Existing controls") {
-                    NavigationLink("All signing, installation & advanced settings") { SettingsView() }
-                    Button("Open original navigation", action: openLegacy)
-                }
-            }.navigationTitle("Settings")
-        }
-    }
+    var body: some View { SettingsView() }
 }
 
 struct SofuModularSettingsLinks: View {
     var body: some View {
-        Section("Modular workspace") {
-            Toggle("Use modular navigation", isOn: Binding(
-                get: { UserDefaults.standard.object(forKey: "SofuTest.modular.primaryRoot.v1") as? Bool ?? true },
-                set: { UserDefaults.standard.set($0, forKey: "SofuTest.modular.primaryRoot.v1") }
-            ))
-            NavigationLink("Customize Tabs") { SofuTabCustomizationView() }
-            NavigationLink("Theme & Alternate App Icon") { SofuThemeSettingsView() }
-            NavigationLink("Refresh & Cellular Policy") { SofuRefreshPolicyView() }
-            NavigationLink("Documents Snapshots") { SofuDocumentsBackupView() }
-            NavigationLink("Credits & Capability Notes") { SofuIntegrationNotesView() }
+        Section("Appearance & Storage") {
+            NavigationLink("🎨 Theme & App Icon") { SofuThemeSettingsView() }
+            NavigationLink("🧭 Customize Tabs") { SofuTabCustomizationView() }
+            NavigationLink("💾 Backup & Restore") { SofuDocumentsBackupView() }
+            NavigationLink("🔐 App Lock") { HiddenAppsVaultView() }
+            NavigationLink("📄 Licenses & Capabilities") { SofuIntegrationNotesView() }
         }
+
     }
 }
 

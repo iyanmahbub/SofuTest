@@ -85,3 +85,10 @@ do not replace those checks.
   passed `sh -n`; `_site` built successfully; `git diff --check` was clean.
 - Native build remains covered by successful run `47562086388`. This polish
   does not change Swift or native build workflows.
+
+## Native navigation follow-up
+
+The search-role tabs and Library toolbar update add native identifier-match tests.
+See `NATIVE-INTEGRATIONS.md` for reviewed source revisions, ported sections and
+remaining engine work. Local structural checks are not a substitute for Xcode
+compilation or simulator tests; the macOS CI run is the native build authority.
