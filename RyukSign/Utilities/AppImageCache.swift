@@ -69,7 +69,10 @@ struct SofuCachedImage: View {
     var body: some View {
         Group {
             if let image { Image(uiImage: image).resizable().scaledToFill() }
-            else { Rectangle().fill(.quaternary).overlay { Image(systemName: "app.dashed").foregroundStyle(.secondary) } }
+            else {
+                RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [.accentColor, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .overlay { Image(systemName: "app.fill").font(.title2).foregroundStyle(.white) }
+            }
         }.clipped().task(id: url) {
             image = nil
             guard let url else { return }

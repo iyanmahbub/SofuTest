@@ -14,10 +14,11 @@ enum DownloadPhase: String, Codable, Hashable {
 	case paused
 	case importing
 	case signing
+    case installing
 	case completed
 
 	var isProcessing: Bool {
-		self == .importing || self == .signing
+		self == .importing || self == .signing || self == .installing
 	}
 
 	var icon: String {
@@ -27,6 +28,7 @@ enum DownloadPhase: String, Codable, Hashable {
 		case .paused: return "pause.fill"
 		case .importing: return "shippingbox.fill"
 		case .signing: return "signature"
+        case .installing: return "arrow.down.app"
 		case .completed: return "checkmark"
 		}
 	}

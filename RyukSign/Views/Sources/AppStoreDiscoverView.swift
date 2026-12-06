@@ -105,7 +105,7 @@ struct AppStoreDiscoverView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHGrid(rows: Array(repeating: GridItem(.fixed(78)), count: 3), spacing: 22) {
                     ForEach(Array(entries.sorted { ($0.updatedDate ?? .distantPast) > ($1.updatedDate ?? .distantPast) }.prefix(18))) { entry in
-                        appRow(entry).frame(width: 290)
+                        appRow(entry).frame(width: 320)
                     }
                 }
             }
@@ -142,10 +142,10 @@ struct AppStoreDiscoverView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("FEATURED BY YOUR SOURCE").font(.caption.bold())
                                 SofuCachedImage(url: entry.app.iconURL).frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 16))
-                                Text(entry.app.currentName).font(.title2.bold())
+                                Text(entry.app.currentName).font(.title2.bold()).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                                 Text(entry.primary.sourceName).font(.caption)
                             }.foregroundStyle(.white).padding(22)
-                        }.frame(width: 280, height: 260).clipShape(RoundedRectangle(cornerRadius: 26))
+                        }.frame(width: 320, height: 280).clipShape(RoundedRectangle(cornerRadius: 26))
                     }.buttonStyle(.plain)
                 }
             }

@@ -56,6 +56,7 @@ class DownloadManager: NSObject, ObservableObject {
 
 	// `Any?` so the property carries no availability requirement (ActivityKit is 16.1+, app deploys to 16.0).
 	var downloadActivity: Any?
+    var pipelineActivity: Any?
 
 	@available(iOS 16.2, *)
 	var _downloadActivity: Activity<DownloadActivityAttributes>? {

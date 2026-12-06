@@ -18,7 +18,7 @@ final class PairingCodeActivityController {
             if let activity {
                 Task { await activity.update(content) }
             } else {
-                activity = try Activity.request(attributes: PairingCodeAttributes(deviceName: "SofuTest"), content: content, pushType: nil)
+                activity = try Activity.request(attributes: PairingCodeAttributes(deviceName: "SufoStore"), content: content, pushType: nil)
             }
             lastError = nil
         } catch { lastError = error.localizedDescription }

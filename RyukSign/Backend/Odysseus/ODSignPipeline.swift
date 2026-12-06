@@ -263,12 +263,14 @@ final class ODSignPipeline: ObservableObject {
             if let downloadID {
                 installingGets[uuid] = downloadID
                 phases[downloadID] = .installing
+                DownloadManager.shared.reportPipelinePhase(.installing, name: app.name ?? "App")
             }
 			install(signedUUID: uuid)
 			return true
 		} catch ODSignError.cancelled {
 			return false
 		} catch {
+            DownloadManager.shared.stopPipelineActivity()
             DiagnosticLogManager.record(error, phase: "Signing")
 			ODTheme.failure()
 			UIAlertController.showAlertWithOk(
@@ -317,13 +319,14 @@ final class ODSignPipeline: ObservableObject {
 
     func installationFinished(uuid: String?, error: Error? = nil, cancelled: Bool = false) {
         guard let uuid, let downloadID = installingGets.removeValue(forKey: uuid) else { return }
-        if cancelled { phases[downloadID] = nil }
-        else if let error { phases[downloadID] = .failed(error.localizedDescription) }
+        if cancelled { phases[downloadID] = nil; DownloadManager.shared.stopPipelineActivity() }
+        else if let error { phases[downloadID] = .failed(error.localizedDescription); DownloadManager.shared.stopPipelineActivity() }
         else {
             if let app = Storage.shared.getAllApps().first(where: { $0.uuid == uuid }), let identifier = app.identifier {
                 installedBundleIDs[downloadID] = identifier
             }
             phases[downloadID] = .installed
+            DownloadManager.shared.reportPipelinePhase(.completed, name: "Installed")
         }
     }
 
@@ -379,6 +382,7 @@ final class ODSignPipeline: ObservableObject {
             return true
         }
 		phases[downloadID] = .signing
+        DownloadManager.shared.reportPipelinePhase(.signing, name: imported.name ?? "App")
 		Task { @MainActor in
 			let ok = await signAndInstall(imported, downloadID: downloadID)
             if !ok { phases[downloadID] = .failed(.localized("Signing failed")) }
