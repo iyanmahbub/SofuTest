@@ -280,6 +280,7 @@ struct SofuLibrarySectionPicker: View {
     var body: some View {
         Picker("Library section", selection: files) { Text("Apps").tag(false); Text("Files").tag(true) }
             .pickerStyle(.segmented).frame(maxWidth: 150)
+            .accessibilityIdentifier("Library section")
     }
 }
 
