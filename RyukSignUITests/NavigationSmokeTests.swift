@@ -88,11 +88,18 @@ final class NavigationSmokeTests: XCTestCase {
     }
 
     private func settingsButton() -> XCUIElement {
-        app.buttons.matching(identifier: "Settings").matching(NSPredicate(format: "hittable == true")).firstMatch
+        let buttons = app.buttons.matching(identifier: "Settings")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            buttons.allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+        return buttons.allElementsBoundByIndex.first { $0.exists && $0.isHittable } ?? buttons.firstMatch
     }
 
     private func waitUntilHittable(_ element: XCUIElement, context: String) {
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND hittable == true"), object: element)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            element.exists && element.isHittable
+        }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed, "Unreachable Settings on \(context)")
     }
 
