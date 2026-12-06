@@ -380,3 +380,27 @@ Reference: fresh clone of `mirazbakis/Odysseus` at `6ec6d6062ed6ccc3460fdb6b1632
 | One-Tap Get and Liquid Glass components | [ALREADY COMPLETE] | Existing pipeline and native availability-gated effects reused without replacing engines. |
 
 No baseline implementation file is edited: checked against all 365 paths in `Docs/integrity/ryuksign-file-audit.json`. Only existing custom Swift files/tests and documentation changed; no new file, duplicate root or project/framework registration. Added native XCTest coverage for profile persistence/isolation and launch mapping; native tests are authored but not executed locally. Local Python tests: 111 pass; CI helpers: 15 pass. Python pbxproj parse and changed-Swift grammar checks pass; these are not Xcode type checking or pixel/device verification. Temporary checkout removed before commit. No CI run triggered/awaited and no push performed in this pass.
+
+### Final execution-report recheck
+
+Repeated the fresh-clone comparison at the same pinned upstream revision: all 316 inventoried regular blobs match their recorded hashes. All 365 baseline paths remain present. Existing implementations and the opt-in navigation merge from `7abe613` were rechecked; no new Swift/UI gap was identified, so this repeat adds only audit text. The current pass changes no baseline or custom implementation file. Earlier targeted edits in `58740ff` did change Library baseline-derived files; preservation here means retaining those existing features, not claiming byte identity with the original upstream repository.
+
+Verification repeated: 111 Python tests pass; 15 CI-helper tests pass; Python pbxproj loading and explicit-ID uniqueness pass; all cumulatively edited Swift files pass grammar parsing. The reference checkout was deleted. No Swift file was added, so no PBXFileReference/PBXGroup/PBXSourcesBuildPhase or Apple framework change was required. Native XCTest sources are present but have not been executed as part of this source-only review. No CI run is requested or awaited. The report commit uses `[skip ci]` so the requested branch push does not request push/pull-request CI builds.
+
+Execution inventory since `ff1be92` (every changed tracked path; no created/deleted tracked files):
+
+- `RyukSign/Backend/Certificates/ODOCSPChecker.swift`: require verified OCSP signature/trust result before definitive status mapping; used by certificate checks and signing gates (`58740ff`).
+- `RyukSign/Backend/Certificates/ODRevocationPolicy.swift`: preserve legacy policy until explicitly overridden by current Settings preference (`58740ff`).
+- `RyukSign/Backend/Odysseus/ODSignPipeline.swift`: use current Settings policy for One-Tap Get/signing (`58740ff`).
+- `RyukSign/Views/Library/LibraryCellView.swift`: render profile-bounded expiry, trusted/fresh imported-certificate status and checked/revoked details; Apple ID signing-record expiry fallback (`58740ff`).
+- `RyukSign/Views/Library/LibraryView.swift`: single scheduled status refresh and safe-area Apps/Files picker rather than crowded principal item (`58740ff`).
+- `RyukSignTests/NativeRuntimeTests.swift`: native policy-precedence regression test (`58740ff`); not locally executed.
+- `RyukSign/Backend/Modular/TabCustomizationManager.swift`: independent Discover profile, primary items, persistence/reset and profile-aware launch mapping; existing Customize Tabs wrapper hosts opt-in controls (`7abe613`).
+- `RyukSign/Views/Modular/SofuModularRootView.swift`: same-shell native Discover layout, exact upstream primary labels/icons, native Search/sidebar/minimize, older-system fallback and Settings customization entry (`7abe613`).
+- `RyukSignTests/SofuModularTests.swift`: native profile-isolation/persistence/primary-item/launch tests (`7abe613`); not locally executed.
+- `tests/test_modular_additions.py`: source assertions accept the profile-specific fallback and explicit existing preference bindings, retaining other owner guards (`7abe613`).
+- `tests/test_native_store_polish.py`: source assertions cover opt-in layout, independent preferences, symbols, reused destinations and native behavior (`7abe613`).
+- `README.md`: user entry points and verification limitations (`c430d9a`, `7abe613`).
+- `SOURCE_AUDIT_TRACKER.md`: feature decisions, comparison evidence, preservation limits and execution inventory (`58740ff` onward).
+
+The pre-existing untracked `Docs/integrity/` reports were read but not modified or included in these commits. Zero deleted files does not mean zero removed lines: the diff includes targeted line replacements, reported explicitly in the final diff statistics.
