@@ -165,6 +165,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	}
 
 	private func fail(_ download: Download, error: Error, status: String) {
+        Task { @MainActor in ODSignPipeline.shared.downloadFailed(download.id, message: error.localizedDescription) }
 		if isAppInBackground {
 			sendCompletionNotification(for: download, status: "❌ \(status)")
 		} else {

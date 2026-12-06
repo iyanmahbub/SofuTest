@@ -75,7 +75,7 @@ do not replace those checks.
 
 ## Latest local results
 
-- Portal: 95 tests passed.
+- Portal and native structural checks: 99 tests passed.
 - Local runtime: 144 tests run, nine optional tests skipped; all others passed.
   Test fixtures emit non-fatal socket/log ResourceWarnings on teardown.
 - Seven browser suites passed: store, polish, engineering, handoff, icons,
@@ -92,3 +92,8 @@ The search-role tabs and Library toolbar update add native identifier-match test
 See `NATIVE-INTEGRATIONS.md` for reviewed source revisions, ported sections and
 remaining engine work. Local structural checks are not a substitute for Xcode
 compilation or simulator tests; the macOS CI run is the native build authority.
+
+The native navigation change passed run `47611496006`: simulator and device
+compilation, bundled privacy manifest, IPA packaging and RyukSignTests. Later
+signing/integrity and GET wiring changes are tracked separately in PR #1 so a
+prior successful run is not presented as validation of newer code.

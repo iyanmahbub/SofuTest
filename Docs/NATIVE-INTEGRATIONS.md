@@ -80,3 +80,12 @@ in-flight authentication returns after the app locked again. New folder names
 cannot contain path traversal. Relaunch no longer marks pending installations
 completed without evidence. Installation-server health checks retry transient
 transport failures only, never certificate trust failures or cancellation.
+
+Import completion now calls the GET pipeline directly; it no longer waits for an
+unposted import notification. Signed GET results enter the existing native install
+queue instead of posting an install notification with no listener. Download/import
+failures clear pending actions, and unrelated imports keep their own automation.
+
+GET starts the install queue without automatically opening its custom progress
+sheet. The existing progress pill can reopen details; failures still surface.
+The native installation consent prompt is not suppressed.

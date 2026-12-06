@@ -78,7 +78,7 @@ final class ODSignPipeline: ObservableObject {
 			}
 			guard let downloadID = notification.userInfo?["downloadID"] as? String else { return }
 			Task { @MainActor in
-				ODSignPipeline.shared._didImport(uuid: uuid, downloadID: downloadID)
+				_ = ODSignPipeline.shared.acceptImported(uuid: uuid, downloadID: downloadID)
 			}
 		}
 	}
@@ -231,7 +231,12 @@ final class ODSignPipeline: ObservableObject {
 
 	/// Shows the install sheet for a signed app.
 	func install(signedUUID: String?) {
-		NotificationCenter.default.post(name: .odysseusPresentInstall, object: signedUUID)
+        guard let signedUUID else { return }
+        let request: NSFetchRequest<Signed> = Signed.fetchRequest()
+        request.predicate = NSPredicate(format: "uuid == %@", signedUUID)
+        request.fetchLimit = 1
+        guard let signed = try? Storage.shared.context.fetch(request).first else { return }
+        InstallQueue.shared.enqueue(signed, presentsSheet: false)
 	}
 
 	/// Sign with the defaults and install. Shows errors as alerts.
@@ -266,23 +271,23 @@ final class ODSignPipeline: ObservableObject {
 		let id = app.currentUniqueId
 
 		if case .certificate(.none) = defaultIdentity {
-			// Nothing to sign with: just download, like before.
-			_ = DownloadManager.shared.startDownload(from: url, id: id)
-			UIAlertController.showAlertWithOk(
-				title: .localized("Downloading only"),
-				message: .localized("There's no certificate or Apple ID to sign with yet, so the app will be saved to your Library. Add a certificate in Library or sign in with your Apple ID in Settings to install apps in one tap.")
-			)
+            let setup = UIAlertAction(title: .localized("Open Settings"), style: .default) { _ in
+                Task { @MainActor in TabSelectionObserver.shared.selectedTab = .settings }
+            }
+            let cancel = UIAlertAction(title: .localized("Cancel"), style: .cancel)
+            UIAlertController.showAlert(title: .localized("Set Up Signing"), message: .localized("Add a certificate or sign in with your Apple ID before installing. To save an unsigned IPA, long-press GET and choose Download IPA Only."), actions: [cancel, setup])
 			return
 		}
 
-        guard phases[id] == nil, !_pendingGets.contains(id), DownloadManager.shared.getDownload(by: id) == nil else { return }
+        guard phases[id] == nil, !_pendingGets.contains(id), !DownloadManager.shared.downloads.contains(where: { $0.url == url }) else { return }
 		_pendingGets.insert(id)
 		phases[id] = .downloading
         _ = DownloadManager.shared.startDownload(for: app, then: .keep)
 	}
 
     func download(_ app: ASRepository.App, customize: Bool = false, container: Bool = false) {
-        guard let url = app.currentDownloadUrl, phases[app.currentUniqueId] == nil else { return }
+        guard let url = app.currentDownloadUrl, phases[app.currentUniqueId] == nil,
+              !DownloadManager.shared.downloads.contains(where: { $0.url == url }) else { return }
         if customize || container { advancedGets[app.currentUniqueId] = container }
         _ = DownloadManager.shared.startDownload(for: app, then: .keep)
     }
@@ -295,6 +300,18 @@ final class ODSignPipeline: ObservableObject {
 			DownloadManager.shared.cancelDownload(download)
 		}
 	}
+
+    func downloadCancelled(_ id: String) {
+        _pendingGets.remove(id)
+        advancedGets.removeValue(forKey: id)
+        phases[id] = nil
+    }
+
+    func downloadFailed(_ id: String, message: String) {
+        let wasPending = _pendingGets.remove(id) != nil
+        let wasAdvanced = advancedGets.removeValue(forKey: id) != nil
+        if wasPending || wasAdvanced { phases[id] = .failed(message) }
+    }
 
 	func clearFailure(_ id: String) {
 		if case .failed = phases[id] { phases[id] = nil }
@@ -316,9 +333,10 @@ final class ODSignPipeline: ObservableObject {
 		}
 	}
 
-	private func _didImport(uuid: String, downloadID: String) {
+    @discardableResult
+    func acceptImported(uuid: String, downloadID: String) -> Bool {
         let advanced = advancedGets.removeValue(forKey: downloadID)
-        guard _pendingGets.remove(downloadID) != nil || advanced != nil else { return }
+        guard _pendingGets.remove(downloadID) != nil || advanced != nil else { return false }
 
 		let request: NSFetchRequest<Imported> = Imported.fetchRequest()
 		request.predicate = NSPredicate(format: "uuid == %@", uuid)
@@ -326,19 +344,20 @@ final class ODSignPipeline: ObservableObject {
 
 		guard let imported = try? Storage.shared.context.fetch(request).first else {
 			phases[downloadID] = .failed(ODSignError.importFailed.localizedDescription)
-			return
+			return true
 		}
 
         if let container = advanced {
             if container { Task { await LiveContainerManager.shared.send(imported, to: .primary) } }
             else { customizationApp = AnyApp(base: imported) }
-            return
+            return true
         }
 		phases[downloadID] = .signing
 		Task { @MainActor in
 			let ok = await signAndInstall(imported)
 			phases[downloadID] = ok ? nil : .failed(.localized("Signing failed"))
 		}
+        return true
 	}
 
 	// MARK: Revocation

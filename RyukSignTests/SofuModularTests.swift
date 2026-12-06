@@ -46,6 +46,14 @@ final class SofuModularTests: XCTestCase {
         XCTAssertNil(LiveContainerManager.launchURL(folder: "../Guest.app"))
         XCTAssertNil(LiveContainerManager.launchURL(folder: ".app"))
     }
+    @MainActor
+    func testUnrelatedImportsAreNotClaimedByGet() {
+        let pipeline = ODSignPipeline.shared
+        XCTAssertFalse(pipeline.acceptImported(uuid: UUID().uuidString, downloadID: UUID().uuidString))
+        let count = InstallQueue.shared.apps.count
+        pipeline.install(signedUUID: UUID().uuidString)
+        XCTAssertEqual(InstallQueue.shared.apps.count, count)
+    }
     func testInstallerRetriesOnlyTransientTransportErrors() {
         XCTAssertTrue(ServerInstaller.isTransient(URLError(.timedOut)))
         XCTAssertTrue(ServerInstaller.isTransient(URLError(.networkConnectionLost)))

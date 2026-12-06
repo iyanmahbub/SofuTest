@@ -36,6 +36,10 @@ class NativeStorePolishTests(unittest.TestCase):
         self.assertIn('startDownload(for: app, then: .keep)', pipeline)
         self.assertIn('SofuCertificatePairReview.validate', pipeline)
         self.assertIn('volumeAvailableCapacityForImportantUsageKey', pipeline)
+        self.assertIn('InstallQueue.shared.enqueue(signed, presentsSheet: false)', pipeline)
+        downloads = (ROOT/'RyukSign/Backend/Observable/DownloadManager.swift').read_text()
+        self.assertIn('ODSignPipeline.shared.acceptImported(uuid: uuid, downloadID: download.id)', downloads)
+        self.assertIn('ODSignPipeline.shared.downloadFailed', downloads)
 
     def test_manifest_and_display_identity(self):
         manifest = plistlib.loads((ROOT/'RyukSign/Resources/PrivacyInfo.xcprivacy').read_bytes())

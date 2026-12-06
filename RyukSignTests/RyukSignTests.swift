@@ -11,6 +11,15 @@ final class RyukSignTests: XCTestCase {
         XCTAssertEqual(repository.apps.first?.name, "Fixture App")
     }
 
+    func testVersionOnlyDownloadsHaveStableIDsAndChecksums() throws {
+        let data = Data(#"{"name":"Fixture","apps":[{"name":"App","bundleIdentifier":"com.example.fixture","sha256":"app-digest","versions":[{"version":"2.0","downloadURL":"https://example.com/v2.ipa","sha256":"version-digest"}]}]}"#.utf8)
+        let repository = try JSONDecoder().decode(ASRepository.self, from: data)
+        let app = try XCTUnwrap(repository.apps.first)
+        XCTAssertEqual(app.sha256, "app-digest")
+        XCTAssertEqual(app.currentAppVersion?.sha256, "version-digest")
+        XCTAssertEqual(app.currentUniqueId, app.currentUniqueId)
+        XCTAssertTrue(app.currentUniqueId.contains("https://example.com/v2.ipa"))
+    }
     func testEmptyRepositoryIsRejected() {
         let data = Data(#"{"name":"Empty Fixture","apps":[]}"#.utf8)
         XCTAssertThrowsError(try JSONDecoder().decode(ASRepository.self, from: data))

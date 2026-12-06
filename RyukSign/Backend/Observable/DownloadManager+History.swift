@@ -16,6 +16,7 @@ struct DownloadRecord: Identifiable {
 	let action: AutoSignManager.Action?
 	let onlyArchiving: Bool
 	let error: String?
+    let expectedSHA256: String?
 
 	var failed: Bool { error != nil }
 
@@ -41,7 +42,8 @@ extension DownloadManager {
 			origin: download.origin,
 			action: download.action,
 			onlyArchiving: download.onlyArchiving,
-			error: error?.localizedDescription
+			error: error?.localizedDescription,
+            expectedSHA256: download.expectedSHA256
 		)
 		recent = [record] + recent.filter { $0.id != record.id }.prefix(Self.recentLimit - 1)
 	}
@@ -53,6 +55,7 @@ extension DownloadManager {
 			startArchive(from: record.url, id: record.id, appName: record.fileName)
 		} else {
 			let download = startDownload(from: record.url, id: record.id, appName: record.fileName, appDescription: record.appDescription)
+			download.expectedSHA256 = record.expectedSHA256
 			download.origin = record.origin
 			download.action = record.action
 		}

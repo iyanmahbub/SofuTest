@@ -44,7 +44,7 @@ final class InstallQueue: ObservableObject {
 		if isFinished { clear() }
 	}
 
-	func enqueue(_ app: AppInfoPresentable, exporting: Bool = false) {
+	func enqueue(_ app: AppInfoPresentable, exporting: Bool = false, presentsSheet: Bool = true) {
 		let entry = AnyApp(base: app, archive: exporting)
 		guard !apps.contains(where: { $0.id == entry.id }) else { return }
 
@@ -52,7 +52,7 @@ final class InstallQueue: ObservableObject {
 		apps.append(entry)
 
 		InstallQueueWindow.shared.ensure()
-		isSheetPresented = true
+        if presentsSheet { isSheetPresented = true }
 		activate()
 	}
 

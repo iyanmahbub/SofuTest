@@ -643,6 +643,7 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	func cancelDownload(_ download: Download) {
+        Task { @MainActor in ODSignPipeline.shared.downloadCancelled(download.id) }
 		download.task?.cancel()
 		download.isActive = false
 
@@ -759,7 +760,13 @@ class DownloadManager: NSObject, ObservableObject {
 		}
 	}
 
+    @MainActor
 	private func autoSignOrFinish(_ app: AppInfoPresentable, for download: Download) {
+        if let uuid = app.uuid, !download.onlyArchiving { ODDownloadOrigin.markDownloaded(uuid) }
+        if let uuid = app.uuid, ODSignPipeline.shared.acceptImported(uuid: uuid, downloadID: download.id) {
+            finishImport(of: download)
+            return
+        }
 		let action = download.action ?? .current
 		guard action != .keep else {
 			if isAppInBackground { sendCompletionNotification(for: download, status: "✅ \(String.localized("Added to Library"))") }
@@ -799,6 +806,9 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 
 	private func finishImport(of download: Download, error: Error? = nil) {
+        if let error {
+            Task { @MainActor in ODSignPipeline.shared.downloadFailed(download.id, message: error.localizedDescription) }
+        }
 		download.isActive = false
 		endImport(for: download)
 		record(download, error: error)
