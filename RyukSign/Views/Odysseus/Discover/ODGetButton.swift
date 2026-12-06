@@ -114,7 +114,8 @@ struct ODGetButton: View {
 	}
 
     private func refreshInstalled() {
-        installedStatus = installed.status(source: app.bundleIdentifier, version: app.currentVersion)
+        guard let source = app.id else { installedStatus = nil; return }
+        installedStatus = installed.status(source: source, version: app.currentVersion)
     }
 
 	private func _get() {

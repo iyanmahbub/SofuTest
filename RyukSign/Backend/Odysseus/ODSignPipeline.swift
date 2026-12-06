@@ -298,7 +298,7 @@ final class ODSignPipeline: ObservableObject {
 
         if phases[id] == .installed { phases[id] = nil }
         guard phases[id] == nil, !_pendingGets.contains(id), !DownloadManager.shared.downloads.contains(where: { $0.url == url }) else { return }
-        requestedBundleIDs[id] = app.bundleIdentifier
+        requestedBundleIDs[id] = app.id
 		_pendingGets.insert(id)
 		phases[id] = .downloading
         _ = DownloadManager.shared.startDownload(for: app, then: .keep)
