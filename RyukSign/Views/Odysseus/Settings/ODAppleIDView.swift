@@ -123,7 +123,7 @@ struct ODAppleIDView: View {
 				Text(.localized("Use your own Apple ID"))
 					.font(.system(.title3, design: .rounded).weight(.bold))
 					.foregroundStyle(.primary)
-				Text(.localized("Odysseus makes a development certificate on your Apple ID and signs apps for this device with it. Free Apple IDs: apps last 7 days, up to 3 at a time, 10 new App IDs a week."))
+				Text(.localized("SufoStore makes a development certificate on your Apple ID and signs apps for this device with it. Free Apple IDs: apps last 7 days, up to 3 at a time, 10 new App IDs a week."))
 					.font(.subheadline)
 					.foregroundStyle(.secondary)
 				Button(.localized("Sign In")) { _isSigningIn = true }
@@ -133,7 +133,7 @@ struct ODAppleIDView: View {
 			.padding(.vertical, 8)
 			.listRowBackground(ODTheme.navy)
 		} footer: {
-			Text(.localized("Your password goes to Apple only. Anisette data (needed by Apple's login) comes from the anisette server below, like SideStore."))
+			Text(.localized("Your password goes to Apple only. Anisette data (needed by Apple's login) comes from the anisette server below."))
 		}
 	}
 
@@ -203,7 +203,7 @@ struct ODAppleIDView: View {
 				.disabled(_manager.isWorking)
 			}
 		} header: {
-			Text(.localized("Odysseus Certificate"))
+			Text(.localized("SufoStore Certificate"))
 		} footer: {
 			if let error = _manager.lastError {
 				Text(error).foregroundStyle(ODTheme.revoked)
@@ -246,7 +246,7 @@ struct ODAppleIDView: View {
 						}
 						Spacer()
 						if isOurs {
-							ODPill(text: .localized("Odysseus"), color: Color.accentColor)
+							ODPill(text: .localized("SufoStore"), color: Color.accentColor)
 						}
 					}
 					.swipeActions {
@@ -267,7 +267,7 @@ struct ODAppleIDView: View {
 		} header: {
 			Text(.localized("Certificates on This Apple ID"))
 		} footer: {
-			Text(.localized("If Odysseus can't make a certificate because the limit is reached, revoke one here. Swipe to revoke."))
+			Text(.localized("If SufoStore can't make a certificate because the limit is reached, revoke one here. Swipe to revoke."))
 		}
 		.listRowBackground(ODTheme.navy)
 	}
@@ -283,7 +283,7 @@ struct ODAppleIDView: View {
 		} header: {
 			Text(.localized("This Device"))
 		} footer: {
-			Text(.localized("Profiles only work on registered devices. Odysseus gets the UDID by pairing with this device, or from your pairing file (Settings → Installation). Leave the field empty to use it."))
+			Text(.localized("Profiles only work on registered devices. SufoStore gets the UDID by pairing with this device, or from your pairing file (Settings → Installation). Leave the field empty to use it."))
 		}
 		.listRowBackground(ODTheme.navy)
 	}
@@ -305,7 +305,7 @@ struct ODAppleIDView: View {
 			.alert(.localized("Anisette data reset"), isPresented: $_isAnisetteResetDone) {
 				Button(.localized("OK"), role: .cancel) {}
 			} message: {
-				Text(.localized("Odysseus will make a new anisette identity the next time you sign in."))
+				Text(.localized("SufoStore will make a new anisette identity the next time you sign in."))
 			}
 		} header: {
 			Text(.localized("Anisette"))
@@ -401,7 +401,7 @@ struct ODAppleIDSignInView: View {
 				Section {
 					Toggle(.localized("Remember Password"), isOn: $_rememberPassword)
 				} footer: {
-					Text(.localized("Kept in this device's Keychain so Odysseus can sign in again by itself when Apple's session runs out."))
+					Text(.localized("Kept in this device's Keychain so SufoStore can sign in again by itself when Apple's session runs out."))
 				}
 				.listRowBackground(ODTheme.navy)
 
