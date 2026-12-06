@@ -135,7 +135,7 @@ struct ODAppleIDView: View {
 			.padding(.vertical, 8)
 			.listRowBackground(ODTheme.navy)
 		} footer: {
-			Text(.localized("Your password goes to Apple only. Anisette data (needed by Apple's login) comes from the anisette server below."))
+			NBInfoCaption("Apple handles authentication; Anisette supplies login headers.", detail: "Your password goes to Apple only. Anisette data (needed by Apple's login) comes from the anisette server below.")
 		}
 	}
 
@@ -269,7 +269,7 @@ struct ODAppleIDView: View {
 		} header: {
 			Text(.localized("Certificates on This Apple ID"))
 		} footer: {
-			Text(.localized("If SufoStore can't make a certificate because the limit is reached, revoke one here. Swipe to revoke."))
+			NBInfoCaption("Manage existing certificates when your account reaches its limit.", detail: "If SufoStore can't make a certificate because the limit is reached, revoke one here. Swipe to revoke.")
 		}
 		.listRowBackground(ODTheme.navy)
 	}
@@ -396,14 +396,14 @@ struct ODAppleIDSignInView: View {
 					SecureField(.localized("Password"), text: $_password)
 						.textContentType(.password)
 				} footer: {
-					Text(.localized("Use a secondary Apple ID if you can. Apple may lock accounts that sign apps from many places."))
+					NBInfoCaption("Consider a secondary Apple ID for signing.", detail: "Use a secondary Apple ID if you can. Apple may lock accounts that sign apps from many places.")
 				}
 				.listRowBackground(ODTheme.navy)
 
 				Section {
 					Toggle(.localized("Remember Password"), isOn: $_rememberPassword)
 				} footer: {
-					Text(.localized("Kept in this device's Keychain so SufoStore can sign in again by itself when Apple's session runs out."))
+					NBInfoCaption("Saved securely in this device’s Keychain.", detail: "Kept in this device's Keychain so SufoStore can sign in again by itself when Apple's session runs out.")
 				}
 				.listRowBackground(ODTheme.navy)
 

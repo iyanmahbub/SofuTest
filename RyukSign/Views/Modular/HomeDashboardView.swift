@@ -85,7 +85,7 @@ struct HomeDashboardView: View {
                                 Label(FileManager.default.fileExists(atPath: HeartbeatManager.pairingFile()) ? "Review Imported Pairing Record" : "Pair This Device", systemImage: "iphone.and.arrow.forward")
                             }
                             DNSProtectionBannerView()
-                            Text("Free account quota: installed-app occupancy unavailable. The signed library is not a live 3-app slot counter.").font(.caption)
+                            NBInfoCaption("Installed free-app slots are not verified.", detail: "Free account quota: installed-app occupancy unavailable. The signed library is not a live 3-app slot counter.").font(.caption)
                         }
                     }
                     HStack { Spacer(); Button { importing = true } label: {
@@ -176,7 +176,7 @@ struct CertificatesHubView: View {
                 }
                 NBSection("Network & trust", systemName: "network.badge.shield.half.filled") {
                     DNSProtectionBannerView()
-                    Text("A detected VPN interface is not proof of DNS filtering or protection against certificate revocation.").font(.caption)
+                    NBInfoCaption("VPN status does not verify DNS protection.", detail: "A detected VPN interface is not proof of DNS filtering or protection against certificate revocation.").font(.caption)
                 }
             }
             .sheet(isPresented: $signingIn) { ODAppleIDSignInView() }

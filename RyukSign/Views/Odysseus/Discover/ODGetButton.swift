@@ -115,7 +115,8 @@ struct ODGetButton: View {
 
     private func refreshInstalled() {
         guard let source = app.id else { installedStatus = nil; return }
-        installedStatus = installed.status(source: source, version: app.currentVersion)
+        let local = Storage.shared.getAllApps().filter { $0.isSigned && $0.originalIdentifier == source }.compactMap(\.identifier)
+        installedStatus = installed.status(source: source, version: app.currentVersion, localIdentifiers: local)
     }
 
 	private func _get() {

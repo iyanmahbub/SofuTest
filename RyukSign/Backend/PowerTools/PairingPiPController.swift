@@ -35,6 +35,7 @@ final class PairingPiPController: NSObject, ObservableObject, AVPictureInPicture
         observation = controller?.observe(\.isPictureInPicturePossible, options: [.new]) { [weak self] _, _ in
             Task { @MainActor in self?.startIfReady() }
         }
+        startIfReady()
     }
 
     func show(code: String) {
@@ -144,11 +145,13 @@ final class PairingPiPController: NSObject, ObservableObject, AVPictureInPicture
             var buffer: CVPixelBuffer?
             guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) == kCVReturnSuccess, let buffer else { throw URLError(.cannotCreateFile) }
             CVPixelBufferLockBaseAddress(buffer, [])
-            if let context = CGContext(data: CVPixelBufferGetBaseAddress(buffer), width: 640, height: 360,
+            guard let context = CGContext(data: CVPixelBufferGetBaseAddress(buffer), width: 640, height: 360,
                 bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(buffer), space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue), let cgImage = image.cgImage {
-                context.draw(cgImage, in: CGRect(x: 0, y: 0, width: 640, height: 360))
+                bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue), let cgImage = image.cgImage else {
+                CVPixelBufferUnlockBaseAddress(buffer, [])
+                throw URLError(.cannotCreateFile)
             }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: 640, height: 360))
             CVPixelBufferUnlockBaseAddress(buffer, [])
             guard adaptor.append(buffer, withPresentationTime: CMTime(value: Int64(index), timescale: 1)) else {
                 throw writer.error ?? URLError(.cannotWriteToFile)

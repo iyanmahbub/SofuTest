@@ -24,8 +24,9 @@ final class InstalledAppRegistry: ObservableObject {
         let updateAvailable: Bool
         var title: String { updateAvailable ? "UPDATE" : "OPEN" }
     }
-    func status(source: String, version: String?, lookup: (String) -> InstalledAppState? = InstalledAppState.current) -> Status? {
+    func status(source: String, version: String?, localIdentifiers: [String] = [], lookup: (String) -> InstalledAppState? = InstalledAppState.current) -> Status? {
         var candidates = aliases[source].map { [$0] } ?? []
+        for identifier in localIdentifiers where !candidates.contains(identifier) { candidates.append(identifier) }
         if !candidates.contains(source) { candidates.append(source) }
         for candidate in candidates {
             guard let installed = lookup(candidate) else { continue }
