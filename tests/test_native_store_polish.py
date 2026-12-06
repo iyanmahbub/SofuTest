@@ -33,7 +33,7 @@ class NativeStorePolishTests(unittest.TestCase):
         for token in ['checklist', 'wand.and.stars', 'ellipsis.circle', 'LiveContainerSectionView()', 'BatchSigningView', 'bulkDeleteSelectedApps']:
             self.assertIn(token, library)
         pipeline = (ROOT/'RyukSign/Backend/Odysseus/ODSignPipeline.swift').read_text()
-        self.assertIn('download.action = .keep', pipeline)
+        self.assertIn('startDownload(for: app, then: .keep)', pipeline)
         self.assertIn('SofuCertificatePairReview.validate', pipeline)
         self.assertIn('volumeAvailableCapacityForImportantUsageKey', pipeline)
 

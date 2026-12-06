@@ -28,6 +28,7 @@ final class SigningHandler: NSObject {
 	// throw an error
 	var appIcon: UIImage?
 	var appCertificate: CertificatePair?
+    var appleIDMaterial: ODAppleIDSigningMaterial?
 	// Original bundle id, captured before PPQ protection / any modifications.
 	private var _originalBundleIdentifier: String?
 	private var _appDescription: String?
@@ -163,9 +164,12 @@ final class SigningHandler: NSObject {
 		}
 
 		let handler = ZsignHandler(appUrl: movedAppPath, options: _options, cert: appCertificate)
+        handler.appleIDMaterial = appleIDMaterial
 		try await handler.disinject()
 		
-		if
+        if appleIDMaterial != nil {
+            try await handler.sign()
+        } else if
 			_options.signingOption == .default,
 			let cert = appCertificate
 		{
@@ -178,12 +182,9 @@ final class SigningHandler: NSObject {
 			throw SigningFileHandlerError.missingCertifcate
 		}
 		
+        if let error = handler.hadError { throw error }
 		try await self.move()
 		try await self.addToDatabase()
-		
-		if let error = handler.hadError {
-			throw error
-		}
 	}
 	
 	func move() async throws {
@@ -291,6 +292,9 @@ extension SigningHandler {
 		if let file = _options.appEntitlementsFile, let dict = NSMutableDictionary(contentsOf: file) {
 			return dict
 		}
+        if let material = appleIDMaterial, let entitlements = CertificateReader(material.provisionURL).decoded?.Entitlements {
+            return NSMutableDictionary(dictionary: entitlements.mapValues { $0.value })
+        }
 		guard
 			let cert = appCertificate,
 			let entitlements = Storage.shared.getProvisionFileDecoded(for: cert)?.Entitlements

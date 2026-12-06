@@ -15,7 +15,7 @@ struct LiveContainerSectionView: View {
 
     var body: some View {
         Group {
-        NBSection(.localized("Get LiveContainer + SideStore")) {
+        NBSection(.localized("Container Companion")) {
             Button(.localized("Download Stable IPA")) {
                 Task { await _manager.fetchCompanion(.stable) }
             }
@@ -24,10 +24,6 @@ struct LiveContainerSectionView: View {
                 Task { await _manager.fetchCompanion(.nightly) }
             }
             .disabled(_manager.isFetchingCompanion)
-            Button(.localized("Download Zeus 3.6 IPA")) {
-                _manager.fetchZeusCompanion()
-            }
-            Link(.localized("Zeus — current publisher release"), destination: URL(string: "https://getzeus.app")!)
             if _manager.isFetchingCompanion { ProgressView() }
             if let message = _manager.companionMessage {
                 Text(message).font(.caption).foregroundStyle(.secondary)

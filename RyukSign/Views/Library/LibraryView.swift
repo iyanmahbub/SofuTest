@@ -89,7 +89,10 @@ struct LibraryView: View {
     // MARK: Body
     var body: some View {
         NBNavigationView(.localized("Library")) {
-            mainContent
+            Group {
+                if _showContainer { List { LiveContainerSectionView() } }
+                else { mainContent }
+            }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         if _editMode.isEditing {
@@ -173,16 +176,13 @@ struct LibraryView: View {
                 }
                 .modifier(SofuAccountToolbar())
                 .sheet(isPresented: $_showFiles) { NavigationStack { InAppFileManagerView() } }
-                .sheet(isPresented: $_showContainer) {
-                    NavigationStack { List { LiveContainerSectionView() }.navigationTitle("Container") }
-                }
                 .safeAreaInset(edge: .top) {
                     HStack {
                         ForEach(Scope.allCases, id: \.displayName) { scope in
-                            Button(scope.displayName) { _selectedScope = scope }
-                                .buttonStyle(.bordered).tint(_selectedScope == scope ? .accentColor : .secondary)
+                            Button(scope.displayName) { _showContainer = false; _selectedScope = scope }
+                                .buttonStyle(.bordered).tint(!_showContainer && _selectedScope == scope ? .accentColor : .secondary)
                         }
-                        Button("Container") { _showContainer = true }.buttonStyle(.bordered)
+                        Button("Container") { _showContainer = true; _editMode = .inactive; _selectedAppUUIDs.removeAll() }.buttonStyle(.bordered).tint(_showContainer ? .accentColor : .secondary)
                     }.font(.caption).padding(.horizontal)
                 }
                 .safeAreaInset(edge: .bottom) {

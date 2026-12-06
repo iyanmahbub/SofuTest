@@ -61,3 +61,22 @@ when a source supplies no trusted digest.
 
 `S3BucketInstallService` and `VIPAccessManager` are referenced by existing settings,
 installation, and store flows, so deleting them as “unused” would break those paths.
+
+## Signing and discovery fixes
+
+Source-provided `sha256` fields are decoded per app/version and verified with a
+streamed digest before importing the downloaded archive. No digest means no
+integrity claim; a checksum served by the same source is not publisher trust.
+Version-only catalog entries now have stable download IDs.
+
+Apple ID signing material is explicitly passed through the package signer to
+zsign, including the profile entitlements. A signer failure is checked before
+moving the result or adding a Signed database row. Container launches use the
+upstream `bundle-name` folder parameter with URLComponents encoding. Stale scans
+clear cached guests, and duplicate bundle identifiers retain distinct folder IDs.
+
+The app lock does not unlock when authentication is unavailable or when an
+in-flight authentication returns after the app locked again. New folder names
+cannot contain path traversal. Relaunch no longer marks pending installations
+completed without evidence. Installation-server health checks retry transient
+transport failures only, never certificate trust failures or cancellation.

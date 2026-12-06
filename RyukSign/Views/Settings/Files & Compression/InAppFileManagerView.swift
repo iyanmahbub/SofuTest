@@ -18,6 +18,7 @@ struct InAppFileItem: Identifiable {
 struct InAppFileManagerView: View {
 	let directoryURL: URL
 
+	@State private var sortBySize = false
 	@State private var items: [InAppFileItem] = []
 	@State private var isNewFolderPresented = false
 	@State private var newFolderName = ""
@@ -59,10 +60,14 @@ struct InAppFileManagerView: View {
 		.navigationBarTitleDisplayMode(.inline)
 		.toolbar {
 			ToolbarItem(placement: .topBarTrailing) {
-				Button(.localized("New Folder"), systemImage: "folder.badge.plus") {
-					newFolderName = ""
-					isNewFolderPresented = true
-				}
+                Menu {
+                    Button("Sort by Name", systemImage: "textformat") { sortBySize = false; reload() }
+                    Button("Sort by Size", systemImage: "externaldrive") { sortBySize = true; reload() }
+                    Button(.localized("New Folder"), systemImage: "folder.badge.plus") {
+                        newFolderName = ""
+                        isNewFolderPresented = true
+                    }
+                } label: { Image(systemName: "ellipsis.circle").accessibilityLabel("Sort & Files") }
 			}
 		}
 		.alert(.localized("New Folder"), isPresented: $isNewFolderPresented) {
@@ -98,13 +103,14 @@ struct InAppFileManagerView: View {
 		}
 		.sorted { lhs, rhs in
 			if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
+            if sortBySize && lhs.size != rhs.size { return lhs.size > rhs.size }
 			return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
 		}
 	}
 
 	private func createFolder() {
 		let clean = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
-		guard !clean.isEmpty else { return }
+        guard !clean.isEmpty, clean != ".", clean != "..", !clean.contains("/"), !clean.contains("\\") else { return }
 		let target = directoryURL.appendingPathComponent(clean, isDirectory: true)
 		try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
 		reload()

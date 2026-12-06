@@ -9,7 +9,7 @@ import Foundation
 import UIKit
 
 struct LiveContainerGuestApp: Identifiable, Hashable {
-    var id: String { bundleID }
+    var id: String { folderURL.lastPathComponent }
     var bundleID: String
     var displayName: String
     var version: String
@@ -58,9 +58,11 @@ final class LiveContainerManager: ObservableObject {
         }
         var isStale = false
         guard let url = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &isStale) else {
+            guestApps = []
             errorMessage = .localized("Unable to resolve LiveContainer folder bookmark.")
             return
         }
+        guestApps = []
         isScanning = true
         let accessed = url.startAccessingSecurityScopedResource()
         defer {
@@ -72,6 +74,7 @@ final class LiveContainerManager: ObservableObject {
             let contents = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])
             var found: [LiveContainerGuestApp] = []
             for item in contents where item.pathExtension == "app" {
+                guard let values = try? item.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey]), values.isSymbolicLink != true, values.isDirectory == true else { continue }
                 let infoURL = item.appendingPathComponent("Info.plist")
                 guard let plistData = try? Data(contentsOf: infoURL),
                       let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any],
@@ -88,12 +91,25 @@ final class LiveContainerManager: ObservableObject {
         }
     }
 
+    static func launchURL(folder: String) -> URL? {
+        guard folder.hasSuffix(".app"), folder != ".app", !folder.contains("/"), !folder.contains("\\") else { return nil }
+        var components = URLComponents()
+        components.scheme = "livecontainer"
+        components.host = "livecontainer-launch"
+        components.queryItems = [URLQueryItem(name: "bundle-name", value: folder)]
+        return components.url
+    }
+
     func launch(app: LiveContainerGuestApp) {
-        let encoded = app.bundleID.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? app.bundleID
-        if let url = URL(string: "livecontainer://livecontainer-launch?bundle-id=\(encoded)") {
-            UIApplication.shared.open(url)
+        guard guestApps.contains(where: { $0.folderURL == app.folderURL }), let url = Self.launchURL(folder: app.folderURL.lastPathComponent) else {
+            errorMessage = "Rescan the Container folder before launching this app."
+            return
+        }
+        UIApplication.shared.open(url) { [weak self] accepted in
+            if !accepted { Task { @MainActor in self?.errorMessage = "The Container app did not accept the launch request." } }
         }
     }
+
 }
 
 // MARK: - Multi-slot export (does not guarantee compatibility or unlimited iOS resources)

@@ -37,6 +37,31 @@ final class SofuModularTests: XCTestCase {
         defaults.set(Data("invalid".utf8), forKey: TabCustomizationManager.storageKey)
         XCTAssertEqual(TabCustomizationManager(defaults: defaults).visible, [.home, .store, .library, .certificates])
     }
+    @MainActor
+    func testContainerLaunchUsesFolderParameter() throws {
+        let url = try XCTUnwrap(LiveContainerManager.launchURL(folder: "Guest & Test.app"))
+        let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(components.host, "livecontainer-launch")
+        XCTAssertEqual(components.queryItems, [URLQueryItem(name: "bundle-name", value: "Guest & Test.app")])
+        XCTAssertNil(LiveContainerManager.launchURL(folder: "../Guest.app"))
+        XCTAssertNil(LiveContainerManager.launchURL(folder: ".app"))
+    }
+    func testInstallerRetriesOnlyTransientTransportErrors() {
+        XCTAssertTrue(ServerInstaller.isTransient(URLError(.timedOut)))
+        XCTAssertTrue(ServerInstaller.isTransient(URLError(.networkConnectionLost)))
+        XCTAssertFalse(ServerInstaller.isTransient(URLError(.serverCertificateUntrusted)))
+        XCTAssertFalse(ServerInstaller.isTransient(URLError(.cancelled)))
+        XCTAssertFalse(ServerInstaller.isTransient(NSError(domain: "Other", code: 1)))
+    }
+    func testPackageChecksumFailsBeforeImport() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data("abc".utf8).write(to: url)
+        XCTAssertNoThrow(try SofuPackageIntegrity.verify(url: url, expectedSHA256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"))
+        XCTAssertThrowsError(try SofuPackageIntegrity.verify(url: url, expectedSHA256: String(repeating: "0", count: 64)))
+        XCTAssertThrowsError(try SofuPackageIntegrity.verify(url: url, expectedSHA256: "invalid"))
+        XCTAssertNoThrow(try SofuPackageIntegrity.verify(url: url, expectedSHA256: nil))
+    }
     func testProvisioningIdentifierMatch() {
         XCTAssertTrue(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.com.example.app", team: "TEAM", bundleID: "com.example.app"))
         XCTAssertTrue(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.com.example.*", team: "TEAM", bundleID: "com.example.app"))

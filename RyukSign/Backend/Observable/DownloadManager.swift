@@ -843,6 +843,7 @@ extension DownloadManager {
 		guard let url = version.map(\.downloadURL) ?? app.currentDownloadUrl else { return nil }
 
 		let download = startDownload(from: url, id: app.currentUniqueId, appName: app.currentName, appDescription: app.localizedDescription)
+        download.expectedSHA256 = version?.sha256 ?? (version == nil ? (app.currentAppVersion?.sha256 ?? app.sha256) : nil)
 		download.origin = AppUpdateChecker.shared.origin(for: app, version: version?.version)
 		download.action = action
 		return download

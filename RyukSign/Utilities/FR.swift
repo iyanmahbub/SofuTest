@@ -45,6 +45,7 @@ enum FR {
 		using options: Options,
 		icon: UIImage?,
 		certificate: CertificatePair?,
+        appleIDMaterial: ODAppleIDSigningMaterial? = nil,
 		completion: @escaping (Result<Signed, Error>) -> Void
 	) {
 		Task.detached {
@@ -62,6 +63,7 @@ enum FR {
 
 			let handler = SigningHandler(app: app, options: options)
 			handler.appCertificate = certificate
+            handler.appleIDMaterial = appleIDMaterial
 			handler.appIcon = icon
 
 			do {

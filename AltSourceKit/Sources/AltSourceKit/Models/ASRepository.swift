@@ -162,6 +162,7 @@ extension ASRepository {
 		public var versionDescription: String?
 
 		public var downloadURL: URL?
+        public var sha256: String?
 
 		public var localizedDescription: String?
 
@@ -223,6 +224,7 @@ extension ASRepository {
 				forKey: .description
 			)
 
+            self.sha256 = try container.decodeIfPresent(String.self, forKey: .sha256)
 			self.developer = try container.decodeIfPresent(String.self, forKey: .developer)
 
 			self.versions = try container.decodeIfPresent(
@@ -351,7 +353,7 @@ extension ASRepository {
 				localizedDescription, iconURL, tintColor, size, category, beta
 			case permissions, appPermissions
 			case screenshots, screenshotURLs
-			case marketplaceID
+			case marketplaceID, sha256
 		}
 		
 		public var currentAppVersion: Version? {
@@ -388,7 +390,7 @@ extension ASRepository {
 		
 		// "UNIQUE" hahaha
 		public var currentUniqueId: String {
-			"\(id ?? uuid.uuidString).\(downloadURL?.absoluteString ?? uuid.uuidString)"
+			"\(id ?? uuid.uuidString).\(currentDownloadUrl?.absoluteString ?? uuid.uuidString)"
 		}
 
 		public struct Version: Decodable, Hashable, Identifiable, Comparable, Sendable {
@@ -398,11 +400,13 @@ extension ASRepository {
 			public var date: DateParsed?
 			public var localizedDescription: String?
 			public var downloadURL: URL?
+        public var sha256: String?
 			public var size: UInt?
 			public var minOSVersion: OSVersion?
 
 			public init(from decoder: any Decoder) throws {
 				let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.sha256 = try container.decodeIfPresent(String.self, forKey: .sha256)
 				self.version = try container.decode(String.self, forKey: .version)
 				self.build = try container.decodeIfPresent(
 					String.self,
@@ -439,7 +443,7 @@ extension ASRepository {
 			public enum CodingKeys: String, CodingKey {
 				case version
 				case build = "buildVersion"
-				case date, localizedDescription, downloadURL, size, minOSVersion
+				case date, localizedDescription, downloadURL, size, minOSVersion, sha256
 			}
 		}
 	}

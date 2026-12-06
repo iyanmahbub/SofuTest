@@ -196,7 +196,8 @@ final class ODSignPipeline: ObservableObject {
 				app,
 				using: options,
 				icon: icon,
-				certificate: certificate
+				certificate: certificate,
+                appleIDMaterial: appleIDMaterial
 			) { result in
 				switch result {
 				case .success(let signed):
@@ -277,15 +278,13 @@ final class ODSignPipeline: ObservableObject {
         guard phases[id] == nil, !_pendingGets.contains(id), DownloadManager.shared.getDownload(by: id) == nil else { return }
 		_pendingGets.insert(id)
 		phases[id] = .downloading
-        let download = DownloadManager.shared.startDownload(from: url, id: id)
-        download.action = .keep
+        _ = DownloadManager.shared.startDownload(for: app, then: .keep)
 	}
 
     func download(_ app: ASRepository.App, customize: Bool = false, container: Bool = false) {
         guard let url = app.currentDownloadUrl, phases[app.currentUniqueId] == nil else { return }
         if customize || container { advancedGets[app.currentUniqueId] = container }
-        let download = DownloadManager.shared.startDownload(from: url, id: app.currentUniqueId)
-        download.action = .keep
+        _ = DownloadManager.shared.startDownload(for: app, then: .keep)
     }
 
 	func cancelGet(_ id: String) {

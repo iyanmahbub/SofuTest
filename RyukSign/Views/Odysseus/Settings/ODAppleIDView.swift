@@ -33,6 +33,20 @@ struct ODAppleIDView: View {
 
 	var body: some View {
 		List {
+            Section("Apple ID Accounts") {
+                ForEach(_manager.savedAccounts, id: \.appleID) { account in
+                    Button { _manager.switchActiveAccount(to: account.appleID) } label: {
+                        HStack {
+                            VStack(alignment: .leading) { Text(account.displayName); Text(account.appleID).font(.caption).foregroundStyle(.secondary) }
+                            Spacer()
+                            if _manager.account?.appleID == account.appleID { Image(systemName: "checkmark.circle.fill") }
+                        }
+                    }.disabled(_manager.isWorking || _manager.isSigningOperationActive)
+                    .contextMenu { Button("Remove Account", role: .destructive) { _manager.removeSavedAccount(account.appleID) } }
+                }
+                Button("Add Apple ID", systemImage: "person.badge.plus") { _isSigningIn = true }
+                    .disabled(_manager.isWorking || _manager.isSigningOperationActive)
+            }
 			if _manager.isSignedIn {
 				_accountSection
 				_certificateSection
@@ -42,12 +56,12 @@ struct ODAppleIDView: View {
 				_signedOutSection
 			}
             Section("Cross-App Certificate") {
-                Button("Use SideStore Certificate") {
+                Button("Import Shared Certificate") {
                     if let url = URL(string: "sidestore://certificate") { UIApplication.shared.open(url) }
                 }
                 Button("Share Existing Certificate…") { _isExportWarningPresented = true }
                     .disabled(_manager.certificate == nil)
-                Text("Reuse an existing certificate instead of creating or revoking one. Export remains password-protected and requires device authentication. SideStore URL support depends on its installed version; use its export controls if needed. Import returned .p12 and profile files in Settings → Certificates.").font(.footnote)
+                Text("Reuse an existing certificate instead of creating or revoking one. Export remains password-protected and requires device authentication. The external certificate handoff depends on the installed tool’s version; use its export controls if needed. Import returned .p12 and profile files in Settings → Certificates.").font(.footnote)
             }
 			_deviceSection
 			_anisetteSection
@@ -84,7 +98,7 @@ struct ODAppleIDView: View {
 			Button(.localized("Cancel"), role: .cancel) {}
 			Button(.localized("Revoke"), role: .destructive) { _revoke(cert) }
 		} message: { cert in
-			Text(verbatim: .localized("%@ will stop working, along with every app signed with it, including apps from SideStore, AltStore or Sideloadly, and this copy of Odysseus if it was signed with the same Apple ID.", arguments: cert.machineName ?? cert.name))
+			Text(verbatim: .localized("%@ will stop working, along with every app signed with it, including apps from other signing tools, and this copy of SufoStore if it was signed with the same Apple ID.", arguments: cert.machineName ?? cert.name))
 		}
 		.confirmationDialog(.localized("Sign out?"), isPresented: $_isSignOutPresented, titleVisibility: .visible) {
 			Button(.localized("Sign Out, Keep Certificate")) { _manager.signOut(keepCertificate: true) }

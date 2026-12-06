@@ -59,13 +59,8 @@ final class InstallLedger {
 
 	func reconcilePendingOnLaunch() -> [InstallLedgerEntry] {
 		let pending = entries.filter { $0.status == .pending }
-		if !pending.isEmpty {
-			for index in entries.indices where entries[index].status == .pending {
-				entries[index].status = .completed
-				entries[index].completedAt = Date()
-			}
-			save()
-		}
+        // Relaunch is not evidence that an installation completed.
+
 		return pending
 	}
 

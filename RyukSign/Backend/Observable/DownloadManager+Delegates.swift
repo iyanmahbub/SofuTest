@@ -27,6 +27,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 		let customTempDir = FileManager.default.downloadStaging
 		
 		do {
+            try SofuPackageIntegrity.verify(url: location, expectedSHA256: download.expectedSHA256)
 			try FileManager.default.createDirectoryIfNeeded(at: customTempDir)
 
 			let suggestedFileName = downloadTask.response?.suggestedFilename ?? download.fileName

@@ -11,6 +11,7 @@ import UIKit
 
 final class ZsignHandler {
 	var hadError: Error?
+    var appleIDMaterial: ODAppleIDSigningMaterial?
 	
 	private var _appUrl: URL
 	private var _options: Options
@@ -42,18 +43,19 @@ final class ZsignHandler {
 	}
 	
 	func sign() async throws {
-		guard let cert = _certificate else {
-			throw SigningFileHandlerError.missingCertifcate
-		}
+        guard _certificate != nil || appleIDMaterial != nil else { throw SigningFileHandlerError.missingCertifcate }
+        let provisionPath = appleIDMaterial?.provisionURL.path ?? _certificate.flatMap { Storage.shared.getFile(.provision, from: $0)?.path } ?? ""
+        let p12Path = appleIDMaterial?.p12URL.path ?? _certificate.flatMap { Storage.shared.getFile(.certificate, from: $0)?.path } ?? ""
+        let password = appleIDMaterial?.p12Password ?? _certificate?.password ?? ""
 
 		StdoutCapture.shared.start { SigningLog.shared.info($0) }
 		defer { StdoutCapture.shared.stop() }
 
 		let _ = Zsign.sign(
 			appPath: _appUrl.relativePath,
-			provisionPath: Storage.shared.getFile(.provision, from: cert)?.path ?? "",
-			p12Path: Storage.shared.getFile(.certificate, from: cert)?.path ?? "",
-			p12Password: cert.password ?? "",
+			provisionPath: provisionPath,
+			p12Path: p12Path,
+			p12Password: password,
 			entitlementsPath: _options.appEntitlementsFile?.path ?? "",
 			removeProvision: _options.removeProvisioning,
 			completion: { success in

@@ -145,7 +145,6 @@ class ServerInstaller: Identifiable, ObservableObject {
 		guard getServerMethod() != 1 else { return nil }
 
 		let host = sni()
-		let addresses = Self.resolve(host)
 
 		var comps = URLComponents()
 		comps.scheme = "https"
@@ -155,20 +154,34 @@ class ServerInstaller: Identifiable, ObservableObject {
 
 		guard let url = comps.url else { return nil }
 
-		do {
-			_ = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
-			return nil
-		} catch {
-			FileLogger.error("self check could not reach \(url.absoluteString) (\(addresses.joined(separator: ", "))): \(error.localizedDescription)", category: "install")
-			if LocalCertificate.isEnabled, !LocalCertificate.isTrusted {
-				return NSError(domain: "Install", code: -1, userInfo: [
-					NSLocalizedDescriptionKey: String.localized("The on-device certificate isn't trusted yet. Install its profile and turn on full trust in Settings › Installation.")
-				])
-			}
-			return error
-		}
+        for attempt in 0..<3 {
+            do {
+                let (_, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
+                guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                    return NSError(domain: "SufoStore.Install", code: 1, userInfo: [NSLocalizedDescriptionKey: "The installation server did not pass its health check."])
+                }
+                return nil
+            } catch {
+                if attempt < 2, Self.isTransient(error), !Task.isCancelled {
+                    do { try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 500_000_000) }
+                    catch { return error }
+                    continue
+                }
+                FileLogger.error("installation server health check failed: \(error.localizedDescription)", category: "install")
+                if LocalCertificate.isEnabled, !LocalCertificate.isTrusted {
+                    return NSError(domain: "Install", code: -1, userInfo: [NSLocalizedDescriptionKey: String.localized("The on-device certificate isn't trusted yet. Install its profile and turn on full trust in Settings › Installation.")])
+                }
+                return error
+            }
+        }
+        return nil
 	}
 	
+    static func isTransient(_ error: Error) -> Bool {
+        guard let error = error as? URLError else { return false }
+        return [.timedOut, .networkConnectionLost, .cannotConnectToHost].contains(error.code)
+    }
+
 	private func _shutdownServer() {
 		guard _needsShutdown else { return }
 		

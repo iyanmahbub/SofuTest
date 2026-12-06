@@ -49,7 +49,7 @@ struct ODAppleIDAccountInfo: Codable, Equatable {
 	}
 }
 
-struct ODAppleIDSigningMaterial {
+struct ODAppleIDSigningMaterial: Sendable {
 	let p12URL: URL
 	let p12Password: String
 	let provisionURL: URL
@@ -251,8 +251,11 @@ final class ODAppleIDManager: ObservableObject {
 
 	// MARK: Sign in
 	func signIn(appleID: String, password: String, rememberPassword: Bool, duringSigning: Bool = false) async throws {
-        guard !isWorking, !isSigningOperationActive || duringSigning else { throw ODAppleIDError.cancelled }
+        guard (!isWorking && !isSigningOperationActive) || duringSigning else { throw ODAppleIDError.cancelled }
         saveActiveAccount()
+        let previousServer = UserDefaults.standard.string(forKey: ODAnisetteServers.sessionServerKey)
+        var committed = false
+        defer { if !committed { UserDefaults.standard.set(previousServer, forKey: ODAnisetteServers.sessionServerKey) } }
 		_beginWork()
 		lastError = nil
 		defer { _endWork() }
@@ -346,6 +349,7 @@ final class ODAppleIDManager: ObservableObject {
 
 		availableTeams = teams
 		_select(team: team, account: authSession.account)
+        committed = true
 
 		// Get the certificate ready now so the first install is quick.
 		do {
@@ -357,6 +361,7 @@ final class ODAppleIDManager: ObservableObject {
 	}
 
 	func select(team: Team) {
+        guard !isWorking, !isSigningOperationActive else { return }
 		guard let account = _authSession?.account else { return }
 		// A different team means a different certificate.
 		if team.identifier != _team?.identifier {
@@ -382,7 +387,11 @@ final class ODAppleIDManager: ObservableObject {
 
 	func signOut(keepCertificate: Bool = false) {
         guard !isSigningOperationActive, !isWorking else { return }
-        saveActiveAccount()
+        if let active = account {
+            ODKeychain.set(nil, for: sessionKey(active.appleID))
+            savedAccounts.removeAll { $0.appleID.caseInsensitiveCompare(active.appleID) == .orderedSame }
+            ODKeychain.setCodable(savedAccounts, for: Self.accountIndexKey)
+        }
 		_authSession = nil
 		_team = nil
 		account = nil
@@ -514,6 +523,8 @@ final class ODAppleIDManager: ObservableObject {
 
 	/// Runs a portal call and re-authenticates once if the token was rejected.
 	private func _withSession<T>(_ body: (Session, Team) async throws -> T) async throws -> T {
+        _beginWork()
+        defer { _endWork() }
 		let (session, team) = try await _freshSession()
 		do {
 			return try await body(session, team)
@@ -700,8 +711,13 @@ final class ODAppleIDManager: ObservableObject {
 			try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 			let p12URL = dir.appendingPathComponent("appleid.p12")
 			let provisionURL = dir.appendingPathComponent("appleid.mobileprovision")
-			try p12.write(to: p12URL, options: .completeFileProtection)
-			try profile.data.write(to: provisionURL)
+            do {
+                try p12.write(to: p12URL, options: .completeFileProtection)
+                try profile.data.write(to: provisionURL, options: .completeFileProtection)
+            } catch {
+                try? FileManager.default.removeItem(at: dir)
+                throw error
+            }
 
 			return ODAppleIDSigningMaterial(
 				p12URL: p12URL,

@@ -47,6 +47,7 @@ class Download: Identifiable, @unchecked Sendable {
 	let fileName: String
 	let onlyArchiving: Bool
 	let appDescription: String?
+	var expectedSHA256: String?
 	var origin: AppOrigin?
 	var action: AutoSignManager.Action?
 
