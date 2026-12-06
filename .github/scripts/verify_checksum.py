@@ -13,7 +13,10 @@ def verify(package, manifest):
     if len(matches) != 1:
         raise ValueError('Expected one checksum for the release package')
     with package.open('rb') as source:
-        digest = hashlib.file_digest(source, 'sha256').hexdigest()
+        checksum = hashlib.sha256()
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            checksum.update(chunk)
+        digest = checksum.hexdigest()
     if digest != matches[0]:
         raise ValueError('Release package checksum mismatch')
 

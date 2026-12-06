@@ -65,7 +65,7 @@ class NativeBuildTests(unittest.TestCase):
         self.assertIn('  simulator-qa:', source)
         self.assertIn('actions/cache/restore@v5',cache)
         self.assertIn('git ls-tree HEAD Zsign IDeviceKitten',cache)
-        self.assertIn('ARCHS=arm64 ONLY_ACTIVE_ARCH=YES',simulator)
+        self.assertIn('ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES',simulator)
         self.assertIn('build-for-testing',simulator)
         self.assertIn("-destination 'generic/platform=iOS'",device)
         self.assertIn('python3 scripts/package_release.py --channel stable',device)

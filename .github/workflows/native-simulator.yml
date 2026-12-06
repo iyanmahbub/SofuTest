@@ -22,7 +22,7 @@ jobs:
       - name: Build tests
         run: |
           set -euo pipefail
-          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build-for-testing 2>&1 | tee simulator-build.log
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSignTests -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES build-for-testing 2>&1 | tee simulator-build.log
       - name: Test devices and appearances
         run: python3 .github/scripts/simulator_qa.py
       - name: Test summary

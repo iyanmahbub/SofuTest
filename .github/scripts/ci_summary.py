@@ -15,7 +15,10 @@ def ipa_summary(path):
             raise ValueError('Expected one main application plist')
         info = plistlib.loads(archive.read(names[0]))
     with path.open('rb') as source:
-        digest = hashlib.file_digest(source, 'sha256').hexdigest()
+        checksum = hashlib.sha256()
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            checksum.update(chunk)
+        digest = checksum.hexdigest()
     return f"## Device IPA\n\n| Size (MB) | Version | Build | SHA-256 |\n| ---: | --- | --- | --- |\n| {path.stat().st_size / 1_000_000:.2f} | {info['CFBundleShortVersionString']} | {info['CFBundleVersion']} | `{digest}` |\n\nUnsigned; a valid signing identity is required for installation.\n"
 
 
