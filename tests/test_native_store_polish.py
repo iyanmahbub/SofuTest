@@ -56,6 +56,23 @@ class NativeStorePolishTests(unittest.TestCase):
         self.assertIn('.accessibilityLabel("Share Activity Logs")', logs)
         self.assertIn('DiagnosticLogManager.redact(FileLogger.readAll())', logs)
 
+    def test_ksign_parser_and_health_are_wired_into_existing_views(self):
+        parser = (ROOT/'AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift').read_text()
+        loader = (ROOT/'RyukSign/Views/Sources/SourcesViewModel.swift').read_text()
+        row = (ROOT/'RyukSign/Views/Sources/SourcesCellView.swift').read_text()
+        detail = (ROOT/'RyukSign/Views/Sources/Apps/Detail/SourceAppsDetailView.swift').read_text()
+        self.assertNotIn('#warning("implement screenshots decoding")', parser)
+        for alias in ['.bundleID', '.bundleid', '.down)', '.download)', '.icon)', '.data)']:
+            self.assertIn(alias, parser)
+        self.assertIn('decode([App].self)', parser)
+        self.assertIn('screenshotURLs = phone.isEmpty ? screenshots?.iPad : phone', parser)
+        self.assertIn('app.screenshotURLs', detail)
+        self.assertIn('refreshFailures[url] = failure.map', loader)
+        self.assertIn('working[item.source] = sources[item.source]', loader)
+        self.assertIn('_viewModel.refreshFailures[url]', row)
+        self.assertIn('showing previous apps', row)
+        self.assertIn('.font(.caption).foregroundStyle(.secondary)', row)
+
     def test_nexstore_dns_and_ocsp_use_native_existing_entry_points(self):
         dns = (ROOT/'RyukSign/Utilities/NovaDNSDynamic.swift').read_text()
         view = (ROOT/'RyukSign/Views/Settings/Certificates/DNSProtectionBannerView.swift').read_text()

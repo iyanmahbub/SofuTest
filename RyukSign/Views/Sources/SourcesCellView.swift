@@ -35,11 +35,26 @@ struct SourcesCellView: View {
 		let isRegular = horizontalSizeClass != .compact
 
 		let cellContent = HStack {
+            VStack(alignment: .leading, spacing: 4) {
 			FRIconCellView(
 				title: source.name ?? .localized("Unknown"),
 				subtitle: _subtitle,
 				iconUrl: source.iconURL
 			)
+                if let url = source.sourceURL, let failure = _viewModel.refreshFailures[url] {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(_viewModel.sources[source] == nil
+                                 ? String.localized("Refresh failed · no loaded apps")
+                                 : String.localized("Refresh failed · showing previous apps"))
+                            Text(failure.detail)
+                            Text(failure.checkedAt, style: .time)
+                        }
+                    } icon: { Image(systemName: "exclamationmark.arrow.triangle.2.circlepath") }
+                    .font(.caption).foregroundStyle(.secondary)
+                    .accessibilityElement(children: .combine)
+                }
+            }
 			if _isPremiumSource {
 				Image(systemName: "crown.fill")
 					.foregroundColor(.yellow)

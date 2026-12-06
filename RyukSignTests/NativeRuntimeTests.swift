@@ -1,4 +1,5 @@
 import XCTest
+import AltSourceKit
 import Security
 import ZIPFoundation
 import SwiftUI
@@ -440,5 +441,68 @@ final class NexStoreNativeIntegrationTests: XCTestCase {
         XCTAssertFalse(result.isFresh(at: now.addingTimeInterval(21_600)))
         result.producedAt = now.addingTimeInterval(301)
         XCTAssertFalse(result.isFresh(at: now))
+    }
+}
+
+
+final class KsignSourceCompatibilityTests: XCTestCase {
+    private func repository(_ json: String) throws -> ASRepository {
+        try JSONDecoder().decode(ASRepository.self, from: Data(json.utf8))
+    }
+
+    func testCanonicalAltStoreMetadataAndVersionsKeepPriority() throws {
+        let repo = try repository(#"""
+        {"name":"Canonical","apps":[{"name":"App","bundleIdentifier":"org.test.app",
+        "bundleID":"ignore.alias","iconURL":"https://example.org/icon.png",
+        "icon":"https://example.org/alias.png","downloadURL":"https://example.org/direct.ipa",
+        "down":"https://example.org/alias.ipa","versions":[{"version":"2.0","downloadURL":"https://example.org/v2.ipa"}]}]}
+        """#)
+        XCTAssertEqual(repo.name, "Canonical")
+        XCTAssertEqual(repo.apps[0].id, "org.test.app")
+        XCTAssertEqual(repo.apps[0].iconURL?.lastPathComponent, "icon.png")
+        XCTAssertEqual(repo.apps[0].currentDownloadUrl?.lastPathComponent, "v2.ipa")
+    }
+
+    func testScarletDataWrapperAndESignBareListAliases() throws {
+        let app = #"{"name":"Alias App","bundleID":"org.test.alias","version":"1","down":"https://example.org/app.ipa","icon":"https://example.org/icon.png","description":"Details"}"#
+        for json in ["[" + app + "]", "{\"data\":[" + app + "]}"] {
+            let repo = try repository(json)
+            XCTAssertEqual(repo.apps.count, 1)
+            XCTAssertEqual(repo.apps[0].id, "org.test.alias")
+            XCTAssertEqual(repo.apps[0].currentDownloadUrl?.lastPathComponent, "app.ipa")
+            XCTAssertEqual(repo.apps[0].currentDescription, "Details")
+        }
+        let missingIcon = try repository(#"{"apps":[{"name":"No icon","bundleid":"org.test.noicon","download":"https://example.org/app.ipa"}]}"#)
+        XCTAssertNil(missingIcon.apps[0].iconURL)
+        XCTAssertEqual(missingIcon.apps[0].id, "org.test.noicon")
+    }
+
+    func testScreenshotMixedListsDecodeDeduplicateAndReachExistingUIProperty() throws {
+        let repo = try repository(#"""
+        {"apps":[{"name":"Gallery","screenshots":["https://example.org/one.png",
+        {"url":"https://example.org/two.png","width":100},"https://example.org/one.png",
+        {"url":"file:///private/x"},{"url":"javascript:alert(1)"},null,42,{},"https://user:pass@example.org/private.png"]}]}
+        """#)
+        XCTAssertEqual(repo.apps[0].screenshots?.iPhone?.map(\.lastPathComponent), ["one.png", "two.png"])
+        XCTAssertEqual(repo.apps[0].screenshotURLs, repo.apps[0].screenshots?.iPhone)
+    }
+
+    func testScreenshotDeviceGroupsAndLegacyPrecedence() throws {
+        let repo = try repository(#"""
+        {"apps":[{"name":"Device gallery","screenshotURLs":["https://example.org/legacy.png"],
+        "screenshots":{"iphone":[{"url":"https://example.org/phone.png"}],"ipad":["https://example.org/tablet.png"]}},
+        {"name":"Tablet only","screenshots":{"ipad":["https://example.org/tablet.png"]}}]}
+        """#)
+        XCTAssertEqual(repo.apps[0].screenshotURLs?.first?.lastPathComponent, "legacy.png")
+        XCTAssertEqual(repo.apps[0].screenshots?.iPad?.first?.lastPathComponent, "tablet.png")
+        XCTAssertEqual(repo.apps[1].screenshotURLs?.first?.lastPathComponent, "tablet.png")
+    }
+
+    func testMalformedCanonicalFeedDoesNotSilentlyFallBackToAlias() {
+        for json in [#"[]"#, #"{"apps":[]}"#, #"{"data":[]}"#,
+                     #"{"apps":"broken","data":[{"name":"must not hide the error"}]}"#,
+                     #"{"apps":[{"marketplaceID":"123","name":"PAL"}]}"#] {
+            XCTAssertThrowsError(try repository(json), json)
+        }
     }
 }

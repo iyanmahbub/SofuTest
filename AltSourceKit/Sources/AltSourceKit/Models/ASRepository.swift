@@ -37,6 +37,11 @@ public struct ASRepository: Sendable, Decodable, Hashable, Identifiable {
 	public var news: [News]?
 
 	public init(from decoder: any Decoder) throws {
+        // Some ESign/Scarlet feeds are a bare app list with no source metadata.
+        if let apps = try? decoder.singleValueContainer().decode([App].self), !apps.isEmpty {
+            self.apps = apps
+            return
+        }
 		let container = try decoder.container(keyedBy: CodingKeys.self)
 		self.id = try container.decodeIfPresent(String.self, forKey: .id)
 		self.name = try container.decodeIfPresent(String.self, forKey: .name)
@@ -80,6 +85,7 @@ public struct ASRepository: Sendable, Decodable, Hashable, Identifiable {
 		)
 
 		let decodedApps = try container.decodeIfPresent([App].self, forKey: .apps)
+            ?? container.decodeIfPresent([App].self, forKey: .data)
 		guard
 			let apps = decodedApps,
 			!apps.isEmpty
@@ -110,7 +116,7 @@ public struct ASRepository: Sendable, Decodable, Hashable, Identifiable {
 			 iconURL,
 			 headerURL,
 			 tintColor,
-			 apps,
+			 apps, data,
 			 featuredApps,
 			 news
 	}
@@ -191,17 +197,40 @@ extension ASRepository {
 			public var iPad: [URL]?
 
 			public init(from decoder: any Decoder) throws {
-				// theres a bunch of ways this shit can be formatted
-				// 1. an array of urls (strings)
-				// 2. an array of dictionaries that contain url, width, height.
-				// 3. a mix of 1 and 2, having urls or dictionaries
-				// 4. a dictionary with properties for iphone and ipad, which are arrays of above types
+                // AltStore allows strings, {url,width,height}, mixed lists or device lists.
+                if let list = try? decoder.singleValueContainer().decode([Entry].self) {
+                    iPhone = Self.urls(list)
+                    iPad = []
+                } else {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    iPhone = Self.urls((try? container.decode([Entry].self, forKey: .iPhone)) ?? [])
+                    iPad = Self.urls((try? container.decode([Entry].self, forKey: .iPad)) ?? [])
+                }
+            }
 
-				#warning("implement screenshots decoding")
+            private struct Entry: Decodable {
+                let url: URL?
+                init(from decoder: any Decoder) throws {
+                    let value = try decoder.singleValueContainer()
+                    let raw: String?
+                    if let string = try? value.decode(String.self) {
+                        raw = string
+                    } else {
+                        let object = try? decoder.container(keyedBy: CodingKeys.self)
+                        raw = try? object?.decode(String.self, forKey: .url)
+                    }
+                    if let raw, let parsed = URL(string: raw),
+                       ["http", "https"].contains(parsed.scheme?.lowercased() ?? ""),
+                       parsed.host != nil, parsed.user == nil, parsed.password == nil {
+                        url = parsed
+                    } else { url = nil }
+                }
+            }
 
-				self.iPad = []
-				self.iPhone = []
-			}
+            private static func urls(_ entries: [Entry]) -> [URL] {
+                var seen = Set<URL>()
+                return entries.compactMap(\.url).filter { seen.insert($0).inserted }
+            }
 
 			public enum CodingKeys: String, CodingKey {
 				case iPhone = "iphone"
@@ -213,6 +242,8 @@ extension ASRepository {
 		public init(from decoder: any Decoder) throws {
 			let container = try decoder.container(keyedBy: CodingKeys.self)
 			self.id = try container.decodeIfPresent(String.self, forKey: .id)
+                ?? container.decodeIfPresent(String.self, forKey: .bundleID)
+                ?? container.decodeIfPresent(String.self, forKey: .bundleid)
 			self.name = try container.decodeIfPresent(String.self, forKey: .name)
 
 			self.subtitle = try container.decodeIfPresent(
@@ -253,6 +284,8 @@ extension ASRepository {
 			)
 
 			self.downloadURL = try container.decodeIfPresent(URL.self, forKey: .downloadURL)
+                ?? container.decodeIfPresent(URL.self, forKey: .down)
+                ?? container.decodeIfPresent(URL.self, forKey: .download)
 
 			self.localizedDescription =
 				try container.decodeIfPresent(
@@ -260,7 +293,8 @@ extension ASRepository {
 					forKey: .localizedDescription
 				)
 
-			self.iconURL = try container.decode(URL.self, forKey: .iconURL)
+			self.iconURL = try container.decodeIfPresent(URL.self, forKey: .iconURL)
+                ?? container.decodeIfPresent(URL.self, forKey: .icon)
 
 			self.tintColor =
 				try container.decodeIfPresent(Color.self, forKey: .tintColor)
@@ -294,6 +328,10 @@ extension ASRepository {
 
 			self.screenshotURLs =
 				try container.decodeIfPresent([URL].self, forKey: .screenshotURLs)
+            if screenshotURLs?.isEmpty != false {
+                let phone = screenshots?.iPhone ?? []
+                screenshotURLs = phone.isEmpty ? screenshots?.iPad : phone
+            }
 			
 			if
 				let marketplaceID = try container.decodeIfPresent(String.self, forKey: .marketplaceID),
@@ -354,6 +392,7 @@ extension ASRepository {
 			case permissions, appPermissions
 			case screenshots, screenshotURLs
 			case marketplaceID, sha256
+            case bundleID, bundleid, down, download, icon
 		}
 		
 		public var currentAppVersion: Version? {
@@ -385,7 +424,7 @@ extension ASRepository {
 		}
 		
 		public var currentDescription: String? {
-			subtitle ?? localizedDescription
+			subtitle ?? localizedDescription ?? description
 		}
 		
 		// "UNIQUE" hahaha

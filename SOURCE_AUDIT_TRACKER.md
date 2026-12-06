@@ -539,3 +539,47 @@ Every listed path is modified, not created:
 ### Local verification
 
 Python tests: 113 pass; CI-helper tests: 15 pass. Python pbxproj loading and explicit object-ID uniqueness pass. Edited Swift grammar has no new diagnostics versus pre-pass HEAD; grammar parsing is not Swift type checking. All 365 baseline paths remain present; no tracked file deleted. No new Swift files/frameworks require registration. The reference checkout is removed before commit. No CI dispatched, triggered or awaited; commit uses `[skip ci]` and is not pushed in this pass. Provider/resolver availability, actual DNS profile installation/filtering, Apple OCSP behavior, native visuals and device signing/install remain unverified. No provider API or private certificate service was called during the audit.
+
+## Ksign verification and source UX gap-fill
+
+Reference: `Nyasami/Ksign` at `c14dedc0c9dadb669021cce83435b14f781b8412`, GPL-3.0. Fresh shallow clone in `/tmp/ksign_verify`; same reference as the existing full inventory `Docs/source-audits/ksign.json`. Verified SHA-256 for all **251 regular blobs** (253 entries including two submodules). Current mapped comparison: **42 identical, 116 different, 93 absent at mapped paths**. Missing mapped paths do not establish missing capabilities. Source inspection and local checks are not native/device certification.
+
+### Decision table and end-to-end wiring
+
+| Capability | Decision | Existing flow / confirmed completion |
+| --- | --- | --- |
+| Dylib/deb injection | [ALREADY COMPLETE] | Signing → Tweaks → manual documents or library specs → TweakHandler; deb extraction, injection targeting and dependency handling already exist. No parallel importer added. |
+| Framework injection | [ALREADY COMPLETE] | Existing TweakExtractor/extraction and Web Manager supply library framework entries → Add From Library → TweakInjectionSpec → TweakHandler framework placement/load command. Manual + remains a dylib/deb picker; existing framework route is documented in TweakDetailView. No duplicate folder picker added. |
+| Plug-in stripping | [ALREADY COMPLETE] | Signing → Advanced → Frameworks & PlugIns toggles → Options.removeFiles → SigningHandler removal; quick presets also support removing app extensions. |
+| Watch app stripping | [ALREADY COMPLETE] | Advanced → Strip Embedded Watch/ Bundles → IPASlimmerService.stripWatchBundles → SigningHandler calls slimAppBundle. Existing invalid-placeholder cleanup retained. |
+| Custom bundle ID / cloning / randomization | [ALREADY COMPLETE] | Existing identity/property editor, cloner and identifier protections feed signing options and InfoPlistPlan. No second randomizer added. |
+| Custom app icons | [ALREADY COMPLETE] | Existing signing icon binding/picker and preset icon → SigningHandler icon modification. Unchanged. |
+| AltStore repository decoding | [ALREADY COMPLETE] | Existing ASRepository app/version model is consumed by add-source validation, cached/network source loading and catalog. Canonical fields and version priority retained. |
+| ESign source-list import / icon caching | [ALREADY COMPLETE] | Existing ASDeobfuscator/ASDecrypt import URLs and shared Nuke ImagePipeline cache; bounded custom AppImageCache remains unchanged. Encrypted source-list import is not claimed as arbitrary encrypted JSON decoding. |
+| Common ESign/Scarlet-style JSON compatibility | [ADDED / COMPLETED] | Shared ASRepository accepts bare nonempty app arrays and data arrays; App accepts bundleID/bundleid, down/download, icon aliases and missing icons. Canonical keys have priority. No claim that Ksign independently supports these aliases; these are self-audit gap fills. Categorized/dictionary/proprietary schemas remain unsupported unless they match these explicitly documented shapes. |
+| Screenshots / gallery metadata | [ADDED / COMPLETED] | Replaced explicit screenshots-decoding stub with string/object/mixed/device lists, ordered deduplication and web-URL filtering. Populates legacy screenshotURLs only when absent/empty, retaining device lists. Existing Sources detail/preview and Discover galleries now receive data without any UI restyling. |
+| Source health / dead-link handling | [ADDED / COMPLETED] | Existing HTTP errors/cache fallback previously logged failures but gave no source-row evidence. Loader now publishes sanitized failure/time keyed by original URL; existing row displays secondary native caption/SF Symbol. Keeps loaded apps, clears error on successful refresh, prunes deleted URLs. Covers official catalog and regular fetch. No automatic deletion or false permanent-dead claim, no per-app URL health crawler. Existing pull-to-refresh is the retry mechanism. |
+| Search/filtering | [ALREADY COMPLETE] | Existing source/app searchable lists, UIKit list support and ODCatalog search/merge/categories retained. No unsupported speed claims or replacement search index. |
+| Certificate expiry reminders | [ALREADY COMPLETE] | Existing Certificates toggle → CertificateReminders; import/delete, nickname edits and app lifecycle reschedule; 24-hour/expiry notifications, serialized stale-request removal and 40-request cap. Permission denial remains respected. No extra notification scheduler added. |
+| Quick-sign presets | [ALREADY COMPLETE] | Signing toolbar quick presets and saved SigningPresetsMenu → temporary options/icon → signer; Settings → Signing Options → Presets management. No duplicate presets model. |
+| Large-IPA handling | [ALREADY COMPLETE] | Existing disk preflight, ZIPFoundation 256-KiB streamed entry extraction with CRC and pause/cancel checks, bounded icon metadata reads, unique work directories and serialized pipeline retained. This does not certify all native signer peak memory use or zip-bomb resistance. |
+| Orphan prevention | [ALREADY COMPLETE] | Existing StorageWorkLease registration protects active imports/signing/install work from cleanup; unique workspace cleanup, ownership-aware leftovers and confirmed-only signed-payload deletion remain. No Ksign shared-Payload repacking or destructive destination replacement adopted. |
+
+### Preservation authorization and exact execution log
+
+The user approved targeted edits to the existing shared parser, then separately approved refresh-failure wiring in the existing source view model/row. These are the only three application-code paths modified, and all three are baseline-derived according to `Docs/integrity/ryuksign-file-audit.json`. All **365 baseline paths** remain present. Existing Odysseus/KorSign/NexStore/custom implementations and their files remain unchanged in this pass. Preservation means no deletion/replacement of feature flows, not a claim that approved files are byte-identical.
+
+Every path below is an existing modified file:
+
+- `AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift`: shared decode support for list/data wrappers and common aliases, optional icons, description fallback; complete screenshot decoder and legacy gallery-property fallback. Existing source-import validation, network loading and disk-cache decode already use this model, so no disconnected parser or additional root is introduced.
+- `RyukSign/Views/Sources/SourcesViewModel.swift`: in-memory RefreshFailure model, sanitized category/HTTP reason, timestamp; sendable tuple outcomes from child tasks, publication on main-actor fetch path; preserve previous apps, clear errors on success and prune removed sources. Existing official/public routing, authenticated regular routing, cache, batching and refresh semantics retained.
+- `RyukSign/Views/Sources/SourcesCellView.swift`: native VStack/Label caption in the existing row, secondary semantic color and combined accessibility; observes existing shared view model. No new theme, card, banner, branding or replacement screen.
+- `RyukSignTests/NativeRuntimeTests.swift`: five XCTest cases covering canonical priority/version selection, aliases/wrappers/missing icons, screenshot mixtures/deduplication/unsafe URLs, device groups/legacy priority, malformed/empty/PAL rejection. Authored but not run locally.
+- `tests/test_native_store_polish.py`: source regression for aliases, stub removal, gallery-property wiring, retained cached apps and native failure row.
+- `tests/test_vip_payload.py`: updates existing official public-catalog assertion from try? to explicit do/catch and requires failure handling; official routing still asserted.
+- `README.md`: exact supported formats, native gallery/status behavior and retry/dead-link caveat.
+- `SOURCE_AUDIT_TRACKER.md`: reference evidence, decision matrix, authorization and complete file-level wiring inventory.
+
+### Verification limits
+
+114 Python tests and 15 CI-helper tests pass. Python pbxproj parse and explicit object-ID uniqueness pass; edited Swift grammar has no new diagnostics versus pre-pass HEAD. Native XCTest cases have not been executed: no Swift/Xcode compiler is available here, so no type-check, device appearance, notification delivery, injection, peak-memory or signing/install runtime certification is claimed. No live repository health requests were needed for this patch. No new/deleted files or Swift sources/frameworks/project entries; existing Swift package and target membership retained. Protected native dependency slices and workflows unchanged. Temporary Ksign checkout removed before commit. No CI dispatched/awaited; commit uses `[skip ci]`, and no push is performed.

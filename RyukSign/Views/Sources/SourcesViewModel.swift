@@ -23,6 +23,25 @@ final class SourcesViewModel: ObservableObject {
 	@Published var isFinished = true
 	@Published var sources: [AltSource: ASRepository] = [:]
 
+    struct RefreshFailure {
+        let checkedAt: Date
+        let detail: String
+    }
+    /// In-memory only: never persist authenticated source URLs or server response bodies.
+    @Published private(set) var refreshFailures: [URL: RefreshFailure] = [:]
+
+    private static func failureDetail(_ error: Error) -> String {
+        if let error = error as? NBFetchService.NBFetchServiceError {
+            switch error {
+            case .httpError(let code): return "HTTP \(code)"
+            case .parsingError: return String.localized("Repository data could not be read.")
+            case .invalidURL: return String.localized("Invalid source URL.")
+            default: break
+            }
+        }
+        return String.localized("Refresh failed. Check your connection and try again.")
+    }
+
 	/// The single in-flight load. All loads are serialized through this.
 	private var currentFetchTask: Task<Void, Never>?
 	/// Source URLs of the last completed load; skips re-fetching an identical set.
@@ -73,6 +92,8 @@ final class SourcesViewModel: ObservableObject {
 	@MainActor
 	private func _performFetch(_ sourcesArray: [AltSource], key: Set<String>, force: Bool, batchSize: Int) async {
 		isFinished = false
+        let currentURLs = Set(sourcesArray.compactMap(\.sourceURL))
+        refreshFailures = refreshFailures.filter { currentURLs.contains($0.key) }
 
 		if backgroundTaskManager == nil {
 			backgroundTaskManager = BackgroundTaskManager(
@@ -175,7 +196,7 @@ final class SourcesViewModel: ObservableObject {
 			let batch = Array(items[startIndex..<endIndex])
 
 			// Child tasks touch only Sendable values, never the NSManagedObject.
-			let fetched: [(Int, ASRepository?)] = await withTaskGroup(of: (Int, ASRepository?).self) { group in
+			let fetched: [(Int, ASRepository?, String?)] = await withTaskGroup(of: (Int, ASRepository?, String?).self) { group in
 				for (offset, item) in batch.enumerated() {
 					let globalIndex = startIndex + offset
 					let url = item.url
@@ -185,33 +206,37 @@ final class SourcesViewModel: ObservableObject {
 
 					group.addTask {
                         if url == SofuOmniSourceHTTP.publicURL || url == SofuOmniSourceHTTP.mirrorURL {
-                            return (globalIndex, try? await SofuOmniSourceHTTP.publicRepository())
+                            do { return (globalIndex, try await SofuOmniSourceHTTP.publicRepository(), nil) }
+                            catch { return (globalIndex, nil, Self.failureDetail(error)) }
                         }
-						let repo: ASRepository? = await withCheckedContinuation { continuation in
+						let outcome: (ASRepository?, String?) = await withCheckedContinuation { continuation in
 							service.fetch(from: url, headers: headers, onData: { data in
 								if let cacheURL { SourceCache.store(data, for: cacheURL) }
 							}) { (result: RepositoryDataHandler) in
 								switch result {
 								case .success(let repo):
-									continuation.resume(returning: repo)
+									continuation.resume(returning: (repo, nil))
 								case .failure(let error):
 									Logger.misc.error("Source fetch FAILED\(isPremium ? " [PREMIUM]" : "", privacy: .public) \(url.absoluteString, privacy: .public): \(error.localizedDescription, privacy: .public)")
-									continuation.resume(returning: nil)
+									continuation.resume(returning: (nil, Self.failureDetail(error)))
 								}
 							}
 						}
-						return (globalIndex, repo)
+						return (globalIndex, outcome.0, outcome.1)
 					}
 				}
 
-				var collected: [(Int, ASRepository?)] = []
+				var collected: [(Int, ASRepository?, String?)] = []
 				for await pair in group {
 					collected.append(pair)
 				}
 				return collected
 			}
 
-			for (idx, repo) in fetched {
+			for (idx, repo, failure) in fetched {
+                if let url = items[idx].source.sourceURL {
+                    refreshFailures[url] = failure.map { RefreshFailure(checkedAt: Date(), detail: $0) }
+                }
 				if let repo {
                     networkUpdated = true
 					working[items[idx].source] = repo

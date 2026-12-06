@@ -129,7 +129,8 @@ class VIPPayloadTests(unittest.TestCase):
         self.assertIn('registerPublicSourceIfNeeded()', store)
         self.assertIn('sofuVIPCatalogChanged', store)
         loader = (ROOT / 'RyukSign/Views/Sources/SourcesViewModel.swift').read_text()
-        self.assertIn('try? await SofuOmniSourceHTTP.publicRepository()', loader)
+        self.assertIn('try await SofuOmniSourceHTTP.publicRepository()', loader)
+        self.assertIn('Self.failureDetail(error)', loader)
 
     def test_unique_primary_updates_view_retains_all_settings(self):
         swift = list((ROOT / 'RyukSign').rglob('*.swift'))
