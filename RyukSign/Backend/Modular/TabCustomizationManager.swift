@@ -29,6 +29,17 @@ enum SofuEcosystemTab: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+extension SofuEcosystemTab {
+    static func launchTab(defaults: UserDefaults) -> Self {
+        switch defaults.string(forKey: "SofuTest.defaultLaunchTab") {
+        case "store", "discover", "sources": return .store
+        case "library": return .library
+        case "certificates": return .certificates
+        default: return .home
+        }
+    }
+}
+
 @MainActor
 final class TabCustomizationManager: ObservableObject {
     static let shared = TabCustomizationManager()
@@ -62,19 +73,5 @@ final class TabCustomizationManager: ObservableObject {
 }
 
 struct SofuTabCustomizationView: View {
-    @ObservedObject private var manager = TabCustomizationManager.shared
-    var body: some View {
-        List {
-            Section {
-                ForEach(manager.order) { tab in
-                    Toggle(isOn: Binding(get: { !manager.hidden.contains(tab) }, set: { manager.setEnabled(tab, $0) })) {
-                        Label(tab.title, systemImage: tab.icon)
-                    }
-                }.onMove(perform: manager.move)
-            } footer: { Text("The four core tabs can be reordered. Additional destinations remain available through search and Settings. The account avatar always opens Settings. If all tabs are hidden, Home is displayed as a recovery screen.") }
-            Button("Restore default layout") { manager.reset() }
-        }
-        .navigationTitle("Customize Tabs")
-        .toolbar { EditButton() }
-    }
+    var body: some View { TabBarSettingsView() }
 }

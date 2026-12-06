@@ -46,19 +46,22 @@ Library expiry sorting follows the reference's nil-last ordering.
   failures offer retry; skipping or clearing the queue releases pending GET state.
 - New Apple ID signing records retain the account owner. Refresh candidate queries
   require both account and team, excluding legacy records with unknown ownership.
-  Grouping is data preparation, not an implemented renewal scheduler.
+  Foreground account refresh and re-assignment re-sign retained archives using
+  the selected authenticated account, then enqueue the existing native installer.
+  They restore the prior active account and never remove an installed app.
 
 ## Remaining boundaries
 
 This is not a wholesale port of every listed project. File management, permissions,
 cloning, locking, local runtime and batch signing reuse existing integrations.
-No new third-party binary is silently installed. Account-scoped renewal execution,
-background native re-sign/install, automatic revocation repair and full reference
+No new third-party binary is silently installed. Background native re-sign/install, automatic revocation repair and full reference
 layout parity still need implementation and device validation. Replacing an exported
 profile file is not renewal of an installed app.
 
 Automation exposes existing policies plus foreground catalog check intervals.
-Imported apps sign serially; collecting apps first uses Library's batch workflow.
+Imported apps sign serially; the arrival collection policy retains ordinary imports
+in a persisted inbox with review through the existing BatchJobRunner workflow.
+Explicit Store GET actions bypass collection.
 The interval loop is cancelled with its view and is not an iOS background scheduler.
 GET advanced actions reuse the import/sign/container routes. Mandatory native
 installation consent remains; no silent installation or checksum guarantee is made
@@ -94,3 +97,39 @@ failures clear pending actions, and unrelated imports keep their own automation.
 GET starts the install queue without automatically opening its custom progress
 sheet. The existing progress pill can reopen details; failures still surface.
 The native installation consent prompt is not suppressed.
+
+## Native consolidation follow-up
+
+Settings now uses Account, About, General, Automation, Certificates, Signing &
+Runtime, Sources & Updates, Files and Data. Duplicate appearance/storage and
+revocation groups were removed. The shell reads the foundation's tint and system
+appearance preferences instead of overriding them with a separate theme. Core-tab
+ordering and default launch now share the active shell's preferences. The legacy
+source/download URL schemes and signing engines are retained.
+
+Permissions review reads usage descriptions and embedded Mach-O entitlements,
+including local-network and background-location descriptions. A deterministic
+comparison with the configured custom entitlement file shows added, removed and
+unchanged values; it deliberately does not predict profile-driven signer changes.
+The slimmer exposes existing language/Watch-bundle removal only, not architecture
+stripping. The widget uses SufoStore display text without changing its app group or
+snapshot keys. Removing an app-level privacy manifest does not waive platform or
+third-party disclosure requirements.
+
+Additional source checkouts inspected for this request:
+
+| Reference | Revision | Verified boundary |
+| --- | --- | --- |
+| yodaluca23/Feather-Installer | 31a2a8dd2748cb2773f39b65bb4690fab9945903 | Web installer; no Swift permissions viewer to directly port |
+| SideStore/SideStore | 2436049516ee527afaed8fbd5f20711838a34c15 | Authenticated refresh operation groups require their own context/runtime |
+| altstoreio/AltStore | 56854e66fef2eac32dad88dcbad1dc131d430e60 | Not linked as an alternate signing engine |
+| xsxs18-dev/SwiftIPA | 7b2ccbdd42fd23da1ae20f4316a300fecc505d89 | Mach-O architecture inspection is not a safe stripping implementation |
+| Mesutcydev/ForgeSign-iOS | a2d3913d4a22e85051956dbbe1904436a42d3478 | C++ entitlement implementation is not a SwiftUI tweak-card port |
+| illixion/Apparition | 85cd669d8b8563bcb2ada927f6950f4737df1460 | Share-sheet presentation is UIActivityViewController-based; document import is separate |
+
+AltLoad's AutoRefresh schedules opportunistic background tasks and checks identity
+certificates before renewal. This build does not claim that its foreground catalog
+monitor reproduces that runtime. Live installed-slot enumeration, unattended renewal,
+automatic revocation repair, native JIT transport, binary architecture stripping,
+and exact device visual parity remain open. Required upstream credits remain in
+Licenses & Capabilities even though primary navigation is white-labelled.

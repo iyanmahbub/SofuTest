@@ -97,6 +97,32 @@ final class SofuModularTests: XCTestCase {
         XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.*", team: "TEAM", bundleID: "com.example.*"))
         XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: ".*", team: "", bundleID: "com.example.app"))
     }
+    func testEntitlementDiffIsStableAndIncludesRemovedKeys() {
+        let changes = SofuEntitlementChange.compare(
+            original: ["removed": true, "same": ["a": 1, "b": 2]],
+            proposed: ["added": "value", "same": ["b": 2, "a": 1]]
+        )
+        XCTAssertEqual(changes.map(\.key), ["added", "removed", "same"])
+        XCTAssertNil(changes[0].before)
+        XCTAssertNil(changes[1].after)
+        XCTAssertFalse(changes[2].changed)
+    }
+    func testNetworkPermissionIsRecognized() {
+        let items = AppPermissionItem.parse(from: ["NSLocalNetworkUsageDescription": "Find nearby devices"])
+        XCTAssertEqual(items.map(\.title), ["Local Network"])
+    }
+    func testLaunchTabMigratesLegacyDestinations() throws {
+        let suite = "LaunchTabTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(SofuEcosystemTab.launchTab(defaults: defaults), .home)
+        defaults.set("sources", forKey: "SofuTest.defaultLaunchTab")
+        XCTAssertEqual(SofuEcosystemTab.launchTab(defaults: defaults), .store)
+        defaults.set("certificates", forKey: "SofuTest.defaultLaunchTab")
+        XCTAssertEqual(SofuEcosystemTab.launchTab(defaults: defaults), .certificates)
+        defaults.set("unknown", forKey: "SofuTest.defaultLaunchTab")
+        XCTAssertEqual(SofuEcosystemTab.launchTab(defaults: defaults), .home)
+    }
     func testPublicTelegramValidation() {
         XCTAssertNotNil(SofuPublicTelegramCatalog.channelURL("https://t.me/s/example_channel"))
         for bad in ["http://t.me/s/example", "https://t.me.evil.test/s/example", "https://u:p@t.me/s/example", "https://t.me/c/123/456", "https://t.me/s/example?before=1", "https://t.me/s/../example", "https://t.me:443/s/example"] {

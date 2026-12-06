@@ -1,0 +1,45 @@
+import SwiftUI
+
+struct SofuAccountCardsSection: View {
+    @ObservedObject private var manager = ODAppleIDManager.shared
+    @ObservedObject private var refresh = SofuAccountRefreshCoordinator.shared
+    @State private var revision = 0
+    private var records: [String: ODAppleIDSignedApps.Info] { ODAppleIDSignedApps.shared.all() }
+    var body: some View {
+        Section("Apple ID & Accounts") {
+            ForEach(manager.savedAccounts, id: \.appleID) { account in
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(account.displayName, systemImage: "person.crop.circle")
+                        .font(.headline)
+                    Text(account.appleID).font(.caption).foregroundStyle(.secondary)
+                    let owned = records.filter { $0.value.accountID?.caseInsensitiveCompare(account.appleID) == .orderedSame }
+                    let active = Set(owned.values.filter { $0.expiration > Date() }.map(\.bundleIdentifier)).count
+                    Text("\(active) active library profile(s) · \(account.teamIsFree ? "3-app free account limit" : "paid account")")
+                        .font(.caption)
+                    if let expiry = owned.values.map(\.expiration).min() {
+                        Text("Earliest library expiry: \(expiry.formatted(date: .abbreviated, time: .omitted))").font(.caption)
+                    }
+                    HStack {
+                        Button("Refresh Now", systemImage: "arrow.clockwise") {
+                            Task { await refresh.refresh(accountID: account.appleID, teamID: account.teamID) }
+                        }
+                        Menu {
+                            ForEach(records.keys.sorted(), id: \.self) { uuid in
+                                if let record = records[uuid], record.accountID?.caseInsensitiveCompare(account.appleID) != .orderedSame {
+                                    Button(record.name) { Task { await refresh.reassign(uuid: uuid, accountID: account.appleID) } }
+                                }
+                            }
+                        } label: { Label("Re-Assign App", systemImage: "person.2.arrow.trianglehead.counterclockwise") }
+                    }.buttonStyle(.borderless)
+                }.padding(.vertical, 4)
+            }
+            .disabled(refresh.busy || manager.isWorking || manager.isSigningOperationActive)
+            NavigationLink { ODAppleIDView() } label: { Label("Manage Accounts", systemImage: "person.crop.circle.badge.plus") }
+            if refresh.busy { ProgressView("Signing account-owned apps…") }
+            if let message = refresh.message { Text(message).font(.caption).foregroundStyle(.secondary) }
+            Text("Library profiles are not a live installed-app slot count. Refresh signs retained archives and queues the native installer. Re-assignment needs an authenticated target account and does not automatically remove an old installation.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in revision &+= 1 }
+    }
+}

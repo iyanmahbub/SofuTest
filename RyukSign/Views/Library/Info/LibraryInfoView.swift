@@ -27,6 +27,11 @@ struct LibraryInfoView: View {
 				_certSection(for: app)
 				_bundleSection(for: app)
 				_executableSection(for: app)
+                Section {
+                    NavigationLink { SofuPermissionsReviewView(app: app) } label: {
+                        Label("Permissions & Entitlements", systemImage: "hand.raised")
+                    }
+                }
 
 				Section {
 					_linksSection(for: app)

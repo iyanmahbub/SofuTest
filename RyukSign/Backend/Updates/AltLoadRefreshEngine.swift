@@ -2,7 +2,7 @@
 //  AltLoadRefreshEngine.swift
 //  RyukSign
 //
-//  Refresh policy and local profile-file replacement.
+//  Foreground catalog policy; app renewal uses the account refresh coordinator.
 //
 
 import Foundation
@@ -31,8 +31,4 @@ final class AltLoadRefreshEngine {
         }
     }
 
-	func renewProfileInPlace(appDirectory: URL, newProvisionData: Data) throws {
-		let embedded = appDirectory.appendingPathComponent("embedded.mobileprovision")
-		try newProvisionData.write(to: embedded, options: .atomic)
-	}
 }

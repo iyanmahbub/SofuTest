@@ -32,7 +32,7 @@ private struct ExpiryWidgetView: View {
     var body: some View {
         Group {
             if family == .accessoryInline {
-                Text("SofuTest · \(entry.health)")
+                Text("SufoStore · \(entry.health)")
             } else if family == .accessoryCircular {
                 VStack { Image(systemName: "checkmark.seal"); Text(entry.health).font(.caption2) }
             } else {
@@ -48,7 +48,7 @@ private struct ExpiryWidgetView: View {
                                 else { Text("Expired").foregroundStyle(.red) }
                             }.font(.caption)
                         }
-                    } else { Text("Open SofuTest to sync your signed library.").font(.caption) }
+                    } else { Text("Open SufoStore to sync your signed library.").font(.caption) }
                     if family == .systemSmall || family == .systemMedium {
                         Text("Library profiles · not a device installation scan").font(.system(size: 9)).foregroundStyle(.secondary)
                     }
@@ -61,7 +61,7 @@ struct ExpiryStatusWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SofuTest.ExpiryStatus", provider: ExpiryProvider()) { ExpiryWidgetView(entry: $0) }
             .configurationDisplayName("App expiry & certificate health")
-            .description("Last verified OCSP status and profile expiry in your signed library. Open SofuTest to refresh.")
+            .description("Last verified OCSP status and profile expiry in your signed library. Open SufoStore to refresh.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
     }
 }

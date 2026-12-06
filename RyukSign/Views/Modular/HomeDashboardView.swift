@@ -2,6 +2,8 @@
 // Original cards inspired by VexSign/SayoSign/Quill; existing views remain intact.
 import SwiftUI
 import CoreData
+import NimbleViews
+import NimbleExtensions
 
 struct SofuActiveIdentityCard: View {
     @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var certificates: FetchedResults<CertificatePair>
@@ -64,6 +66,7 @@ struct SofuActiveIdentityCard: View {
 
 struct HomeDashboardView: View {
     @ObservedObject private var tunnel = LocalLoopbackTunnelManager.shared
+    @ObservedObject private var guests = LiveContainerManager.shared
     @State private var importing = false
     @State private var route: SofuQuickImportRoute?
     var body: some View {
@@ -84,6 +87,20 @@ struct HomeDashboardView: View {
                         Image(systemName: "plus").font(.largeTitle).frame(width: 70, height: 70).background(.ultraThinMaterial, in: Circle())
                     }.accessibilityLabel("Quick Import"); Spacer() }
                     SofuGlassCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label("Container Quick Launch", systemImage: "shippingbox").font(.headline)
+                            if guests.guestApps.isEmpty {
+                                NavigationLink("Choose Guest Apps Folder") { List { LiveContainerSectionView() } }
+                            } else {
+                                ForEach(Array(guests.guestApps.prefix(6))) { app in
+                                    Button { NBHaptic.tap(); guests.launch(app: app) } label: { Label(app.displayName, systemImage: "play.circle") }
+                                }
+                            }
+                            if let error = guests.errorMessage { Text(error).font(.caption).foregroundStyle(.secondary) }
+                            NavigationLink { SelfBootstrapView() } label: { Label("Pair Device & Enable JIT", systemImage: "bolt") }
+                        }
+                    }
+                    SofuGlassCard {
                         VStack(alignment: .leading, spacing: 14) {
                             NavigationLink("Discover apps & games") { AppStoreDiscoverView() }
                             NavigationLink("Library · existing signing and batch actions") { SofuLibraryWorkspaceView() }
@@ -93,7 +110,8 @@ struct HomeDashboardView: View {
                         }
                     }
                 }.padding(20)
-            }.navigationTitle("Home")
+            }.background(Color(uiColor: .systemGroupedBackground))
+                .navigationTitle("Home")
                 .modifier(SofuAccountToolbar())
                 .task { await tunnel.refresh() }
                 .confirmationDialog("Quick Import", isPresented: $importing, titleVisibility: .visible) {
@@ -128,6 +146,7 @@ struct CertificatesHubView: View {
         NavigationStack {
             List {
                 Section { SofuActiveIdentityCard() }
+                SofuAccountCardsSection()
                 Section("Signing identities") {
                     NavigationLink("Apple ID · accounts & anisette failover") { ODAppleIDView() }
                     NavigationLink(".p12 certificates · profiles & feed importer") { CertificatesView() }
@@ -143,6 +162,11 @@ struct CertificatesHubView: View {
                 }
             }.navigationTitle("Certificates")
             .modifier(SofuAccountToolbar())
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink { CertificatesView() } label: { Image(systemName: "plus") }.accessibilityLabel("Import Certificate")
+                }
+            }
         }
     }
 }

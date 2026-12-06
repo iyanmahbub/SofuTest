@@ -31,18 +31,18 @@ struct LiveContainerSectionView: View {
             Text(.localized("Nightly builds may be unstable. Downloads still require your signing identity and a compatible device."))
                 .font(.caption).foregroundStyle(.secondary)
         }
-        NBSection(.localized("LiveContainer Guest Apps")) {
+        NBSection(.localized("Container Guest Apps")) {
             if _manager.isScanning {
                 ProgressView()
             } else if let error = _manager.errorMessage {
                 Text(error)
                     .font(.caption)
                     .foregroundStyle(.red)
-                Button(.localized("Select LiveContainer Applications Folder")) {
+                Button(.localized("Select Guest Applications Folder")) {
                     _isPickingFolder = true
                 }
             } else if _manager.guestApps.isEmpty {
-                Button(.localized(_manager.hasSavedFolder ? "Rescan LiveContainer Folder" : "Select LiveContainer Applications Folder")) {
+                Button(.localized(_manager.hasSavedFolder ? "Rescan Guest Folder" : "Select Guest Applications Folder")) {
                     if _manager.hasSavedFolder {
                         _manager.scanSavedFolder()
                     } else {

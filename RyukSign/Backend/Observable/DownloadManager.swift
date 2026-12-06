@@ -767,6 +767,11 @@ class DownloadManager: NSObject, ObservableObject {
             finishImport(of: download)
             return
         }
+        if download.action == nil, SofuArrivalInbox.shared.collects {
+            SofuArrivalInbox.shared.append(app)
+            finishImport(of: download)
+            return
+        }
 		let action = download.action ?? .current
 		guard action != .keep else {
 			if isAppInBackground { sendCompletionNotification(for: download, status: "✅ \(String.localized("Added to Library"))") }

@@ -35,14 +35,11 @@ final class ThemeManager: ObservableObject {
 }
 
 struct SofuGlassCard<Content: View>: View {
-    @ObservedObject private var theme = ThemeManager.shared
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @ViewBuilder var content: () -> Content
     var body: some View {
-        content().padding(18)
-            .background(reduceTransparency ? AnyShapeStyle(Color(uiColor: .secondarySystemBackground)) : AnyShapeStyle(.ultraThinMaterial), in: RoundedRectangle(cornerRadius: 24))
-            .background(theme.surface == .tinted ? theme.preset.color.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 24))
-            .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(theme.preset.color.opacity(0.2)) }
+        content().padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 }
 

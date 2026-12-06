@@ -14,7 +14,9 @@ struct AppPermissionItem: Identifiable, Hashable {
 	let description: String
 
 	static let knownKeys: [(key: String, title: String, icon: String)] = [
-		("NSCameraUsageDescription", "Camera", "camera.fill"),
+		("NSLocalNetworkUsageDescription", "Local Network", "network"),
+        ("NSLocationAlwaysAndWhenInUseUsageDescription", "Background Location", "location.circle"),
+        ("NSCameraUsageDescription", "Camera", "camera.fill"),
 		("NSMicrophoneUsageDescription", "Microphone", "mic.fill"),
 		("NSLocationWhenInUseUsageDescription", "Location", "location.fill"),
 		("NSPhotoLibraryUsageDescription", "Photos", "photo.fill"),

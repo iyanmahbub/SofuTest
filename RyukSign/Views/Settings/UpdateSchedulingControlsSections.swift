@@ -45,37 +45,29 @@ struct SofuAutomationSettingsSection: View {
     @AppStorage("SufoStore.automation.checkInterval") private var interval = 6
     var body: some View {
         Section("Automation") {
-            Toggle("🔄 Update Automatically", isOn: $automatic)
-            Picker("⏱ Check Interval", selection: $interval) {
+            Toggle(isOn: $automatic) { Label("Update Automatically", systemImage: "arrow.triangle.2.circlepath") }
+            Picker(selection: $interval) {
                 Text("Every Hour").tag(1)
                 Text("Every 6 Hours").tag(6)
                 Text("Every 12 Hours").tag(12)
                 Text("Daily").tag(24)
-            }
-            Picker("📶 Download Over", selection: $wifiOnly) {
+            } label: { Label("Check Interval", systemImage: "clock") }
+            Picker(selection: $wifiOnly) {
                 Text("Any Connection").tag(false)
                 Text("Wi-Fi Only").tag(true)
-            }
-            Toggle("🌙 Active Window · Midnight–6 AM", isOn: $nightOnly)
-            NavigationLink("📥 When Apps Arrive") {
-                List {
-                    Text("Imports are signed one at a time to avoid overlapping signing jobs. To collect apps first, turn off Auto-Sign, then use Library’s Select button to Batch Sign.")
-                    NavigationLink("Open Library") { LibraryView() }
-                }.navigationTitle("When Apps Arrive")
-            }
-            Toggle("✍️ Auto-Sign Imported Apps", isOn: $autoSign)
-            NavigationLink("🗓 Keep Apps Signed") { SofuRefreshPolicyView() }
-            Picker("🛡 Revoked App Policy", selection: Binding(get: { ODRevocationPolicy.current }, set: { ODRevocationPolicy.current = $0 })) {
+            } label: { Label("Download Over", systemImage: "wifi") }
+            Toggle(isOn: $nightOnly) { Label("Active Window · Midnight–6 AM", systemImage: "moon") }
+            NavigationLink { SofuArrivalSettingsView() } label: { Label("When Apps Arrive", systemImage: "tray.and.arrow.down") }
+            Toggle(isOn: $autoSign) { Label("Auto-Sign Imported Apps", systemImage: "signature") }
+            NavigationLink { SofuRefreshPolicyView() } label: { Label("Keep Apps Signed", systemImage: "calendar.badge.clock") }
+            Picker(selection: Binding(get: { ODRevocationPolicy.current }, set: { ODRevocationPolicy.current = $0 })) {
                 ForEach(ODRevocationPolicy.allCases) { Text($0.rawValue).tag($0) }
-            }
-            Picker("♻️ Replace Old Versions", selection: $cleanup) {
+            } label: { Label("Revoked App Policy", systemImage: "exclamationmark.shield") }
+            Picker(selection: $cleanup) {
                 Text("Keep").tag("keep")
                 Text("Ask Each Time").tag("ask")
                 Text("Delete Library Copies").tag("delete")
-            }
-            NavigationLink("🔗 On-Device Pairing & Loopback Tunnel") { SelfBootstrapView() }
-            NavigationLink("📦 LiveContainer Settings") { List { LiveContainerSectionView() }.navigationTitle("Container") }
-            NavigationLink("⚡ JIT Enabler") { SelfBootstrapView() }
+            } label: { Label("Replace Old Versions", systemImage: "arrow.triangle.2.circlepath") }
             Text("iOS controls background execution and installation consent. Revocation policy does not repair a revoked certificate; renewal requires a valid identity and device connection.").font(.footnote).foregroundStyle(.secondary)
         }
     }

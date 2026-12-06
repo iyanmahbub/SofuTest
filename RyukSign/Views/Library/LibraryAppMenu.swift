@@ -17,10 +17,17 @@ struct LibraryAppMenu: View {
 	var onUpdate: ((AppUpdate) -> Void)?
 	var onSelectMore: (() -> Void)?
 	@State private var isCloningPresenting = false
+    @State private var reviewingPermissions = false
     @ObservedObject private var liveContainer = LiveContainerManager.shared
 
 	var body: some View {
 		_infoActions
+        Button("Permissions & Entitlements", systemImage: "hand.raised") { reviewingPermissions = true }
+            .sheet(isPresented: $reviewingPermissions) {
+                NavigationStack { SofuPermissionsReviewView(app: app)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { reviewingPermissions = false } } }
+                }
+            }
         Button("JIT attachment…", systemImage: "bolt.horizontal.circle") {
             if let bundleID = app.identifier { JITEnablerService.shared.offer(bundleID: bundleID) }
         }
@@ -59,8 +66,8 @@ struct LibraryAppMenu: View {
                 Button(slot.title) { Task { await liveContainer.send(app, to: slot) } }
                     .disabled(liveContainer.isExporting)
             }
-        } label: { Label("Send to LiveContainer", systemImage: "shippingbox") }
-        .alert("LiveContainer export", isPresented: Binding(
+        } label: { Label("Send to Container", systemImage: "shippingbox") }
+        .alert("Container Export", isPresented: Binding(
             get: { liveContainer.errorMessage != nil },
             set: { if !$0 { liveContainer.errorMessage = nil } }
         )) { Button("OK", role: .cancel) {} } message: { Text(liveContainer.errorMessage ?? "") }

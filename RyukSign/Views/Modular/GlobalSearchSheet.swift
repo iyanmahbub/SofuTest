@@ -2,7 +2,18 @@
 import SwiftUI
 import CoreData
 
+enum SofuSearchScope: String, CaseIterable, Identifiable {
+    case all = "All", store = "Store"
+    var id: String { rawValue }
+}
+
 struct GlobalSearchSheet: View {
+    var initialScope: SofuSearchScope = .all
+    @State private var scope: SofuSearchScope
+    init(initialScope: SofuSearchScope = .all) {
+        self.initialScope = initialScope
+        _scope = State(initialValue: initialScope)
+    }
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = ODCatalogStore.shared
     @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var certificates: FetchedResults<CertificatePair>
@@ -15,11 +26,15 @@ struct GlobalSearchSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                Picker("Search Scope", selection: $scope) {
+                    ForEach(SofuSearchScope.allCases) { Text($0.rawValue).tag($0) }
+                }.pickerStyle(.segmented)
                 Section("Store apps & games") {
                     ForEach(Array((query.isEmpty ? store.catalog.apps : store.catalog.search(query)).prefix(50))) { entry in
                         NavigationLink(entry.app.currentName) { ODAppPageView(entry: entry) }
                     }
                 }
+                if scope == .all {
                 Section("Library") {
                     ForEach(Array(library.enumerated()), id: \.offset) { _, app in
                         NavigationLink(app.name ?? "App") { LibraryInfoView(app: app) }
@@ -41,7 +56,7 @@ struct GlobalSearchSheet: View {
                         NavigationLink("Store Membership") { OmniSourceVIPView() }
                     }
                     ForEach(SettingsPage.allCases.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.settings.contains(where: { $0.localizedCaseInsensitiveContains(query) }) }, id: \.self) { page in
-                        NavigationLink(page.title) { SettingsView() }
+                        NavigationLink(page.title) { page.destination }
                     }
                     if query.isEmpty || "Customize Tabs Theme App Icon Cellular Backup Vault".localizedCaseInsensitiveContains(query) {
                         NavigationLink("Customize Tabs") { SofuTabCustomizationView() }
@@ -49,8 +64,10 @@ struct GlobalSearchSheet: View {
                         NavigationLink("Documents snapshots") { SofuDocumentsBackupView() }
                     }
                 }
+                }
             }
             .navigationTitle("Search")
+            .onChange(of: initialScope) { scope = $0 }
             .modifier(SofuAccountToolbar())
             .searchable(text: $query, prompt: "Apps, games, IPAs, sources, certificates, settings")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }

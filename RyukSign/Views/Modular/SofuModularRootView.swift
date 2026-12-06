@@ -2,6 +2,7 @@
 import SwiftUI
 import Combine
 import NimbleViews
+import NimbleExtensions
 
 struct SofuModularShellHost: ViewModifier {
     @Environment(\.sofuLegacyNavigationOnly) private var legacyOnly
@@ -26,22 +27,27 @@ struct SofuModularShellHost: ViewModifier {
 struct SofuModularRootView: View {
     let legacy: AnyView
     @ObservedObject private var tabs = TabCustomizationManager.shared
-    @ObservedObject private var theme = ThemeManager.shared
+    @AppStorage("Feather.userTintColor") private var nativeTint = "#848ef9"
+    @AppStorage("Feather.userInterfaceStyle") private var nativeStyle = 0
     @ObservedObject private var pipeline = ODSignPipeline.shared
     @ObservedObject private var legacySelection = TabSelectionObserver.shared
-    @State private var selected: SofuEcosystemTab = .home
+    @State private var selected: SofuEcosystemTab = SofuEcosystemTab.launchTab(defaults: .standard)
+    @State private var lastContent: SofuEcosystemTab = SofuEcosystemTab.launchTab(defaults: .standard)
     @State private var showSettings = false
     @State private var showSearch = false
     @State private var showLegacy = false
     private var resolved: SofuEcosystemTab { coreTabs.contains(selected) ? selected : .home }
     var body: some View {
         shell
-            .tint(theme.preset.color)
-            .preferredColorScheme(theme.colorScheme)
+            .tint(Color(hex: nativeTint))
+            .preferredColorScheme(nativeStyle == 1 ? .light : nativeStyle == 2 ? .dark : nil)
             .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
             .sheet(isPresented: $showSettings) { SettingsView() }
-            .sheet(isPresented: $showSearch) { GlobalSearchSheet() }
+            .sheet(isPresented: $showSearch) { GlobalSearchSheet(initialScope: lastContent == .store ? .store : .all) }
             .fullScreenCover(item: $pipeline.customizationApp) { app in SigningView(app: app.base) }
+            .onChange(of: selected) { tab in
+                if tab != .tools { lastContent = tab }
+            }
             .onReceive(legacySelection.$selectedTab.dropFirst()) { tab in
                 let mapped: SofuEcosystemTab
                 switch tab {
@@ -65,7 +71,7 @@ struct SofuModularRootView: View {
                     }
                 }
                 Tab(value: SofuEcosystemTab.tools, role: .search) {
-                    GlobalSearchSheet()
+                    GlobalSearchSheet(initialScope: lastContent == .store ? .store : .all)
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
@@ -75,7 +81,7 @@ struct SofuModularRootView: View {
                     HStack(spacing: 10) {
                         HStack(spacing: 4) {
                             ForEach(coreTabs) { tab in
-                                Button { withAnimation(.spring()) { selected = tab } } label: {
+                                Button { AppHaptics.tabTouch(); withAnimation(.spring()) { selected = tab } } label: {
                                     VStack(spacing: 4) {
                                         Image(systemName: tab.icon)
                                         Text(tab.title).font(.caption2)
@@ -84,7 +90,7 @@ struct SofuModularRootView: View {
                                     .accessibilityAddTraits(resolved == tab ? .isSelected : [])
                             }
                         }.padding(6).background(.ultraThinMaterial, in: Capsule())
-                        circle("Search", icon: "magnifyingglass") { showSearch = true }
+                        NBSearchOrb { AppHaptics.navigation(); withAnimation(.spring()) { showSearch = true } }
                     }.padding(.horizontal, 12).padding(.bottom, 4)
                 }
         }
@@ -92,10 +98,6 @@ struct SofuModularRootView: View {
     private var coreTabs: [SofuEcosystemTab] {
         let core: [SofuEcosystemTab] = [.home, .store, .library, .certificates]
         return tabs.order.filter { core.contains($0) }
-    }
-    private func circle(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: icon).font(.title3).frame(width: 50, height: 50).background(.ultraThinMaterial, in: Circle()) }
-            .buttonStyle(.plain).accessibilityLabel(title)
     }
     @ViewBuilder private func destination(_ tab: SofuEcosystemTab) -> some View {
         switch tab {
@@ -108,7 +110,7 @@ struct SofuModularRootView: View {
         case .sources: SourcesView()
         case .files: NavigationStack { InAppFileManagerView() }
         case .updates: NavigationStack { SofuUpdatesHubView() }
-        case .liveContainer: NavigationStack { List { LiveContainerSectionView() }.navigationTitle("LiveContainer") }
+        case .liveContainer: NavigationStack { List { LiveContainerSectionView() }.navigationTitle("Container") }
         case .cloner: NavigationStack { SofuCloneLibraryView() }
         case .tools: NavigationStack { SofuToolsHubView() }
         }
@@ -129,19 +131,6 @@ struct SofuLibraryWorkspaceView: View {
 struct SofuCombinedSettingsView: View {
     var openLegacy: () -> Void = {}
     var body: some View { SettingsView() }
-}
-
-struct SofuModularSettingsLinks: View {
-    var body: some View {
-        Section("Appearance & Storage") {
-            NavigationLink("🎨 Theme & App Icon") { SofuThemeSettingsView() }
-            NavigationLink("🧭 Customize Tabs") { SofuTabCustomizationView() }
-            NavigationLink("💾 Backup & Restore") { SofuDocumentsBackupView() }
-            NavigationLink("🔐 App Lock") { HiddenAppsVaultView() }
-            NavigationLink("📄 Licenses & Capabilities") { SofuIntegrationNotesView() }
-        }
-
-    }
 }
 
 struct SofuUpdatesHubView: View {

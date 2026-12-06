@@ -42,7 +42,7 @@ enum SettingsPage: CaseIterable {
 		case .notifications: .localized("Notifications")
 		case .sources: .localized("Sources")
 		case .downloads: .localized("Downloads")
-		case .selfUpdates: .localized("RyukSign Updates")
+		case .selfUpdates: .localized("SufoStore Updates")
 		case .appUpdates: .localized("App Updates")
 		case .certificates: .localized("Certificates")
 		case .signingOptions: .localized("Signing Options")
@@ -61,7 +61,7 @@ enum SettingsPage: CaseIterable {
 		switch self {
 		case .about: "info.circle"
 		case .appearance: "paintbrush"
-		case .appIcon: "app.badge"
+		case .appIcon: "app.dashed"
 		case .tabBar: "squares.below.rectangle"
 		case .notifications: "bell.badge"
 		case .sources: "globe.desk"
@@ -76,7 +76,7 @@ enum SettingsPage: CaseIterable {
 		case .webManager: "externaldrive.badge.wifi"
 		case .storage: "internaldrive"
 		case .logs: "text.alignleft"
-		case .backup: "clock.arrow.circlepath"
+		case .backup: "externaldrive.badge.timemachine"
 		case .reset: "trash"
 		}
 	}

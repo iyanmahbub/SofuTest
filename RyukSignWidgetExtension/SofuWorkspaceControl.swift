@@ -11,14 +11,14 @@ struct SofuWorkspaceControl: ControlWidget {
             ControlWidgetButton(action: SofuOpenWorkspaceIntent()) {
                 Label("Refresh / Sign", systemImage: "signature")
             }
-        }.displayName("SofuTest Workspace")
-            .description("Open SofuTest to review refresh status and signing actions.")
+        }.displayName("SufoStore")
+            .description("Open SufoStore to review refresh status and signing actions.")
     }
 }
 
 @available(iOSApplicationExtension 18.0, *)
 struct SofuOpenWorkspaceIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open SofuTest Workspace"
+    static var title: LocalizedStringResource = "Open SufoStore Workspace"
     static var openAppWhenRun: Bool = true
     func perform() async throws -> some IntentResult { .result() }
 }
