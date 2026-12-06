@@ -18,6 +18,7 @@ struct LibraryCellView: View {
     @ObservedObject private var installQueue = InstallQueue.shared
     @ObservedObject private var installed = InstalledAppRegistry.shared
     @ObservedObject private var certificateStatus = ODCertificateStatusStore.shared
+    @State private var allocatedBytes: Int64?
     @State private var installedStatus: InstalledAppRegistry.Status?
 
 	var certInfo: Date.ExpirationInfo? {
@@ -79,7 +80,8 @@ struct LibraryCellView: View {
 					linelimit: 0
 				)
 
-                if app.isSigned { certificateBadges }
+                if let allocatedBytes { Text(ByteCountFormatter.string(fromByteCount: allocatedBytes, countStyle: .file) + " on disk").font(.caption2).foregroundStyle(.secondary) }
+                if app.isSigned { certificateBadges; SofuEmbeddedProfileExpiryView(app: app) }
 
 				if let update, let onUpdate, !isEditing {
 					Button {
@@ -102,6 +104,11 @@ struct LibraryCellView: View {
 				_buttonActions(for: app)
 			}
 		}
+        .task(id: app.uuid) {
+            guard let directory = Storage.shared.getUuidDirectory(for: app) else { return }
+            let bytes = await Task.detached(priority: .utility) { FileManager.default.allocatedSize(at: directory) }.value
+            if !Task.isCancelled { allocatedBytes = bytes }
+        }
         .onAppear(perform: refreshInstalled)
         .onChange(of: scenePhase) { if $0 == .active { refreshInstalled() } }
         .onChange(of: installed.revision) { _ in refreshInstalled() }
@@ -117,7 +124,7 @@ struct LibraryCellView: View {
 		.swipeActions(edge: .trailing) {
 			if !isEditing {
 				Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
-					Storage.shared.trashApps([app])
+					SofuLibraryActions.confirmDelete([app])
 				}
 			}
 		}
@@ -167,7 +174,6 @@ struct LibraryCellView: View {
                 } ?? false
                 VStack(alignment: .leading, spacing: 4) {
                     ODExpiryPill(expiration: [cert.expiration, Storage.shared.getProvisionFileDecoded(for: cert)?.ExpirationDate].compactMap { $0 }.min())
-                    SofuEmbeddedProfileExpiryView(app: app)
                     ODPill(
                         text: fresh ? "OCSP · \(result?.title ?? "Unknown")" : "OCSP · Unknown / stale",
                         color: fresh && result?.status == .valid ? .green : fresh && result?.status == .revoked ? .red : .secondary,

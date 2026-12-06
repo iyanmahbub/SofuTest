@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import SwiftUI
+import NimbleViews
 import ZIPFoundation
 import CryptoKit
 
@@ -389,6 +390,7 @@ enum SofuOriginalIPAStore {
 }
 
 struct SofuOriginalIPAsView: View {
+    var targetApp: AppInfoPresentable? = nil
     @AppStorage(SofuOriginalIPAStore.enabledKey) private var enabled = false
     @AppStorage(SofuOriginalIPAStore.budgetKey) private var megabytes = 1024
     @State private var files: [URL] = []
@@ -405,6 +407,7 @@ struct SofuOriginalIPAsView: View {
             } footer: {
                 Text("Applies to future successful imports. Oldest retained copies are evicted over budget; files larger than the budget are not retained. Reimport an original to review and sign with the existing team and bundle ID. This cannot guarantee installed app data or keychain survival. Turning retention off stops new copies; existing copies remain until evicted.")
             }
+            if let targetApp { Section("Refresh Target") { Text(targetApp.name ?? "App"); Text("Choose the matching original below. Bundle ID must match before import; signing preserves this entry’s certificate and exact installed identity.").font(.caption).foregroundStyle(.secondary) } }
             Section("Retained Originals") {
                 ForEach(files, id: \.self) { file in
                     VStack(alignment: .leading, spacing: 8) {
@@ -428,6 +431,14 @@ struct SofuOriginalIPAsView: View {
         Task {
             do {
                 let copy = try await Task.detached { try SofuOriginalIPAStore.restoreCopy(file) }.value
+                if refresh, let targetApp {
+                    let expected = targetApp.originalIdentifier ?? targetApp.identifier
+                    let report = try await Task.detached { try SofuIPAReportEngine.inspect(copy) }.value
+                    guard report.bundleID == expected else {
+                        try? FileManager.default.removeItem(at: copy.deletingLastPathComponent())
+                        busy = false; message = "This original does not match the selected app’s original bundle ID."; return
+                    }
+                }
                 FR.handlePackageFile(copy) { result in
                     try? FileManager.default.removeItem(at: copy.deletingLastPathComponent())
                     busy = false
@@ -442,7 +453,7 @@ struct SofuOriginalIPAsView: View {
         }
     }
     private func refreshExisting(_ app: AppInfoPresentable) {
-        guard let previous = AppCertificateContinuity.previous(for: app),
+        guard let previous = (targetApp as? Signed) ?? AppCertificateContinuity.previous(for: app),
               let certificate = previous.certificate, AppCertificateContinuity.usable(certificate),
               let identifier = previous.identifier else {
             message = "No valid existing library signing identity was found. Original remains in Library for manual review."
@@ -473,13 +484,15 @@ struct SofuEmbeddedProfileExpiryView: View {
     var body: some View {
         Group {
             if let expiration {
-                TimelineView(.periodic(from: .now, by: 60)) { _ in
-                    HStack {
-                        Text("Library embedded profile").font(.caption2)
-                        Text(expiration, style: .relative).font(.caption2).foregroundStyle(.secondary)
+                TimelineView(.periodic(from: .now, by: 60)) { context in
+                    let seconds = max(0, Int(expiration.timeIntervalSince(context.date)))
+                    let due = seconds < 48 * 3600
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(seconds == 0 ? "Embedded profile expired" : "Expires in \(seconds / 86400)d \((seconds % 86400) / 3600)h").font(.caption2)
+                        NBPillView(title: seconds == 0 ? "Action Needed" : due ? "Refresh Due" : "Profile Current", icon: "clock", color: seconds == 0 ? .red : due ? .orange : .secondary, index: 0, count: 1)
                     }
                 }
-            }
+            } else { Text("Action Needed · embedded profile unavailable").font(.caption2).foregroundStyle(.secondary) }
         }.task(id: app.uuid) {
             expiration = nil
             guard let file = Storage.shared.getAppDirectory(for: app)?.appendingPathComponent("embedded.mobileprovision") else { return }

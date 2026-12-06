@@ -15,6 +15,8 @@ struct LibraryView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var installQueue = InstallQueue.shared
     @State private var showInstallation = false
+    @State private var showWireless = false
+    @State private var expiringCount = 0
     @AppStorage("SofuTest.preferredImportAction") private var preferredImport = "files"
     @Environment(\.sofuScopedQuery) private var scopedQuery
     @StateObject var downloadManager = DownloadManager.shared
@@ -100,6 +102,7 @@ struct LibraryView: View {
             }
                 .task { await ODCertificateStatusStore.shared.checkAllIfNeeded() }
                 .sheet(isPresented: $showInstallation) { InstallationView() }
+                .sheet(isPresented: $showWireless) { NavigationStack { WebManagerView().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showWireless = false } } } } }
                 .onReceive(installQueue.$pendingImportRequest) { pending in
                     if pending { DispatchQueue.main.async { presentAutomaticPicker() } }
                 }
@@ -107,7 +110,19 @@ struct LibraryView: View {
                     if phase == .active { presentAutomaticPicker() }
                 }
                 .onAppear { presentAutomaticPicker() }
+                .task(id: _signedApps.map { $0.uuid ?? "" }.joined(separator: "|")) {
+                    let urls = _signedApps.compactMap { Storage.shared.getAppDirectory(for: $0)?.appendingPathComponent("embedded.mobileprovision") }
+                    expiringCount = await Task.detached(priority: .utility) {
+                        urls.filter { url in
+                            guard ((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? Int.max) <= 5_242_880,
+                                  let date = CertificateReader(url).decoded?.ExpirationDate else { return false }
+                            return date > Date() && date < Date().addingTimeInterval(48 * 3600)
+                        }.count
+                    }.value
+                }
                 .safeAreaInset(edge: .top, spacing: 0) {
+                    if expiringCount > 0 { Label("\(expiringCount) Library embedded profiles expire within 48h", systemImage: "clock.badge.exclamationmark").font(.caption).foregroundStyle(.orange).padding(.horizontal) }
+
                     if UIPasteboard.general.hasURLs || UIPasteboard.general.hasStrings {
                         HStack {
                             Text("Copied IPA link?").font(.caption).foregroundStyle(.secondary)
@@ -194,9 +209,9 @@ struct LibraryView: View {
                                 Section {
                                     Picker(.localized("Sort By"), selection: $_sortRaw) {
                                         Label(.localized("Manual"), systemImage: "hand.draw").tag("")
-                                        Label("Expiry", systemImage: "clock").tag("expiry")
+                                        Label("Certificate Expiry", systemImage: "clock").tag("expiry")
                                         ForEach(ItemSortOption.allCases) { option in
-                                            Label(option.label, systemImage: option.systemImage).tag(option.rawValue)
+                                            Label(option == .dateNewest ? "Date Added / Signed (Newest)" : option == .dateOldest ? "Date Added / Signed (Oldest)" : option.label, systemImage: option.systemImage).tag(option.rawValue)
                                         }
                                     }
                                     .pickerStyle(.menu)
@@ -519,6 +534,20 @@ struct LibraryView: View {
             openIPAPicker()
         }
         Button("In-App File Manager", systemImage: "folder") { _showFiles = true }
+        Button("Browser / WebDAV Wireless Transfer", systemImage: "wifi") { showWireless = true }
+        PasteButton(payloadType: String.self) { strings in
+            guard AppLockManager.shared.isUnlocked,
+                  let raw = strings.first,
+                  let c = URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
+                  ["https", "http"].contains(c.scheme?.lowercased() ?? ""),
+                  c.host != nil, c.user == nil, c.password == nil,
+                  let url = c.url, ["ipa", "tipa"].contains(url.pathExtension.lowercased()) else {
+                Toast.error("Paste an HTTP(S) IPA link without embedded credentials."); return
+            }
+            _alertDownloadString = url.absoluteString
+            Presentation.afterDismiss { _isDownloadingPresenting = true }
+        }
+
         Button(.localized("Import from URL"), systemImage: "globe") {
             Presentation.afterDismiss { _isDownloadingPresenting = true }
         }
@@ -603,9 +632,13 @@ extension LibraryView {
 // MARK: - Extension: Bulk Delete
 extension LibraryView {
     private func bulkDeleteSelectedApps() {
-        Storage.shared.trashApps(selectedApps())
-        _selectedAppUUIDs.removeAll()
-        _editMode = .inactive
+        let apps = selectedApps()
+        DestructiveConfirm.present(title: "Delete Selected Library Apps?", message: "Removes \(apps.count) Library entries. Installed apps are not uninstalled. Active signing/import work blocks deletion.") {
+            guard StorageWorkLease.withCleanup({ Storage.shared.trashApps(apps) }) else {
+                Toast.error("Work is active. Wait for signing/import/export to finish."); return
+            }
+            _selectedAppUUIDs.removeAll(); _editMode = .inactive
+        }
     }
     
     private func getAllApps() -> [AppInfoPresentable] {

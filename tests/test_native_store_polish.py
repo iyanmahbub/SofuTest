@@ -274,3 +274,26 @@ class NativeStorePolishTests(unittest.TestCase):
         github = (ROOT/'RyukSign/Backend/GitHub/GitHubReleaseService.swift').read_text()
         self.assertIn('url.host?.lowercased() == "github.com"', github)
         self.assertNotIn('contains("github.com")', github)
+
+class LibraryTargetedPolishTests(unittest.TestCase):
+    def test_library_import_inspection_and_guarded_deletion(self):
+        library = (ROOT/'RyukSign/Views/Library/LibraryView.swift').read_text()
+        menu = (ROOT/'RyukSign/Views/Library/LibraryAppMenu.swift').read_text()
+        cell = (ROOT/'RyukSign/Views/Library/LibraryCellView.swift').read_text()
+        self.assertIn('PasteButton(payloadType: String.self)', library)
+        self.assertIn('Browser / WebDAV Wireless Transfer', library)
+        self.assertIn('StorageWorkLease.withCleanup', library)
+        self.assertIn('StorageWorkLease.withCleanup', menu)
+        self.assertIn('SofuLibraryActions.confirmDelete([app])', cell)
+        self.assertIn('SofuPreSignAudit.inspect(directory: url', menu)
+        self.assertNotIn('SofuExplorerPresenter.present()', menu)
+        self.assertIn('allocatedSize(at: directory)', cell)
+
+    def test_library_refresh_identity_and_embedded_expiry(self):
+        text = (ROOT/'RyukSign/Views/Modular/IPAInspectorReportView.swift').read_text()
+        self.assertIn('guard report.bundleID == expected', text)
+        self.assertIn('(targetApp as? Signed) ?? AppCertificateContinuity.previous', text)
+        self.assertIn('AppCertificateContinuity.usable(certificate)', text)
+        self.assertIn('preservingBundleIdentifier: true', text)
+        self.assertIn('Expires in \\(seconds / 86400)d', text)
+        self.assertIn('embedded profile unavailable', text)

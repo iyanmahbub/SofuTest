@@ -908,3 +908,37 @@ User approved targeted edits to existing Store/detail/source helpers after gap r
 Verification: 121 Python tests and 15 helper tests pass; PBX parse/unique IDs, edited Swift differential grammar, all 365 baseline paths retained and diff checks pass. No new/deleted files, Swift registration/framework/project/engine/slice/workflow changes. Existing baseline-derived consumers were edited only under targeted approval, not claimed byte-identical. No temporary reference clones created. Commit/push current branch with [skip ci]; no CI dispatch/wait. Pre-existing Docs/integrity remains excluded.
 
 No Swift/Xcode compiler/native XCTest/device tests available. Requires native typecheck, rate/ETA stalls/pause/cancellation, oversized/resumed/background transfers, preferences across competing offers, source parser fixture/runtime tests, expired GitHub auth/assets, accessibility/RTL/iPad/iOS26 layout testing. Persistent GitHub Releases/Actions source adapters remain explicitly unresolved. New automatic opt-outs govern existing automatic pending action, not an invented continuous updater. No source-trust, install-success, downgrade or data-continuity guarantee.
+
+## Library targeted audit — 2026-12-04
+
+Scope: existing Library UI and its storage/signing/import consumers; approval `library-targeted-polish=allow`. Existing native tokens, menus, sheets and signing engine retained. No reference clones or copied code this pass; provenance below reuses earlier pinned audits. Neither reference parity nor runtime certification is implied.
+
+| Reference (full URL) | Decision and Library outcome |
+| --- | --- |
+| https://github.com/korboybeats/KorSign | [ALREADY COMPLETE] Existing scoped search, preferred-plus Files/URL import, installation settings and update discovery retained. [ADDED / POLISHED] Explicit system PasteButton in import menu and Browser/WebDAV transfer settings entry. |
+| https://github.com/Mesutcydev/ForgeSign-iOS | [ALREADY COMPLETE] Batch sign, queued installation and re-sign review. [ADDED / POLISHED] Certificate reassignment and conditional self-heal review entries reuse signing UI; no silent identity substitution. |
+| https://github.com/8yy/BatSign | [ALREADY COMPLETE] Undoable trash and batch selection. [ADDED / POLISHED] All three Library delete entry points require confirmation and atomic active-work lease checks. |
+| https://github.com/xsxs18-dev/SwiftIPA | [ADDED / POLISHED] Selected Library bundle inspection uses existing bounded binary audit rather than opening an unrelated explorer; on-disk size visible independent of sort selection. |
+| https://github.com/huzaifah1530-bot/SideKick | [ADDED / POLISHED] Embedded-profile countdown and 48-hour Library summary, missing/expired profile action-needed state. No source copied. |
+| https://github.com/lungustefan/MultiStore | [ALREADY COMPLETE] Source candidate matching and update actions. [ADDED / POLISHED] Explicit source/import destinations explain manual GitHub import versus persistent update binding. |
+| https://github.com/LiveContainer/LiveContainer | [ALREADY COMPLETE] Existing container handoff retained; device/container integration unverified. |
+| https://github.com/faroukbmiled/RyukSign | [ALREADY COMPLETE] Existing install/reinstall, bounded-name export and native Library navigation retained. [ADDED / POLISHED] Date menu clarifies that each scope sorts its stored added/signed date; certificate expiry sort explicitly labeled. |
+| https://github.com/NuzProjects/Quill | [ADDED / POLISHED] Selected-app retained-original refresh route checks original bundle ID before import, then uses selected signed entry's usable certificate/exact identifier via existing continuity pipeline. Reassignment/self-heal remain explicit review, not guaranteed data continuity. |
+
+### Execution / file log
+- Read baseline manifest, tracker and existing Library/cell/menu/info, installer/server, retention/inspection, storage leases/trash, archive and WebManager consumers. No edits to complete engine/install/export/container infrastructure.
+- `LibraryView.swift`: Clipboard and wireless settings entry; bounded detached embedded-profile scan for 48h count; explicit certificate/date sort labels; batch delete confirmation/lease guard.
+- `LibraryCellView.swift`: asynchronous disk usage badge, embedded-profile display even without certificate association, swipe delete shared guard.
+- `LibraryAppMenu.swift`: selected-bundle read-only inspector; targeted retained-original refresh; existing signing review for reassign/self-heal; honest GitHub/source navigation; guarded context delete helper.
+- `IPAInspectorReportView.swift`: optional refresh target with original-ID guard, exact existing signing identity; embedded countdown/action-needed/profile-current labels.
+- `tests/test_native_store_polish.py`: two source-wiring regressions covering import/inspection/delete/refresh/expiry (123 total tests pass).
+- QA: four edited Swift files parse with zero tree-sitter errors (HEAD also zero); PBX parses, 127 top-level IDs unique; all 365 manifest paths remain. Initial overly broad ID regex counted nested reference dictionaries as definitions; corrected anchored top-level definition check passes. No Swift compiler/Xcode/device available. `git diff --check` passes. No new Swift/project/framework/engine/workflow files. Pre-existing untracked integrity directory excluded from commit. No CI dispatch/wait.
+
+### Explicit incomplete / unverified requirements
+- LAN **installation** QR is not implemented: existing WebManager QR is upload/download transfer only, localhost-oriented installer cannot safely be advertised as a working nearby-device install service. HTTPS/manifest/network validation remains needed.
+- No persistent per-app GitHub Releases/Actions binding or new download-queue matching adapter. Existing source candidates/manual GitHub import only.
+- No history-preserving “clear signed copy”: existing CoreData deletion removes its entry; needs deliberate tombstone/history schema rather than silently losing history.
+- Readiness is deliberately `Profile Current`/`Refresh Due`/`Action Needed`, not unverified `Refresh Ready`: retention identity/credential/installation readiness is not atomically proven by a profile's date. Expiry count refreshes on Library signed UUID changes/appearance, not a continuous scheduler. Unknown/expired profiles are not counted as future expirations.
+- One stored date per entry is sorted (Added for imports / Signed for signed copies), not two independently persisted chronology fields. No new pending-sign tray was introduced. Size badge is allocated on-disk footprint, not exported IPA compressed bytes.
+- Self-heal/reassignment review does not add account provisioning machinery. Selected refresh checks bundle identity but cannot prove original provenance; users choose the correct retained artifact. Inspector reports stored bundle metadata, not original ZIP validation or malware/trust verdict.
+- Native typecheck, iOS26/iPad/readability/RTL/accessibility, cancellation and busy-state races, refresh install/data survival and nearby-device networking remain unverified. Work leases only guard participating operations; Library guards do not claim all backend deletion callers are newly covered.
