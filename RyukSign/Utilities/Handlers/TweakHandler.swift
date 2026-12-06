@@ -333,11 +333,7 @@ class TweakHandler {
 		}
 
 		// change paths because some tweaks hardlink, which is not ideal.
-		_ = Zsign.changeDylibPath(
-			appExecutable: destinationURL.path,
-			for: "/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
-			with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate"
-		)
+		try _rewireHookImports(at: destinationURL)
 		// inject if there's a valid app main executable
 		_ = Zsign.injectDyLib(
 			appExecutable: appexe.path,
@@ -356,16 +352,38 @@ class TweakHandler {
 			return
 		}
 
-		_ = Zsign.changeDylibPath(
-			appExecutable: fexe.path,
-			for: "/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
-			with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate"
-		)
+		try _rewireHookImports(at: fexe)
 		_ = Zsign.injectDyLib(
 			appExecutable: appexe.path,
 			with: "@executable_path/Frameworks/\(framework.lastPathComponent)/\(fexe.lastPathComponent)"
 		)
 	}
+
+    private func _rewireHookImports(at executable: URL) throws {
+        let runtime = _app.appendingPathComponent("Frameworks/CydiaSubstrate.framework/CydiaSubstrate")
+        // This provider exposes the Substrate-compatible ABI. Do not substitute arbitrary APIs.
+
+        let loads = MachOReader.dylibs(forExecutableAt: executable)
+        let names = ["/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate", "/usr/lib/libsubstrate.dylib"]
+        for prefix in ["", "/var/jb"] {
+            for name in names where loads.contains(prefix + name) {
+                guard _fileManager.fileExists(atPath: runtime.path) else { throw NSError(domain: "SufoStore.HookImports", code: 3, userInfo: [NSLocalizedDescriptionKey: "Missing Substrate-compatible runtime."]) }
+                guard Zsign.changeDylibPath(appExecutable: executable.path, for: prefix + name,
+                                           with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate") else {
+                    throw NSError(domain: "SufoStore.HookImports", code: 1, userInfo: [NSLocalizedDescriptionKey: "Could not rewire Substrate import."])
+                }
+            }
+            for name in ["libsubstitute.dylib", "libhooker.dylib"] where loads.contains(prefix + "/usr/lib/" + name) {
+                // Preserve each provider's ABI: only rewire if that exact provider ships in the app.
+                let provider = _app.appendingPathComponent("Frameworks/" + name)
+                guard _fileManager.fileExists(atPath: provider.path),
+                      Zsign.changeDylibPath(appExecutable: executable.path, for: prefix + "/usr/lib/" + name, with: "@rpath/" + name) else {
+                    throw NSError(domain: "SufoStore.HookImports", code: 2, userInfo: [NSLocalizedDescriptionKey: "This tweak requires \(name). Include its compatible provider in Frameworks; it cannot safely be replaced by Substrate."])
+                }
+            }
+        }
+        SigningLog.shared.info("Reviewed common hook import paths against bundled Substrate-compatible runtime; non-compatible APIs still require tweak validation")
+    }
 
 	// Handle extracted deb contents (dylibs, frameworks, bundles). Returns injected dylib names.
 	private func _handleExtractedContents(

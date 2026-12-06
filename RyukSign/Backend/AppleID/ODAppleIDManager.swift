@@ -278,6 +278,7 @@ final class ODAppleIDManager: ObservableObject {
 			let isLast = index + 1 == servers.count
 			do {
 				let anisette = try await ODAnisetteServers.fetch(from: server)
+                _applyServerIdentity(anisette)
 				authSession = try await _portal.authenticate(
 					appleID: appleID,
 					password: password,
@@ -519,10 +520,19 @@ final class ODAppleIDManager: ObservableObject {
 
 		var session = authSession.session
 		session.anisetteData = try await _fetchAnisette()
+        _applyServerIdentity(session.anisetteData)
 		return (session, team)
 	}
 
 	/// Runs a portal call and re-authenticates once if the token was rejected.
+    private func _applyServerIdentity(_ anisette: AnisetteData) {
+        var headers = _portal.customHeaders
+        headers.grandSlam.userAgent = anisette.userAgent
+        headers.developerServices.userAgent = anisette.userAgent
+        headers.appleAuth.userAgent = anisette.userAgent
+        _portal.customHeaders = headers
+    }
+
 	private func _withSession<T>(_ body: (Session, Team) async throws -> T) async throws -> T {
         _beginWork()
         defer { _endWork() }

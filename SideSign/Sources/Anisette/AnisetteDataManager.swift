@@ -433,6 +433,21 @@ public final class AnisetteDataManager: @unchecked Sendable {
             }
         }
 
+        var headers = headers
+        if case .remote(let server) = resolvedMode {
+            let request = URLRequest(url: server.appendingPathComponent("v3/client_info"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200, data.count <= 65536,
+                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let info = json["client_info"] as? String, let agent = json["user_agent"] as? String,
+                  [info, agent].allSatisfy({ !$0.isEmpty && $0.count <= 4096 && !$0.contains("\r") && !$0.contains("\n") }) else {
+                throw AnisetteError.badServerResponse(statusCode: -1, payload: "Invalid v3 client identity")
+            }
+            var identity = headers ?? AnisetteRequestHeaders()
+            identity.clientInfo = info
+            identity.userAgent = agent
+            headers = identity
+        }
         let clientInfo = headers?.clientInfo ?? Constants.Anisette.defaultClientInfo
         let client = try await getClient(for: resolvedMode, clientInfo: clientInfo)
 

@@ -95,6 +95,29 @@ final class SigningHandler: NSObject {
                 SofuPreSignProfile(identifier: $0.Entitlements?["application-identifier"]?.value as? String ?? "", team: $0.ApplicationIdentifierPrefix?.first ?? $0.TeamIdentifier.first ?? "", groups: $0.Entitlements?["com.apple.security.application-groups"]?.value as? [String] ?? [], expiration: $0.ExpirationDate)
             }
             let rows = try SofuPreSignAudit.inspect(directory: movedAppPath, options: _options, profile: profile)
+            if let file = _options.appEntitlementsFile, !_options.removeAppGroups {
+                guard let dictionary = NSDictionary(contentsOf: file) else {
+                    throw NSError(domain: "SufoStore.AppGroups", code: 4, userInfo: [NSLocalizedDescriptionKey: "Custom entitlements are not a readable dictionary."])
+                }
+                if let value = dictionary["com.apple.security.application-groups"] {
+                    guard let groups = value as? [String],
+                          groups.allSatisfy({ profile?.groups.contains($0) == true && !$0.contains("*") && !$0.contains("$(") }) else {
+                        throw NSError(domain: "SufoStore.AppGroups", code: 2, userInfo: [NSLocalizedDescriptionKey: "Custom entitlements contain unauthorized App Groups."])
+                    }
+                }
+            }
+            if let groups = _options.managedAppGroups, !_options.removeAppGroups {
+                guard let profile, groups.allSatisfy({ profile.groups.contains($0) && !$0.contains("*") && !$0.contains("$(") }),
+                      !rows.contains(where: { $0.path != "." }) else {
+                    throw NSError(domain: "SufoStore.AppGroups", code: 1, userInfo: [NSLocalizedDescriptionKey: "App Groups require exact selected-profile authorization and no retained nested apps/extensions. Independent extension profiles are not supported by this bridge."])
+                }
+            }
+            if !_options.removeAppGroups, _options.appEntitlementsFile != nil,
+               let file = _options.appEntitlementsFile,
+               NSDictionary(contentsOf: file)?["com.apple.security.application-groups"] != nil,
+               rows.contains(where: { $0.path != "." }) {
+                throw NSError(domain: "SufoStore.AppGroups", code: 3, userInfo: [NSLocalizedDescriptionKey: "Custom App Groups cannot be applied recursively to extensions with this single-profile bridge."])
+            }
             let blockers = rows.filter { $0.encrypted == true || $0.missingGroups || $0.issues.contains("Selected profile expired") || $0.issues.contains("Selected profile does not cover this bundle ID") }
             if !blockers.isEmpty {
                 throw NSError(domain: "SufoStore.Preflight", code: 1, userInfo: [NSLocalizedDescriptionKey: blockers.map { $0.path + ": " + $0.issues.joined(separator: "; ") }.joined(separator: "\n")])
@@ -177,6 +200,11 @@ final class SigningHandler: NSObject {
 			try await _isolateKeychainGroups(for: movedAppPath)
 		}
 
+        if let groups = _options.managedAppGroups, !_options.removeAppGroups {
+            guard let entitlements = _baseEntitlements() else { throw SigningFileHandlerError.missingCertifcate }
+            entitlements["com.apple.security.application-groups"] = groups
+            try _useEntitlements(entitlements)
+        }
         if let entitlements = _baseEntitlements() {
             let original = entitlements as? [String: Any] ?? [:]
             let cleaned = SofuICloudEntitlements.sanitized(original)

@@ -12,6 +12,7 @@ import NimbleExtensions
 
 // MARK: - View
 struct SigningView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.dismiss) var dismiss
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
 	@State private var _temporaryCertificate: String
@@ -86,7 +87,7 @@ struct SigningView: View {
 				}
 			}
 			.disabled(_isSigning || _isReviewing)
-			.animation(.smooth, value: _isSigning)
+			.animation(reduceMotion ? nil : .smooth, value: _isSigning)
 			.toolbar {
 				NBToolbarButton(role: .dismiss)
 				ToolbarItem(placement: .principal) {

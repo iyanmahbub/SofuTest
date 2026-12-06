@@ -649,3 +649,16 @@ final class FinalRepositoryCompletionTests: XCTestCase {
         XCTAssertNil(key())
     }
 }
+
+final class SayoOptionsCompatibilityTests: XCTestCase {
+    func testManagedGroupsRoundTripAndLegacyDefault() throws {
+        var options = Options.defaultOptions
+        XCTAssertNil(options.managedAppGroups)
+        options.managedAppGroups = ["group.example.authorized"]
+        let encoded = try JSONEncoder().encode(options)
+        XCTAssertEqual(try JSONDecoder().decode(Options.self, from: encoded).managedAppGroups, options.managedAppGroups)
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        legacy.removeValue(forKey: "managedAppGroups")
+        XCTAssertNil(try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: legacy)).managedAppGroups)
+    }
+}

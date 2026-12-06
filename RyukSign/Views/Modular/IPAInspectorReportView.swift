@@ -205,7 +205,7 @@ enum SofuPreSignAudit {
             guard binary.path.hasPrefix(root.path + "/") else { throw SofuIPAInspection.Failure.invalid }
             let facts = facts(at: binary)
             let entitlements = MachOEntitlements.read(forExecutableAt: binary)
-            let groups = options.removeAppGroups ? [] : entitlements?["com.apple.security.application-groups"] as? [String] ?? []
+            let groups = options.removeAppGroups ? [] : (bundle == root ? options.managedAppGroups : nil) ?? entitlements?["com.apple.security.application-groups"] as? [String] ?? []
             let missing = groups.filter { group in !(profile?.groups.contains(group) ?? false) }
             var issues: [String] = []
             if facts.1 == true { issues.append("Encrypted executable cannot be re-signed for use") }
@@ -231,9 +231,11 @@ struct SofuSigningPreflightSection: View {
     @State private var rows: [SofuPreSignRow] = []
     @State private var error: String?
     @State private var loading = false
+    @State private var groupDraft = ""
+    @State private var groupError: String?
     @State private var membership = "Not reviewed"
     @State private var device = "Unknown"
-    private var key: String { (app.uuid ?? "") + (certificate?.uuid ?? "") + String(describing: options.appIdentifier) + options.removeFiles.joined() + String(options.removeAppGroups) }
+    private var key: String { (app.uuid ?? "") + (certificate?.uuid ?? "") + String(describing: options.appIdentifier) + options.removeFiles.joined() + String(options.removeAppGroups) + String(describing: options.managedAppGroups) }
     var body: some View {
         Section {
             Text("Typical signing takes tens of seconds to several minutes; large apps, many files, injection and compression take longer. This is a broad estimate, not a device benchmark. Encrypted apps require a decrypted input; removing extensions or App Groups can disable features.")
@@ -262,7 +264,33 @@ struct SofuSigningPreflightSection: View {
                 Button("Sign Without App Extensions") { fallback(["PlugIns", "Extensions"]) }
             }
             if rows.contains(where: \.missingGroups) {
-                Button("Sign Without App Groups") { options.removeAppGroups = true; sign() }
+                Button("Sign Without App Groups") { options.managedAppGroups = nil; options.removeAppGroups = true; sign() }
+            }
+            Toggle("Choose Main App Groups", isOn: Binding(
+                get: { options.managedAppGroups != nil },
+                set: { options.managedAppGroups = $0 ? [] : nil; if $0 { options.removeAppGroups = false } }))
+            if options.managedAppGroups != nil {
+                let grants = certificate.flatMap { Storage.shared.getProvisionFileDecoded(for: $0) }?.Entitlements?["com.apple.security.application-groups"]?.value as? [String] ?? []
+                TextField("Custom group ID", text: $groupDraft).textInputAutocapitalization(.never).autocorrectionDisabled()
+                Button("Validate and Add Group") {
+                    let group = groupDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard grants.contains(group), !group.contains("*"), !group.contains("$(") else {
+                        groupError = "This exact group is not authorized by the selected profile."; return
+                    }
+                    if options.managedAppGroups?.contains(group) != true { options.managedAppGroups?.append(group) }
+                    groupDraft = ""; groupError = nil
+                }
+                if let groupError { Text(groupError).font(.caption).foregroundStyle(.secondary) }
+                ForEach(grants.filter { !$0.contains("*") && !$0.contains("$(") }, id: \.self) { group in
+                    Toggle(group, isOn: Binding(
+                        get: { options.managedAppGroups?.contains(group) == true },
+                        set: { on in
+                            var selected = options.managedAppGroups ?? []
+                            selected.removeAll { $0 == group }; if on { selected.append(group) }
+                            options.managedAppGroups = selected
+                        }))
+                }
+                Text("Only exact profile-authorized IDs are allowed. Select another profile to authorize a different group. Managed groups block signing if nested apps/extensions remain: this engine bridge cannot preserve independent profiles. Remove extensions or turn management off; this is not multi-profile signing.").font(.caption).foregroundStyle(.secondary)
             }
             NavigationLink("Retained Original IPAs") { SofuOriginalIPAsView() }
         } header: { Text("Pre-Sign Bundle Review") } footer: {

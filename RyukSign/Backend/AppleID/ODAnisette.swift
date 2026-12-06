@@ -31,8 +31,8 @@ final class ODAnisetteServers: ObservableObject {
 	static let sessionServerKey = "Odysseus.anisette.sessionServer"
 
 	static let builtIn: [ODAnisetteServer] = [
-		ODAnisetteServer(name: "jkcoxson (Windows ADI)", address: "https://ani.jkcoxson.com"),
 		ODAnisetteServer(name: "jkcoxson (Mac ADI)", address: "https://mac-ani.jkcoxson.com"),
+		ODAnisetteServer(name: "jkcoxson (Windows ADI)", address: "https://ani.jkcoxson.com"),
 		ODAnisetteServer(name: "SideStore (Windows ADI)", address: "https://win.ani.sidestore.io"),
 		ODAnisetteServer(name: "SideStore", address: "https://ani.sidestore.io"),
 		ODAnisetteServer(name: "SideStore (.app)", address: "https://ani.sidestore.app"),
@@ -167,7 +167,9 @@ final class ODAnisetteServers: ObservableObject {
 		guard let (data, response) = try? await URLSession.shared.data(for: request),
 			  (response as? HTTPURLResponse)?.statusCode == 200,
 			  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
-		return json["client_info"] is String
+		return ["client_info", "user_agent"].allSatisfy { key in
+            guard let value = json[key] as? String else { return false }; return !value.isEmpty && value.count <= 4096 && !value.contains("\r") && !value.contains("\n")
+        }
 	}
 
 	// MARK: Per-server identity

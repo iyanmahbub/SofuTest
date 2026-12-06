@@ -210,3 +210,26 @@ class NativeStorePolishTests(unittest.TestCase):
         settings = (ROOT/'RyukSign/Views/Settings/SettingsView.swift').read_text()
         self.assertIn('https://github.com/iyanmahbub/SofuTest', settings)
         self.assertIn('URLQueryItem(name: "body", value: body)', settings)
+
+    def test_sayosign_safeguards_and_existing_consumers(self):
+        handler = (ROOT/'RyukSign/Utilities/Handlers/SigningHandler.swift').read_text()
+        for token in ['profile.groups.contains($0)', 'rows.contains(where: { $0.path != "." })', 'Custom entitlements contain unauthorized App Groups', 'entitlements["com.apple.security.application-groups"] = groups']:
+            self.assertIn(token, handler)
+        ui = (ROOT/'RyukSign/Views/Modular/IPAInspectorReportView.swift').read_text()
+        for token in ['Choose Main App Groups', 'Validate and Add Group', 'grants.contains(group)', 'options.managedAppGroups']:
+            self.assertIn(token, ui)
+        manager = (ROOT/'SideSign/Sources/Anisette/AnisetteDataManager.swift').read_text()
+        for token in ['server.appendingPathComponent("v3/client_info")', 'identity.clientInfo = info', 'identity.userAgent = agent', 'headers = identity']:
+            self.assertIn(token, manager)
+        account = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
+        self.assertGreaterEqual(account.count('_applyServerIdentity('), 3)
+        self.assertIn('headers.appleAuth.userAgent = anisette.userAgent', account)
+        tweak = (ROOT/'RyukSign/Utilities/Handlers/TweakHandler.swift').read_text()
+        for token in ['libsubstitute.dylib', 'libhooker.dylib', 'try _rewireHookImports(at: destinationURL)', 'try _rewireHookImports(at: fexe)', 'it cannot safely be replaced by Substrate']:
+            self.assertIn(token, tweak)
+        for name in ['Views/Signing/SigningView.swift', 'Views/Library/Install/InstallProgressView.swift']:
+            self.assertIn('accessibilityReduceMotion', (ROOT/'RyukSign'/name).read_text())
+        installer = (ROOT/'RyukSign/Backend/Observable/AppInstaller.swift').read_text()
+        self.assertIn('if _serverMethod == 1 {', installer)
+        self.assertIn('ManifestService.resolve', installer)
+        self.assertIn('LocalCertificate.host', (ROOT/'RyukSign/Backend/Server/ServerInstaller+TLS.swift').read_text())

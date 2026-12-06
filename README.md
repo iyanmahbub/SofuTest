@@ -298,3 +298,13 @@ Library offers a native **Paste** action when the clipboard advertises text/URLs
 Settings → Installation → **Index Library in Spotlight** is off by default. It indexes app names, identifiers and versions; turning it off or enabling app lock removes the app's index. Results route to the Library rather than launching an install. System index updates/removal are asynchronous.
 
 Installation also accepts a **Custom HTTPS Manifest Fallback** implementing the existing `genPlist` query protocol. It is tried after default providers fail and receives app metadata and a temporary payload URL. Trust the provider before configuring it. This is not remote IPA hosting/upload and cannot bypass network blocks on the local payload. The Settings bug-report shortcut now targets this repository with correctly encoded prefilled issue text; GitHub submission remains manual.
+
+### Authorized App Groups and anisette server identity
+
+Signing → Pre-Sign Bundle Review → **Choose Main App Groups** enables run-specific choices from the selected profile. **Validate and Add Group** accepts only an exact profile-authorized ID; typing a new ID does not grant authorization. Managed/custom group overrides are blocked when nested apps/extensions remain because the existing single-profile bridge cannot preserve independent extension profiles. This is deliberately **not** multi-profile extension signing. Turning management off retains the existing selected-profile signing model, not a promise that original extension profiles survive.
+
+New sign-ins prefer the known Mac anisette endpoint; explicit choices and existing server-scoped sessions remain intact. Remote v3 data acquisition validates the server's own client info/User-Agent and uses that identity in Apple request configuration. Settings → Apple ID retains **Check Anisette Health**; availability does not prove Apple authentication or future compliance.
+
+The existing Installation → Server & SSL → Certificate → **On Device** flow generates its own CA/server certificate and serves HTTPS manifests locally. Install the profile and explicitly enable trust as instructed; offline here means no external manifest provider, not offline certificate issuance or guaranteed offline iOS verification.
+
+Tweak injection rewires common rootful/rootless Substrate paths to the existing compatible runtime. Substitute/libhooker references require their actual provider in Frameworks; missing providers block rather than silently substitute incompatible APIs. Rewiring does not prove arbitrary tweak ABI compatibility. Signing transitions and installation progress now respect system Reduce Motion.
