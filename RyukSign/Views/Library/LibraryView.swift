@@ -89,13 +89,17 @@ struct LibraryView: View {
 
     // MARK: Body
     var body: some View {
-        NBNavigationView(.localized("Library")) {
+        NBNavigationView(.localized("Library"), displayMode: .inline) {
             Group {
                 if _showContainer { List { LiveContainerSectionView() } }
                 else { mainContent }
             }
+                .task { await ODCertificateStatusStore.shared.checkAllIfNeeded() }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    SofuLibrarySectionPicker().padding(.vertical, 8).frame(maxWidth: .infinity)
+                        .background(.bar)
+                }
                 .toolbar {
-                    ToolbarItem(placement: .principal) { SofuLibrarySectionPicker() }
                     ToolbarItem(placement: .topBarTrailing) {
                         if _editMode.isEditing {
                             HStack(spacing: 12) {

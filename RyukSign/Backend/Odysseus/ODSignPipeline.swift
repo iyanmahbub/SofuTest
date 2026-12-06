@@ -424,7 +424,7 @@ final class ODSignPipeline: ObservableObject {
 	private func _revocationGate(result: ODOCSPResult?, name: String) async throws {
 		guard let result, result.status == .revoked else { return }
 
-		switch ODPrefs.revokedAction {
+		switch ODRevocationPolicy.current {
 		case .allow:
 			return
 		case .block:

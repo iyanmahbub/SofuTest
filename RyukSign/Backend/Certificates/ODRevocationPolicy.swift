@@ -17,8 +17,14 @@ enum ODRevocationPolicy: String, CaseIterable, Identifiable {
 
 	static var current: ODRevocationPolicy {
 		get {
-			let raw = UserDefaults.standard.string(forKey: "SofuTest.ocspRevocationPolicy") ?? Self.warn.rawValue
-			return ODRevocationPolicy(rawValue: raw) ?? .warn
+			if let raw = UserDefaults.standard.string(forKey: "SofuTest.ocspRevocationPolicy") {
+                return ODRevocationPolicy(rawValue: raw) ?? .warn
+            }
+            switch ODPrefs.revokedAction {
+            case .warn: return .warn
+            case .block: return .block
+            case .allow: return .allow
+            }
 		}
 		set {
 			UserDefaults.standard.set(newValue.rawValue, forKey: "SofuTest.ocspRevocationPolicy")

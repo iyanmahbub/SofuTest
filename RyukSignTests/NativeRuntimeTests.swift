@@ -246,3 +246,27 @@ final class NativeRuntimeTests: XCTestCase {
     }
 
 }
+
+
+final class OdysseusPolicyWiringTests: XCTestCase {
+    func testPolicyPreservesLegacyChoiceUntilSettingsOverridesIt() {
+        let defaults = UserDefaults.standard
+        let key = "SofuTest.ocspRevocationPolicy"
+        let legacyKey = ODPrefs.ocspActionOnRevoked
+        let saved = defaults.object(forKey: key)
+        let legacy = defaults.object(forKey: legacyKey)
+        defer {
+            if let saved { defaults.set(saved, forKey: key) } else { defaults.removeObject(forKey: key) }
+            if let legacy { defaults.set(legacy, forKey: legacyKey) } else { defaults.removeObject(forKey: legacyKey) }
+        }
+        defaults.removeObject(forKey: key)
+        defaults.set(ODPrefs.RevokedAction.block.rawValue, forKey: legacyKey)
+        XCTAssertEqual(ODRevocationPolicy.current, .block)
+        ODRevocationPolicy.current = .allow
+        XCTAssertEqual(ODRevocationPolicy.current, .allow)
+        ODRevocationPolicy.current = .warn
+        XCTAssertEqual(ODRevocationPolicy.current, .warn)
+        ODRevocationPolicy.current = .block
+        XCTAssertEqual(ODRevocationPolicy.current, .block)
+    }
+}

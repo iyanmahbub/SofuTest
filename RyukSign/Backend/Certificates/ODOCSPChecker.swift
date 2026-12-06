@@ -114,8 +114,8 @@ enum ODOCSPChecker {
 				}
 
 				let verification = _verifySignature(parsed, issuer: issuer)
-				if verification == .invalid {
-					lastError = .localized("The OCSP response signature is not valid.")
+				guard verification == .verified else {
+                    lastError = .localized("The OCSP response signature could not be verified.")
 					continue
 				}
 

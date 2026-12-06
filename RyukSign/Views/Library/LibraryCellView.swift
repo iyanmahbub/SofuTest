@@ -17,6 +17,7 @@ struct LibraryCellView: View {
     @ObservedObject private var pipeline = ODSignPipeline.shared
     @ObservedObject private var installQueue = InstallQueue.shared
     @ObservedObject private var installed = InstalledAppRegistry.shared
+    @ObservedObject private var certificateStatus = ODCertificateStatusStore.shared
     @State private var installedStatus: InstalledAppRegistry.Status?
 
 	var certInfo: Date.ExpirationInfo? {
@@ -77,6 +78,8 @@ struct LibraryCellView: View {
 					subtitle: _desc,
 					linelimit: 0
 				)
+
+                if app.isSigned { certificateBadges }
 
 				if let update, let onUpdate, !isEditing {
 					Button {
@@ -151,6 +154,38 @@ struct LibraryCellView: View {
 			.animation(.easeInOut(duration: 0.3), value: isHighlighted)
 	}
 	
+
+    @ViewBuilder
+    private var certificateBadges: some View {
+        if let cert = Storage.shared.getCertificate(from: app) {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                let result = certificateStatus.result(for: cert)
+                let fresh = result.map {
+                    $0.signatureVerified && $0.checkedAt <= context.date &&
+                    context.date.timeIntervalSince($0.checkedAt) < 21_600 &&
+                    ($0.nextUpdate ?? $0.checkedAt.addingTimeInterval(21_600)) > context.date
+                } ?? false
+                VStack(alignment: .leading, spacing: 4) {
+                    ODExpiryPill(expiration: [cert.expiration, Storage.shared.getProvisionFileDecoded(for: cert)?.ExpirationDate].compactMap { $0 }.min())
+                    ODPill(
+                        text: fresh ? "OCSP · \(result?.title ?? "Unknown")" : "OCSP · Unknown / stale",
+                        color: fresh && result?.status == .valid ? .green : fresh && result?.status == .revoked ? .red : .secondary,
+                        icon: fresh ? result?.icon : "questionmark.circle"
+                    )
+                    if let result {
+                        Text("Checked \(result.checkedAt.formatted())").font(.caption2).foregroundStyle(.secondary)
+                        if fresh && result.status == .revoked {
+                            if let date = result.revokedAt { Text("Revoked \(date.formatted())").font(.caption2) }
+                            if let reason = result.reasonName { Text(reason).font(.caption2) }
+                        }
+                    }
+                }
+            }
+        } else if let uuid = app.uuid, let record = ODAppleIDSignedApps.shared.all()[uuid] {
+            ODExpiryPill(expiration: record.expiration)
+        }
+    }
+
     private func refreshInstalled() {
         guard let identifier = app.identifier else { installedStatus = nil; return }
         installedStatus = installed.status(source: app.originalIdentifier ?? identifier, version: update?.best.version ?? app.version, localIdentifiers: [identifier])
