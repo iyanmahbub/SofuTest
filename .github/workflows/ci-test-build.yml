@@ -41,6 +41,10 @@ jobs:
               for failure in summary.get('testFailures', []):
                   message = (result.name + ': ' + json.dumps(failure)).replace('%', '%25').replace('\n', '%0A')
                   print('::warning::' + message)
+                  if 'exceeded execution' not in failure.get('failureText', ''):
+                      detail = subprocess.check_output(['xcrun', 'xcresulttool', 'get', 'test-results', 'test-details', '--path', str(result), '--test-id', failure['testIdentifierString']], text=True)
+                      for index in range(0, len(detail), 3000):
+                          print('::warning::DETAIL ' + detail[index:index+3000].replace('%', '%25').replace('\n', '%0A'))
           for log in Path('saved-results').rglob('test-*.log'):
               for line in log.read_text(errors='replace').splitlines():
                   if any(token in line for token in ['failed -', 'XCTAssert', 'Timed out', 'Failed to', 'error:']):
