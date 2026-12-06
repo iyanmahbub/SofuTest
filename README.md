@@ -248,3 +248,7 @@ SideStore, SideKick, MultiStore, SideInstaller and AltLoad were inventoried sequ
 ## Batch 4: final source review
 
 LiveContainer, DLiPA, StikJIT, AppInspect, Feather-Installer and Purple-Installer were reviewed sequentially. DLiPA provides documentation/images rather than app source; AppInspect lacks a tracked root reuse license; StikJIT and LiveContainer need substantial native lifecycle/target integration. The web installers rely on third-party signing services that receive private signing material, so those flows were not adopted. No application code was copied in this batch. Detailed per-reference decisions, revisions and validation limits are in the [tracker](SOURCE_AUDIT_TRACKER.md#batch-4--final-preservation-pass).
+
+## Odysseus capability wiring
+
+The [feature-by-feature source audit](SOURCE_AUDIT_TRACKER.md#odysseus-capability-wiring-verification) traces Apple ID provisioning/export, OCSP policies, Discover/source selection, Library expiry/status, source tools, Get and availability-gated Liquid Glass into the existing app. Targeted Library/policy/trust-result fixes are recorded in `58740ff`; the subsequent source-only recheck adds no duplicate implementation. Local project/grammar checks are not native build or device certification. CI verification is deferred for this pass by request.
