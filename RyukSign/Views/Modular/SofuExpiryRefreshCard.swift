@@ -1,4 +1,5 @@
 import SwiftUI
+import NimbleViews
 
 struct SofuExpiryRefreshCard: View {
     @ObservedObject private var manager = ODAppleIDManager.shared
@@ -13,7 +14,7 @@ struct SofuExpiryRefreshCard: View {
     var body: some View {
         SofuGlassCard {
             VStack(alignment: .leading, spacing: 12) {
-                Label("Expiring Soon", systemImage: "clock.badge.exclamationmark").font(.headline)
+                Label { Text("Expiring Soon").font(.headline) } icon: { NBIconBadge("clock", tint: .orange) }
                 if manager.isSignedIn {
                     if expiring.isEmpty { Text("No account-owned library profiles expire in the next two days.").font(.caption).foregroundStyle(.secondary) }
                     ForEach(Array(expiring.enumerated()), id: \.offset) { _, app in
@@ -28,7 +29,7 @@ struct SofuExpiryRefreshCard: View {
                 }
                 if refresh.busy { ProgressView() }
                 if let message = refresh.message { Text(message).font(.caption).foregroundStyle(.secondary) }
-                Text("Refresh signs retained archives for the active account. Approve the queued native installations to renew apps on this device.").font(.caption).foregroundStyle(.secondary)
+                NBInfoCaption("Refresh, then approve installation to renew apps.", detail: "Refresh signs retained archives for the active account. Approve the queued native installations to renew apps on this device.").font(.caption).foregroundStyle(.secondary)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in revision &+= 1 }

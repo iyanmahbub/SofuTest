@@ -275,6 +275,7 @@ final class ODSignPipeline: ObservableObject {
 		} catch ODSignError.cancelled {
 			return false
 		} catch {
+            guard !Task.isCancelled else { return false }
             DownloadManager.shared.stopPipelineActivity()
             DiagnosticLogManager.record(error, phase: "Signing")
 			ODTheme.failure()

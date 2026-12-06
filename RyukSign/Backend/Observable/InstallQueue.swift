@@ -105,6 +105,9 @@ final class InstallQueue: ObservableObject {
 				UIActivityViewController.show(activityItems: [package])
 			}
 		case .success:
+            if let app = installer?.app, let identifier = app.identifier {
+                InstalledAppRegistry.shared.remember(source: app.originalIdentifier ?? identifier, installed: identifier)
+            }
             ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid)
 			if let app = installer?.app { InstallCleanup.stage(app) }
 			_advanceAfterResult()

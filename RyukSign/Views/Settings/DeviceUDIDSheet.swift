@@ -48,7 +48,7 @@ struct DeviceUDIDSheet: View {
         .navigationTitle("Device UDID")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .principal) { Text("Device UDID").font(.headline).lineLimit(1).minimumScaleFactor(0.85) } }
-        .safeAreaPadding(.bottom, 16)
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
         .alert("Review Certificate Trust", isPresented: $reviewingAuthority) {
             Button("Cancel", role: .cancel) {}
             Button("Review Profile") {

@@ -133,6 +133,7 @@ final class ToastManager: ObservableObject {
 	// MARK: Internal
 
 	private func _record(_ kind: ToastKind, _ message: String) {
+        FileLogger.log(DiagnosticLogManager.redact(message), category: "status")
 		history.insert(ToastRecord(kind: kind, message: message), at: 0)
 		if history.count > 50 { history.removeLast() }
 	}

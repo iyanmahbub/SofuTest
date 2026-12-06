@@ -121,7 +121,7 @@ struct HomeDashboardView: View {
                             NavigationLink("Manage Container Apps") { List { LiveContainerSectionView() } }
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
-                }.padding(20).safeAreaPadding(.bottom, 16)
+                }.padding(20).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
             }.background(Color(uiColor: .systemGroupedBackground))
                 .navigationTitle("Home")
                 .modifier(SofuAccountToolbar())

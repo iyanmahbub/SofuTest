@@ -81,7 +81,7 @@ struct SettingsView: View {
                 _results()
             }
         }
-        .safeAreaPadding(.bottom, 16)
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
         .listStyle(.insetGrouped)
         .searchable(text: $_search, placement: _sizeClass == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic)
         .overlay {

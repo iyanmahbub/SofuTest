@@ -44,7 +44,7 @@ struct AppStoreDiscoverView: View {
                                 .buttonStyle(.bordered).tint(section == category ? .accentColor : .secondary)
                         }
                     }.padding(.horizontal)
-                }.scrollClipDisabled().padding(.vertical, 8)
+                }.padding(.vertical, 4).padding(.vertical, 8)
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 22) {
                         if section == .sources { sourceResults }
@@ -65,7 +65,7 @@ struct AppStoreDiscoverView: View {
                         NavigationLink("Browse all apps") { ODDiscoverView(showsSearch: true) }
                         NavigationLink("Browse source directory") { BariStoreDirectoryView() }
                         NavigationLink("App Store Fetcher · availability") { AppStoreFetcherView() }
-                    }.padding(20).safeAreaPadding(.bottom, 16)
+                    }.padding(20).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
                 }
                 .refreshable { await store.load(force: true) }
             }
@@ -114,7 +114,7 @@ struct AppStoreDiscoverView: View {
                         appRow(entry).frame(width: 320)
                     }
                 }
-            }.scrollClipDisabled()
+            }.padding(.vertical, 4)
         }
     }
     private var chips: some View {
@@ -129,7 +129,7 @@ struct AppStoreDiscoverView: View {
             Text(title).font(.caption).foregroundStyle(.secondary)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack { ForEach(values, id: \.self) { value in Button(value) { query = value; rememberSearch() }.buttonStyle(.bordered).clipShape(Capsule()) } }
-            }.scrollClipDisabled()
+            }.padding(.vertical, 4)
         }
     }
     private func rememberSearch() {
@@ -155,7 +155,7 @@ struct AppStoreDiscoverView: View {
                     }.buttonStyle(.plain)
                 }
             }
-        }.scrollClipDisabled()
+        }.padding(.vertical, 4)
     }
     private func appRow(_ entry: ODCatalogApp) -> some View {
         HStack(spacing: 14) {
