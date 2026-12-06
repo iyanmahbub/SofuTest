@@ -7,8 +7,11 @@ import WidgetKit
 enum ExpiryWidgetPublisher {
     static func publish() {
         let storage = Storage.shared
-        let cert = storage.selectedCertificate
-        let result = cert.flatMap { ODCertificateStatusStore.shared.result(for: $0) }
+        let result: ODOCSPResult?
+        switch ODSignPipeline.shared.defaultIdentity {
+        case .certificate(let cert): result = cert.flatMap { ODCertificateStatusStore.shared.result(for: $0) }
+        case .appleID: result = ODCertificateStatusStore.shared.results[ODCertificateStatusStore.appleIDKey]
+        }
         var status = "Unknown"
         if let result, result.signatureVerified {
             switch result.status {

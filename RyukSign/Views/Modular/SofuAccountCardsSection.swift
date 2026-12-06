@@ -12,7 +12,7 @@ struct SofuAccountCardsSection: View {
                     Label(account.displayName, systemImage: "person.crop.circle")
                         .font(.headline)
                     Text(account.appleID).font(.caption).foregroundStyle(.secondary)
-                    let owned = records.filter { $0.value.accountID?.caseInsensitiveCompare(account.appleID) == .orderedSame }
+                    let owned = ODAppleIDSignedApps.latestRecords(records, accountID: account.appleID, teamID: account.teamID)
                     let active = Set(owned.values.filter { $0.expiration > Date() }.map(\.bundleIdentifier)).count
                     Text("\(active) active library profile(s) · \(account.teamIsFree ? "3-app free account limit" : "paid account")")
                         .font(.caption)

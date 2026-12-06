@@ -60,4 +60,5 @@ class NativeStorePolishTests(unittest.TestCase):
         manager = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
         self.assertIn('var accountID: String? = nil', manager)
         self.assertIn('info.accountID?.caseInsensitiveCompare(accountID) == .orderedSame', manager)
-        self.assertIn('info.teamID == teamID && info.expiration <= deadline', manager)
+        self.assertIn('info.teamID == teamID', manager)
+        self.assertIn('Self.latestRecords(all(), accountID: accountID, teamID: teamID).filter { $0.value.expiration <= deadline }', manager)

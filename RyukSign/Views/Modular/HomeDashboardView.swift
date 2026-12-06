@@ -74,11 +74,15 @@ struct HomeDashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     SofuActiveIdentityCard()
+                    SofuExpiryRefreshCard()
                     SofuGlassCard {
                         VStack(alignment: .leading, spacing: 12) {
                             Label(tunnel.mode.rawValue, systemImage: "network.badge.shield.half.filled")
                             Text(tunnel.status).font(.caption).foregroundStyle(.secondary)
                             Button("Review / connect tunnel") { Task { await tunnel.connect() } }.disabled(tunnel.busy)
+                            NavigationLink { SelfBootstrapView() } label: {
+                                Label(FileManager.default.fileExists(atPath: HeartbeatManager.pairingFile()) ? "Review Imported Pairing Record" : "Pair This Device", systemImage: "iphone.and.arrow.forward")
+                            }
                             DNSProtectionBannerView()
                             Text("Free account quota: installed-app occupancy unavailable. The signed library is not a live 3-app slot counter.").font(.caption)
                         }
@@ -179,16 +183,29 @@ private struct SofuPairMembershipRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(certificate.nickname ?? "Certificate").font(.headline)
             Text(result).font(.caption)
-            Button("Review pair membership") {
-                guard let p12 = Storage.shared.getFile(.certificate, from: certificate),
-                      let profile = Storage.shared.getFile(.provision, from: certificate) else { result = "Unknown · file missing"; return }
-                busy = true
-                let password = certificate.password ?? ""
-                Task {
-                    result = await Task.detached { SofuCertificatePairReview.membership(p12: p12, profile: profile, password: password) }.value
-                    busy = false
-                }
-            }.disabled(busy)
+            Button("Review Pair & Device Membership") { Task { await review() } }.disabled(busy)
+        }.task { await review() }
+    }
+    @MainActor
+    private func review() async {
+        guard !busy else { return }
+        guard let p12 = Storage.shared.getFile(.certificate, from: certificate),
+              let profile = Storage.shared.getFile(.provision, from: certificate) else {
+            result = "Unknown · signing files missing"
+            return
+        }
+        busy = true
+        defer { busy = false }
+        let password = certificate.password ?? ""
+        result = await Task.detached { SofuCertificatePairReview.membership(p12: p12, profile: profile, password: password) }.value
+        if let decoded = CertificateReader(profile).decoded {
+            let membership = SofuCertificatePairReview.deviceMembership(allDevices: decoded.ProvisionsAllDevices, provisionedDevices: decoded.ProvisionedDevices, udid: ODAppleIDManager.shared.deviceUDID)
+            switch membership {
+            case true?: result += " · configured device listed"
+            case false?: result += " · configured device NOT listed"
+            case nil: result += " · device membership unknown"
+            }
+            if decoded.ExpirationDate <= Date() { result += " · profile expired" }
         }
     }
 }
@@ -206,6 +223,7 @@ struct SofuAccountToolbar: ViewModifier {
 }
 
 struct SofuAccountAvatar: View {
+    @State private var revision = 0
     @ObservedObject private var manager = ODAppleIDManager.shared
     private var initials: String {
         guard let account = manager.account else { return "" }
@@ -225,6 +243,7 @@ struct SofuAccountAvatar: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(LinearGradient(colors: [.indigo, .blue], startPoint: .topLeading, endPoint: .bottomTrailing))
             } else { Image(systemName: "person.crop.circle").resizable().scaledToFit().foregroundStyle(.secondary) }
-        }.frame(width: 32, height: 32).clipShape(Circle())
+        }.frame(width: 32, height: 32).clipShape(Circle()).id(revision)
+            .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in revision &+= 1 }
     }
 }

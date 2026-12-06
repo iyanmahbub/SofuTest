@@ -69,7 +69,8 @@ struct SofuRefreshPolicyView: View {
                 if policy.busy { ProgressView() }
                 Text(policy.message).font(.caption)
             }
-            Section("LocalDevVPN handshake guidance") {
+            SofuAccountCardsSection()
+            Section("Loopback Connection Guidance") {
                 Text("For compatible native pairing flows, connect LocalDevVPN and use a device-specific pairing record. If that tool's documentation calls for an Airplane Mode handshake, follow it there; enabling Airplane Mode disconnects cellular unless it is re-enabled. This app does not silently toggle radios or bypass trust.")
                 Text("Writing a profile into an exported app directory is not proof of 0 MB renewal of an installed app. No such guarantee is made here.")
             }

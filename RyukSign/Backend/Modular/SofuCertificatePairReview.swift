@@ -29,6 +29,12 @@ enum SofuCertificatePairReview {
         guard profileIdentifier.hasSuffix("*"), profileIdentifier.filter({ $0 == "*" }).count == 1 else { return false }
         return expected.hasPrefix(String(profileIdentifier.dropLast()))
     }
+    static func deviceMembership(allDevices: Bool?, provisionedDevices: [String]?, udid: String?) -> Bool? {
+        if allDevices == true { return true }
+        guard let udid, !udid.isEmpty, let provisionedDevices, !provisionedDevices.isEmpty else { return nil }
+        return provisionedDevices.contains { $0.caseInsensitiveCompare(udid) == .orderedSame }
+    }
+
     static func membership(p12: URL, profile: URL, password: String) -> String {
         do {
             for file in [p12, profile] {

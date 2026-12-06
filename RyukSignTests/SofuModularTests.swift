@@ -123,6 +123,21 @@ final class SofuModularTests: XCTestCase {
         defaults.set("unknown", forKey: "SofuTest.defaultLaunchTab")
         XCTAssertEqual(SofuEcosystemTab.launchTab(defaults: defaults), .home)
     }
+    func testRenewalIgnoresSupersededProfileRecords() {
+        let old = ODAppleIDSignedApps.Info(name: "Old", bundleIdentifier: "com.example.app", expiration: Date(timeIntervalSince1970: 10), teamID: "TEAM", accountID: "a@example.test")
+        let fresh = ODAppleIDSignedApps.Info(name: "Fresh", bundleIdentifier: "com.example.app", expiration: Date(timeIntervalSince1970: 20), teamID: "TEAM", accountID: "a@example.test")
+        let records = ["old": old, "fresh": fresh]
+        XCTAssertEqual(Set(ODAppleIDSignedApps.latestRecords(records, accountID: "A@example.test", teamID: "TEAM").keys), ["fresh"])
+        XCTAssertTrue(ODAppleIDSignedApps.latestRecords(records, accountID: "b@example.test", teamID: "TEAM").isEmpty)
+        XCTAssertTrue(ODAppleIDSignedApps.latestRecords(records, accountID: "a@example.test", teamID: "OTHER").isEmpty)
+    }
+    func testDeviceMembershipNeverInfersUnknownEligibility() {
+        XCTAssertNil(SofuCertificatePairReview.deviceMembership(allDevices: false, provisionedDevices: nil, udid: "DEVICE"))
+        XCTAssertNil(SofuCertificatePairReview.deviceMembership(allDevices: false, provisionedDevices: ["DEVICE"], udid: nil))
+        XCTAssertEqual(SofuCertificatePairReview.deviceMembership(allDevices: true, provisionedDevices: nil, udid: nil), true)
+        XCTAssertEqual(SofuCertificatePairReview.deviceMembership(allDevices: false, provisionedDevices: ["device"], udid: "DEVICE"), true)
+        XCTAssertEqual(SofuCertificatePairReview.deviceMembership(allDevices: false, provisionedDevices: ["OTHER"], udid: "DEVICE"), false)
+    }
     func testPublicTelegramValidation() {
         XCTAssertNotNil(SofuPublicTelegramCatalog.channelURL("https://t.me/s/example_channel"))
         for bad in ["http://t.me/s/example", "https://t.me.evil.test/s/example", "https://u:p@t.me/s/example", "https://t.me/c/123/456", "https://t.me/s/example?before=1", "https://t.me/s/../example", "https://t.me:443/s/example"] {

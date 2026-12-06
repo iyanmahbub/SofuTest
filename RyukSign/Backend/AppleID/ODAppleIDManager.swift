@@ -654,7 +654,7 @@ final class ODAppleIDManager: ObservableObject {
 	// MARK: Signing material
 	/// Registers the device and App ID, downloads a profile and returns
 	/// everything zsign needs to sign `bundleIdentifier`.
-	func prepareSigning(bundleIdentifier original: String, appName: String) async throws -> ODAppleIDSigningMaterial {
+	func prepareSigning(bundleIdentifier original: String, appName: String, preservingBundleIdentifier: Bool = false) async throws -> ODAppleIDSigningMaterial {
 		guard isSignedIn else { throw ODAppleIDError.notSignedIn }
 		guard let udid = deviceUDID else { throw ODAppleIDError.missingUDID }
 
@@ -687,7 +687,7 @@ final class ODAppleIDManager: ObservableObject {
 
 			// 2. App ID
 			var bundleID = original
-			if UserDefaults.standard.bool(forKey: ODPrefs.appleIDAppendTeamID), !bundleID.hasSuffix(".\(team.identifier)") {
+			if !preservingBundleIdentifier, UserDefaults.standard.bool(forKey: ODPrefs.appleIDAppendTeamID), !bundleID.hasSuffix(".\(team.identifier)") {
 				bundleID = "\(bundleID).\(team.identifier)"
 			}
 
@@ -768,10 +768,22 @@ final class ODAppleIDSignedApps {
         }
     }
 
-    func refreshCandidates(accountID: String, teamID: String, before deadline: Date) -> [String: Info] {
-        all().filter { _, info in
-            info.accountID?.caseInsensitiveCompare(accountID) == .orderedSame && info.teamID == teamID && info.expiration <= deadline
+    static func latestRecords(_ records: [String: Info], accountID: String, teamID: String) -> [String: Info] {
+        let owned = records.filter { _, info in
+            info.accountID?.caseInsensitiveCompare(accountID) == .orderedSame && info.teamID == teamID
         }
+        var newest: [String: String] = [:]
+        for uuid in owned.keys.sorted() {
+            guard let info = owned[uuid] else { continue }
+            let bundle = info.bundleIdentifier.lowercased()
+            if let current = newest[bundle], let prior = owned[current], prior.expiration >= info.expiration { continue }
+            newest[bundle] = uuid
+        }
+        return Dictionary(uniqueKeysWithValues: newest.values.compactMap { uuid in owned[uuid].map { (uuid, $0) } })
+    }
+
+    func refreshCandidates(accountID: String, teamID: String, before deadline: Date) -> [String: Info] {
+        Self.latestRecords(all(), accountID: accountID, teamID: teamID).filter { $0.value.expiration <= deadline }
     }
 
 	private let _key = "Odysseus.appleIDSignedApps"

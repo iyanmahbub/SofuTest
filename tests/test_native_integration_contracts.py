@@ -30,7 +30,7 @@ class NativeIntegrationContracts(unittest.TestCase):
     def test_account_refresh_uses_existing_pipeline_and_foreground_consent(self):
         text = read('RyukSign/Backend/AppleID/SofuAccountRefreshCoordinator.swift')
         self.assertIn('UIApplication.shared.applicationState == .active', text)
-        self.assertIn('ODSignPipeline.shared.sign(app, options: options, identity: .appleID)', text)
+        self.assertIn('ODSignPipeline.shared.sign(app, options: options, identity: .appleID, preservingBundleIdentifier: !reassigning)', text)
         self.assertIn('options.post_deleteAppAfterSigned = false', text)
         self.assertIn('manager.account?.appleID.caseInsensitiveCompare(accountID) == .orderedSame', text)
         self.assertIn('manager.switchActiveAccount(to: previous)', text)
@@ -46,3 +46,11 @@ class NativeIntegrationContracts(unittest.TestCase):
         self.assertNotIn('Open SofuTest', widget)
         self.assertIn('SufoStore ·', widget)
         self.assertEqual(read('RyukSignWidgetExtension/ExpiryWidgetSnapshot.swift'), read('RyukSign/Backend/PowerTools/ExpiryWidgetSnapshot.swift'))
+
+    def test_refresh_preserves_bundle_identity_and_ignores_superseded_records(self):
+        pipeline = read('RyukSign/Backend/Odysseus/ODSignPipeline.swift')
+        manager = read('RyukSign/Backend/AppleID/ODAppleIDManager.swift')
+        self.assertIn('if !preservingBundleIdentifier, let base', pipeline)
+        self.assertIn('if !preservingBundleIdentifier, UserDefaults.standard.bool(forKey: ODPrefs.appleIDAppendTeamID)', manager)
+        self.assertIn('prior.expiration >= info.expiration', manager)
+        self.assertIn('guard !signedUUID.isEmpty else', pipeline)

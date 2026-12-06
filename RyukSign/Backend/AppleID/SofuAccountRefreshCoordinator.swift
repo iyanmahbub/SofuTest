@@ -14,14 +14,14 @@ final class SofuAccountRefreshCoordinator: ObservableObject {
         let candidates = ODAppleIDSignedApps.shared.refreshCandidates(
             accountID: accountID, teamID: teamID, before: Date().addingTimeInterval(2 * 86400)
         )
-        await resign(uuids: candidates.keys.sorted(), accountID: accountID)
+        await resign(uuids: candidates.keys.sorted(), accountID: accountID, reassigning: false)
     }
 
     func reassign(uuid: String, accountID: String) async {
-        await resign(uuids: [uuid], accountID: accountID)
+        await resign(uuids: [uuid], accountID: accountID, reassigning: true)
     }
 
-    private func resign(uuids: [String], accountID: String) async {
+    private func resign(uuids: [String], accountID: String, reassigning: Bool) async {
         let manager = ODAppleIDManager.shared
         guard !busy, !manager.isWorking, !manager.isSigningOperationActive else { return }
         guard UIApplication.shared.applicationState == .active else {
@@ -54,9 +54,15 @@ final class SofuAccountRefreshCoordinator: ObservableObject {
             }
             do {
                 var options = ODSignPipeline.shared.defaultOptions(for: app, certificate: nil)
+                options.appIdentifier = app.identifier
+                options.appName = app.name
+                if reassigning, let record = ODAppleIDSignedApps.shared.info(for: uuid),
+                   record.bundleIdentifier.hasSuffix("." + record.teamID) {
+                    options.appIdentifier = String(record.bundleIdentifier.dropLast(record.teamID.count + 1))
+                }
                 options.post_deleteAppAfterSigned = false
                 options.post_installAppAfterSigned = false
-                let signedUUID = try await ODSignPipeline.shared.sign(app, options: options, identity: .appleID)
+                let signedUUID = try await ODSignPipeline.shared.sign(app, options: options, identity: .appleID, preservingBundleIdentifier: !reassigning)
                 ODSignPipeline.shared.install(signedUUID: signedUUID)
                 queued += 1
             } catch { failures.append(error.localizedDescription) }

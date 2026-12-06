@@ -133,3 +133,9 @@ monitor reproduces that runtime. Live installed-slot enumeration, unattended ren
 automatic revocation repair, native JIT transport, binary architecture stripping,
 and exact device visual parity remain open. Required upstream credits remain in
 Licenses & Capabilities even though primary navigation is white-labelled.
+
+Renewal selects the newest profile per account/team/bundle, so stale historical
+records cannot repeatedly renew an already refreshed app. Same-account renewal
+preserves the bundle identifier rather than reapplying global prefix/suffix rules.
+Re-assignment follows the target account's normal signing rules; it can create a
+different bundle ID and cannot promise an in-place update or data transfer.

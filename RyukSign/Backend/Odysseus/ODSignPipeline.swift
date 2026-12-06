@@ -126,7 +126,8 @@ final class ODSignPipeline: ObservableObject {
 		_ app: AppInfoPresentable,
 		options inputOptions: Options,
 		icon: UIImage? = nil,
-		identity: ODSigningIdentity
+		identity: ODSigningIdentity,
+        preservingBundleIdentifier: Bool = false
 	) async throws -> String {
 		var options = inputOptions
         let signingAccountID = ODAppleIDManager.shared.account?.appleID
@@ -144,12 +145,12 @@ final class ODSignPipeline: ObservableObject {
             throw NSError(domain: "SufoStore.Signing", code: 1, userInfo: [NSLocalizedDescriptionKey: "Not enough free storage to sign this app. Free some space and try again."])
         }
 
-		if UserDefaults.standard.bool(forKey: ODPrefs.autoDeleteIPAs) {
+		if !preservingBundleIdentifier, UserDefaults.standard.bool(forKey: ODPrefs.autoDeleteIPAs) {
 			options.post_deleteAppAfterSigned = true
 		}
 
 		// Bundle ID prefix / suffix from Settings.
-		if let base = options.appIdentifier ?? app.identifier {
+		if !preservingBundleIdentifier, let base = options.appIdentifier ?? app.identifier {
 			let adjusted = ODPrefs.adjustedBundleID(base)
 			if adjusted != base || options.appIdentifier != nil {
 				options.appIdentifier = adjusted
@@ -180,7 +181,8 @@ final class ODSignPipeline: ObservableObject {
 			let base = options.appIdentifier ?? app.identifier ?? "com.sufostore.app"
 			let material = try await manager.prepareSigning(
 				bundleIdentifier: base,
-				appName: options.appName ?? app.name ?? "App"
+				appName: options.appName ?? app.name ?? "App",
+                preservingBundleIdentifier: preservingBundleIdentifier
 			)
             appleIDMaterial = material
 			if let status = ODCertificateStatusStore.shared.results[ODCertificateStatusStore.appleIDKey] {
@@ -212,6 +214,7 @@ final class ODSignPipeline: ObservableObject {
 			}
 		}
 
+        guard !signedUUID.isEmpty else { throw ODSignError.importFailed }
 		if let material = appleIDMaterial {
 			try? FileManager.default.removeItem(at: material.p12URL.deletingLastPathComponent())
 			ODAppleIDSignedApps.shared.set(
