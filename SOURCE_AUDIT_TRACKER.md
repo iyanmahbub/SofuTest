@@ -1,5 +1,7 @@
 # Source audit tracker
 
+**Latest completion status — Batch 5:** All five authorized audit passes are complete, covering 29 references. This supersedes earlier final/future-batch scope notes retained below as history. Final build/artifact evidence is separate from audit completion.
+
 **Final scope status:** Batches 1–4 completed as bounded audit passes (18 references). Batch 4 and the final completion table below supersede earlier authorization/status notes, which are retained as history. Batches 3–4 are audit-only; deferred features are not claimed implemented. Native CI evidence is recorded separately from source review.
 
 **Current status (Batch 2):** Batches 1 and 2 have now been processed sequentially. Earlier authorization/status notes below record the Batch 1 checkpoint; this update supersedes their future-Batch-2 wording. Batches 3–4 are not authorized.
@@ -242,3 +244,94 @@ Authorized after Batch 3. Preservation checkpoint `2860a9413690ab9fd12eff9c1de55
 - Existing tracked changes are additive README/tracker text only; zero deleted lines/files. All implementation, tests, project membership, workflows, scripts and dependencies are preserved. Six inventory JSON files are new.
 - Existing workflow supports workflow_dispatch; documentation-only pushes are excluded automatically. Explicit dispatch on the active branch follows the final audit push. Device and simulator native jobs use macos-latest; no local Mac or native/Rust scripts introduced.
 - Prior push `47650524472` (Batch 2) and dispatch `47650816521` (Batch 3) both completed their device IPA jobs successfully. Simulator QA was still in progress at this checkpoint; neither PR dedup nor local grammar results are reported as simulator success.
+
+## Batch 5 — final ecosystem sweep
+
+Authorized after Batch 4. Checkpoint `c5bff12f1fcbc3a48a4ebcb68600c6f881825690`. Quick focused scans target anisette failover, certificate utilities and UX; inventories still fingerprint all tracked blobs. Existing implementation remains untouched. Batches 1–4 completion remains scoped to their recorded audit/selected implementation passes, not deferred features or hardware certification.
+
+### 1. altstoreio/AltStore
+
+- Reference `56854e66fef2eac32dad88dcbad1dc131d430e60`, AGPL-3.0. [Inventory](Docs/source-audits/altstore.json): 917 entries (one identical, six different, 904 absent, six submodules), `AltStore/` mapped to `RyukSign/`.
+- Scanned anisette-fetch operation and server/daemon split, marketplace installation APIs, permission/certificate layout. Existing anisette endpoint failover is already session-aware; desktop AltServer/daemon data acquisition is a different architecture.
+- No desktop/plugin/marketplace entitlement stack or alternate database imported. Marketplace installation evidence is not interchangeable with ordinary sideloading. No safe independent improvement selected; no AGPL source copied.
+- Checkout removed before ForgeSign-iOS.
+
+### 2. Mesutcydev/ForgeSign-iOS
+
+- Reference `a2d3913d4a22e85051956dbbe1904436a42d3478`. [Inventory](Docs/source-audits/forgesign.json): 173 entries; two different, 171 absent; `App/` mapped. No root reuse license found; vendored component rights do not automatically license application-owned files.
+- Scanned bounded transfer tests/network policy, certificate/OTA workflow and AltSign 503/client-identity patch. Existing implementation already bounds downloads and applies anisette identity/failover safeguards; replacing authentication/native OpenSSL bootstrap is not additive.
+- No source copied. More detailed per-extension provisioning audit remains a candidate requiring current signer/UI integration and reuse review. No change to existing install evidence, libraries or dependency preparation.
+- Checkout removed before BatSign.
+
+### 3. 8yy/BatSign
+
+- Reference `d60dbee57228e74d4502c24ff825f154fa33c45b`, GPL-3.0. [Inventory](Docs/source-audits/batsign.json) maps actual `Feather/` application paths.
+- Scanned signing/update/health service layout and retry/revocation paths. Current app already has serial batch signing, certificate health, update scheduling, per-app holds and native activity reporting.
+- Automatic certificate replacement/self-heal and silent installs alter identity and install policy; README promises alone do not establish safety or device success. These are not layered over preserved consent/evidence rules. No duplicate queue or service selected.
+- Checkout removed before EnSign.
+
+### 4. cc158999/EnSign
+
+- Reference `f21cac6c24ac5b94619516dc4557ff8db2c929df`. [Inventory](Docs/source-audits/ensign.json): 36 entries, two different and 34 absent; documentation/assets/screenshots, no app source or root reuse license.
+- Scanned English auto-update and URL-scheme documentation. Server-assisted self-update is not a local certificate utility, and documentation does not provide an audited backend implementation. Existing local signing/source-update paths preserved; no remote key upload introduced.
+- Checkout removed before SignOs.
+
+### 5. ihateios/SignOs
+
+- Reference `a424b3542590ebab0ec46f6bfaf458556f2b11cb`, GPL-3.0. [Inventory](Docs/source-audits/signos.json), actual `Feather/` mapped.
+- Scanned automatic-update manager, certificate status persistence and cloner/health layout. Existing Cloner, tweak tools and update scheduling cover these categories; no evidence of a safer independent replacement selected.
+- Automatic certificate switching, network-derived status persistence and “data always survives”/speed claims are not adopted as guarantees. Existing verified-OCSP and identity-consent distinctions remain intact. No duplicate managers or native dependencies added.
+- Checkout removed before SwiftIPA.
+
+### 6. xsxs18-dev/SwiftIPA
+
+- Reference `7b2ccbdd42fd23da1ae20f4316a300fecc505d89`, MIT (native dependencies retain their terms). [Inventory](Docs/source-audits/swiftipa.json), `SwiftIPA/` mapped.
+- Scanned certificate/profile validation, inspector service and signing-cache keys/invalidation references. Existing app has pair review, expiry reminders, presets, bounded IPA inspection and original-preserving signing workspaces.
+- Cached signed-output reuse is a candidate, not a safe standalone utility: validity depends on identity/profile/entitlements/tweak inputs and current pipeline integration. Adding an unused cache would not improve performance. Native Zsign/xtool replacement and duplicate certificate storage skipped.
+- Checkout removed before wax-signer.
+
+### 7. dylldev/wax-signer
+
+- Reference `f5b745a15500cc48deda487ae6ad53e285d9fe6d`, Apache-2.0 with component notices. [Inventory](Docs/source-audits/wax-signer.json), `App/` mapped; other source/server/test directories inventoried unchanged.
+- Scanned identity-readiness and expiry-reminder utilities, Keychain/OTA-host architecture and explicit evidence limits. Existing app already reviews identity/profile readiness, reminders and alternative install hosting.
+- Shared public TLS-key feed, alternate server deployment and storage/keychain-model replacement are not independent improvements to the existing trust policy. No alternate install backend or competing reminder scheduler selected. Reference's device results do not certify this app.
+- Checkout removed before BariStore.
+
+### 8. barismd/BariStore
+
+- Reference `aa1092c8ff348b31e49112a18460ae20c845766f`, MIT with component notices. [Inventory](Docs/source-audits/baristore.json): 113 entries; four different, 109 absent at original paths.
+- Scanned a-Shell runtime/doctor, network/certificate references and launcher architecture. Current portal already packages an adapted terminal companion and its regression suite; original-path absence is not absence from the runtime archive.
+- Runtime replacement, iOS-version assumptions and foreground execution requirements are not native-app enhancements. No second launcher, duplicate Python stack or untested runtime archive regeneration selected. Existing companion retained unchanged.
+- Checkout removed before DefianceSign.
+
+### 9. Ventspew/DefianceSign
+
+- Reference `f56aae30baab1cf32e8d78e29446af5212aa9668`, GPL-3.0 plus component notices. [Inventory](Docs/source-audits/defiancesign.json), `DefianceSign/` mapped.
+- Scanned certificate/Keychain storage references, utility layout, feature documentation and auxiliary service boundaries. Existing app has device-bound credential facilities and certificate review; wholesale persistence migration would change preserved behavior.
+- No duplicate Keychain wrapper, certificate store, service deployment or alternate UI root selected. Marketing/privacy claims are not treated as an implementation or security audit. No native dependency changed.
+- Checkout removed before SayoSign.
+
+### 10. murk-sus/SayoSign
+
+- Reference `69fb936b56992dc6d287c0fce56408de76374344`, GPL-3.0. [Inventory](Docs/source-audits/sayosign.json), `app/Sources/` mapped; C/Rust/core/test trees inventoried too.
+- Scanned app-group authorization helper, Apple ID anisette/client identity references and native-engine layout. Existing entitlement/profile review and anisette failover cover the general utilities; replacement C signer, Rust auth and hooking engine are materially different dependencies.
+- Deferred per-extension group/entitlement enforcement requires current signing pipeline integration and fixtures. No profile-derived group list is represented as permission to invent entitlements. Existing signing, hooks and localization remain untouched.
+- Checkout removed before Apparition.
+
+### 11. illixion/Apparition
+
+- Reference `85cd669d8b8563bcb2ada927f6950f4737df1460`, MIT with dependency terms. [Inventory](Docs/source-audits/apparition.json): 517 entries, five different and 512 absent at original paths.
+- Scanned anisette-source compatibility documentation, desktop/device/companion architecture, report-privacy fixtures and native/Rust source layout. Its paired-Mac anisette provider is a real separate service requirement, not a URL failover algorithm that can replace the current session-aware client.
+- No Rust service/toolchain, remote credential bridge or native deployment stack transplanted. Existing on-device credentials, redacted diagnostics and install evidence remain untouched. Multi-platform companion pairing and richer redacted diagnostics are deferred integrations, not completed features.
+- Checkout removed after review. All eleven Batch 5 repositories were cloned individually in order and removed before the next.
+
+### Batch 5 selection and overall completion
+
+**All five requested audit batches are 100% complete within their stated audit scope: 29 reference repositories inventoried and focused-reviewed.** This is not 100% feature parity, exhaustive line-by-line semantic review, or implementation of every candidate. Batches 1–2 have the selected functional changes recorded above; Batches 3–5 are audit-only. Batch 5 selected no independently reachable safe net-new integration consistent with untouched existing behavior. No stubs, duplicate structures or untested native scripts were added.
+
+### Batch 5 local verification checkpoint
+
+- 110 top-level Python tests pass; 15 CI-helper tests pass; packaged terminal-runtime regression suite: 144 tests pass, nine environment-dependent skips. Runtime suite emits unclosed socket/log ResourceWarnings; these are warnings, not native verification.
+- Python pbxproj loading, unique IDs, 11 manifest revision/count checks, whitespace, checkout cleanup and byte-preservation checks pass. 374 Swift files grammar-scanned: six unchanged baseline parser diagnostics, no new diagnostic. No local Xcode/type checking claimed.
+- Only additive README/tracker text and 11 new manifests; every existing implementation, test, workflow, service, resource and project file matches `c5bff12`. Zero deleted lines/files. No new Swift files or framework membership required.
+- Final native workflow is explicitly dispatched after push because Docs/Markdown-only pushes are path-filtered. Device/simulator native jobs use macos-latest. End-to-end device signing/install/JIT/commerce are not established by an unsigned CI artifact; final CI/artifact evidence is reported separately.

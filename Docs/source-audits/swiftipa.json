@@ -1,0 +1,1233 @@
+{
+  "revision": "7b2ccbdd42fd23da1ae20f4316a300fecc505d89",
+  "compared_revision": "c5bff12f1fcbc3a48a4ebcb68600c6f881825690",
+  "scope": "Every tracked blob fingerprinted and UTF-8 files inventoried; this is not semantic or runtime certification.",
+  "counts": {
+    "not-present-at-mapped-path": 78,
+    "different": 9,
+    "identical": 1
+  },
+  "files": [
+    {
+      "path": ".github/assets/icon.png",
+      "target": ".github/assets/icon.png",
+      "mode": "100644",
+      "git_object": "6a8130765b33c11f4cd3f8384ebca481cfaeab04",
+      "bytes": 4512,
+      "sha256": "42f3c4f2856037547c39cc1111f9aeae7c5ba5a282bad272196db58d888a2683",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": ".github/assets/screenshots/inspector.png",
+      "target": ".github/assets/screenshots/inspector.png",
+      "mode": "100644",
+      "git_object": "7c963568ad923df0b9cc095e3f0d64a308c5dda9",
+      "bytes": 129310,
+      "sha256": "073fa8746200f2c050240220d80d9a3093e96726665a2e7986f47ca6cde537ae",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": ".github/assets/screenshots/install.png",
+      "target": ".github/assets/screenshots/install.png",
+      "mode": "100644",
+      "git_object": "f73d5fbee5728c9524adfa1f1a9b8d9eec2595ac",
+      "bytes": 140694,
+      "sha256": "6f8e557eb440ba1a25c3c227e3ae7fd289854b31a99e4b59e031358e4486cac9",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": ".github/assets/screenshots/settings-more.png",
+      "target": ".github/assets/screenshots/settings-more.png",
+      "mode": "100644",
+      "git_object": "c3405ad1c67d0273d908c2bbbd513dea348f56e1",
+      "bytes": 292344,
+      "sha256": "0b499ec081fee66cb7d86e8bf38a14311a1d72479c1f4184debc18daf2ec864c",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": ".github/assets/screenshots/settings.png",
+      "target": ".github/assets/screenshots/settings.png",
+      "mode": "100644",
+      "git_object": "bd860ab72005074d3ba8643242abf5ed608ff899",
+      "bytes": 166793,
+      "sha256": "814a9be5818e365915d8780f1c19cb681d890c9b7c97dc1d3022b41f5fe3ecd4",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": ".github/workflows/build-ipa.yml",
+      "target": ".github/workflows/build-ipa.yml",
+      "mode": "100644",
+      "git_object": "37c961d0733896a19ca76db2056f2ec24166ebe6",
+      "bytes": 5374,
+      "sha256": "10da590bd3cc2808a487f6efd9053f6155ee4051297f0768e3b101e508de316c",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 149
+    },
+    {
+      "path": ".gitignore",
+      "target": ".gitignore",
+      "mode": "100644",
+      "git_object": "5e1ed4a6f0759189eca49e917575dee985c4875f",
+      "bytes": 125,
+      "sha256": "83774d45dd0fa78d8a2f42db71c55828f4f5e057108bf42681ce7fd5e56ca084",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 13
+    },
+    {
+      "path": "LICENSE",
+      "target": "LICENSE",
+      "mode": "100644",
+      "git_object": "59757a275e937f113e5efaee95188fe491f1d3ed",
+      "bytes": 1067,
+      "sha256": "ff494de29199671e653fc288ba902c08890ec68ba0849ef2f4bdb250f594a93c",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 21
+    },
+    {
+      "path": "Package.resolved",
+      "target": "Package.resolved",
+      "mode": "100644",
+      "git_object": "3bf60f1f5033dcb28634945461459b195f3002f8",
+      "bytes": 667,
+      "sha256": "5e6ee0e0ff534a717030571ce230b381e867ed6202f9beda57df715e70aa5afc",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 24
+    },
+    {
+      "path": "Package.swift",
+      "target": "Package.swift",
+      "mode": "100644",
+      "git_object": "a75ffb94a7a3a07c21ffc587797e9de4c05379bf",
+      "bytes": 2055,
+      "sha256": "f3959b294856e586401b2c1bd2d427884a511dccd0f02ce95169e241b6c3c443",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 57,
+      "declarations": []
+    },
+    {
+      "path": "README.md",
+      "target": "README.md",
+      "mode": "100644",
+      "git_object": "bcafa5343acd4052f222d9817d31a34550a218be",
+      "bytes": 5414,
+      "sha256": "6930d74857d842b36e48a03f052ef5ea478be3e2c2a6dac686f6b878567a2283",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 97
+    },
+    {
+      "path": "Scripts/fetch-dependencies.sh",
+      "target": "Scripts/fetch-dependencies.sh",
+      "mode": "100755",
+      "git_object": "f7ac2543650ad8bfe8185fad289335e29c5f75ee",
+      "bytes": 3086,
+      "sha256": "c26fb116bceaf63c5fc06bc5f37de1077da956af65f52a1679a8fe063110c518",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 83
+    },
+    {
+      "path": "Scripts/xtool-build.sh",
+      "target": "Scripts/xtool-build.sh",
+      "mode": "100755",
+      "git_object": "d72a085e06bafc0c40ebfee7807f59ed48fab75b",
+      "bytes": 636,
+      "sha256": "bd72350dfce3111a95e730f87679cac408a6932e5ac94fabba3f845939351eed",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 19
+    },
+    {
+      "path": "Support/pkgconfig/zlib.pc",
+      "target": "Support/pkgconfig/zlib.pc",
+      "mode": "100644",
+      "git_object": "b16927a9eb67d7fb02adeed204690b19b577b69a",
+      "bytes": 296,
+      "sha256": "4b2413c374110e8513d35ed518dd50f01c40f353cbf91fb8bd30cc333c50cf38",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 8
+    },
+    {
+      "path": "Support/xtool-Info.plist",
+      "target": "Support/xtool-Info.plist",
+      "mode": "100644",
+      "git_object": "24cf9b30483961a5f512f50bc666b0fbe9193e68",
+      "bytes": 2816,
+      "sha256": "3f09efcd3617d1757d4b6731598e052d44af54f4c0d75ca6c281f43fb63e140c",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 109
+    },
+    {
+      "path": "SwiftIPA/App/SwiftIPAApp.swift",
+      "target": "RyukSign/App/SwiftIPAApp.swift",
+      "mode": "100644",
+      "git_object": "f588b11a375d2c54393b68b8cb6137fc84f3f574",
+      "bytes": 377,
+      "sha256": "f1660d4c9380719eebe44ccae50c76e1619d735997627c33ee42b40da1d09bc7",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 15,
+      "declarations": [
+        "SwiftIPAApp"
+      ]
+    },
+    {
+      "path": "SwiftIPA/DesignSystem/SITheme.swift",
+      "target": "RyukSign/DesignSystem/SITheme.swift",
+      "mode": "100644",
+      "git_object": "5fed7c2de3bb052035d14b3afd71607548593ed4",
+      "bytes": 4726,
+      "sha256": "19af2cada3ad4ab5cf8d1c6b9be77d61cc34d7824374a210234c3eba86bd69ff",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 146,
+      "declarations": [
+        "SIThemeID",
+        "SITheme"
+      ]
+    },
+    {
+      "path": "SwiftIPA/DesignSystem/Theme.swift",
+      "target": "RyukSign/DesignSystem/Theme.swift",
+      "mode": "100644",
+      "git_object": "0259740b14623039e0849214587fcd2484043a77",
+      "bytes": 6363,
+      "sha256": "503148b72274791326ba0f103e308aeb66d50b4e72d2d078c0adc1164884c50b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 172,
+      "declarations": [
+        "SIColor",
+        "SIEmptyState",
+        "SISpacing",
+        "SIRadius",
+        "SIFont",
+        "SIPrimaryButtonStyle",
+        "SISecondaryButtonStyle",
+        "SIIconButtonStyle",
+        "SIPressableCardStyle",
+        "SICardBackground",
+        "SIScreenBackground"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Models/AppEntry.swift",
+      "target": "RyukSign/Models/AppEntry.swift",
+      "mode": "100644",
+      "git_object": "f104aac3a0292e48c8cbb395cf65e02739802997",
+      "bytes": 2290,
+      "sha256": "a76faf9a9b58f9230446ddd4a27a6b0f66761d164fd8c21f15d38e3e421991b1",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 72,
+      "declarations": [
+        "AppEntry"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Models/InjectedDylib.swift",
+      "target": "RyukSign/Models/InjectedDylib.swift",
+      "mode": "100644",
+      "git_object": "89941e50e5ce70b45868d215533e8d7180599557",
+      "bytes": 2142,
+      "sha256": "a2840e51cc3ac1b10bd45d08fb9bbb5cb5bc8485b8678facae2c58775d1b9dcf",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 60,
+      "declarations": [
+        "InjectedDylib",
+        "TweakAnalysis"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Models/InspectionReport.swift",
+      "target": "RyukSign/Models/InspectionReport.swift",
+      "mode": "100644",
+      "git_object": "477c02f9b59ff9f5cefa7aee1be7daa7164b6fbd",
+      "bytes": 1616,
+      "sha256": "4e97a713326dba31afa12b1895cd20a71399b6b0ac82f0be6cc15e65af999397",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 64,
+      "declarations": [
+        "InspectionReport",
+        "MachOSummary",
+        "FindingSeverity",
+        "InspectionFinding"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Models/RepositorySource.swift",
+      "target": "RyukSign/Models/RepositorySource.swift",
+      "mode": "100644",
+      "git_object": "108b7ea0f6e37f651db6d4280578bea66dbe6b1b",
+      "bytes": 6070,
+      "sha256": "86ecc1dbb7b2f586cccfd421f356a9056f14183e2357d51df18286fd8dae30d2",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 151,
+      "declarations": [
+        "RepositorySource",
+        "RepositoryPayload",
+        "CodingKeys",
+        "RepositoryApp",
+        "CodingKeys",
+        "RepositoryAppVersion"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Models/SigningCertificate.swift",
+      "target": "RyukSign/Models/SigningCertificate.swift",
+      "mode": "100644",
+      "git_object": "12d1920ac7f254b2bf5d773e1421bfb4a5807afd",
+      "bytes": 2419,
+      "sha256": "90771c8850f078d0421c527280c47e964693b55cca15ebc1475a3d2d8aef0f8d",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 80,
+      "declarations": [
+        "CertificateHealth",
+        "SigningCertificate"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Models/SigningOptions.swift",
+      "target": "RyukSign/Models/SigningOptions.swift",
+      "mode": "100644",
+      "git_object": "2ec19d9a5509ae96dfb5f1f540b065e1a3c3dc8d",
+      "bytes": 7696,
+      "sha256": "74e8a6f9b00dd04d549d72e6d54ab7589d2b18718a61edb154e03ce3c432e2e0",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 181,
+      "declarations": [
+        "BundleIdentifierRule",
+        "AppAppearance",
+        "LiquidGlassMode",
+        "SigningOptions"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Models/SigningPreset.swift",
+      "target": "RyukSign/Models/SigningPreset.swift",
+      "mode": "100644",
+      "git_object": "0444042485f265d8650cd6bdd3f73af216ffb546",
+      "bytes": 1221,
+      "sha256": "b9a2bad3bc1ff13ee46a3693527256caf4ee2d5ce2d6ebf7312f1af4ea9151d5",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 40,
+      "declarations": [
+        "SigningPreset"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Resources/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "target": "RyukSign/Resources/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "mode": "100644",
+      "git_object": "70b3420970ceb97239f1a3845fa61e9e0735ee2b",
+      "bytes": 329,
+      "sha256": "bc3ef1c99a2a29036bd3778ae4cad95b379b005067c5eaadac77f5023cbff3b3",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 20
+    },
+    {
+      "path": "SwiftIPA/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "target": "RyukSign/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "mode": "100644",
+      "git_object": "2c091aa889a01c0deffa690271409e28b42ad590",
+      "bytes": 7511,
+      "sha256": "5fa1634997fabf17d1154b7ad569d5d5d23dcbdf8c893bfc401f31cc3d33571c",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "SwiftIPA/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "target": "RyukSign/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "mode": "100644",
+      "git_object": "f22e10cde3659e827af3a74cdef013e7ca368a3e",
+      "bytes": 216,
+      "sha256": "9cf2928dad89427abd581b6852db081352417f400afb65e60c479228cdc4f4da",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 14
+    },
+    {
+      "path": "SwiftIPA/Resources/Assets.xcassets/Contents.json",
+      "target": "RyukSign/Resources/Assets.xcassets/Contents.json",
+      "mode": "100644",
+      "git_object": "73c00596a7fca3f3d4bdd64053b69d86745f9e10",
+      "bytes": 63,
+      "sha256": "0fd49ba3c3585c709678e0046a821c3c60685ec7063720d30d3a3448be3a208b",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 6
+    },
+    {
+      "path": "SwiftIPA/Resources/Localizable.xcstrings",
+      "target": "RyukSign/Resources/Localizable.xcstrings",
+      "mode": "100644",
+      "git_object": "17682ea1af0b526cb39d18d287834e36fa2f7505",
+      "bytes": 80696,
+      "sha256": "1de2cbbd042b775e0dd2695b3f22c389e9d89cbdf4db5e65745a8694b5ec6e06",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 3416
+    },
+    {
+      "path": "SwiftIPA/Services/AppLibraryStore.swift",
+      "target": "RyukSign/Services/AppLibraryStore.swift",
+      "mode": "100644",
+      "git_object": "8a18ec438d650bf6120b5384252a6af7f20751b6",
+      "bytes": 7510,
+      "sha256": "19f8a09eb311f6a79675f30edf4ebd8e816ef53914054566bbac55f801aed3b3",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 178,
+      "declarations": [
+        "AppLibraryStore"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/CertificateService.swift",
+      "target": "RyukSign/Services/CertificateService.swift",
+      "mode": "100644",
+      "git_object": "207d1449eabed4b11a9865003e87c79c48520d8e",
+      "bytes": 5466,
+      "sha256": "8a2059a325364050c7a46f6d15361f8682f1fecc87f9faea24c270a098b494b2",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 129,
+      "declarations": [
+        "ProvisioningProfileInfo",
+        "P12Info",
+        "CertificateServiceError",
+        "CertificateService"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/CertificateStore.swift",
+      "target": "RyukSign/Services/CertificateStore.swift",
+      "mode": "100644",
+      "git_object": "b3dae62c3b5358650c5eccba7e38652321d583f2",
+      "bytes": 10125,
+      "sha256": "7a1fec5951006bcaa55e367a8840ad4ac42cf4c0e6b423181460f038c526f6b7",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 231,
+      "declarations": [
+        "CertificateStore"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/DefaultSigningOptionsStore.swift",
+      "target": "RyukSign/Services/DefaultSigningOptionsStore.swift",
+      "mode": "100644",
+      "git_object": "4fabfe6869e1a6e30f60b5536c0c88c104f914ce",
+      "bytes": 1130,
+      "sha256": "843825db25d9c51bbf5fed905d31b145d81070db43f5279e7554b49b1bae7432",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 40,
+      "declarations": [
+        "DefaultSigningOptionsStore"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/DylibLibraryStore.swift",
+      "target": "RyukSign/Services/DylibLibraryStore.swift",
+      "mode": "100644",
+      "git_object": "2dfdf008248fbe972dd48109433d1df6bc264214",
+      "bytes": 8010,
+      "sha256": "df586643ace5ccd57073f9fdac67d65821ac745826129251581eb9ffff6d5461",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 183,
+      "declarations": [
+        "DylibLibraryStore"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/InspectorService.swift",
+      "target": "RyukSign/Services/InspectorService.swift",
+      "mode": "100644",
+      "git_object": "67f9405496808b8b02c9964a4ad280275627be8b",
+      "bytes": 4650,
+      "sha256": "589d8dc66da1d36c001f2d9fadbdeda5660600a4ffdaeede2406a5893631514a",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 106,
+      "declarations": [
+        "InspectorService"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/InstallServer.swift",
+      "target": "RyukSign/Services/InstallServer.swift",
+      "mode": "100644",
+      "git_object": "f44421d37609f4ec9c09b08d848ddf00c69b3502",
+      "bytes": 14056,
+      "sha256": "861117ca1ee85dd37ceb6789a40598bf425f2260506881329f860d42cad9ad4b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 367,
+      "declarations": [
+        "InstallServerError",
+        "InstallPresentationStyle",
+        "InstallLink",
+        "InstallMode",
+        "InstallStatus",
+        "InstallServer"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/KeychainStore.swift",
+      "target": "RyukSign/Services/KeychainStore.swift",
+      "mode": "100644",
+      "git_object": "1ff94e8871ec3004e2a2f31833633e80a9e31d77",
+      "bytes": 1707,
+      "sha256": "3469376aee6af465e63840159b66d99530a40acd5f77174175916f78e34aef26",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 46,
+      "declarations": [
+        "KeychainStore"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/LocalServerIdentity.swift",
+      "target": "RyukSign/Services/LocalServerIdentity.swift",
+      "mode": "100644",
+      "git_object": "1d091b3668f1d96456cfa3841ce5720ffb49fdb7",
+      "bytes": 5070,
+      "sha256": "f64a00b86ea022719809555156e27a41ed2a641a268d58142d2b90cab6a9bd55",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 122,
+      "declarations": [
+        "LocalServerIdentityError",
+        "LocalServerIdentity"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/PresetStore.swift",
+      "target": "RyukSign/Services/PresetStore.swift",
+      "mode": "100644",
+      "git_object": "8e852ce628c400c7d10c18aa99c317dc2fbce319",
+      "bytes": 1622,
+      "sha256": "42f99ad8ca2111bf39be0cb5dead582db0be9b2f9b6af1cc6b140aae38e0a8dc",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 57,
+      "declarations": [
+        "PresetStore"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/RepositoryService.swift",
+      "target": "RyukSign/Services/RepositoryService.swift",
+      "mode": "100644",
+      "git_object": "585505feb8c6e023bb64b4f46c4a32def04e41c1",
+      "bytes": 1187,
+      "sha256": "111a45cc70348e7e3a171752db3ad3071e7e0303c4595b9b16b8b62d46c332dc",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 32,
+      "declarations": [
+        "RepositoryServiceError",
+        "RepositoryService"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/SourceStore.swift",
+      "target": "RyukSign/Services/SourceStore.swift",
+      "mode": "100644",
+      "git_object": "4c1f796ff2a6ae80f782b04114939f67818e3e3e",
+      "bytes": 2480,
+      "sha256": "7d757b997f421c06d7e34ab372687a848780f561c056093d14f358fadbc09751",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 79,
+      "declarations": [
+        "SourceStore"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/ThemeManager.swift",
+      "target": "RyukSign/Services/ThemeManager.swift",
+      "mode": "100644",
+      "git_object": "8579d6c78739d37141a2a1a1e25e5562a781f486",
+      "bytes": 615,
+      "sha256": "556d3641bc9c89212f73e949cecb759d6434198bdafb4171325a456926d48e2f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 24,
+      "declarations": [
+        "ThemeManager"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Services/UpdateChecker.swift",
+      "target": "RyukSign/Services/UpdateChecker.swift",
+      "mode": "100644",
+      "git_object": "84875f61d426c40832f720d58598f29758dc0f99",
+      "bytes": 3302,
+      "sha256": "43d4e7dd00303f2d5e6b70eead2c174f5b3dc9ffbb8a9fbcbf1b063c4629dc29",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 90,
+      "declarations": [
+        "UpdateCheckResult",
+        "UpdateCheckError",
+        "ChangelogEntry",
+        "UpdateChecker"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Shared/FileHashing.swift",
+      "target": "RyukSign/Shared/FileHashing.swift",
+      "mode": "100644",
+      "git_object": "d987de755db288c059981c7bbd80808c4796e086",
+      "bytes": 1644,
+      "sha256": "2f9b7c51feb90434160f1e81a0179bca63fc552c41efa011d50e8b460fe09f37",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 45,
+      "declarations": [
+        "FileHashing"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Shared/FileManager+Replace.swift",
+      "target": "RyukSign/Shared/FileManager+Replace.swift",
+      "mode": "100644",
+      "git_object": "dee4fd32c6f870c91a5be1c773a2c4c2f9db3e25",
+      "bytes": 379,
+      "sha256": "ea77e334492c627e04986dbe63a6203a60ba4a0394c4e7140087c1cd398f1911",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 14,
+      "declarations": []
+    },
+    {
+      "path": "SwiftIPA/Shared/ProgressReportingDownloader.swift",
+      "target": "RyukSign/Shared/ProgressReportingDownloader.swift",
+      "mode": "100644",
+      "git_object": "b2b02562db104812677cb14f900315517de40e3a",
+      "bytes": 2904,
+      "sha256": "28276586e3f8ebe919c261a9b98a48a90a107b881c330f2ba553594e90149a03",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 76,
+      "declarations": [
+        "ProgressReportingDownloader"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/DebExtractor.swift",
+      "target": "RyukSign/Signing/DebExtractor.swift",
+      "mode": "100644",
+      "git_object": "1430b5b1626bd1825f6c19e4ac50bb1e098c6f51",
+      "bytes": 11676,
+      "sha256": "bda70ba9dc6e091f5ec7bb824713996eeb7506509114f6efe30aa10f5ffd1e9e",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 283,
+      "declarations": [
+        "DebExtractorError",
+        "DebBinary",
+        "DebExtractor",
+        "TarEntry"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/IPAService.swift",
+      "target": "RyukSign/Signing/IPAService.swift",
+      "mode": "100644",
+      "git_object": "d9d5558a4570f06942dea37800f573aac66fd9ea",
+      "bytes": 9802,
+      "sha256": "0e4723a6afb1a035198bd324bf62da7e707a4aff10419534935a7e6319bf6c32",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 226,
+      "declarations": [
+        "IPAServiceError",
+        "ExtractedApp",
+        "AppMetadata",
+        "IPAService"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/InfoPlistPatcher.swift",
+      "target": "RyukSign/Signing/InfoPlistPatcher.swift",
+      "mode": "100644",
+      "git_object": "1ac716d3134c48ce9bd4460ecb1e30d22e272e9a",
+      "bytes": 3998,
+      "sha256": "a2608caab815972e34295a96432f1a9206b5581ef46be884d5704d58ef11cfd1",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 95,
+      "declarations": [
+        "InfoPlistPatcher"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/MachO.swift",
+      "target": "RyukSign/Signing/MachO.swift",
+      "mode": "100644",
+      "git_object": "cc4409700adef004b2a96e4edcd46315f525ef08",
+      "bytes": 12036,
+      "sha256": "3767cfa2fdeeafecedf314a056af0c8d5e6e66186267d2ebd4a9132c2c743fd4",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 317,
+      "declarations": [
+        "MachOError",
+        "MachO",
+        "MachOSlice",
+        "MachOLoadCommand",
+        "MachOImage",
+        "MachOPatchError",
+        "MachOPatcher",
+        "TweakDependencies"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/SigningCache.swift",
+      "target": "RyukSign/Signing/SigningCache.swift",
+      "mode": "100644",
+      "git_object": "fd23731a34a6c75401957f4c6977c657a88db8ad",
+      "bytes": 3778,
+      "sha256": "b9fe9e929cf4013672ea70cc14f3fb7e72c46484fe780193cedaf14ed035adf7",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 94,
+      "declarations": [
+        "SigningCacheEntry",
+        "SigningCache"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/SigningEngine.swift",
+      "target": "RyukSign/Signing/SigningEngine.swift",
+      "mode": "100644",
+      "git_object": "1f76ec3b11c11ed6264cc0b4983dd4621ff7784b",
+      "bytes": 11632,
+      "sha256": "9a8c6ea03e896c1026026ecca6936197a8e3a255b57dad853c434123ee076e73",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 245,
+      "declarations": [
+        "SigningEngineError",
+        "SigningEngine"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/SigningJob.swift",
+      "target": "RyukSign/Signing/SigningJob.swift",
+      "mode": "100644",
+      "git_object": "c4ef6ada58b3d2fa60cf3efc74c79ab35e4e22c8",
+      "bytes": 1100,
+      "sha256": "6013a674d3050badba9940de5b9887e563d3d8e24220906dd4dbb009712b01a4",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 40,
+      "declarations": [
+        "SigningJobStatus",
+        "SigningJob"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Signing/ZSign/SwiftIPA-Bridging-Header.h",
+      "target": "RyukSign/Signing/ZSign/SwiftIPA-Bridging-Header.h",
+      "mode": "100644",
+      "git_object": "e84cc698d5aae13f4c8e35b40b5ef1ccc9661801",
+      "bytes": 24,
+      "sha256": "cc83c7d11e076c9a5cc6ea9f9eb9c5e5e16125bb38605ea51d5e6c0cb3d57ddf",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 1,
+      "declarations": []
+    },
+    {
+      "path": "SwiftIPA/Signing/ZSignEngine.swift",
+      "target": "RyukSign/Signing/ZSignEngine.swift",
+      "mode": "100644",
+      "git_object": "81ce3ae5d9145ad3824120266e7dffb3c5f30815",
+      "bytes": 3417,
+      "sha256": "92cb97635345378c4a1a49c335c921c4fe7149fca216d3d2077a088c6decd98d",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 95,
+      "declarations": [
+        "ZSignEngineError",
+        "ZSignOutcome",
+        "ZSignEngine"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Certificates/AddCertificateSheet.swift",
+      "target": "RyukSign/Views/Certificates/AddCertificateSheet.swift",
+      "mode": "100644",
+      "git_object": "0d9e93402d941b34c48ba90401bbfc1929de7410",
+      "bytes": 4030,
+      "sha256": "a9ae15953e4e6731ee55695764adc8dcf8a0a6a339d7c1d37be732dd92cdfa48",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 112,
+      "declarations": [
+        "AddCertificateSheet"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Certificates/CertificateDetailView.swift",
+      "target": "RyukSign/Views/Certificates/CertificateDetailView.swift",
+      "mode": "100644",
+      "git_object": "84fb2a0c7d56c6f3956e0a3021ada59895881f91",
+      "bytes": 3097,
+      "sha256": "e60620babcf233b9fe535510ad708d653992afcde1e22213b834b44585accb98",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 77,
+      "declarations": [
+        "CertificateDetailView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Certificates/CertificatesView.swift",
+      "target": "RyukSign/Views/Certificates/CertificatesView.swift",
+      "mode": "100644",
+      "git_object": "504b511a07c4c4ee29d56f9b0af315d6ebb66394",
+      "bytes": 3054,
+      "sha256": "96cfc12900dbdaee776f65ce5cc54c73343567fc77a99de50071d972c65da0c4",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 90,
+      "declarations": [
+        "CertificatesView",
+        "CertificateRow"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Inspector/InspectorReportView.swift",
+      "target": "RyukSign/Views/Inspector/InspectorReportView.swift",
+      "mode": "100644",
+      "git_object": "75f21c80d2fc13b5614af8692650ddfefce5c8bd",
+      "bytes": 4694,
+      "sha256": "28573f07dca0a94338e83f06957b827c964e8a2a708f997741131fdb979a590e",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 107,
+      "declarations": [
+        "InspectorReportView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Library/AppDetailView.swift",
+      "target": "RyukSign/Views/Library/AppDetailView.swift",
+      "mode": "100644",
+      "git_object": "bc1d2bc08d9cbb98ca2ad8b7a8c9f3f603caf8e7",
+      "bytes": 7762,
+      "sha256": "27139c7d17dff9458a164c28e93be0b4345d512c19ddc51e34d465ec56456dbc",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 193,
+      "declarations": [
+        "AppDetailView",
+        "ShareSheet"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Library/DownloadByURLSheet.swift",
+      "target": "RyukSign/Views/Library/DownloadByURLSheet.swift",
+      "mode": "100644",
+      "git_object": "814ab88653fd4d865a035290d0986dcb23c69e21",
+      "bytes": 3561,
+      "sha256": "c0da42978714ce08503c52a92f41da68217f25af4da658f35b0d03862714f9f1",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 100,
+      "declarations": [
+        "DownloadByURLSheet"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Library/LibraryView.swift",
+      "target": "RyukSign/Views/Library/LibraryView.swift",
+      "mode": "100644",
+      "git_object": "b28201c76e2b42ce679d0f24d147aec7369fd9ba",
+      "bytes": 10181,
+      "sha256": "bd53bc3e381f5d5a49dc845987f64a84b62484444cd22ef282cb17ad492547fb",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 292,
+      "declarations": [
+        "LibrarySortOrder",
+        "LibraryView",
+        "AppRow"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/RootTabView.swift",
+      "target": "RyukSign/Views/RootTabView.swift",
+      "mode": "100644",
+      "git_object": "3fe05d6c07735261b9cd80a3dc83a4add249f013",
+      "bytes": 2211,
+      "sha256": "724c9f28aa4f98c73f0971622b74da61202edde019966666b88cbd1baf3200ff",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 70,
+      "declarations": [
+        "RootTabView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Settings/BugReportView.swift",
+      "target": "RyukSign/Views/Settings/BugReportView.swift",
+      "mode": "100644",
+      "git_object": "4aae0446ed36cb71d30635ecb756b7a7cb12f3eb",
+      "bytes": 7193,
+      "sha256": "33e3c2065094c9c9478ce4c13f597419222f37dcdf49e5090277f6be7aa7a96f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 185,
+      "declarations": [
+        "BugReportView",
+        "Kind"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Settings/ChangelogView.swift",
+      "target": "RyukSign/Views/Settings/ChangelogView.swift",
+      "mode": "100644",
+      "git_object": "23f221a50cace504b427015b06cd3db9cc416970",
+      "bytes": 2279,
+      "sha256": "779e7ca8b73113bb0fb9d3418cd21786ff268a7fed43a7a3fa0af1b379cdfa5f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 64,
+      "declarations": [
+        "ChangelogView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Settings/DefaultSigningOptionsView.swift",
+      "target": "RyukSign/Views/Settings/DefaultSigningOptionsView.swift",
+      "mode": "100644",
+      "git_object": "efaa72347c0b8624df437ef9346108d8674c829e",
+      "bytes": 2192,
+      "sha256": "f796edad55d41fcd2521f2cedefff61aba07206fc2cc0f729beaa67ec1e7e181",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 57,
+      "declarations": [
+        "DefaultSigningOptionsView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Settings/PresetsView.swift",
+      "target": "RyukSign/Views/Settings/PresetsView.swift",
+      "mode": "100644",
+      "git_object": "bec49bc44a3827cd4058cec8b5e989aac65d77bc",
+      "bytes": 1923,
+      "sha256": "f8cab28649a484ec05807fd5f4dffd2a7a8ac4839519bbe0262e6634839c04e9",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 46,
+      "declarations": [
+        "PresetsView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Settings/SettingsView.swift",
+      "target": "RyukSign/Views/Settings/SettingsView.swift",
+      "mode": "100644",
+      "git_object": "fab83d5d8a67f48cf0899a58aa4a3fe33742ac89",
+      "bytes": 9969,
+      "sha256": "9b3b557f7168d286a2f48c46ddde7f0db57a3e560808e304de90a8e45e300350",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 267,
+      "declarations": [
+        "ResetAction",
+        "SettingsView",
+        "ThemePickerView",
+        "StorageResetView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Settings/TweaksLibraryView.swift",
+      "target": "RyukSign/Views/Settings/TweaksLibraryView.swift",
+      "mode": "100644",
+      "git_object": "5a95ff59800a5445f664c6359a735e644c7f2f77",
+      "bytes": 6107,
+      "sha256": "0e0b6c55f4aff62a1ef238fce6863c85a75ff9ee296c61b778ff3ec7bbe86bf1",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 167,
+      "declarations": [
+        "TweaksLibraryView",
+        "TweakRow"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Shared/DocumentPickerView.swift",
+      "target": "RyukSign/Views/Shared/DocumentPickerView.swift",
+      "mode": "100644",
+      "git_object": "48715e6017b2c3a0f76e0c7a9db5491cb831858f",
+      "bytes": 1092,
+      "sha256": "bcc47b711b4c8b331b0029ff21d475f54f3f4acc2d316a0af3da85e844d58e61",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 33,
+      "declarations": [
+        "DocumentPickerView",
+        "Coordinator"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Shared/HiddenInstallWebView.swift",
+      "target": "RyukSign/Views/Shared/HiddenInstallWebView.swift",
+      "mode": "100644",
+      "git_object": "cc715f1a44562bcc3d1cca969a952e9e0b1914f8",
+      "bytes": 1164,
+      "sha256": "8b7e3c2111c8d9e7bb489e2edb7dca3b33677237c7e26a9184bc3971a9b21e8f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 37,
+      "declarations": [
+        "HiddenInstallWebView",
+        "Coordinator"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Shared/NameInputSheet.swift",
+      "target": "RyukSign/Views/Shared/NameInputSheet.swift",
+      "mode": "100644",
+      "git_object": "684149a3b2f03bd07e5a053479d0555b8a7aeebf",
+      "bytes": 1069,
+      "sha256": "cd9c4fc15d71808a773c840342c005386c70ac60965d95ab5f3aa55d09cae758",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 36,
+      "declarations": [
+        "NameInputSheet"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Shared/StatusBadge.swift",
+      "target": "RyukSign/Views/Shared/StatusBadge.swift",
+      "mode": "100644",
+      "git_object": "f5c23ca213e87d629f30eb4778d9d918de2f8779",
+      "bytes": 1204,
+      "sha256": "c32bf2cb68e4412e96eaeb286468a0cb35a2a5d3449d5e1c7166b37bea4051d3",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 41,
+      "declarations": [
+        "StatusBadge",
+        "Style",
+        "CertificateHealthBadge"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Signing/BatchQueueView.swift",
+      "target": "RyukSign/Views/Signing/BatchQueueView.swift",
+      "mode": "100644",
+      "git_object": "5b5c42b72068b54deca4d1f17a4b2154798e23f3",
+      "bytes": 5798,
+      "sha256": "c96ea213fbe080f217886954628fbf436210bd5adf86e916d119fe159ba68729",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 146,
+      "declarations": [
+        "BatchQueueView",
+        "BatchJobRow"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Signing/EntitlementsEditorView.swift",
+      "target": "RyukSign/Views/Signing/EntitlementsEditorView.swift",
+      "mode": "100644",
+      "git_object": "b74926a3391dcddd8d86b97847ef2317d9672737",
+      "bytes": 1542,
+      "sha256": "b1271e695baaad35f5d09d743ee706909a1836c0b8959a507b9198db43550d62",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 38,
+      "declarations": [
+        "EntitlementsEditorView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Signing/InstallStatusPill.swift",
+      "target": "RyukSign/Views/Signing/InstallStatusPill.swift",
+      "mode": "100644",
+      "git_object": "f8d182842aa3ac02ddd78ffce1ca3d9d4e63d4fd",
+      "bytes": 5460,
+      "sha256": "e892043e88d11ca7983cb343bd392f7b26b4b2ad1fd176ad570c60a2c9d45db2",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 157,
+      "declarations": [
+        "InstallStatusPill"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Signing/SigningLogView.swift",
+      "target": "RyukSign/Views/Signing/SigningLogView.swift",
+      "mode": "100644",
+      "git_object": "73de54d2f014581cf2ea4f3ab3f7b10fbf2c2a37",
+      "bytes": 1888,
+      "sha256": "037921b78a5408a847d6152535914257678b546653222577316c71fea7d5f1e2",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 52,
+      "declarations": [
+        "SigningLogView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Signing/SigningOptionsEditor.swift",
+      "target": "RyukSign/Views/Signing/SigningOptionsEditor.swift",
+      "mode": "100644",
+      "git_object": "64623c28a4bbaddbb2dc76f656b5b85d76d004b3",
+      "bytes": 10890,
+      "sha256": "587e48c5dfb3010da296bfedbf1e4e4bbf5b8a44ca85968be3b7d12c311c944d",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 281,
+      "declarations": [
+        "SigningOptionsEditor",
+        "Layout"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Signing/SigningSheetView.swift",
+      "target": "RyukSign/Views/Signing/SigningSheetView.swift",
+      "mode": "100644",
+      "git_object": "6875680b4f7fa81fd14f4dfce84e1273bdcec91f",
+      "bytes": 14283,
+      "sha256": "3cde3c8656c970182ecd755d307d64aa5570cf7f0caeca18711cb02fac13066b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 361,
+      "declarations": [
+        "SigningSheetView"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Sources/AddSourceSheet.swift",
+      "target": "RyukSign/Views/Sources/AddSourceSheet.swift",
+      "mode": "100644",
+      "git_object": "81e5f83d7e5fc13ba2a0a7aea9d43629962cfdd5",
+      "bytes": 2196,
+      "sha256": "22d762b7e6bf4db4606b4e1a69d5c7dbb450a3bba9ca4a92eb14c39ea33d71d6",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 66,
+      "declarations": [
+        "AddSourceSheet"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Sources/SourceDetailView.swift",
+      "target": "RyukSign/Views/Sources/SourceDetailView.swift",
+      "mode": "100644",
+      "git_object": "08ca2fa4b0f771e8709b2fd05a8803a1cbf01938",
+      "bytes": 4565,
+      "sha256": "6cc0dabdb1eccb411d57af2dd7024ad8bafdb696d2d090bbc9f98dc218315efa",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 129,
+      "declarations": [
+        "SourceDetailView",
+        "RepositoryAppRow"
+      ]
+    },
+    {
+      "path": "SwiftIPA/Views/Sources/SourcesView.swift",
+      "target": "RyukSign/Views/Sources/SourcesView.swift",
+      "mode": "100644",
+      "git_object": "3d5584462bce3eb2eeeabc42bbae3fef558c5d18",
+      "bytes": 2999,
+      "sha256": "e52da333fee3320cb52e03a22b07cce809a6a0a06c0303ffc003e4a510a4f4f1",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 92,
+      "declarations": [
+        "SourcesView",
+        "SourceRow"
+      ]
+    },
+    {
+      "path": "ZSignKit/ZSignBridge.mm",
+      "target": "ZSignKit/ZSignBridge.mm",
+      "mode": "100644",
+      "git_object": "bdaa0cfc67f4c6f6493ef1b2571565aaddb500a2",
+      "bytes": 11754,
+      "sha256": "8451060b7ba6711cebc3c2c90320ade8badbb8c23c20c67c9efc1c6a2bb0b3aa",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 335
+    },
+    {
+      "path": "ZSignKit/include/ZSignBridge.h",
+      "target": "ZSignKit/include/ZSignBridge.h",
+      "mode": "100644",
+      "git_object": "f5feb77559f11451a6aa1922e97e299185bbdcdc",
+      "bytes": 2887,
+      "sha256": "d2501277a780de8d58b04083c4d810759349049a018f8d984667b1e0e7fb8bd3",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 62,
+      "declarations": []
+    },
+    {
+      "path": "altstore-source.json",
+      "target": "altstore-source.json",
+      "mode": "100644",
+      "git_object": "8f100ebc7779793429c55858cfb5e97d1b416146",
+      "bytes": 17020,
+      "sha256": "74205c459d2961b3d2accf184f67818fd82f8fcdd6ed38b471a17799e73f5810",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 250
+    },
+    {
+      "path": "project.yml",
+      "target": "project.yml",
+      "mode": "100644",
+      "git_object": "53e8c0542260fef97ccfcd489a2f45a0ea469ab1",
+      "bytes": 3731,
+      "sha256": "f13db235930f27604a2b297c099db593944176bbbfce9cf6e49d6cd47e69e73b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 113
+    },
+    {
+      "path": "xtool.yml",
+      "target": "xtool.yml",
+      "mode": "100644",
+      "git_object": "b57bf45fcfcf987684072af806b225331dabe232",
+      "bytes": 171,
+      "sha256": "3b70ddec96a4a14bb90dd86a9c7fd68c468869079d8b7d973a4c00d56d59fd3e",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 5
+    }
+  ]
+}

@@ -1,5 +1,21 @@
 # SufoStore
 
+## Final feature matrix
+
+The five requested audit batches are complete (29 pinned references). “Complete” means the documented source-review scope—not all upstream features ported or physical-device certification. Batches 3–5 add audit evidence only; existing implementation files remain unchanged.
+
+| Area | Available implementation | Verification / limits |
+| --- | --- | --- |
+| Signing & certificates | Existing Zsign pipeline, imported pairs, Apple ID adapter, profile review, expiry reminders and Certificate Expiry Shortcut | Native build evidence is tracked separately; real identities/devices required for signing and renewal |
+| Store & updates | OmniSource, private STVIP1 feeds, source management, scheduled catalog refresh and update controls | Network/authentication and system install prompts remain external requirements |
+| Workspace & files | Modular navigation, IPA Vault, Cloner, Documents snapshots and bounded read-only IPA inspection | Inspection is heuristic, not a malware verdict; snapshots are not full-device backups |
+| Installation & pairing | Existing OTA/paired-device paths, pairing guidance, PiP and Live Activity | Delivery/handoff is not proof of successful installation or launch |
+| Portal & companion | Responsive multilingual portal, release/source links, QR/handoff and packaged terminal companion | Browser does not receive Apple credentials; a-Shell companion has separate execution requirements |
+| JIT & App Store commerce | Explicit availability/confirmation boundaries | No linked native debugger adapter or authenticated App Store IPA downloader |
+| Ecosystem imports | Selected Batch 1–2 adaptations with provenance; all 29 audits recorded | No signer replacement, remote key-upload portal, unlicensed code or untested native build stack added |
+
+See [SOURCE_AUDIT_TRACKER.md](SOURCE_AUDIT_TRACKER.md#batch-5--final-ecosystem-sweep) for all revisions, selection decisions and final verification evidence. Earlier audit summaries below describe their historical checkpoints and are superseded by this matrix for batch-completion status.
+
 ## Current audit summary
 
 All four requested source-audit batches are complete: 18 pinned references, cloned and removed one at a time. Batches 1–2 contain selected functional additions; Batches 3–4 are audit-only because the reviewed candidates required existing-behavior changes, unresolved reuse permission, incompatible trust boundaries or further native integration. No feature parity, benchmark gain or hardware certification is implied. See [decisions and validation](SOURCE_AUDIT_TRACKER.md#final-audit-scope-and-completion) and [tracked-blob inventories](Docs/source-audits/).
