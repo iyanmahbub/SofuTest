@@ -30,6 +30,7 @@ final class AppInstaller: ObservableObject {
 
 	private var _server: ServerInstaller?
 	private var _archive: ArchiveHandler?
+    private var _runTask: Task<Void, Never>?
 	private var _packageTask: Task<(package: URL, exported: URL?), Error>?
 	private var _progressTask: Task<Void, Never>?
 	private var _watchdog: DispatchWorkItem?
@@ -78,11 +79,13 @@ final class AppInstaller: ObservableObject {
 			.receive(on: DispatchQueue.main)
 			.sink { [weak self] in self?._handle($0) }
 
-		Task { await _run() }
+        _runTask = Task { await _run() }
 	}
 
 	func stop() {
 		_hasFinished = true
+        _runTask?.cancel()
+        _runTask = nil
         _watchdog?.cancel()
         _watchdog = nil
 		_completion = nil

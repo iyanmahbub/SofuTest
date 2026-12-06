@@ -19,7 +19,7 @@ struct SofuDocumentsBackupView: View {
             Section("Non-destructive restore") {
                 Button("Import Documents.sofudocs into a new folder") { restoring = true }.disabled(manager.busy)
                 NavigationLink("Import identity backup / existing Backup & Restore") { BackupView() }
-                Text("Feather, FeatherPlus and Ksign archive schemas have not been validated here. They are not silently treated as native backups. Export compatible sources/certificates in their original app, then import with the existing controls.").font(.caption)
+                Text("Other apps’ archive formats have not been validated here. They are not silently treated as native backups. Export compatible sources/certificates in their original app, then import with the existing controls.").font(.caption)
             }
             Section("Snapshots") {
                 ForEach(manager.snapshots, id: \.self) { url in NavigationLink(url.lastPathComponent) { InAppFileManagerView(directoryURL: url) } }
