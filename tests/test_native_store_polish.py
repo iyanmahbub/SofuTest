@@ -254,3 +254,23 @@ class NativeStorePolishTests(unittest.TestCase):
         search = (ROOT/'RyukSign/Views/Modular/GlobalSearchSheet.swift').read_text()
         for token in ['Recent Searches', 'SofuTest.globalSearch.recents', '.onSubmit(of: .search)', '.prefix(10)', '.prefix(200)']:
             self.assertIn(token, search)
+
+    def test_store_polish_wires_existing_consumers_and_guardrails(self):
+        store = (ROOT/'RyukSign/Views/Sources/AppStoreDiscoverView.swift').read_text()
+        for token in ['SourceNewsView(news: combinedNews)', '.frame(maxWidth: 1100)', 'await updateChecker.checkNow()']:
+            self.assertIn(token, store)
+        page = (ROOT/'RyukSign/Views/Odysseus/Discover/ODAppPageView.swift').read_text()
+        for token in ['SofuStoreTransferStatus(download:', 'ShareLink(item: url)', 'Declared Permissions', 'Declared Entitlements & Privacy', 'SofuSourceAutomation.set', '.frame(maxWidth: 1000)', 'progress.bytesDownloaded', 'ETA unknown']:
+            self.assertIn(token, page)
+        checker = (ROOT/'RyukSign/Backend/Observable/AppUpdateChecker.swift').read_text()
+        self.assertIn('isAutomatic(update) && SofuSourceAutomation.enabled(source:', checker)
+        delegate = (ROOT/'RyukSign/Backend/Observable/DownloadManager+Delegates.swift').read_text()
+        self.assertIn('sourceDownloadByteLimit: Int64 = 2 * 1024 * 1024 * 1024', delegate)
+        self.assertIn('totalBytesWritten > Self.sourceDownloadByteLimit', delegate)
+        self.assertIn('Int64(actual) <= Self.sourceDownloadByteLimit', delegate)
+        cell = (ROOT/'RyukSign/Views/Sources/SourcesCellView.swift').read_text()
+        self.assertIn('SourceCache.savedAt(for: url)', cell)
+        self.assertNotIn('SourceCache.data(for: url)', cell)
+        github = (ROOT/'RyukSign/Backend/GitHub/GitHubReleaseService.swift').read_text()
+        self.assertIn('url.host?.lowercased() == "github.com"', github)
+        self.assertNotIn('contains("github.com")', github)

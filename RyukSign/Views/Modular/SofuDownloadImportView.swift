@@ -19,11 +19,12 @@ struct SofuDownloadImportView: View {
                 }
             }
             Section("GitHub Releases") {
-                TextField("owner/repository", text: $repository).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("owner/repository or HTTPS GitHub Releases URL", text: $repository).textInputAutocapitalization(.never).autocorrectionDisabled()
                 Button("Find release IPAs") {
-                    let slug = repository.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let input = repository.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let slug = GitHubReleaseService.parseRepoSlug(from: input) ?? input
                     guard !busy, slug.range(of: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", options: .regularExpression) != nil,
-                          !slug.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else { message = "Enter owner/repository, not a URL."; return }
+                          !slug.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else { message = "Enter owner/repository or an HTTPS github.com repository/Releases URL."; return }
                     busy = true; assets = []
                     Task {
                         defer { busy = false }

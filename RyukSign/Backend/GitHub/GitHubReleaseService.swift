@@ -19,16 +19,19 @@ struct GitHubReleaseAssetItem: Identifiable, Hashable {
 enum GitHubReleaseService {
     static func parseRepoSlug(from urlString: String) -> String? {
         guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.host?.contains("github.com") == true else {
+              url.scheme?.lowercased() == "https", url.host?.lowercased() == "github.com",
+              url.user == nil, url.password == nil, url.query == nil, url.fragment == nil else {
             return nil
         }
         let parts = url.pathComponents.filter { $0 != "/" }
-        guard parts.count >= 2 else { return nil }
+        guard parts.count >= 2, parts.prefix(2).allSatisfy({ $0.range(of: "^[A-Za-z0-9_.-]+$", options: .regularExpression) != nil && $0 != "." && $0 != ".." }) else { return nil }
         return "\(parts[0])/\(parts[1].replacingOccurrences(of: ".git", with: ""))"
     }
 
     static func fetchReleases(repoSlug: String, wildcard: String = "*.ipa") async throws -> [GitHubReleaseAssetItem] {
-        guard let url = URL(string: "https://api.github.com/repos/\(repoSlug)/releases?per_page=10") else {
+        guard repoSlug.range(of: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", options: .regularExpression) != nil,
+              !repoSlug.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }),
+              let url = URL(string: "https://api.github.com/repos/\(repoSlug)/releases?per_page=10") else {
             return []
         }
         var request = URLRequest(url: url)

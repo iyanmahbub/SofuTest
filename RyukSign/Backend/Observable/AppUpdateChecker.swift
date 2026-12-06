@@ -113,7 +113,7 @@ final class AppUpdateChecker: ObservableObject {
     func installPendingUpdates() -> Int {
         guard !UserDefaults.standard.bool(forKey: "SofuTest.updates.holdAll") else { return 0 }
         var count = 0
-        for update in updates where isAutomatic(update) {
+        for update in updates where isAutomatic(update) && SofuSourceAutomation.enabled(source: update.best.sourceID) && SofuSourceAutomation.enabled(app: update.best.app.id ?? update.best.app.currentUniqueId) {
             guard DownloadManager.shared.download(for: update) == nil else { continue }
             if DownloadManager.shared.startDownload(for: update.best.app, then: .install) != nil { count += 1 }
         }
@@ -351,4 +351,13 @@ final class AppUpdateChecker: ObservableObject {
 			.split(separator: ".")
 			.compactMap { Int($0) }
 	}
+}
+
+// Automatic-action opt-outs; manual source/app actions intentionally remain available.
+enum SofuSourceAutomation {
+    private static func key(_ kind: String, _ value: String) -> String { "SofuTest.sourceAutomation." + kind + "." + value }
+    static func enabled(app: String) -> Bool { UserDefaults.standard.object(forKey: key("app", app)) as? Bool ?? true }
+    static func enabled(source: String) -> Bool { UserDefaults.standard.object(forKey: key("source", source)) as? Bool ?? true }
+    static func set(_ enabled: Bool, app: String) { UserDefaults.standard.set(enabled, forKey: key("app", app)) }
+    static func set(_ enabled: Bool, source: String) { UserDefaults.standard.set(enabled, forKey: key("source", source)) }
 }

@@ -172,7 +172,9 @@ struct SourcesAddView: View {
 				.keyboardType(.URL)
 				.textInputAutocapitalization(.never)
 		} footer: {
-			Text(.localized("The only supported repositories are AltStore repositories."))
+			Text("Supports compatible AltStore, ESign and Scarlet JSON feeds. HTTP sources are insecure: metadata and download links can be changed in transit.")
+            NavigationLink("GitHub Releases / Direct IPA Import") { SofuDownloadImportView() }
+            Text("GitHub release assets can be reviewed and imported directly. Authenticated Actions artifacts are not repository feeds and are not automatically downloaded.").font(.caption).foregroundStyle(.secondary)
 			Text(verbatim: "[\(String.localized("Learn more about how to setup a repository..."))](https://faq.altstore.io/developers/make-a-source)")
 		}
 	}

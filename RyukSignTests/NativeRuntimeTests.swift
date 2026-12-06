@@ -662,3 +662,15 @@ final class SayoOptionsCompatibilityTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: legacy)).managedAppGroups)
     }
 }
+
+final class StorePolishGuardrailTests: XCTestCase {
+    func testGitHubReleaseURLScope() {
+        XCTAssertEqual(GitHubReleaseService.parseRepoSlug(from: "https://github.com/owner/repository/releases"), "owner/repository")
+        for url in ["https://github.com.evil.example/owner/repository", "https://evilgithub.com/owner/repository", "http://github.com/owner/repository", "https://user:pass@github.com/owner/repository"] {
+            XCTAssertNil(GitHubReleaseService.parseRepoSlug(from: url))
+        }
+    }
+    func testDownloadCeiling() {
+        XCTAssertEqual(DownloadManager.sourceDownloadByteLimit, 2_147_483_648)
+    }
+}

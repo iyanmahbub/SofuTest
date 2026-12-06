@@ -54,6 +54,9 @@ enum SourceCache {
 		return (data, date)
 	}
 
+    static func savedAt(for url: URL) -> Date? {
+        try? _file(for: url).resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+    }
 	static func isStale(_ date: Date) -> Bool {
 		switch refresh {
 		case .always: true

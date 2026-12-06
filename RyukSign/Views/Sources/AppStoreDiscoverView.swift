@@ -3,6 +3,7 @@
 import SwiftUI
 import CoreData
 import NimbleViews
+import AltSourceKit
 
 enum SofuStoreSection: String, CaseIterable, Identifiable {
     case today = "All", games = "Games", apps = "Apps", emulators = "Emulators", utilities = "Utilities", sources = "Sources"
@@ -14,6 +15,7 @@ struct AppStoreDiscoverView: View {
     @Environment(\.sofuScopedQuery) private var scopedQuery
     @Environment(\.sofuScopedSearchVisible) private var scopedSearchVisible
     @ObservedObject private var store = ODCatalogStore.shared
+    @ObservedObject private var feeds = SourcesViewModel.shared
     @ObservedObject private var updateChecker = AppUpdateChecker.shared
     @FetchRequest(entity: AltSource.entity(), sortDescriptors: [NSSortDescriptor(keyPath: \AltSource.name, ascending: true)]) private var sources: FetchedResults<AltSource>
     @State private var section: SofuStoreSection
@@ -50,7 +52,10 @@ struct AppStoreDiscoverView: View {
                     LazyVStack(alignment: .leading, spacing: 22) {
                         if section == .sources { sourceResults }
                         else {
-                            if query.isEmpty && section == .today { featured }
+                            if query.isEmpty && section == .today {
+                                featured
+                                if !combinedNews.isEmpty { SourceNewsView(news: combinedNews) }
+                            }
                             if query.isEmpty { chips }
                             if query.isEmpty && !entries.isEmpty { charts }
                             Text(query.isEmpty ? "Catalog charts · recently updated" : "Search results").font(.title2.bold())
@@ -66,9 +71,9 @@ struct AppStoreDiscoverView: View {
                         NavigationLink("Browse all apps") { ODDiscoverView(showsSearch: true) }
                         NavigationLink("Browse source directory") { BariStoreDirectoryView() }
                         NavigationLink("App Store Fetcher · availability") { AppStoreFetcherView() }
-                    }.padding(20).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
+                    }.padding(20).frame(maxWidth: 1100).frame(maxWidth: .infinity).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
                 }
-                .refreshable { await store.load(force: true) }
+                .refreshable { await store.load(force: true); _ = await updateChecker.checkNow() }
             }
             .navigationTitle(scopedSearchVisible ? "Search" : "Store")
             .toolbar {
@@ -112,6 +117,12 @@ struct AppStoreDiscoverView: View {
             .onAppear { query = scopedQuery.wrappedValue }
             .task { await store.refreshIfNeeded() }
         }
+    }
+    private var combinedNews: [ASRepository.News] {
+        guard UserDefaults.standard.object(forKey: "RyukSign.sourcesCombinedNews") as? Bool ?? true else { return [] }
+        var seen = Set<String>()
+        return Array(feeds.sources.values.flatMap { $0.news ?? [] }.filter { seen.insert($0.id).inserted }
+            .sorted { ($0.date?.date ?? .distantPast) > ($1.date?.date ?? .distantPast) }.prefix(15).reversed())
     }
     private var charts: some View {
         VStack(alignment: .leading, spacing: 12) {

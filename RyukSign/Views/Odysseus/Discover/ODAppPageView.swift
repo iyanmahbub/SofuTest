@@ -9,11 +9,14 @@
 import SwiftUI
 import AltSourceKit
 import NukeUI
+import NimbleViews
 
 struct ODAppPageView: View {
+    @ObservedObject private var downloads = DownloadManager.shared
     @ObservedObject private var vipAccess = VIPAccessManager.shared
 	let entry: ODCatalogApp
 
+	@State private var automationRevision = 0
 	@State private var _selectedOfferID: String?
 	@State private var _isDescriptionExpanded = false
 	@State private var _previewScreenshot: ODScreenshotRoute?
@@ -26,6 +29,7 @@ struct ODAppPageView: View {
 
 	var body: some View {
         Group {
+            let _ = automationRevision
             if !vipAccess.permits(_offer) {
                 VStack {
                     Text("This VIP listing is locked or has changed. Return to Store to open a current authorized listing.").font(.caption).padding()
@@ -35,6 +39,30 @@ struct ODAppPageView: View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 26) {
 				_hero
+                if let download = downloads.getDownload(by: _app.currentUniqueId) { SofuStoreTransferStatus(download: download) }
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Allow Automatic Updates for This App", isOn: Binding(
+                        get: { SofuSourceAutomation.enabled(app: _app.id ?? _app.currentUniqueId) },
+                        set: { SofuSourceAutomation.set($0, app: _app.id ?? _app.currentUniqueId); automationRevision &+= 1 }))
+                    Toggle("Allow Automatic Updates from This Source", isOn: Binding(
+                        get: { SofuSourceAutomation.enabled(source: _offer.sourceID) },
+                        set: { SofuSourceAutomation.set($0, source: _offer.sourceID); automationRevision &+= 1 }))
+                    Text("These controls allow or block existing automatic update actions; they do not create a background scheduler. Manual Get and Update All remain available.").font(.caption).foregroundStyle(.secondary)
+                }.odCard()
+                if let permissions = _app.permissions, !permissions.isEmpty {
+                    DisclosureGroup("Declared Permissions") {
+                        ForEach(Array(permissions.enumerated()), id: \.offset) { _, permission in
+                            LabeledContent(permission.type, value: permission.usageDescription).font(.caption)
+                        }
+                    }
+                }
+                if let grants = _app.appPermissions {
+                    DisclosureGroup("Declared Entitlements & Privacy") {
+                        ForEach(Array((grants.entitlements ?? []).enumerated()), id: \.offset) { _, item in Text(item.name).font(.caption) }
+                        ForEach(Array((grants.privacy ?? []).enumerated()), id: \.offset) { _, item in LabeledContent(item.name, value: item.usageDescription).font(.caption) }
+                        Text("Publisher declarations, not a binary security audit.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
 				if entry.offers.count > 1 {
 					_sourcePicker
 				}
@@ -52,7 +80,7 @@ struct ODAppPageView: View {
 				}
 				_details
 			}
-			.padding(20)
+			.padding(20).frame(maxWidth: 1000).frame(maxWidth: .infinity)
 		}
 		.odPageBackground()
 		.navigationBarTitleDisplayMode(.inline)
@@ -63,6 +91,7 @@ struct ODAppPageView: View {
 			ToolbarItem(placement: .topBarTrailing) {
 				Menu {
 					if let url = _app.currentDownloadUrl {
+                        ShareLink(item: url) { Label("Share IPA URL", systemImage: "square.and.arrow.up") }
 						Button(.localized("Copy Download Link"), systemImage: "link") {
 							UIPasteboard.general.string = url.absoluteString
 						}
@@ -360,4 +389,36 @@ struct ODScreenshotViewer: View {
 			}
 		}
 	}
+}
+
+private struct SofuStoreTransferStatus: View {
+    let download: Download
+    @StateObject private var progress = DownloadProgressModel()
+    @State private var sampledAt = Date()
+    @State private var sampledBytes: Int64 = 0
+    @State private var rate: Double = 0
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            NBPillView(title: progress.phase.title, icon: "arrow.down.circle", color: .accentColor, index: 0, count: 1)
+            ProgressView(value: progress.phaseProgress)
+            if progress.phase == .downloading {
+                Text(ByteCountFormatter.string(fromByteCount: progress.bytesDownloaded, countStyle: .file)).font(.caption.monospacedDigit())
+                if rate > 0 {
+                    Text(ByteCountFormatter.string(fromByteCount: Int64(rate), countStyle: .file) + "/s · " + eta).font(.caption.monospacedDigit())
+                } else { Text("Measuring speed · ETA unknown").font(.caption).foregroundStyle(.secondary) }
+            }
+        }.odCard()
+        .task(id: download.id) { sampledAt = Date(); sampledBytes = download.bytesDownloaded; progress.bind(to: download) }
+        .onChange(of: progress.bytesDownloaded) { bytes in
+            let elapsed = Date().timeIntervalSince(sampledAt)
+            guard elapsed >= 0.5 else { return }
+            rate = bytes >= sampledBytes ? Double(bytes - sampledBytes) / elapsed : 0
+            sampledBytes = bytes; sampledAt = Date()
+        }
+    }
+    private var eta: String {
+        guard rate > 0, progress.totalBytes > progress.bytesDownloaded else { return "ETA unknown" }
+        let seconds = min(31_536_000, Double(progress.totalBytes - progress.bytesDownloaded) / rate)
+        return "about \(Int(ceil(seconds)))s remaining"
+    }
 }

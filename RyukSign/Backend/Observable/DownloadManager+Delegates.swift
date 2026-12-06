@@ -13,9 +13,10 @@ import ActivityKit
 // MARK: - URLSessionDownloadDelegate
 
 extension DownloadManager: URLSessionDownloadDelegate {
+    static let sourceDownloadByteLimit: Int64 = 2 * 1024 * 1024 * 1024
 	
 	func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-		guard let download = getDownloadTask(by: downloadTask) else { return }
+		guard let download = getDownloadTask(by: downloadTask), !download.importControl.isCancelled else { return }
         removeRecoveryRecord(download.id)
 		
 		if isAppInBackground {
@@ -33,6 +34,8 @@ extension DownloadManager: URLSessionDownloadDelegate {
                 throw NSError(domain: "SufoStore.Download", code: response.statusCode,
                     userInfo: [NSLocalizedDescriptionKey: "Download server returned HTTP \(response.statusCode)."])
             }
+            let actual = try location.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            guard Int64(actual) <= Self.sourceDownloadByteLimit else { throw CocoaError(.fileReadTooLarge) }
             try SofuPackageIntegrity.verify(url: location, expectedSHA256: download.expectedSHA256)
 			try FileManager.default.createDirectoryIfNeeded(at: customTempDir)
 
@@ -64,6 +67,15 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	
 	func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
 		guard let download = getDownloadTask(by: downloadTask) else { return }
+
+        if totalBytesWritten > Self.sourceDownloadByteLimit || totalBytesExpectedToWrite > Self.sourceDownloadByteLimit {
+            guard downloadTask.state != .canceling else { return }
+            download.importControl.cancel()
+            downloadTask.cancel()
+            removeRecoveryRecord(download.id)
+            fail(download, error: CocoaError(.fileReadTooLarge), status: "Download exceeds the 2 GiB limit")
+            return
+        }
 
 		download.bytesDownloaded = totalBytesWritten
 
@@ -116,8 +128,9 @@ extension DownloadManager: URLSessionDownloadDelegate {
 
 		let nsError = error as NSError
 
-		// Cancelled — stash resume data and bail.
+		// Cancelled — stash resume data and bail, except deliberately rejected transfers.
 		if nsError.code == NSURLErrorCancelled {
+            if download.importControl.isCancelled { removeRecoveryRecord(download.id); return }
 			if let resumeData = nsError.userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
 				download.resumeData = resumeData
 				saveResumeData(for: download)
