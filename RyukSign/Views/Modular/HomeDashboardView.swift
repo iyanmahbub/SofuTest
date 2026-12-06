@@ -5,6 +5,7 @@ import CoreData
 import NimbleViews
 import NimbleExtensions
 import IDeviceSwift
+import AltSourceKit
 
 struct SofuActiveIdentityCard: View {
     @FetchRequest(entity: CertificatePair.entity(), sortDescriptors: CertificatePair.sortDescriptors) private var certificates: FetchedResults<CertificatePair>
@@ -70,10 +71,19 @@ struct HomeDashboardView: View {
     @ObservedObject private var guests = LiveContainerManager.shared
     @State private var importing = false
     @State private var route: SofuQuickImportRoute?
+    @State private var searching = false
+    @State private var guestsExpanded = false
+    @ObservedObject private var catalog = ODCatalogStore.shared
+    @ObservedObject private var sources = SourcesViewModel.shared
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                    Button { AppHaptics.action(); searching = true } label: {
+                        HStack { Image(systemName: "magnifyingglass"); Text("Search sources & Library"); Spacer() }
+                            .padding().background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                    }.accessibilityLabel("Global Search")
+                    SofuHomeStatusCards()
                     SofuGlassCard {
                         HStack(spacing: 12) {
                             NBIconBadge("checkmark.shield", tint: .indigo)
@@ -91,6 +101,12 @@ struct HomeDashboardView: View {
                     SofuGlassCard {
                         VStack(alignment: .leading, spacing: 16) {
                             Text("Quick Actions").font(.headline)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130))], alignment: .leading, spacing: 16) {
+                                NavigationLink { TweaksView() } label: { Label("Tweak Vault", systemImage: "wrench.and.screwdriver") }
+                                NavigationLink { CertificatesHubView() } label: { Label("Certificates", systemImage: "checkmark.seal") }
+                                NavigationLink { List { DNSProtectionBannerView() }.navigationTitle("NovaDNS") } label: { Label("NovaDNS", systemImage: "network") }
+                                NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gearshape") }
+                            }.buttonStyle(.bordered).simultaneousGesture(TapGesture().onEnded { AppHaptics.action() })
                             Button { importing = true } label: {
                                 Label { Text("Import Apps or Signing Files") } icon: { NBIconBadge("plus", tint: .blue) }
                             }.accessibilityLabel("Quick Import")
@@ -105,6 +121,8 @@ struct HomeDashboardView: View {
                             }
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    if guests.hasSavedFolder {
+                    DisclosureGroup("LiveContainer Guests", isExpanded: $guestsExpanded) {
                     SofuGlassCard {
                         VStack(alignment: .leading, spacing: 14) {
                             Label { Text("Container Shelf").font(.headline) } icon: { NBIconBadge("shippingbox", tint: .purple) }
@@ -121,11 +139,41 @@ struct HomeDashboardView: View {
                             NavigationLink("Manage Container Apps") { List { LiveContainerSectionView() } }
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
-                }.padding(20).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
+                    }
+                    }
+                    SofuGlassCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Featured from Your Sources").font(.headline)
+                            ForEach(Array(catalog.catalog.featured.prefix(6))) { entry in
+                                NavigationLink(entry.app.currentName) { ODAppPageView(entry: entry) }
+                            }
+                            if catalog.catalog.apps.isEmpty { Text("Add or refresh sources to discover apps.").font(.caption).foregroundStyle(.secondary) }
+                            if !combinedNews.isEmpty {
+                                Text("Source News").font(.headline)
+                                SourceNewsView(news: combinedNews)
+                            }
+                            NavigationLink("Discover All Apps") { AppStoreDiscoverView() }
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }.padding(20).frame(maxWidth: 1000).frame(maxWidth: .infinity).safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
             }.background(Color(uiColor: .systemGroupedBackground))
                 .navigationTitle("Home")
                 .modifier(SofuAccountToolbar())
-                .task { await tunnel.refresh() }
+                .task {
+                    await tunnel.refresh()
+                    await catalog.load()
+                    _ = await AppUpdateChecker.shared.checkNow()
+                    await SelfUpdateManager.shared.checkOnLaunch()
+                    guests.scanSavedFolder()
+                }
+                .refreshable {
+                    await catalog.load(force: true)
+                    _ = await AppUpdateChecker.shared.checkNow()
+                    await ODCertificateStatusStore.shared.checkAllIfNeeded(force: true)
+                    await SelfUpdateManager.shared.check()
+                    guests.scanSavedFolder()
+                }
+                .sheet(isPresented: $searching) { GlobalSearchSheet() }
                 .confirmationDialog("Quick Import", isPresented: $importing, titleVisibility: .visible) {
                     Button("Import .ipa from Files") {
                         DocumentPicker.open([.ipa, .tipa], multiple: true, folder: .apps) { urls in
@@ -148,6 +196,12 @@ struct HomeDashboardView: View {
                     }
                 }
         }
+    }
+    private var combinedNews: [ASRepository.News] {
+        guard UserDefaults.standard.object(forKey: "RyukSign.sourcesCombinedNews") as? Bool ?? true else { return [] }
+        var seen = Set<String>()
+        return Array(sources.sources.values.flatMap { $0.news ?? [] }.filter { seen.insert($0.id).inserted }
+            .sorted { ($0.date?.date ?? .distantPast) > ($1.date?.date ?? .distantPast) }.prefix(10).reversed())
     }
 }
 private enum SofuQuickImportRoute: String, Identifiable { case certificates, download, sources; var id: String { rawValue } }
@@ -272,5 +326,114 @@ struct SofuAccountAvatar: View {
             } else { Image(systemName: "person.crop.circle").resizable().scaledToFit().foregroundStyle(.secondary) }
         }.frame(width: 32, height: 32).clipShape(Circle()).id(revision)
             .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in revision &+= 1 }
+    }
+}
+
+private struct SofuHomeStatusCards: View {
+    @ObservedObject private var updates = AppUpdateChecker.shared
+    @ObservedObject private var selfUpdate = SelfUpdateManager.shared
+    @ObservedObject private var ledger = InstallLedger.shared
+    @FetchRequest(entity: Signed.entity(), sortDescriptors: [NSSortDescriptor(keyPath: \Signed.date, ascending: false)]) private var signed: FetchedResults<Signed>
+    @State private var updateAll = false
+    @State private var pasted: URL?
+    @State private var dismissedPaste: String?
+    @State private var pasteError: String?
+    @State private var confirm = false
+    var body: some View {
+        SofuGlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                NavigationLink { CertificatesHubView() } label: {
+                    Label("Certificate Health & OCSP", systemImage: "checkmark.shield")
+                }
+                NavigationLink { CertificatesHubView() } label: {
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in SofuHomeIdentityPill() }
+                }.buttonStyle(.plain)
+                HStack {
+                    NavigationLink { StorageView() } label: { Label("Safe Storage Cleanup", systemImage: "externaldrive") }
+                    Spacer()
+                    NavigationLink { SofuOriginalIPAsView() } label: { Text("Retained IPAs").font(.caption) }
+                }
+                NBPillView(title: storageLabel, icon: "externaldrive", color: .secondary, index: 0, count: 1)
+                NavigationLink { List { DNSProtectionBannerView() }.navigationTitle("Network Protection") } label: {
+                    Label("NovaDNS · protection not verified", systemImage: "network.badge.shield.half.filled").font(.caption)
+                }
+                if let release = selfUpdate.available {
+                    NavigationLink { UpdatesSettingsView() } label: {
+                        Label("SufoStore \(release.version) available · Review Update", systemImage: "arrow.down.app")
+                    }
+                }
+                HStack {
+                    Text("Paste to check for an IPA link").font(.caption)
+                    PasteButton(payloadType: String.self) { values in
+                        guard AppLockManager.shared.isUnlocked, let raw = values.first,
+                              let c = URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
+                              ["https", "http"].contains(c.scheme?.lowercased() ?? ""), c.host != nil,
+                              c.user == nil, c.password == nil, let url = c.url, url.pathExtension.lowercased() == "ipa" else {
+                            pasteError = "Clipboard does not contain a valid HTTP(S) IPA link."; return
+                        }
+                        pasted = url; pasteError = nil
+                    }
+                }
+                if let pasted, pasted.absoluteString != dismissedPaste {
+                    HStack {
+                        Button("Import copied IPA from \(pasted.host ?? "host")") { confirm = true }
+                        Button("Dismiss", systemImage: "xmark") { dismissedPaste = pasted.absoluteString }
+                    }
+                }
+                if let pasteError { Text(pasteError).font(.caption).foregroundStyle(.secondary) }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .confirmationDialog("Download this IPA?", isPresented: $confirm, titleVisibility: .visible) {
+            Button("Download & Import") {
+                if AppLockManager.shared.isUnlocked, let pasted { _ = DownloadManager.shared.startDownload(from: pasted); dismissedPaste = pasted.absoluteString }
+            }
+        } message: { Text(pasted?.absoluteString ?? "") }
+        SofuGlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                TimelineView(.periodic(from: .now, by: 60)) { context in
+                    let expiring = signed.filter { app in
+                        guard let expiry = app.certificate?.expiration else { return false }
+                        return expiry > context.date && expiry < context.date.addingTimeInterval(48 * 3600)
+                    }
+                    if !expiring.isEmpty {
+                        NavigationLink { LibraryView() } label: { Label("\(expiring.count) signed apps expire within 48h", systemImage: "clock.badge.exclamationmark") }
+                        Text("Imported-identity profile expiry; account-owned profiles appear in the account card below.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                HStack {
+                    Text("Pending Updates · \(updates.updates.count)").font(.headline)
+                    Spacer()
+                    Button("Update All") { AppHaptics.action(); updateAll = true }.disabled(updates.updates.isEmpty)
+                }
+                ForEach(Array(updates.updates.prefix(5))) { update in
+                    NavigationLink { LibraryView() } label: { LabeledContent(update.name, value: update.best.version) }
+                }
+                Text("Recently Updated").font(.headline)
+                let completed = ledger.entries.filter { $0.status == .completed && $0.baselineVersion != nil && $0.expectedBuild != nil && $0.expectedTeam != nil }.sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
+                if completed.isEmpty { Text("No confirmed update history yet.").font(.caption).foregroundStyle(.secondary) }
+                ForEach(Array(completed.prefix(5))) { entry in
+                    LabeledContent(entry.appName, value: entry.version).font(.subheadline)
+                }
+                Text("Only device-confirmed installation ledger entries are shown; imports/signing alone are not updates.").font(.caption).foregroundStyle(.secondary)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .sheet(isPresented: $updateAll) { UpdateAllView(updates: updates.updates, sort: .name, ascending: true) }
+    }
+    private var storageLabel: String {
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        guard let bytes = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage else { return "Available storage unknown" }
+        return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) + " available · cleanup always requires review"
+    }
+}
+
+private struct SofuHomeIdentityPill: View {
+    @ObservedObject private var status = ODCertificateStatusStore.shared
+    var body: some View {
+        let certificate = Storage.shared.selectedCertificate
+        let result = certificate.flatMap { status.result(for: $0) }
+        let fresh = result?.isFresh() == true
+        NBPillView(title: fresh ? result?.title ?? "Unknown" : "OCSP unknown / stale", icon: "checkmark.shield",
+                   color: fresh && result?.status == .revoked ? .red : fresh && result?.status == .valid ? .accentColor : .secondary, index: 0, count: 1)
+        Text("Library default identity; Store identity may differ.").font(.caption).foregroundStyle(.secondary)
     }
 }

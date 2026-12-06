@@ -246,3 +246,11 @@ class NativeStorePolishTests(unittest.TestCase):
         info = (ROOT/'RyukSign/Views/Settings/Certificates/Info/CertificatesInfoView.swift').read_text()
         for token in ['Bound Library Apps', '$0.certificate?.objectID == cert.objectID', 'SigningView(app: $0.base)', 'BatSignPolicySection()', 'leafExpiry', 'Authorized App Groups', 'Profile Type']:
             self.assertIn(token, info)
+
+    def test_home_dashboard_consumers(self):
+        home = (ROOT/'RyukSign/Views/Modular/HomeDashboardView.swift').read_text()
+        for token in ['GlobalSearchSheet()', '.refreshable', 'catalog.load(force: true)', 'AppUpdateChecker.shared.checkNow()', 'SelfUpdateManager.shared.checkOnLaunch()', 'selfUpdate.available', 'UpdateAllView(updates:', 'SofuOriginalIPAsView()', 'StorageView()', 'guests.hasSavedFolder', 'DisclosureGroup("LiveContainer Guests"', 'SourceNewsView(news: combinedNews)', '.frame(maxWidth: 1000)', 'PasteButton(payloadType: String.self)', 'url.pathExtension.lowercased() == "ipa"', 'dismissedPaste', 'baselineVersion != nil']:
+            self.assertIn(token, home)
+        search = (ROOT/'RyukSign/Views/Modular/GlobalSearchSheet.swift').read_text()
+        for token in ['Recent Searches', 'SofuTest.globalSearch.recents', '.onSubmit(of: .search)', '.prefix(10)', '.prefix(200)']:
+            self.assertIn(token, search)
