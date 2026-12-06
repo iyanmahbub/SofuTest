@@ -35,12 +35,14 @@ final class NavigationSmokeTests: XCTestCase {
             assertInsideWindow(settings)
             settings.tap()
             XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+            XCTAssertFalse(app.otherElements["SufoStore.tabBar"].isHittable)
             capture(title.lowercased() + "-settings")
             let done = app.navigationBars["Settings"].buttons["Done"].firstMatch
             XCTAssertTrue(done.isHittable)
             done.tap()
             XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 10))
             XCTAssertEqual(app.state, .runningForeground)
+            if title == "Search" { closeSearch() }
         }
     }
 
@@ -53,6 +55,7 @@ final class NavigationSmokeTests: XCTestCase {
         app.buttons["Settings"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
         app.navigationBars["Settings"].buttons["Done"].firstMatch.tap()
+        closeSearch()
         tabButton("Home").tap()
         capture("walkthrough-home")
     }
@@ -77,6 +80,13 @@ final class NavigationSmokeTests: XCTestCase {
         XCTAssertEqual(seen, Set(titles), "Settings rows are missing or unreachable")
         XCTAssertFalse(app.staticTexts["Appearance & Storage"].exists)
         XCTAssertFalse(app.staticTexts["Auto-Update Controls"].exists)
+    }
+
+    private func closeSearch() {
+        let done = app.navigationBars["Search"].buttons["Done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 10))
+        done.tap()
+        XCTAssertTrue(tabButton("Home").waitForExistence(timeout: 10))
     }
 
     private func tabButton(_ title: String) -> XCUIElement {

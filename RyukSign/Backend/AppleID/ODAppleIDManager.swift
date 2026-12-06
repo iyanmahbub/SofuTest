@@ -147,6 +147,7 @@ final class ODAppleIDManager: ObservableObject {
     private static let sessionKeys = [Key.authSession, Key.password, Key.account, Key.certificate, Key.p12, Key.p12Password]
     private func sessionKey(_ appleID: String) -> String { "SufoStore.appleID.session." + appleID.lowercased() }
     private func saveActiveAccount() {
+        defer { ExpiryWidgetPublisher.publish() }
         guard let account, _authSession != nil else { return }
         let values = Self.sessionKeys.reduce(into: [String: Data]()) { result, key in result[key] = ODKeychain.data(for: key) }
         ODKeychain.setCodable(SavedSession(values: values, server: UserDefaults.standard.string(forKey: ODAnisetteServers.sessionServerKey)), for: sessionKey(account.appleID))
@@ -218,6 +219,7 @@ final class ODAppleIDManager: ObservableObject {
         UserDefaults.standard.set(saved.server, forKey: ODAnisetteServers.sessionServerKey)
         AnisetteDataManager.shared.clearCache()
         ODCertificateStatusStore.shared.removeValue(forKey: ODCertificateStatusStore.appleIDKey)
+        ExpiryWidgetPublisher.publish()
     }
 
     func removeSavedAccount(_ appleID: String) {
@@ -385,6 +387,7 @@ final class ODAppleIDManager: ObservableObject {
 
 	func signOut(keepCertificate: Bool = false) {
         guard !isSigningOperationActive, !isWorking else { return }
+        defer { ExpiryWidgetPublisher.publish() }
         if let active = account {
             ODKeychain.set(nil, for: sessionKey(active.appleID))
             savedAccounts.removeAll { $0.appleID.caseInsensitiveCompare(active.appleID) == .orderedSame }
