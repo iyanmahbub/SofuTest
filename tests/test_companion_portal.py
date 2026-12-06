@@ -134,7 +134,7 @@ case "$url" in */releases/latest) printf '%s' '{"browser_download_url":"https://
         for name in ['saveFolderBookmark', 'scanSavedFolder', 'launch', 'send']:
             self.assertRegex(manager, r'func\s+'+name+r'\s*\(')
         view = (ROOT/'RyukSign/Views/Library/LiveContainerSectionView.swift').read_text()
-        for marker in ['LiveContainer Guest Apps', '_manager.saveFolderBookmark(url)',
+        for marker in ['Container Guest Apps', '_manager.saveFolderBookmark(url)',
                        '_manager.launch(app: app)', '.fileImporter(']:
             self.assertIn(marker, view)
         manager=(ROOT/'RyukSign/Backend/LiveContainer/LiveContainerManager.swift').read_text()
