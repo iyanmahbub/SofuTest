@@ -42,9 +42,22 @@ class NativeStorePolishTests(unittest.TestCase):
         self.assertIn('ODSignPipeline.shared.downloadFailed', downloads)
 
     def test_manifest_and_display_identity(self):
-        manifest = plistlib.loads((ROOT/'RyukSign/Resources/PrivacyInfo.xcprivacy').read_bytes())
-        self.assertFalse(manifest['NSPrivacyTracking'])
-        self.assertTrue(manifest['NSPrivacyAccessedAPITypes'])
+        self.assertFalse((ROOT/'RyukSign/Resources/PrivacyInfo.xcprivacy').exists())
         project = (ROOT/'RyukSign.xcodeproj/project.pbxproj').read_text()
         self.assertIn('PBXFileSystemSynchronizedRootGroup', project)
         self.assertIn('INFOPLIST_KEY_CFBundleDisplayName = SufoStore;', project)
+
+    def test_get_tracks_installer_outcomes(self):
+        pipeline = (ROOT/'RyukSign/Backend/Odysseus/ODSignPipeline.swift').read_text()
+        queue = (ROOT/'RyukSign/Backend/Observable/InstallQueue.swift').read_text()
+        self.assertIn('case installing', pipeline)
+        self.assertIn('case installed', pipeline)
+        self.assertIn('installingGets.removeValue(forKey: uuid)', pipeline)
+        self.assertIn('installationFinished(uuid: installer?.app.uuid, error: error)', queue)
+        self.assertIn('installationFinished(uuid: app.base.uuid, cancelled: true)', queue)
+
+    def test_refresh_candidates_require_explicit_account_and_team(self):
+        manager = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
+        self.assertIn('var accountID: String? = nil', manager)
+        self.assertIn('info.accountID?.caseInsensitiveCompare(accountID) == .orderedSame', manager)
+        self.assertIn('info.teamID == teamID && info.expiration <= deadline', manager)

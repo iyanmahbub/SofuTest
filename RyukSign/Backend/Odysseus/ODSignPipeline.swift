@@ -55,11 +55,14 @@ final class ODSignPipeline: ObservableObject {
 	enum GetPhase: Equatable {
 		case downloading
 		case signing
+        case installing
+        case installed
 		case failed(String)
 	}
 
 	/// Download id (app unique id) → what the Get button should show.
 	@Published var customizationApp: AnyApp?
+    private var installingGets: [String: String] = [:]
     private var advancedGets: [String: Bool] = [:]
 	@Published private(set) var phases: [String: GetPhase] = [:]
 
@@ -126,6 +129,7 @@ final class ODSignPipeline: ObservableObject {
 		identity: ODSigningIdentity
 	) async throws -> String {
 		var options = inputOptions
+        let signingAccountID = ODAppleIDManager.shared.account?.appleID
 		var certificate: CertificatePair?
 		var appleIDMaterial: ODAppleIDSigningMaterial?
         defer {
@@ -215,7 +219,8 @@ final class ODSignPipeline: ObservableObject {
 					name: options.appName ?? app.name ?? "App",
 					bundleIdentifier: material.bundleIdentifier,
 					expiration: material.expiration,
-					teamID: material.teamID
+					teamID: material.teamID,
+                    accountID: signingAccountID
 				),
 				for: signedUUID
 			)
@@ -240,7 +245,7 @@ final class ODSignPipeline: ObservableObject {
 	}
 
 	/// Sign with the defaults and install. Shows errors as alerts.
-	func signAndInstall(_ app: AppInfoPresentable, identity: ODSigningIdentity? = nil) async -> Bool {
+	func signAndInstall(_ app: AppInfoPresentable, identity: ODSigningIdentity? = nil, downloadID: String? = nil) async -> Bool {
 		let identity = identity ?? defaultIdentity
 		var certificate: CertificatePair?
 		if case .certificate(let cert) = identity { certificate = cert }
@@ -251,6 +256,10 @@ final class ODSignPipeline: ObservableObject {
 		do {
 			let uuid = try await sign(app, options: options, identity: identity)
 			ODTheme.success()
+            if let downloadID {
+                installingGets[uuid] = downloadID
+                phases[downloadID] = .installing
+            }
 			install(signedUUID: uuid)
 			return true
 		} catch ODSignError.cancelled {
@@ -300,6 +309,13 @@ final class ODSignPipeline: ObservableObject {
 			DownloadManager.shared.cancelDownload(download)
 		}
 	}
+
+    func installationFinished(uuid: String?, error: Error? = nil, cancelled: Bool = false) {
+        guard let uuid, let downloadID = installingGets.removeValue(forKey: uuid) else { return }
+        if cancelled { phases[downloadID] = nil }
+        else if let error { phases[downloadID] = .failed(error.localizedDescription) }
+        else { phases[downloadID] = .installed }
+    }
 
     func downloadCancelled(_ id: String) {
         _pendingGets.remove(id)
@@ -354,8 +370,8 @@ final class ODSignPipeline: ObservableObject {
         }
 		phases[downloadID] = .signing
 		Task { @MainActor in
-			let ok = await signAndInstall(imported)
-			phases[downloadID] = ok ? nil : .failed(.localized("Signing failed"))
+			let ok = await signAndInstall(imported, downloadID: downloadID)
+            if !ok { phases[downloadID] = .failed(.localized("Signing failed")) }
 		}
         return true
 	}

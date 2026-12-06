@@ -76,6 +76,27 @@ final class SofuModularTests: XCTestCase {
         XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "OTHER.*", team: "TEAM", bundleID: "com.example.app"))
         XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.com.example.app", team: "TEAM", bundleID: "com.example.app2"))
     }
+    func testLegacySigningRecordHasNoInferredOwner() throws {
+        let data = Data(#"{"name":"Legacy","bundleIdentifier":"com.example.legacy","expiration":0,"teamID":"TEAM"}"#.utf8)
+        let info = try JSONDecoder().decode(ODAppleIDSignedApps.Info.self, from: data)
+        XCTAssertNil(info.accountID)
+        XCTAssertEqual(ODAppleIDSignedApps.accountGroups(["legacy": info]).map(\.id), ["unassigned"])
+    }
+    func testSigningRecordsGroupByAccountNotSharedTeam() {
+        let expiry = Date()
+        let first = ODAppleIDSignedApps.Info(name: "A", bundleIdentifier: "com.example.a", expiration: expiry, teamID: "TEAM", accountID: "A@example.test")
+        let second = ODAppleIDSignedApps.Info(name: "B", bundleIdentifier: "com.example.b", expiration: expiry, teamID: "TEAM", accountID: "b@example.test")
+        let groups = ODAppleIDSignedApps.accountGroups(["first": first, "second": second])
+        XCTAssertEqual(groups.map(\.id), ["a@example.test", "b@example.test"])
+        XCTAssertEqual(Set(groups[0].apps.keys), ["first"])
+        XCTAssertEqual(Set(groups[1].apps.keys), ["second"])
+    }
+    func testMalformedProfileIdentifiersFailClosed() {
+        XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.*.*", team: "TEAM", bundleID: "com.example.app"))
+        XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.*", team: "TEAM", bundleID: ""))
+        XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: "TEAM.*", team: "TEAM", bundleID: "com.example.*"))
+        XCTAssertFalse(SofuCertificatePairReview.matches(profileIdentifier: ".*", team: "", bundleID: "com.example.app"))
+    }
     func testPublicTelegramValidation() {
         XCTAssertNotNil(SofuPublicTelegramCatalog.channelURL("https://t.me/s/example_channel"))
         for bad in ["http://t.me/s/example", "https://t.me.evil.test/s/example", "https://u:p@t.me/s/example", "https://t.me/c/123/456", "https://t.me/s/example?before=1", "https://t.me/s/../example", "https://t.me:443/s/example"] {

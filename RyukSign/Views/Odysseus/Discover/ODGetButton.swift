@@ -25,13 +25,13 @@ struct ODGetButton: View {
 
 	var body: some View {
 		ZStack {
-			if case .signing = _pipeline.phases[_id] {
+			if _pipeline.phases[_id] == .signing || _pipeline.phases[_id] == .installing {
 				HStack(spacing: 6) {
 					ProgressView()
 						.controlSize(.small)
 						.tint(Color.accentColor)
 					if prominent {
-						Text(.localized("Signing…"))
+						Text(_pipeline.phases[_id] == .installing ? String.localized("Installing…") : String.localized("Signing…"))
 							.font(.system(.subheadline, design: .rounded).weight(.semibold))
 							.foregroundStyle(Color.accentColor)
 					}
@@ -60,6 +60,9 @@ struct ODGetButton: View {
 					}
 				}
 				.transition(.opacity)
+            } else if _pipeline.phases[_id] == .installed {
+                Label("Installed", systemImage: "checkmark.circle.fill")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
 			} else if case .failed(let message) = _pipeline.phases[_id] {
 				Button {
 					_pipeline.clearFailure(_id)

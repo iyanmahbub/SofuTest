@@ -39,15 +39,20 @@ Library expiry sorting follows the reference's nil-last ordering.
 - Signing checks profile expiry, certificate membership, identifier eligibility
   and storage. Temporary Apple ID signing files are removed on failure as well
   as success. These checks do not establish the profile CMS trust chain.
-- The privacy manifest already belongs to the Xcode synchronized Resources group.
-  CI validates the manifest in the built application; no duplicate resource entry
-  is needed.
+- The app-level privacy manifest was removed for the requested direct-IPA build.
+  Future builds check its absence and still lint signing entitlements. This does
+  not remove third-party manifests or waive applicable privacy requirements.
+- GET keeps signing, installing and installer-reported completion separate. Queue
+  failures offer retry; skipping or clearing the queue releases pending GET state.
+- New Apple ID signing records retain the account owner. Refresh candidate queries
+  require both account and team, excluding legacy records with unknown ownership.
+  Grouping is data preparation, not an implemented renewal scheduler.
 
 ## Remaining boundaries
 
 This is not a wholesale port of every listed project. File management, permissions,
 cloning, locking, local runtime and batch signing reuse existing integrations.
-No new third-party binary is silently installed. Multi-account renewal grouping,
+No new third-party binary is silently installed. Account-scoped renewal execution,
 background native re-sign/install, automatic revocation repair and full reference
 layout parity still need implementation and device validation. Replacing an exported
 profile file is not renewal of an installed app.

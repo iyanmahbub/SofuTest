@@ -749,7 +749,30 @@ final class ODAppleIDSignedApps {
 		var bundleIdentifier: String
 		var expiration: Date
 		var teamID: String
+        var accountID: String? = nil
 	}
+
+    struct AccountGroup: Identifiable {
+        let id: String
+        let apps: [String: Info]
+    }
+
+    static func accountGroups(_ records: [String: Info]) -> [AccountGroup] {
+        let groups = Dictionary(grouping: records.keys) { uuid in
+            records[uuid]?.accountID?.lowercased() ?? "unassigned"
+        }
+        return groups.keys.sorted().map { account in
+            AccountGroup(id: account, apps: Dictionary(uniqueKeysWithValues: (groups[account] ?? []).compactMap { uuid in
+                records[uuid].map { (uuid, $0) }
+            }))
+        }
+    }
+
+    func refreshCandidates(accountID: String, teamID: String, before deadline: Date) -> [String: Info] {
+        all().filter { _, info in
+            info.accountID?.caseInsensitiveCompare(accountID) == .orderedSame && info.teamID == teamID && info.expiration <= deadline
+        }
+    }
 
 	private let _key = "Odysseus.appleIDSignedApps"
 

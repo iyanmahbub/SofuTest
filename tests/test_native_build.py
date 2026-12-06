@@ -22,15 +22,11 @@ class NativeBuildTests(unittest.TestCase):
         names=collections.Counter(path.name for path in (ROOT/"RyukSign").rglob("*.swift"))
         self.assertEqual({name:count for name,count in names.items() if count>1},{})
 
-    def test_privacy_manifest_is_an_automatic_app_resource(self):
-        manifest=plistlib.loads((ROOT/'RyukSign/Resources/PrivacyInfo.xcprivacy').read_bytes())
-        self.assertFalse(manifest['NSPrivacyTracking'])
-        APIs={entry['NSPrivacyAccessedAPIType']:entry['NSPrivacyAccessedAPITypeReasons'] for entry in manifest['NSPrivacyAccessedAPITypes']}
-        for category in ('UserDefaults','FileTimestamp','DiskSpace','SystemBootTime'):
-            self.assertTrue(APIs['NSPrivacyAccessedAPICategory'+category])
+    def test_direct_ipa_has_no_app_privacy_manifest(self):
+        self.assertFalse((ROOT/'RyukSign/Resources/PrivacyInfo.xcprivacy').exists())
         project=(ROOT/'RyukSign.xcodeproj/project.pbxproj').read_text()
         self.assertIn('PBXFileSystemSynchronizedRootGroup',project)
-        self.assertNotIn('Resources/PrivacyInfo.xcprivacy,',project)
+        self.assertNotIn('PrivacyInfo.xcprivacy',project)
         self.assertNotIn('AppleTVOS18.2.sdk',project)
         self.assertNotRegex(project,r'CURRENT_PROJECT_VERSION = [a-f0-9]{40};')
         defined=set(re.findall(r'^\s*([A-F0-9]{24}) /\*.*?\*/ =',project,re.M))

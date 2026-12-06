@@ -84,6 +84,7 @@ final class InstallQueue: ObservableObject {
 	private func _handle(_ result: Result<AppInstaller.Outcome, Error>) {
 		switch result {
 		case .success(.cancelled):
+            ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid, cancelled: true)
 			_abandon()
 		case .success(.exported(let package)):
 			_abandon()
@@ -94,9 +95,11 @@ final class InstallQueue: ObservableObject {
 				UIActivityViewController.show(activityItems: [package])
 			}
 		case .success:
+            ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid)
 			if let app = installer?.app { InstallCleanup.stage(app) }
 			_advanceAfterResult()
 		case .failure(let error):
+            ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid, error: error)
 			_failures.append((installer?.app.name ?? .localized("App"), error))
 			_advanceAfterResult()
 		}
@@ -153,6 +156,7 @@ final class InstallQueue: ObservableObject {
 
 	/// Dismiss first so the card doesn't blank out mid animation.
 	private func _abandon() {
+        ODSignPipeline.shared.installationFinished(uuid: current?.base.uuid, cancelled: true)
 		guard index + 1 < apps.count else {
 			guard _failures.isEmpty else {
 				installer?.stop()
@@ -176,6 +180,9 @@ final class InstallQueue: ObservableObject {
 	}
 
 	private func _reset() {
+        for app in apps {
+            ODSignPipeline.shared.installationFinished(uuid: app.base.uuid, cancelled: true)
+        }
 		installer?.stop()
 		installer = nil
 		apps.removeAll()

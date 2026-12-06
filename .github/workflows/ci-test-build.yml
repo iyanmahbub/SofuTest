@@ -39,9 +39,10 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/NativeBuild" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build 2>&1 | tee build.log
-      - name: Validate bundled privacy manifest and entitlements
+      - name: Validate direct IPA resources and entitlements
         run: |
-          plutil -lint "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphonesimulator/RyukSign.app/PrivacyInfo.xcprivacy"
+          set -euo pipefail
+          test ! -e "$RUNNER_TEMP/NativeBuild/Build/Products/Debug-iphonesimulator/RyukSign.app/PrivacyInfo.xcprivacy"
           plutil -lint "RyukSign/Supporting Files/RyukSign.entitlements"
       - name: Build device test application
         if: (github.event_name == 'push' || github.event_name == 'pull_request')

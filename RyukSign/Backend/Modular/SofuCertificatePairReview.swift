@@ -13,17 +13,20 @@ enum SofuCertificatePairReview {
         guard let decoded = CertificateReader(profile).decoded, decoded.ExpirationDate > Date() else {
             throw NSError(domain: "SufoStore.Signing", code: 4, userInfo: [NSLocalizedDescriptionKey: "The provisioning profile is expired or unreadable."])
         }
-        if let identifier = decoded.Entitlements?["application-identifier"]?.value as? String,
-           let bundleID, let team = decoded.ApplicationIdentifierPrefix?.first ?? decoded.TeamIdentifier.first {
-            guard matches(profileIdentifier: identifier, team: team, bundleID: bundleID) else {
-                throw NSError(domain: "SufoStore.Signing", code: 5, userInfo: [NSLocalizedDescriptionKey: "The provisioning profile does not match this app’s bundle identifier."])
-            }
+        guard let identifier = decoded.Entitlements?["application-identifier"]?.value as? String,
+              let bundleID, !bundleID.isEmpty,
+              let team = decoded.ApplicationIdentifierPrefix?.first ?? decoded.TeamIdentifier.first,
+              !team.isEmpty,
+              matches(profileIdentifier: identifier, team: team, bundleID: bundleID) else {
+            throw NSError(domain: "SufoStore.Signing", code: 5, userInfo: [NSLocalizedDescriptionKey: "The provisioning profile is missing or does not match this app’s signing identifiers."])
         }
     }
     static func matches(profileIdentifier: String, team: String, bundleID: String) -> Bool {
+        guard !team.isEmpty, !bundleID.isEmpty, !bundleID.contains("*"),
+              profileIdentifier.hasPrefix(team + ".") else { return false }
         let expected = team + "." + bundleID
         if profileIdentifier == expected { return true }
-        guard profileIdentifier.hasSuffix("*") else { return false }
+        guard profileIdentifier.hasSuffix("*"), profileIdentifier.filter({ $0 == "*" }).count == 1 else { return false }
         return expected.hasPrefix(String(profileIdentifier.dropLast()))
     }
     static func membership(p12: URL, profile: URL, password: String) -> String {
