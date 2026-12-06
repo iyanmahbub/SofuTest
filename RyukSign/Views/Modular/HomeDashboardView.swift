@@ -74,47 +74,54 @@ struct HomeDashboardView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    SofuActiveIdentityCard()
-                    SofuExpiryRefreshCard()
                     SofuGlassCard {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Label(tunnel.mode.rawValue, systemImage: "network.badge.shield.half.filled")
-                            Text(tunnel.status).font(.caption).foregroundStyle(.secondary)
-                            Button("Review / connect tunnel") { Task { await tunnel.connect() } }.disabled(tunnel.busy)
-                            NavigationLink { SelfBootstrapView() } label: {
-                                Label(FileManager.default.fileExists(atPath: HeartbeatManager.pairingFile()) ? "Review Imported Pairing Record" : "Pair This Device", systemImage: "iphone.and.arrow.forward")
+                        HStack(spacing: 12) {
+                            NBIconBadge("checkmark.shield", tint: .indigo)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("SufoStore").font(.headline)
+                                Text(tunnel.readiness.label).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             }
-                            DNSProtectionBannerView()
-                            NBInfoCaption("Installed free-app slots are not verified.", detail: "Free account quota: installed-app occupancy unavailable. The signed library is not a live 3-app slot counter.").font(.caption)
+                            Spacer()
+                            NavigationLink { CertificatesHubView() } label: {
+                                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                            }.accessibilityLabel("Review signing status")
                         }
                     }
-                    HStack { Spacer(); Button { importing = true } label: {
-                        Image(systemName: "plus").font(.largeTitle).frame(width: 70, height: 70).background(.ultraThinMaterial, in: Circle())
-                    }.accessibilityLabel("Quick Import"); Spacer() }
+                    SofuExpiryRefreshCard()
                     SofuGlassCard {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Label("Container Quick Launch", systemImage: "shippingbox").font(.headline)
-                            if guests.pinnedApps.isEmpty {
-                                NavigationLink("Choose & Pin Guest Apps") { List { LiveContainerSectionView() } }
-                            } else {
-                                ForEach(Array(guests.pinnedApps.prefix(6))) { app in
-                                    Button { NBHaptic.tap(); guests.launch(app: app) } label: { Label(app.displayName, systemImage: "play.circle") }
-                                }
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("Quick Actions").font(.headline)
+                            Button { importing = true } label: {
+                                Label { Text("Import Apps or Signing Files") } icon: { NBIconBadge("plus", tint: .blue) }
+                            }.accessibilityLabel("Quick Import")
+                            NavigationLink { AppleIDSetupWizard() } label: {
+                                Label { Text("Set Up Apple ID") } icon: { NBIconBadge("person.crop.circle", tint: .indigo) }
                             }
-                            if let error = guests.errorMessage { Text(error).font(.caption).foregroundStyle(.secondary) }
-                            NavigationLink { SelfBootstrapView() } label: { Label("Pair Device & Enable JIT", systemImage: "bolt") }
-                        }
+                            NavigationLink { SelfBootstrapView() } label: {
+                                Label { Text("Pair Device & Enable JIT") } icon: { NBIconBadge("bolt", tint: .orange) }
+                            }
+                            NavigationLink { SofuDocumentsBackupView() } label: {
+                                Label { Text("Backup & Migration") } icon: { NBIconBadge("externaldrive", tint: .teal) }
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading)
                     }
                     SofuGlassCard {
                         VStack(alignment: .leading, spacing: 14) {
-                            NavigationLink("Discover apps & games") { AppStoreDiscoverView() }
-                            NavigationLink("Library · existing signing and batch actions") { SofuLibraryWorkspaceView() }
-                            NavigationLink("Source directory") { BariStoreDirectoryView() }
-                            NavigationLink("Backup & migration") { SofuDocumentsBackupView() }
-                            NavigationLink("Utilities") { SofuToolsHubView() }
-                        }
+                            Label { Text("Container Shelf").font(.headline) } icon: { NBIconBadge("shippingbox", tint: .purple) }
+                            if guests.pinnedApps.isEmpty {
+                                NavigationLink("Choose & Pin Apps") { List { LiveContainerSectionView() } }
+                            } else {
+                                ForEach(Array(guests.pinnedApps.prefix(6))) { app in
+                                    Button { NBHaptic.tap(); guests.launch(app: app) } label: {
+                                        Label { Text(app.displayName) } icon: { NBIconBadge("play.fill", tint: .purple) }
+                                    }
+                                }
+                            }
+                            if let error = guests.errorMessage { NBInfoCaption("Couldn’t open the app.", detail: error) }
+                            NavigationLink("Manage Container Apps") { List { LiveContainerSectionView() } }
+                        }.frame(maxWidth: .infinity, alignment: .leading)
                     }
-                }.padding(20)
+                }.padding(20).safeAreaPadding(.bottom, 16)
             }.background(Color(uiColor: .systemGroupedBackground))
                 .navigationTitle("Home")
                 .modifier(SofuAccountToolbar())

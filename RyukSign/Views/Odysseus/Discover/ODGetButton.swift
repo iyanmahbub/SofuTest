@@ -34,11 +34,14 @@ struct ODGetButton: View {
 					ProgressView()
 						.controlSize(.small)
 						.tint(Color.accentColor)
-					if prominent {
+                    Group {
 						Text(_pipeline.phases[_id] == .installing ? String.localized("Installing…") : String.localized("Signing…"))
 							.font(.system(.subheadline, design: .rounded).weight(.semibold))
 							.foregroundStyle(Color.accentColor)
 					}
+                    Button { _pipeline.cancelGet(_id) } label: {
+                        Image(systemName: "xmark.circle.fill").font(.body)
+                    }.accessibilityLabel("Cancel installation")
 				}
 				.frame(minWidth: 30, minHeight: 30)
 				.transition(.opacity)
@@ -51,17 +54,14 @@ struct ODGetButton: View {
 						.stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
 						.rotationEffect(.degrees(-90))
 						.animation(.smooth, value: _progress)
-					Image(systemName: _progress >= 0.7 ? "shippingbox.fill" : "stop.fill")
+					Image(systemName: "stop.fill")
 						.foregroundStyle(Color.accentColor)
 						.font(.system(size: 10, weight: .bold))
 				}
 				.frame(width: 30, height: 30)
 				.contentShape(Circle())
 				.onTapGesture {
-					// Unpacking has started past this point, let it finish.
-					if _progress < 0.7 {
-						_pipeline.cancelGet(download.id)
-					}
+                    _pipeline.cancelGet(download.id)
 				}
 				.transition(.opacity)
             } else if let installedStatus {

@@ -52,8 +52,8 @@ final class UDIDEnrollmentSession: ObservableObject {
                 "PayloadType": "Profile Service", "PayloadVersion": 1,
                 "PayloadIdentifier": "com.sofutest.udid.\(token)",
                 "PayloadUUID": UUID().uuidString,
-                "PayloadDisplayName": "SofuTest · Local UDID Request",
-                "PayloadDescription": "Returns only this device’s UDID to SofuTest on this device. No MDM enrollment, remote server, or signing certificate is requested."
+                "PayloadDisplayName": "SufoStore · Local UDID Request",
+                "PayloadDescription": "Returns only this device’s UDID to SufoStore on this device. No MDM enrollment, remote server, or signing certificate is requested."
             ]
             let profile = try PropertyListSerialization.data(fromPropertyList: payload, format: .xml, options: 0)
             let application = try ServerInstaller.makeUDIDEnrollmentServer(port: port)
@@ -72,15 +72,15 @@ final class UDIDEnrollmentSession: ObservableObject {
                       let value = values["UDID"] as? String,
                       Self.isUDID(value) else { throw Abort(.badRequest) }
                 Task { @MainActor in self?.receive(value, challenge: challenge) }
-                return Response(status: .ok, headers: ["Content-Type": "text/plain", "Cache-Control": "no-store"], body: .init(string: "UDID received by SofuTest. Return to the app. No MDM enrollment was performed."))
+                return Response(status: .ok, headers: ["Content-Type": "text/plain", "Cache-Control": "no-store"], body: .init(string: "UDID received by SufoStore. Return to the app. No MDM enrollment was performed."))
             }
             do { try application.server.start() } catch { application.shutdown(); throw error }
             server = application; nonce = challenge
             background = UIApplication.shared.beginBackgroundTask(withName: "Local UDID request") { [weak self] in
-                Task { @MainActor in self?.stop(); self?.message = "iOS ended background time. Retry with SofuTest open." }
+                Task { @MainActor in self?.stop(); self?.message = "iOS ended background time. Retry with SufoStore open." }
             }
             profileURL = URL(string: base + "/device.mobileconfig")
-            message = "Open the local request in Safari, then review the profile in Settings. Keep SofuTest running. Session expires in 5 minutes."
+            message = "Open the local request in Safari, then review the profile in Settings. Keep SufoStore running. Session expires in 5 minutes."
             timeout = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(300))
                 guard !Task.isCancelled else { return }

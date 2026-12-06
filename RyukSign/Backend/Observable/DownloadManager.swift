@@ -776,7 +776,7 @@ class DownloadManager: NSObject, ObservableObject {
         }
 		let action = download.action ?? .current
 		guard action != .keep else {
-			if isAppInBackground { sendCompletionNotification(for: download, status: "✅ \(String.localized("Added to Library"))") }
+			if isAppInBackground { sendCompletionNotification(for: download, status: "\(String.localized("Added to Library"))") }
 			finishImport(of: download)
 			return
 		}
@@ -788,12 +788,12 @@ class DownloadManager: NSObject, ObservableObject {
 		Task { @MainActor in
 			switch await AutoSignManager.shared.sign(app, installs: action == .install) {
 			case .success:
-				self.report(for: download, status: "✅ \(String.localized("Signed"))") {
+				self.report(for: download, status: "\(String.localized("Signed"))") {
 					Toast.success(.localized("Signed successfully"), systemImage: "checkmark.seal.fill")
 				}
 			case .failure(let error):
 				// Keep the import so it can still be signed by hand.
-				self.report(for: download, status: "❌ \(String.localized("Signing failed"))") {
+				self.report(for: download, status: "\(String.localized("Signing failed"))") {
 					Toast.error(error.localizedDescription, duration: .sticky)
 				}
 			}
@@ -817,8 +817,8 @@ class DownloadManager: NSObject, ObservableObject {
             Task { @MainActor in ODSignPipeline.shared.downloadFailed(download.id, message: error.localizedDescription) }
         }
 		download.isActive = false
+        record(download, error: error)
 		endImport(for: download)
-		record(download, error: error)
 
 		// Drop from activity tracking only once archiving completes (not on download finish).
 		if error == nil {

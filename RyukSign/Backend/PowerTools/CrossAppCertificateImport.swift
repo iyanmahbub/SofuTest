@@ -8,7 +8,7 @@ import LocalAuthentication
 enum CrossAppCertificateImport {
     static func offer(data: Data, password: String) {
         guard data.count <= 256 * 1024 else { return }
-        let alert = UIAlertController(title: "Use shared signing certificate?", message: "This replaces the Apple ID signing key stored by SofuTest. Sign in to the matching team first. The certificate must already exist on that team; no certificate will be created or revoked. Only accept material from an app you trust.", preferredStyle: .alert)
+        let alert = UIAlertController(title: "Use shared signing certificate?", message: "This replaces the Apple ID signing key stored by SufoStore. Sign in to the matching team first. The certificate must already exist on that team; no certificate will be created or revoked. Only accept material from an app you trust.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Authenticate & Import", style: .default) { _ in
             Task { @MainActor in

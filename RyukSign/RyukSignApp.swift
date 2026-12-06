@@ -123,7 +123,7 @@ struct RyukSignApp: App {
                             Image(systemName: "lock.shield.fill")
                                 .font(.system(size: 48))
                                 .foregroundStyle(.tint)
-                            Text(.localized("SofuTest is Locked"))
+                            Text(.localized("SufoStore is Locked"))
                                 .font(.title2.bold())
                             Button(.localized("Unlock")) {
                                 Task { _ = await appLock.authenticate() }

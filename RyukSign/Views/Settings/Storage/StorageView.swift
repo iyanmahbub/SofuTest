@@ -69,6 +69,7 @@ extension StorageCategory {
 
 // MARK: - View
 struct StorageView: View {
+    @ObservedObject private var downloads = DownloadManager.shared
 	@ObservedObject private var _manager = StorageManager.shared
 	@State private var _isClearing = false
 
@@ -127,6 +128,13 @@ private extension StorageView {
 
 	var _cleanup: some View {
 		Section {
+            Button(role: .destructive) {
+                downloads.cleanFailedDownloads()
+                _manager.refresh()
+            } label: {
+                Label("Clear Failed Downloads", systemImage: "trash.slash")
+            }.disabled(downloads.failedDownloads.isEmpty)
+            .accessibilityIdentifier("Storage.clearFailedDownloads")
 			if let report = _manager.report {
 				Button(role: .destructive) {
 					DestructiveConfirm.present(

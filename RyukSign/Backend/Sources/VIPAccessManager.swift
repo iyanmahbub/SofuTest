@@ -282,7 +282,7 @@ final class VIPAccessManager: ObservableObject {
     func catalogSource() -> (source: AltSource, repository: ASRepository)? {
         guard isUnlocked, let repo = privateRepository else { return nil }
         let source = AltSource(entity: AltSource.entity(), insertInto: nil)
-        source.identifier = Self.privateSourceID; source.name = "SofuTest VIP"
+        source.identifier = Self.privateSourceID; source.name = "SufoStore VIP"
         return (source, repo)
     }
 }

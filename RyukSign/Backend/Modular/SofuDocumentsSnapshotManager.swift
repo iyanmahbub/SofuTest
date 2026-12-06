@@ -71,7 +71,7 @@ final class SofuDocumentsSnapshotManager: ObservableObject {
             do {
                 try fm.copyItem(at: native, to: destination.appendingPathComponent("Identity.ryukbackup"))
                 try fm.copyItem(at: work.appendingPathComponent("Documents.sofudocs"), to: destination.appendingPathComponent("Documents.sofudocs"))
-                try Data("SofuTest snapshot v1. Both files require your password. Restore Documents to a NEW folder; import Identity.ryukbackup using Backup & Restore.\n".utf8).write(to: destination.appendingPathComponent("README.txt"), options: .atomic)
+                try Data("SufoStore snapshot v1. Both files require your password. Restore Documents to a NEW folder; import Identity.ryukbackup using Backup & Restore.\n".utf8).write(to: destination.appendingPathComponent("README.txt"), options: .atomic)
             } catch { try? fm.removeItem(at: destination); throw error }
             if automatic { lastAutomatic = Date() }
             status = "Snapshot saved in Files → this app → Backups. Original files were not changed."

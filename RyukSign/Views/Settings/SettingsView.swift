@@ -81,6 +81,7 @@ struct SettingsView: View {
                 _results()
             }
         }
+        .safeAreaPadding(.bottom, 16)
         .listStyle(.insetGrouped)
         .searchable(text: $_search, placement: _sizeClass == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic)
         .overlay {
@@ -247,7 +248,7 @@ extension SettingsView {
     private func _link(_ page: SettingsPage) -> some View {
         NavigationLink(value: SettingsRoute(page: page)) {
             HStack {
-                Label(page.title, systemImage: page.systemImage)
+                Label { Text(page.title) } icon: { NBIconBadge(page.systemImage) }
                 if page == .selfUpdates && _selfUpdate.available != nil {
                     Spacer()
                     Circle().fill(Color.accentColor).frame(width: 8, height: 8)

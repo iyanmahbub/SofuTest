@@ -179,6 +179,7 @@ struct LibraryView: View {
                 .modifier(SofuAccountToolbar())
                 .sheet(isPresented: $_showFiles) { NavigationStack { InAppFileManagerView() } }
                 .safeAreaInset(edge: .top) {
+                    ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
                         ForEach(Scope.allCases.filter { $0 != .updates }, id: \.displayName) { scope in
                             Button(scope.displayName) { _showContainer = false; _selectedScope = scope }
@@ -187,7 +188,8 @@ struct LibraryView: View {
                         Button("Container") { NBHaptic.tap(); _showContainer = true; _editMode = .inactive; _selectedAppUUIDs.removeAll() }.buttonStyle(.bordered).tint(_showContainer ? .accentColor : .secondary)
                         Button("Updates") { NBHaptic.tap(); _showContainer = false; _selectedScope = .updates }
                             .buttonStyle(.bordered).tint(!_showContainer && _selectedScope == .updates ? .accentColor : .secondary)
-                    }.font(.caption).padding(.horizontal)
+                    }.font(.caption).padding(.horizontal, 20).padding(.vertical, 6)
+                    }
                 }
                 .safeAreaInset(edge: .bottom) {
                     if _editMode.isEditing {

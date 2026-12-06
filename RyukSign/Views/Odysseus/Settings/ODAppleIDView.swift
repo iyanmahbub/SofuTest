@@ -63,7 +63,7 @@ struct ODAppleIDView: View {
                 }
                 Button("Share Existing Certificate…") { _isExportWarningPresented = true }
                     .disabled(_manager.certificate == nil)
-                NBInfoCaption("Reuse or export an existing signing identity.", detail: "Reuse an existing certificate instead of creating or revoking one. Export remains password-protected and requires device authentication. The external certificate handoff depends on the installed tool’s version; use its export controls if needed. Import returned .p12 and profile files in Settings → Certificates.").font(.footnote)
+                NBInfoCaption("Reuse or export an existing signing identity.", detail: "Reuse an existing certificate instead of creating or revoking one. Export remains password-protected and requires device authentication. The external certificate handoff depends on the installed tool’s version; use its export controls if needed. Import returned .p12 and profile files in the Certificates tab.").font(.footnote)
             }
 			_deviceSection
 			_anisetteSection
@@ -277,11 +277,7 @@ struct ODAppleIDView: View {
 	// MARK: Device
 	private var _deviceSection: some View {
 		Section {
-            NavigationLink("View Device UDID") { DeviceUDIDSheet() }
-			TextField(.localized("Enter UDID manually"), text: $_manualUDID)
-				.textInputAutocapitalization(.characters)
-				.autocorrectionDisabled()
-				.font(.system(.body, design: .monospaced))
+            NavigationLink("Device UDID") { DeviceUDIDSheet() }
 		} header: {
 			Text(.localized("This Device"))
 		} footer: {

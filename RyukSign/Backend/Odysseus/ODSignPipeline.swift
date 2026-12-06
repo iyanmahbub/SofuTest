@@ -39,7 +39,7 @@ enum ODSignError: LocalizedError {
 		case .noCertificate:
 			return .localized("Add a certificate in Library or sign in with your Apple ID in Settings first.")
 		case .revokedBlocked(let name):
-			return .localized("%@ is revoked, so signing is blocked. You can change this in Settings → Certificates.", arguments: name)
+			return .localized("%@ is revoked, so signing is blocked. You can change this in the Certificates tab.", arguments: name)
 		case .cancelled:
 			return .localized("Cancelled.")
 		case .importFailed:
@@ -62,6 +62,7 @@ final class ODSignPipeline: ObservableObject {
 
 	/// Download id (app unique id) → what the Get button should show.
 	@Published var customizationApp: AnyApp?
+    private var getTasks: [String: Task<Void, Never>] = [:]
     private var installingGets: [String: String] = [:]
     private var requestedBundleIDs: [String: String] = [:]
     @Published private(set) var installedBundleIDs: [String: String] = [:]
@@ -260,6 +261,7 @@ final class ODSignPipeline: ObservableObject {
 
 		do {
 			let uuid = try await sign(app, options: options, identity: identity)
+            try Task.checkCancellation()
 			ODTheme.success()
             if let downloadID {
                 installingGets[uuid] = downloadID
@@ -268,16 +270,14 @@ final class ODSignPipeline: ObservableObject {
             }
 			install(signedUUID: uuid)
 			return true
+        } catch is CancellationError {
+            return false
 		} catch ODSignError.cancelled {
 			return false
 		} catch {
             DownloadManager.shared.stopPipelineActivity()
             DiagnosticLogManager.record(error, phase: "Signing")
 			ODTheme.failure()
-			UIAlertController.showAlertWithOk(
-				title: .localized("Couldn't sign app"),
-				message: error.localizedDescription
-			)
 			return false
 		}
 	}
@@ -311,7 +311,15 @@ final class ODSignPipeline: ObservableObject {
         _ = DownloadManager.shared.startDownload(for: app, then: .keep)
     }
 
+    func activeGet(source: String) -> String? {
+        requestedBundleIDs.first { $0.value == source && phases[$0.key] != nil && phases[$0.key] != .installed }?.key
+    }
+
 	func cancelGet(_ id: String) {
+        getTasks.removeValue(forKey: id)?.cancel()
+        let installs = installingGets.filter { $0.value == id }.map(\.key)
+        for uuid in installs { InstallQueue.shared.cancel(uuid: uuid) }
+        DownloadManager.shared.stopPipelineActivity()
 		_pendingGets.remove(id)
         requestedBundleIDs.removeValue(forKey: id)
         advancedGets.removeValue(forKey: id)
@@ -392,10 +400,12 @@ final class ODSignPipeline: ObservableObject {
         }
 		phases[downloadID] = .signing
         DownloadManager.shared.reportPipelinePhase(.signing, name: imported.name ?? "App")
-		Task { @MainActor in
-			let ok = await signAndInstall(imported, downloadID: downloadID)
+        getTasks[downloadID] = Task { @MainActor in
+            defer { getTasks.removeValue(forKey: downloadID) }
+            let ok = await signAndInstall(imported, downloadID: downloadID)
+            guard !Task.isCancelled else { return }
             if !ok { phases[downloadID] = .failed(.localized("Signing failed")) }
-		}
+        }
         return true
 	}
 

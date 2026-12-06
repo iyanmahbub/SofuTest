@@ -2,6 +2,7 @@
 // Composes the existing Odysseus catalog, Get pipeline and app detail pages.
 import SwiftUI
 import CoreData
+import NimbleViews
 
 enum SofuStoreSection: String, CaseIterable, Identifiable {
     case today = "All", games = "Games", apps = "Apps", emulators = "Emulators", utilities = "Utilities", sources = "Sources"
@@ -43,7 +44,7 @@ struct AppStoreDiscoverView: View {
                                 .buttonStyle(.bordered).tint(section == category ? .accentColor : .secondary)
                         }
                     }.padding(.horizontal)
-                }.padding(.vertical, 8)
+                }.scrollClipDisabled().padding(.vertical, 8)
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 22) {
                         if section == .sources { sourceResults }
@@ -64,13 +65,17 @@ struct AppStoreDiscoverView: View {
                         NavigationLink("Browse all apps") { ODDiscoverView(showsSearch: true) }
                         NavigationLink("Browse source directory") { BariStoreDirectoryView() }
                         NavigationLink("App Store Fetcher · availability") { AppStoreFetcherView() }
-                    }.padding(20)
+                    }.padding(20).safeAreaPadding(.bottom, 16)
                 }
                 .refreshable { await store.load(force: true) }
             }
             .navigationTitle("Store")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { NavigationLink { SourcesView() } label: { Label("Sources", systemImage: "globe") } }
+                ToolbarItem(placement: .topBarLeading) { NavigationLink { SourcesView() } label: {
+                    Label("Sources", systemImage: "globe").labelStyle(.titleAndIcon)
+                        .font(.subheadline.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 6)
+                        .background(Color.accentColor.opacity(0.1), in: Capsule())
+                } }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { SofuUpdatesHubView() } label: {
                         Image(systemName: "arrow.triangle.2.circlepath")
@@ -95,6 +100,7 @@ struct AppStoreDiscoverView: View {
                 }.padding(15).background(.regularMaterial, in: Capsule()).padding(.horizontal, 20).padding(.vertical, 8)
             }
                 }
+            .onAppear { query = scopedQuery.wrappedValue }
             .task { await store.load() }
         }
     }
@@ -108,7 +114,7 @@ struct AppStoreDiscoverView: View {
                         appRow(entry).frame(width: 320)
                     }
                 }
-            }
+            }.scrollClipDisabled()
         }
     }
     private var chips: some View {
@@ -123,7 +129,7 @@ struct AppStoreDiscoverView: View {
             Text(title).font(.caption).foregroundStyle(.secondary)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack { ForEach(values, id: \.self) { value in Button(value) { query = value; rememberSearch() }.buttonStyle(.bordered).clipShape(Capsule()) } }
-            }
+            }.scrollClipDisabled()
         }
     }
     private func rememberSearch() {
@@ -149,7 +155,7 @@ struct AppStoreDiscoverView: View {
                     }.buttonStyle(.plain)
                 }
             }
-        }
+        }.scrollClipDisabled()
     }
     private func appRow(_ entry: ODCatalogApp) -> some View {
         HStack(spacing: 14) {

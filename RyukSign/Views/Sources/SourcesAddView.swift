@@ -211,7 +211,7 @@ struct SourcesAddView: View {
     @ViewBuilder
     var premiumRyukSignSection: some View {
         Section {
-            NavigationLink("OmniSource Public Store & SofuTest VIP") { OmniSourceVIPView() }
+            NavigationLink("Public Sources & SufoStore VIP") { OmniSourceVIPView() }
             if _premium.isActive {
                 NavigationLink("Manage existing legacy premium access") { PremiumSettingsView() }
             }

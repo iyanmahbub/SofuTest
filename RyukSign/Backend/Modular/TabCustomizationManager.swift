@@ -7,7 +7,7 @@ enum SofuEcosystemTab: String, CaseIterable, Codable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .liveContainer: return "LiveContainer"
+        case .liveContainer: return "Container"
         default: return rawValue.prefix(1).uppercased() + rawValue.dropFirst()
         }
     }

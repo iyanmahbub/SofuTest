@@ -384,7 +384,7 @@ final class AppInstaller: ObservableObject {
         FileLogger.log("install observation ended (\(reason)), started=\(started), delivered=\(delivered), peak=\(peak), installed: \(after?.description ?? "none"), replaced=\(replaced)", category: "install")
 
         if !replaced, Self.detectsRejection {
-            let message = "SofuTest could not confirm that iOS installed this app. This is not an exact iOS rejection reason.\n\nObservation: \(reason)\nPayload delivered: \(delivered ? "yes" : "no")\nPeak observed progress: \(Int(peak * 100))%\n\nCheck whether the app is present on your Home Screen before retrying. If the same version was already installed, the installation may not be observable. Use Details for safe diagnostic steps; do not delete your existing app without a backup."
+            let message = "SufoStore could not confirm that iOS installed this app. This is not an exact iOS rejection reason.\n\nObservation: \(reason)\nPayload delivered: \(delivered ? "yes" : "no")\nPeak observed progress: \(Int(peak * 100))%\n\nCheck whether the app is present on your Home Screen before retrying. If the same version was already installed, the installation may not be observable. Use Details for safe diagnostic steps; do not delete your existing app without a backup."
             viewModel.status = .broken(Self.error(message))
             return
         }

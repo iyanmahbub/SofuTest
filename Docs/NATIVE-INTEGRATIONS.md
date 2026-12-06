@@ -241,6 +241,35 @@ sharing them.
 
 SideInstaller's inspected `ios-app/PairingController.swift` uses a Live Activity
 or notification via `PairingCodeSurface`, not AVPictureInPictureController.
-A PiP pairing overlay has not been ported. The four-step setup routes to the
+A native PiP implementation is described in the follow-up below. The four-step setup routes to the
 existing native pairing/sign-in/import services and does not invent pairing
 success based on the OS version or server health.
+
+### Pairing and navigation polish
+
+The pairing video overlay is an independent AVKit implementation: a temporary
+H.264 loop, visible player layer, native PiP controller and existing Live Activity
+fallback. SideInstaller `5fb683b` supplies the reference lifecycle, not PiP code.
+The video is deleted on completion/cancellation and stale files are removed at
+startup. iOS still decides PiP availability; physical Settings handoff needs a
+real-device check.
+
+Odysseus `6ec6d60`, `ODRootView.swift`, is the reference for native search-role
+Tab and availability-gated `.tabBarMinimizeBehavior(.onScrollDown)`. The floating
+style now uses those APIs on iOS 26. Earlier systems and the docked preference
+retain the locally drawn capsule. Tab ordering uses the existing persisted
+model; the optional Settings item opens a sheet rather than a fifth core tab.
+
+DLiPA `8bc61ee` and AltStore `56854e6` were inspected for install lifecycle.
+Their installation environments are not interchangeable with OTA sideloading.
+Local cards use the RyukSign queue, cancellation tokens and fresh installed-app
+queries. Opening an installation URL only dismisses presentation; it never
+counts as installation evidence. Existing signed-library identifiers are also
+checked after migration, without requiring a new GET.
+
+BatSign `d60dbee`, Ksign `c14dedc`, KorSign `f20892f`, SignOs, LiveContainer
+`5e25b29`, SideKick `306e922` and AltLoad `630edf1` remain visual/workflow
+references. This pass adds local NimbleViews icon badges and compact Home cards;
+it does not copy unlicensed source or claim identical implementations where
+none were found. Original license notices and third-party acknowledgments stay
+intact; UI branding does not change provenance.

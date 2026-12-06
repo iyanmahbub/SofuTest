@@ -77,6 +77,16 @@ final class InstallQueue: ObservableObject {
 		InstallQueueWindow.shared.teardown()
 	}
 
+    func cancel(uuid: String) {
+        guard let position = apps.firstIndex(where: { $0.base.uuid == uuid }) else { return }
+        if position == index { skip() }
+        else {
+            ODSignPipeline.shared.installationFinished(uuid: uuid, cancelled: true)
+            apps.remove(at: position)
+            if position < index { index -= 1 }
+        }
+    }
+
 	func skip() {
 		_abandon()
 	}
@@ -99,6 +109,7 @@ final class InstallQueue: ObservableObject {
 			if let app = installer?.app { InstallCleanup.stage(app) }
 			_advanceAfterResult()
 		case .failure(let error):
+            DiagnosticLogManager.record(error, phase: "Installation")
             ODSignPipeline.shared.installationFinished(uuid: installer?.app.uuid, error: error)
 			_failures.append((installer?.app.name ?? .localized("App"), error))
 			_advanceAfterResult()
@@ -114,26 +125,12 @@ final class InstallQueue: ObservableObject {
 		}
 	}
 
-	// The last card shows its own failure.
-	private func _reportFailures() {
-		let failures = _failures
-		_failures.removeAll()
-		HeartbeatManager.shared.start(true)
-
-		guard failures.count > 1 || installer?.viewModel.isFailed != true else { return }
-
-		let message = failures.map { "\($0.name): \($0.error.message)" }.joined(separator: "\n\n")
-		// Let the sheet present first.
-		DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-			guard let presenter = InstallQueueWindow.shared.presenter else { return }
-			UIAlertController.showAlert(
-				presenter,
-				title: .localized("Install"),
-				message: message,
-				actions: [UIAlertAction(title: .localized("OK"), style: .cancel)]
-			)
-		}
-	}
+    private func _reportFailures() {
+        let message = _failures.map { "\($0.name): \($0.error.localizedDescription)" }.joined(separator: "\n")
+        _failures.removeAll()
+        if !message.isEmpty { Toast.error(String(message.prefix(180))) }
+        isSheetPresented = false
+    }
 
 	/// Keeps the last app on screen so its finished state and Open button survive.
 	private func _advance() {

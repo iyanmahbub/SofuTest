@@ -22,7 +22,7 @@ final class NavigationSmokeTests: XCTestCase {
     }
 
     func testTabsAndSettings() throws {
-        for title in ["Home", "Store", "Library", "Certificates", "Search"] {
+        for title in ["Home", "Store", "Library", "Certificates"] {
             let tab = tabButton(title)
             XCTAssertTrue(tab.waitForExistence(timeout: 15), "Missing \(title)")
             XCTAssertTrue(tab.isHittable, "Unreachable \(title)")
@@ -47,11 +47,15 @@ final class NavigationSmokeTests: XCTestCase {
     }
 
     func testVisualWalkthrough() throws {
-        for title in ["Home", "Store", "Library", "Certificates", "Search"] {
+        for title in ["Home", "Store", "Library", "Certificates"] {
             let tab = tabButton(title)
             XCTAssertTrue(tab.waitForExistence(timeout: 15))
             tab.tap()
         }
+        tabButton("Store").tap()
+        let search = tabButton("Search")
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
         let settings = settingsButton()
         waitUntilHittable(settings, context: "Search walkthrough")
         settings.tap()
@@ -87,6 +91,22 @@ final class NavigationSmokeTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Auto-Update Controls"].exists)
     }
 
+    func testStoreSearchAndLibraryHeader() throws {
+        tabButton("Store").tap()
+        let search = tabButton("Search")
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        XCTAssertTrue(app.textFields["Search Store"].waitForExistence(timeout: 5) || app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        capture("store-scoped-search")
+        closeSearch()
+        tabButton("Library").tap()
+        XCTAssertTrue(app.segmentedControls["Library section"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Select"].exists)
+        XCTAssertTrue(app.buttons["Sort & Files"].exists)
+        XCTAssertFalse(app.buttons["Open Diagnostic Console"].exists)
+        capture("library-header")
+    }
+
     private func settingsButton() -> XCUIElement {
         let buttons = app.buttons.matching(identifier: "Settings")
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
@@ -105,8 +125,13 @@ final class NavigationSmokeTests: XCTestCase {
 
     private func closeSearch() {
         let done = app.navigationBars["Search"].buttons["Done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 10))
-        done.tap()
+        if done.waitForExistence(timeout: 3) { done.tap() }
+        else {
+            app.swipeDown()
+            let home = tabButton("Home")
+            XCTAssertTrue(home.waitForExistence(timeout: 10))
+            home.tap()
+        }
         XCTAssertTrue(tabButton("Home").waitForExistence(timeout: 10))
     }
 

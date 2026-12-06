@@ -14,6 +14,8 @@ struct LibraryCellView: View {
 	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@Environment(\.editMode) private var editMode
     @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var pipeline = ODSignPipeline.shared
+    @ObservedObject private var installQueue = InstallQueue.shared
     @ObservedObject private var installed = InstalledAppRegistry.shared
     @State private var installedStatus: InstalledAppRegistry.Status?
 
@@ -151,7 +153,7 @@ struct LibraryCellView: View {
 	
     private func refreshInstalled() {
         guard let identifier = app.identifier else { installedStatus = nil; return }
-        installedStatus = installed.status(source: identifier, version: update?.best.version ?? app.version)
+        installedStatus = installed.status(source: app.originalIdentifier ?? identifier, version: update?.best.version ?? app.version, localIdentifiers: [identifier])
     }
 
 	private var _desc: String {
@@ -188,7 +190,19 @@ extension LibraryCellView {
 	@ViewBuilder
 	private func _buttonActions(for app: AppInfoPresentable) -> some View {
 		Group {
-            if let installedStatus {
+            if installQueue.current?.base.uuid == app.uuid && !installQueue.isFinished {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("Installing").font(.caption)
+                    Button { if let uuid = app.uuid { installQueue.cancel(uuid: uuid) } } label: {
+                        Image(systemName: "xmark.circle.fill")
+                    }.accessibilityLabel("Cancel installation")
+                }
+            } else if let source = app.originalIdentifier ?? app.identifier,
+                      let id = pipeline.activeGet(source: source),
+                      let entry = ODCatalogStore.shared.catalog.apps.first(where: { $0.app.currentUniqueId == id }) {
+                ODGetButton(app: entry.app)
+            } else if let installedStatus {
                 Button(installedStatus.title) {
                     NBHaptic.tap()
                     if installedStatus.updateAvailable {

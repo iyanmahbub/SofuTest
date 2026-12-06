@@ -45,7 +45,7 @@ enum InstallFailureDiagnostics {
         }
         lines += ["", "Check:",
             "• Review the app profile as well as certificate validity; a remaining-days badge alone does not prove this IPA is installable.",
-            method == 1 ? "• Connect a working loopback tunnel and import a pairing record for this device. VPN connection alone does not prove pairing works." : "• Keep SofuTest open and check the installation server / TLS settings. LocalDevVPN is not a universal fix for OTA failures.",
+            method == 1 ? "• Connect a working loopback tunnel and import a pairing record for this device. VPN connection alone does not prove pairing works." : "• Keep SufoStore open and check the installation server / TLS settings. LocalDevVPN is not a universal fix for OTA failures.",
             "• Check device storage and whether the IPA supports this iOS version and device architecture.",
             "• An existing app may have incompatible signing entitlements or a different team. Back up app data before considering removal; deleting it is not the default fix.",
             "• For the exact rejection reason, capture the device installation log. This screen cannot read an installd error from progress percentages alone."]

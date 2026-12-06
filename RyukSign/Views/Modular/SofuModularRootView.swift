@@ -33,8 +33,6 @@ struct SofuModularRootView: View {
     @State private var scopedSearch = false
     @State private var scopedQuery = ""
     @State private var minimized = false
-    @State private var diagnosticsPresented = false
-    @ObservedObject private var diagnostics = DiagnosticLogManager.shared
     @ObservedObject private var tabs = TabCustomizationManager.shared
     @AppStorage("Feather.userTintColor") private var nativeTint = "#848ef9"
     @AppStorage("Feather.userInterfaceStyle") private var nativeStyle = 0
@@ -47,31 +45,19 @@ struct SofuModularRootView: View {
     @State private var showSearch = false
     private var resolved: SofuEcosystemTab { visibleTabs.contains(selected) ? selected : .home }
     var body: some View {
-        shell
+        adaptiveShell
             .environment(\.sofuSettingsPresented, $settingsCovering)
             .environment(\.sofuScopedQuery, $scopedQuery)
             .environment(\.sofuScopedSearchVisible, scopedSearch)
             .tint(Color(hex: nativeTint))
             .preferredColorScheme(nativeStyle == 1 ? .light : nativeStyle == 2 ? .dark : nil)
             .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
-            .sheet(isPresented: $diagnosticsPresented) {
-                NavigationStack { DiagnosticConsoleView().toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Done") { diagnosticsPresented = false } }
-                } }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                if diagnostics.errorCount > 0 && !settingsCovering && !showSettings && !showSearch {
-                    Button { diagnosticsPresented = true } label: {
-                        Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
-                            .padding(10).background(.regularMaterial, in: Circle())
-                    }.accessibilityLabel("Open Diagnostic Console").padding(.trailing, 18).padding(.bottom, 80)
-                }
-            }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showSearch) { GlobalSearchSheet(initialScope: lastContent == .store ? .store : .all) }
             .fullScreenCover(item: $pipeline.customizationApp) { app in SigningView(app: app.base) }
             .onChange(of: selected) { tab in
-                scopedSearch = false; scopedQuery = ""; minimized = false
+                scopedQuery = ""; minimized = false
+                if tab != .tools { scopedSearch = false }
                 if tab != .tools { lastContent = tab }
             }
             .onReceive(legacySelection.$selectedTab.dropFirst()) { tab in
@@ -88,6 +74,47 @@ struct SofuModularRootView: View {
                 selected = mapped
             }
     }
+    @ViewBuilder private var adaptiveShell: some View {
+        if #available(iOS 26.0, *), barStyle == "floating" {
+            nativeShell
+        } else { shell }
+    }
+
+    @available(iOS 26.0, *)
+    private var nativeShell: some View {
+        TabView(selection: Binding(
+            get: { scopedSearch ? "store-search" : selected.rawValue },
+            set: { value in
+                if haptics { AppHaptics.tabTouch() }
+                scopedSearch = value == "store-search"
+                if let tab = SofuEcosystemTab(rawValue: value) {
+                    if tab == .settings { showSettings = true }
+                    else { selected = tab }
+                }
+            }
+        )) {
+            ForEach(visibleTabs) { tab in
+                Tab(value: tab.rawValue) {
+                    destination(tab)
+                        .toolbar(settingsCovering || showSettings ? .hidden : .visible, for: .tabBar)
+                } label: {
+                    Label {
+                        if showLabels { Text(tab.title).lineLimit(1).minimumScaleFactor(0.85) }
+                    } icon: { Image(systemName: tab.icon) }
+                }
+            }
+            if resolved == .store || scopedSearch {
+                Tab(value: "store-search", role: .search) {
+                    AppStoreDiscoverView()
+                        .environment(\.sofuScopedSearchVisible, true)
+                        .searchable(text: $scopedQuery, prompt: "Search Store")
+                        .toolbar(settingsCovering || showSettings ? .hidden : .visible, for: .tabBar)
+                } label: { Label("Search", systemImage: "magnifyingglass") }
+            }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+    }
+
     private var shell: some View {
         destination(resolved)
             .simultaneousGesture(DragGesture(minimumDistance: 25).onEnded { gesture in
@@ -122,10 +149,10 @@ struct SofuModularRootView: View {
                                         VStack(spacing: 4) {
                                             Image(systemName: tab.icon)
                                             if showLabels {
-                                                Text(tab.title).font(.caption2).lineLimit(1).minimumScaleFactor(0.6)
+                                                Text(tab.title).font(.caption2).lineLimit(1).minimumScaleFactor(0.85)
                                                     .allowsTightening(true)
                                             }
-                                        }.frame(width: 62, height: 48)
+                                        }.frame(minWidth: tab == .certificates ? 90 : 62, minHeight: 48).padding(.horizontal, 3)
                                     }.buttonStyle(.plain)
                                         .background {
                                             if resolved == tab {
