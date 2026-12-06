@@ -112,7 +112,7 @@ struct HomeDashboardView: View {
                                 NavigationLink("Choose & Pin Apps") { List { LiveContainerSectionView() } }
                             } else {
                                 ForEach(Array(guests.pinnedApps.prefix(6))) { app in
-                                    Button { NBHaptic.tap(); guests.launch(app: app) } label: {
+                                    Button { AppHaptics.action(); guests.launch(app: app) } label: {
                                         Label { Text(app.displayName) } icon: { NBIconBadge("play.fill", tint: .purple) }
                                     }
                                 }

@@ -74,7 +74,7 @@ struct SourceUpdatesView: View {
 				.font(.headline)
 			Spacer()
 			Button(.localized("Update All")) {
-				NBHaptic.tap()
+				AppHaptics.action()
 				_isUpdatingAll = true
 			}
 			.font(.headline)
@@ -195,7 +195,7 @@ struct UpdateCapsuleButton: View {
 
 	var body: some View {
 		Button {
-			NBHaptic.tap()
+			AppHaptics.action()
 			action()
 		} label: {
 			Text(title)
@@ -224,7 +224,7 @@ struct PinSourceButton: View {
 			.localized(isPinned ? "Unpin Source" : "Pin Source"),
 			systemImage: isPinned ? "pin.slash" : "pin"
 		) {
-			NBHaptic.selection()
+			AppHaptics.navigation()
 			_checker.pin(isPinned ? nil : candidate, for: key)
 		}
 	}

@@ -250,15 +250,13 @@ struct RyukSignApp: App {
 					return
 				}
 				
-				let generator = UINotificationFeedbackGenerator()
-				generator.prepare()
 				
 				guard
 					let p12URL = FileManager.default.decodeAndWrite(base64: p12Base64, pathComponent: ".p12"),
 					let provisionURL = FileManager.default.decodeAndWrite(base64: provisionBase64, pathComponent: ".mobileprovision"),
 					FR.checkPasswordForCertificate(for: p12URL, with: password, using: provisionURL)
 				else {
-					generator.notificationOccurred(.error)
+					AppHaptics.result(.error)
 					UIAlertController.showAlertWithOk(
 						title: .localized("Import Failed"),
 						message: .localized("Failed to import certificate. Please check that the certificate and password are valid.")
@@ -274,7 +272,7 @@ struct RyukSignApp: App {
 					if let error = error {
 						UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
 					} else {
-						generator.notificationOccurred(.success)
+						AppHaptics.result(.success)
 					}
 				}
 				

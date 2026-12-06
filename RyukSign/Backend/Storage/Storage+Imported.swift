@@ -22,7 +22,6 @@ extension Storage {
 
         completion: @escaping (Error?) -> Void
     ) {
-        let generator = UIImpactFeedbackGenerator(style: .light)
 
         let new = Imported(context: context)
 
@@ -40,7 +39,7 @@ extension Storage {
         new.appDescription = appDescription
 
         saveContext()
-        generator.impactOccurred()
+        AppHaptics.action()
         completion(nil)
     }
 

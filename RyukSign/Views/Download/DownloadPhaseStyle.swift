@@ -48,6 +48,7 @@ extension DownloadPhase {
 
 extension Download {
 	var canCancel: Bool {
+        if isImporting { return importControl.canControl }
 		switch phase {
 		case .queued, .downloading, .paused: return true
 		case .importing, .signing, .installing, .completed: return false

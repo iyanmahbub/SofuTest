@@ -1,5 +1,8 @@
 import XCTest
 import Security
+import ZIPFoundation
+import SwiftUI
+import UIKit
 import SideSign
 import NimbleExtensions
 @testable import RyukSign
@@ -268,5 +271,113 @@ final class OdysseusPolicyWiringTests: XCTestCase {
         XCTAssertEqual(ODRevocationPolicy.current, .warn)
         ODRevocationPolicy.current = .block
         XCTAssertEqual(ODRevocationPolicy.current, .block)
+    }
+}
+
+
+final class KorSignImportAndCleanupTests: XCTestCase {
+    func testPausedImportResumesAndCancellationWakesWorker() throws {
+        let control = ImportControl()
+        XCTAssertTrue(control.setPaused(true))
+        let entered = DispatchSemaphore(value: 0)
+        let finished = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .utility).async {
+            entered.signal()
+            XCTAssertNoThrow(try control.checkpoint())
+            finished.signal()
+        }
+        XCTAssertEqual(entered.wait(timeout: .now() + 2), .success)
+        XCTAssertEqual(finished.wait(timeout: .now() + 0.05), .timedOut)
+        XCTAssertTrue(control.setPaused(false))
+        XCTAssertEqual(finished.wait(timeout: .now() + 2), .success)
+        XCTAssertTrue(control.setPaused(true))
+        let cancelled = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .utility).async {
+            XCTAssertThrowsError(try control.checkpoint()) { XCTAssertTrue($0 is CancellationError) }
+            cancelled.signal()
+        }
+        control.cancel()
+        XCTAssertEqual(cancelled.wait(timeout: .now() + 2), .success)
+        XCTAssertFalse(control.canControl)
+    }
+
+    func testCommitCannotBeCancelledHalfwayThroughDatabaseUpdate() throws {
+        let control = ImportControl()
+        try control.checkpoint(commit: true)
+        control.cancel()
+        XCTAssertFalse(control.isCancelled)
+        XCTAssertFalse(control.setPaused(true))
+        XCTAssertNoThrow(try control.checkpoint())
+    }
+
+    func testCleanupCannotRunWhileAWorkLeaseExists() throws {
+        guard !StorageWorkLease.isBusy else { throw XCTSkip("App already has active work") }
+        var lease: StorageWorkLease? = StorageWorkLease()
+        XCTAssertNotNil(lease)
+        var ran = false
+        XCTAssertFalse(StorageWorkLease.withCleanup { ran = true })
+        XCTAssertFalse(ran)
+        lease = nil
+        XCTAssertTrue(StorageWorkLease.withCleanup { ran = true })
+        XCTAssertTrue(ran)
+        XCTAssertEqual(StorageCategory.safeToClear, [.caches, .logs])
+    }
+
+    func testHapticCategoriesAndLegacyPreferences() throws {
+        let suite = "KorSignHaptics.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: "KorSign.tabBarHaptics")
+        AppHaptics.migratePreferences(defaults)
+        XCTAssertFalse(AppHaptics.isEnabled(.navigation, defaults: defaults))
+        XCTAssertTrue(AppHaptics.isEnabled(.actions, defaults: defaults))
+        defaults.set(false, forKey: AppHaptics.enabledKey)
+        XCTAssertFalse(AppHaptics.isEnabled(.actions, defaults: defaults))
+        XCTAssertFalse(AppHaptics.isEnabled(.results, defaults: defaults))
+    }
+
+    func testRevisionComparisonAndIgnoreIdentity() {
+        XCTAssertTrue(SelfUpdateManager.isSemver("4.3.2-r12"))
+        XCTAssertFalse(SelfUpdateManager.isSemver("4.3.2-r0"))
+        XCTAssertEqual(SelfUpdateManager.compare("4.3.2-r12", "4.3.2-r2"), .orderedDescending)
+        XCTAssertEqual(SelfUpdateManager.compare("4.3.2-r1", "4.3.2"), .orderedDescending)
+        XCTAssertEqual(SelfUpdateManager.compare("4.3.3", "4.3.2-r999"), .orderedDescending)
+        XCTAssertFalse(Set(["4.3.2-r2"]).contains("4.3.2-r12"))
+    }
+
+    @MainActor
+    func testWideGamutThemeConvertsToBoundedSRGBHex() {
+        let hex = Color(uiColor: UIColor(displayP3Red: 1, green: 0.2, blue: 0, alpha: 1)).userTintHex()
+        XCTAssertNotNil(hex.range(of: "^#[0-9A-F]{6}$", options: .regularExpression))
+        XCTAssertEqual(Color.red.userTintHex(), "#FF0000")
+    }
+
+    func testControlledExtractionPreservesPayloadAndExecutablePermissions() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("source")
+        let app = source.appendingPathComponent("Payload/Fixture.app")
+        try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+        let info = try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": "test.fixture", "CFBundleExecutable": "Fixture"], format: .binary, options: 0)
+        try info.write(to: app.appendingPathComponent("Info.plist"))
+        try Data(repeating: 0x41, count: 600_000).write(to: app.appendingPathComponent("Fixture"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.appendingPathComponent("Fixture").path)
+        let ipa = root.appendingPathComponent("fixture.ipa")
+        try FileManager.default.zipItem(at: source, to: ipa, shouldKeepParent: false)
+        let download = Download(id: UUID().uuidString, url: ipa, onlyArchiving: true)
+        let handler = AppFileHandler(file: ipa, download: download)
+        do {
+            try await handler.copy()
+            try await handler.extract()
+            let payload = try XCTUnwrap(handler.uniqueWorkDirPayload)
+            let executable = payload.appendingPathComponent("Fixture.app/Fixture")
+            XCTAssertEqual(try Data(contentsOf: executable).count, 600_000)
+            let attrs = try FileManager.default.attributesOfItem(atPath: executable.path)
+            XCTAssertEqual((attrs[.posixPermissions] as? NSNumber)?.intValue, 0o755)
+            try await handler.clean()
+        } catch {
+            try? await handler.clean()
+            throw error
+        }
     }
 }

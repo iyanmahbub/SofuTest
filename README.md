@@ -256,3 +256,9 @@ The [feature-by-feature source audit](SOURCE_AUDIT_TRACKER.md#odysseus-capabilit
 ### Optional Discover navigation layout
 
 Open global **Search → Customize Tabs → Discover Navigation Layout** to use the upstream-style Discover, Sources, Library and Settings tabs (plus native Search on iOS 18+). In that layout, **Settings → Customize Tabs** edits its order, optional extra tabs, or switches back. Its tab order/visibility is stored separately from the existing default layout; all custom destinations remain available. iPad sidebar adaptation and iOS 26 glass/minimization use native SwiftUI behavior. See the [source-only navigation audit](SOURCE_AUDIT_TRACKER.md#odysseus-root-navigation-design-merge-source-only) for preservation and validation limits.
+
+### KorSign import and installation controls
+
+Library **+** opens the preferred import action; hold it to choose Files/URL/file manager and save that preference. The Library installation toolbar button opens automation settings for launch/reopen/next-import pickers, panel dismissal and optional Home Screen minimization. The download bubble previews supported embedded PNG app icons; its expanded card pauses/resumes/stops extraction cooperatively before the commit boundary.
+
+An unconfirmed server installation shows **Finished — check Home Screen**, retains the signed copy and does not mark the app installed. Signed-copy cleanup requires confirmation. **Free Up Space** now clears only caches/logs and refuses to run during registered work; temporary files and pending/untracked imports are preserved. Activity Logs has a direct, redacted Share action. See the [KorSign verification pass](SOURCE_AUDIT_TRACKER.md#korsign-capability-completion-source-only) for detailed scope and validation limits. No performance benchmark or native/device certification is claimed by these local checks.

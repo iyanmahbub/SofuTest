@@ -150,11 +150,9 @@ enum FR {
 	}
 	
 	static func downloadSSLCertificates(completion: @escaping (Bool) -> Void) {
-		let generator = UINotificationFeedbackGenerator()
-		generator.prepare()
 
 		_fetchSSLCertificates { success in
-			if success { generator.notificationOccurred(.success) }
+			if success { AppHaptics.result(.success) }
 			completion(success)
 		}
 	}

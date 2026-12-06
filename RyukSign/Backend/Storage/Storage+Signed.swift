@@ -24,7 +24,6 @@ extension Storage {
 
         completion: @escaping (Signed) -> Void
     ) {
-        let generator = UIImpactFeedbackGenerator(style: .light)
 
         let new = Signed(context: context)
 
@@ -43,7 +42,7 @@ extension Storage {
         new.appDescription = appDescription
 
         saveContext()
-        generator.impactOccurred()
+        AppHaptics.action()
         completion(new)
     }
 

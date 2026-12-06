@@ -69,6 +69,6 @@ final class SofuAccountRefreshCoordinator: ObservableObject {
         }
         message = "\(queued) signed app(s) queued for installation. iOS consent is required."
         if !failures.isEmpty { message = (message ?? "") + " " + failures.joined(separator: " ") }
-        NBHaptic.notify(failures.isEmpty ? .success : .warning)
+        AppHaptics.result(failures.isEmpty ? .success : .warning)
     }
 }

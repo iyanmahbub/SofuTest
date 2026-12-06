@@ -404,3 +404,95 @@ Execution inventory since `ff1be92` (every changed tracked path; no created/dele
 - `SOURCE_AUDIT_TRACKER.md`: feature decisions, comparison evidence, preservation limits and execution inventory (`58740ff` onward).
 
 The pre-existing untracked `Docs/integrity/` reports were read but not modified or included in these commits. Zero deleted files does not mean zero removed lines: the diff includes targeted line replacements, reported explicitly in the final diff statistics.
+
+## KorSign capability completion (source-only)
+
+Reference: `korboybeats/KorSign` at `f20892f43177476ef769b2ac76fc038f87d963ec`, GPL-3.0. Fresh clone `/tmp/korsign_verify`; all 469 inventoried regular blob hashes match `Docs/source-audits/korsign.json`. Current mapped comparison: 92 identical, 240 different, 137 absent at mapped paths; two submodule entries remain outside that regular-file count. Mapped absence is not proof of absent functionality.
+
+The user explicitly approved targeted baseline edits after the audit demonstrated that strict byte-preservation blocked the missing integrations. All 365 baseline paths remain present. Existing app features are retained; 37 baseline-derived files receive targeted changes in this pass, including routing existing haptic calls through the existing preference policy. No new file, replacement root, model migration, vendored ZIP fork, Rust script, IDeviceKitten slice, project or workflow change is introduced.
+
+| Requested capability | Decision | Main-screen wiring / scope |
+| --- | --- | --- |
+| Extraction pause, resume and stop | [ADDED / COMPLETED] | Download owns NSCondition-based control; existing ZIPFoundation extraction checks at chunk progress and entry boundaries; cancellation wakes paused worker, cleanup waits for unwind, and move seals the control before committing. Expanded download card exposes controls. Existing Zip remains available for other operations. |
+| Coalesced import progress | [ALREADY COMPLETE] | Existing ProgressGate and main-thread observation retained with 256 KiB extraction buffers. No comparative speed claim or benchmark. |
+| Bubble/card icon preview | [ADDED / COMPLETED] | Bounded Info.plist and embedded PNG preview extraction with CRC checks; observed icon appears in bubble badge and expanded card. Asset-catalog-only icons honestly fall back to normal progress UI. |
+| Library → Installation settings | [ADDED / COMPLETED] | Direct toolbar button plus import-menu action present the existing InstallationView. |
+| Preferred Library import action | [ADDED / COMPLETED] | Tap + uses remembered Files/URL/file-manager choice; hold opens menu and preference picker. Existing import actions remain. |
+| Picker on launch/reopen/after install | [ADDED / COMPLETED] | Existing launch preference now has a consumer; queue-owned pending request selects Library and presents while active/idle. Added separate reopen and after-install toggles. Foreground transitions, not transient inactive events, request reopen. After-install waits for panel dismissal/cleanup. |
+| Auto-close installation panel | [ADDED / COMPLETED] | Existing preference now consumed after successful/unverified finished runs, not failed runs. Next-import also dismisses the panel when necessary. |
+| Sequential installs | [ALREADY COMPLETE] | Existing InstallQueue and batch engine retained; unverified outcome advances without claiming success. |
+| Finished — check Home Screen fallback | [ADDED / COMPLETED] | AppInstaller exposes explicit unverified outcome after delivered payload/progress disappearance; card shows fallback without Open-as-confirmed button. Pipeline gets an unverified diagnostic, not a false installed state. Timeouts without sufficient delivery evidence remain failures. |
+| Optional Home Screen minimization | [ADDED / COMPLETED] | Reuses existing UIApplication suspend helper after foreground return plus payload/install evidence, with delay and opt-in preference. iOS exposes no authoritative install-prompt-dismiss callback; this readiness inference requires device validation. |
+| Delete signed copy only after confirmation | [ADDED / COMPLETED] | Only confirmed installed result registers ownership and stages InstallCleanup. Unverified/cancelled/failed copies remain. Batch unverified result is reported as unverified error and never stages deletion. |
+| Auto-Sign removes unsigned input only after success | [ALREADY COMPLETE] | AutoSignManager success guard precedes deleteApp; failed input remains. No edit to this already-complete manager. |
+| Safe Free Up Space | [ADDED / COMPLETED] | Work leases cover downloads/imports/signing/installation/self-update; shared lock excludes cleanup and newly starting workers. Bulk safe categories narrowed to caches/logs, preserving untracked temporary/pending work. Manual storage deletion also refuses active work. |
+| Granular haptics | [ADDED / COMPLETED] | Existing settings/policy retained. Bypassing app-owned feedback calls now route through navigation/action/result categories; existing legacy migration runs from shell startup. OS-owned control haptics are not suppressed. |
+| Custom theme color matching | [ADDED / COMPLETED] | Convert selected wide-gamut UIColor to clamped six-digit sRGB before saving existing tint key; no theme replacement or palette migration. |
+| FilePickerFix | [ALREADY COMPLETE] | Existing tweak resource/build phase and TweakHandler injection retained untouched. |
+| Malformed-import protections | [ALREADY COMPLETE] | Existing archive signature, path traversal/symlink, entry-count, size and metadata gates retained; extraction additionally validates entry CRC. |
+| Clean export names | [ALREADY COMPLETE] | Existing ArchiveHandler bounded App Name Version.ipa, collision-safe move/error handling retained untouched. |
+| Revision-aware updates / ignores | [ADDED / COMPLETED] | Self updater recognizes -rN, compares numerically, selects highest eligible release and keeps exact revision identity in existing ignore set. Nonstable channel routing retained; adapter updated and idempotency tests pass. Source-catalog version semantics are not replaced by this self-update rule. |
+| Transfer-size/state diagnostics | [ADDED / COMPLETED] | Completed/failed transfer sizes, HTTP status or error domain/code and extraction timing/bytes supplement existing install-state evidence without logging account secrets. Concurrent staging gets unique subdirectories. |
+| Direct Activity Logs Share | [ADDED / COMPLETED] | Toolbar Share sits beside existing ellipsis menu; both reuse one redacted, protected-file export helper. |
+| Prebuilt IDeviceKitten | [ALREADY COMPLETE] | Slices/build integration retained; no Rust scripts or native dependency swap. |
+
+### Validation and limitations
+
+- Python test suite: 112 pass; CI-helper suite: 15 pass. Native XCTest cases authored for cooperative pause/resume/cancel/commit, cleanup leases, real ZIP fixture extraction/permissions, wide-gamut tint conversion, haptic preferences and revision comparison; not executed without Xcode.
+- Python pbxproj parse and explicit object-ID uniqueness pass. Project unchanged: no newly added Swift file or framework requires registration.
+- Changed Swift grammar checked against HEAD: no new diagnostics; known parser limitations are not native compiler failures and do not prove native type correctness.
+- Existing 365 baseline paths remain; no tracked file is deleted. Temporary reference/API verification checkouts removed before commit. No CI triggered or awaited; commit uses `[skip ci]` and is not pushed by this pass.
+- No native build, runtime extraction speed comparison, live OTA/Apple prompt, SpringBoard/biometry or physical-device acceptance is claimed. Full native verification is still required when the user lifts the CI hold.
+
+### Exact file-by-file execution log
+
+Every path below was modified, not created. Haptic-only files preserve their existing actions and replace bypassing feedback calls with existing AppHaptics policy calls.
+
+- `README.md` — User entry points, safe-cleanup scope and source-only validation limits.
+- `RyukSign/Backend/AppleID/SofuAccountRefreshCoordinator.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Backend/Observable/AppInstaller.swift` — Explicit unverified outcome, confirmation-only success, prompt-readiness minimization and installation work lease; Library install panel.
+- `RyukSign/Backend/Observable/BatchJobRunner.swift` — Reports unverified installation as unverified error without staging deletion; batch install flow.
+- `RyukSign/Backend/Observable/Download.swift` — Condition-based import control with commit boundary, preview publisher and guarded work-lease lifetime; all existing downloads/imports.
+- `RyukSign/Backend/Observable/DownloadManager+Delegates.swift` — Unique staging directories, safe suggested filename, transfer size/state logs and failed-transfer lease release; network download callbacks.
+- `RyukSign/Backend/Observable/DownloadManager.swift` — Route pause/resume/cancel to extraction control, wait for worker unwind and avoid treating cancellation as successful import; import cards and bubble. Import error haptic now uses policy.
+- `RyukSign/Backend/Observable/InstallQueue.swift` — Pending automatic-import requests, foreground/launch scheduling, unverified result handling, confirmation-only cleanup, delayed panel retirement and next-picker request; existing queue window.
+- `RyukSign/Backend/Observable/SelfUpdateManager.swift` — Revision comparison/selection/identity and self-update work lease; Settings update flow, existing channel isolation preserved.
+- `RyukSign/Backend/Observable/StorageManager.swift` — Lock-coordinated work leases and cleanup exclusion, cache/log-only safe bulk scope and protected manual deletion; Settings Storage.
+- `RyukSign/Backend/Storage/Storage+Certificate.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Backend/Storage/Storage+Imported.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Backend/Storage/Storage+Signed.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Backend/Storage/Storage+Sources.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Extensions/Color+userTint.swift` — Bounded sRGB conversion helper for wide-gamut picker colors; Appearance custom tint.
+- `RyukSign/RyukSignApp.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Utilities/CertificateAutoImporter.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Utilities/FR.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Utilities/Handlers/AppFileHandler.swift` — Existing ZIPFoundation entry extraction with pause/cancel checkpoints, CRC verification, bounded icon preview, coalesced progress, commit boundary and work lease; every IPA import.
+- `RyukSign/Utilities/Handlers/SigningHandler.swift` — Work lease protects signing files against cleanup; existing signing engines and options unchanged.
+- `RyukSign/Views/Common/Toast/Toast.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Download/DownloadBubbleView.swift` — Observed import-icon badge in existing bubble; existing progress ring retained.
+- `RyukSign/Views/Download/DownloadItemCardView.swift` — Observed icon preview and extraction pause/resume controls in expanded card.
+- `RyukSign/Views/Download/DownloadPhaseStyle.swift` — Cancel availability follows real import control/commit boundary; all existing download item controls.
+- `RyukSign/Views/Download/DownloadProgressModel.swift` — Observe icon changes through existing main-thread coalescing model; bubble/card UI.
+- `RyukSign/Views/Library/Batch/BatchSignView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Library/Install/InstallCardView.swift` — Unverified finished label/question symbol and no confirmed Open button; Library installation panel.
+- `RyukSign/Views/Library/LibraryCellView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Library/LibraryView.swift` — Preferred-action primary + button/hold menu, direct Installation toolbar action, active/idle automatic picker consumer; existing Library, Files and URL actions retained. Existing feedback routed through policy.
+- `RyukSign/Views/Modular/HomeDashboardView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Modular/SofuModularRootView.swift` — Consume pending queue requests to select Library; initialize launch automation and existing haptic preference migration. Existing navigation profiles retained.
+- `RyukSign/Views/Odysseus/Design/ODTheme.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Settings/Appearance/AppearanceView.swift` — Save selected custom tint through sRGB helper; existing ColorPicker.
+- `RyukSign/Views/Settings/Installation/InstallationView.swift` — Launch/reopen/after-install/panel-close/minimize toggles using consumed preference keys; Settings and Library toolbar.
+- `RyukSign/Views/Settings/Logs/LogsHistoryView.swift` — Direct Share beside menu; one redacted protected export helper for both entry points; Activity Logs.
+- `RyukSign/Views/Settings/Storage/AutoCleanupView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Settings/Storage/StorageView.swift` — Accurate cache/log-only confirmation and no false success when active-work cleanup is skipped; Free Up Space.
+- `RyukSign/Views/Signing/SigningView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Sources/Apps/DownloadButtonView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Sources/Apps/SourceUpdatesView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Sources/Apps/UpdateAllView.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSign/Views/Sources/SourcesAddView+Repositories.swift` — Haptic-only integration: existing screen/storage/certificate feedback now respects navigation/action/result preferences; action logic and existing UI are unchanged.
+- `RyukSignTests/NativeRuntimeTests.swift` — Native tests for control state, cleanup exclusion, revision identity, sRGB/haptics and ZIP fixture/permissions; authored, not locally run.
+- `SOURCE_AUDIT_TRACKER.md` — Pinned-reference comparison, feature matrix, authorization/preservation evidence and complete execution log.
+- `scripts/configure_channel.py` — Keep existing release-channel adapter idempotent against revised updater source; no workflow/build transport changes.
+- `tests/test_native_store_polish.py` — Source regression checks for actual extraction control, cleanup, preferred import and direct redacted log sharing; local Python suite.
+
+Additional local packaged-runtime regression suite: 144 tests pass with nine environment-dependent skips. This is separate from native XCTest execution. Final grammar review compares error nodes with the pre-pass commit, rather than claiming unchanged baseline parser diagnostics are compiler validation.

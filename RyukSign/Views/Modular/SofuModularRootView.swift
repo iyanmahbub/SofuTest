@@ -39,6 +39,7 @@ struct SofuModularRootView: View {
     @AppStorage("Feather.userTintColor") private var nativeTint = "#848ef9"
     @AppStorage("Feather.userInterfaceStyle") private var nativeStyle = 0
     @ObservedObject private var pipeline = ODSignPipeline.shared
+    @ObservedObject private var installQueue = InstallQueue.shared
     @ObservedObject private var legacySelection = TabSelectionObserver.shared
     @State private var selected: SofuEcosystemTab = SofuEcosystemTab.launchTab(defaults: .standard)
     @State private var lastContent: SofuEcosystemTab = SofuEcosystemTab.launchTab(defaults: .standard)
@@ -56,6 +57,13 @@ struct SofuModularRootView: View {
             .tint(Color(hex: nativeTint))
             .preferredColorScheme(nativeStyle == 1 ? .light : nativeStyle == 2 ? .dark : nil)
             .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
+            .task {
+                AppHaptics.migratePreferences()
+                installQueue.requestAutomaticImport(isLaunch: true)
+            }
+            .onReceive(installQueue.$pendingImportRequest) { pending in
+                if pending { scopedSearch = false; selected = .library }
+            }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showTabCustomization) {
                 NavigationStack {

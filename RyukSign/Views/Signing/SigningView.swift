@@ -250,7 +250,7 @@ extension SigningView {
 			return
 		}
 
-		NBHaptic.tap()
+		AppHaptics.action()
 		_isSigning = true
 		if _autoShowLogs { _isLogPresenting = true }
 

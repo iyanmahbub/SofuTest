@@ -154,9 +154,9 @@ final class ToastManager: ObservableObject {
 
 	private func _haptic(for kind: ToastKind) {
 		switch kind {
-		case .success: NBHaptic.notify(.success)
-		case .error: NBHaptic.notify(.error)
-		case .info, .undo: NBHaptic.tap()
+		case .success: AppHaptics.result(.success)
+		case .error: AppHaptics.result(.error)
+		case .info, .undo: AppHaptics.notice()
 		}
 	}
 

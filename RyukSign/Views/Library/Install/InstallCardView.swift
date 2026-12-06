@@ -20,6 +20,7 @@ struct InstallCardView: View {
 			InstallProgressView(app: installer.app, viewModel: installer.viewModel)
 			InstallStatusView(
 				app: installer.app,
+                finishedUnverified: installer.finishedUnverified,
 				viewModel: installer.viewModel,
 				upcoming: upcoming,
 				onCancel: onCancel
@@ -39,6 +40,7 @@ struct InstallCardView: View {
 /// Observes the status model directly
 private struct InstallStatusView: View {
 	var app: AppInfoPresentable
+    var finishedUnverified: Bool
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	var upcoming: [AnyApp]
 	var onCancel: () -> Void
@@ -80,7 +82,7 @@ private struct InstallStatusView: View {
 
 	@ViewBuilder
 	private func _status() -> some View {
-		Label(viewModel.statusLabel, systemImage: viewModel.statusImage)
+		Label(finishedUnverified ? "Finished — check Home Screen" : viewModel.statusLabel, systemImage: finishedUnverified ? "questionmark.circle" : viewModel.statusImage)
 			.foregroundStyle(viewModel.isFailed ? Color.red : .primary)
 			.padding()
 			.labelStyle(.titleAndIcon)
@@ -104,7 +106,7 @@ private struct InstallStatusView: View {
 				} message: {
 					Text(InstallFailureDiagnostics.report(app: app, message: failure.message))
 				}
-			} else if viewModel.isCompleted {
+			} else if viewModel.isCompleted && !finishedUnverified {
 				Button {
 					UIApplication.openApp(with: app.identifier ?? "")
 				} label: {

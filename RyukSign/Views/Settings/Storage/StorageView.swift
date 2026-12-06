@@ -139,7 +139,7 @@ private extension StorageView {
 				Button(role: .destructive) {
 					DestructiveConfirm.present(
 						title: .localized("Free Up Space"),
-						message: .localized("Clears caches, logs, temp files and leftovers. Your apps, tweaks and certificates stay.")
+						message: .localized("Clears caches and logs when no work is active. Temporary files, pending imports, apps, tweaks and certificates stay.")
 					) {
 						_clear()
 					}
@@ -171,9 +171,9 @@ private extension StorageView {
 	func _clear() {
 		_isClearing = true
 		Task {
-			await _manager.clear(StorageCategory.safeToClear)
+            let cleared = await _manager.clear(StorageCategory.safeToClear)
 			_isClearing = false
-			Toast.success(.localized("Space freed"))
+            if cleared { Toast.success(.localized("Space freed")) }
 		}
 	}
 }

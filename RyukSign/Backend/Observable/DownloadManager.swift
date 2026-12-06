@@ -568,8 +568,12 @@ class DownloadManager: NSObject, ObservableObject {
 		DispatchQueue.global().async {
 			FR.handlePackageFile(url, download: download) { result in
 				switch result {
-				case .failure(let error):
-					UINotificationFeedbackGenerator().notificationOccurred(.error)
+                case .failure(let error):
+                    if download.importControl.isCancelled {
+                        DispatchQueue.main.async { self.finishImport(of: download) }
+                        return
+                    }
+                    AppHaptics.result(.error)
 
 					if let completion = completion {
 						// Caller owns the error UI; don't also fire the generic delegate alert.
@@ -597,6 +601,10 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	func resumeDownload(_ download: Download) {
+        if download.isImporting {
+            if download.importControl.setPaused(false) { download.isPaused = false; objectWillChange.send() }
+            return
+        }
 		if download.resumeData == nil {
 			download.resumeData = loadResumeData(for: download)
 		}
@@ -635,6 +643,10 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 
 	func pauseDownload(_ download: Download) {
+        if download.isImporting {
+            if download.importControl.setPaused(true) { download.isPaused = true; objectWillChange.send() }
+            return
+        }
 		download.task?.cancel { resumeData in
 			download.resumeData = resumeData
 			self.saveResumeData(for: download)
@@ -644,6 +656,16 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	func cancelDownload(_ download: Download) {
+        if download.isImporting {
+            guard download.importControl.canControl else { return }
+            download.importControl.cancel()
+            download.isPaused = false
+            objectWillChange.send()
+            Task { @MainActor in ODSignPipeline.shared.downloadCancelled(download.id) }
+            FileLogger.log("import cancellation requested; waiting for extraction worker", category: "import")
+            return // The extraction worker owns its files until it unwinds.
+        }
+        download.releaseWork()
         Task { @MainActor in ODSignPipeline.shared.downloadCancelled(download.id) }
 		download.task?.cancel()
 		download.isActive = false
@@ -742,7 +764,11 @@ class DownloadManager: NSObject, ObservableObject {
 
 		FR.handlePackageFile(url, download: dl) { result in
 			switch result {
-			case .failure(let error):
+            case .failure(let error):
+                if dl.importControl.isCancelled {
+                    DispatchQueue.main.async { self.finishImport(of: dl) }
+                    return
+                }
                 DiagnosticLogManager.record(error, phase: "Import", file: url)
 				let message = String.localized("Import failed: %@", arguments: error.localizedDescription)
 				if self.isAppInBackground {
@@ -817,12 +843,12 @@ class DownloadManager: NSObject, ObservableObject {
             Task { @MainActor in ODSignPipeline.shared.downloadFailed(download.id, message: error.localizedDescription) }
         }
 		download.isActive = false
-        record(download, error: error)
+        if !download.importControl.isCancelled { record(download, error: error) }
 		endImport(for: download)
 
 		// Drop from activity tracking only once archiving completes (not on download finish).
 		if error == nil {
-			completedDownloadNames.append(download.fileName)
+            if !download.importControl.isCancelled { completedDownloadNames.append(download.fileName) }
 			allActivityDownloads.removeValue(forKey: download.id)
 			finishedDownloadingIDs.remove(download.id)
 		}

@@ -62,7 +62,11 @@ final class SelfUpdateManager: NSObject, ObservableObject {
     }
 
     static var installedReleaseVersion: String {
-        guard releaseChannel != "stable" else { return Bundle.main.version }
+        if releaseChannel == "stable" {
+            let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+            guard let revision = Int(build), revision > 0 else { return Bundle.main.version }
+            return Bundle.main.version + "-r" + String(revision)
+        }
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
         return Bundle.main.version + "." + build
     }
@@ -160,7 +164,7 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 		do {
 			let releases = try await fetchReleases(page: 1)
 			latest = releases.first { !$0.isPrerelease } ?? releases.first
-			latestSemver = releases.first { $0.isSemver && (!$0.isPrerelease || Self.releaseChannel != "stable") }
+			latestSemver = releases.filter { $0.isSemver && (!$0.isPrerelease || Self.releaseChannel != "stable") }.max { Self.compare($0.version, $1.version) == .orderedAscending }
 			UserDefaults.standard.set(Date(), forKey: Keys.lastCheck)
 			recomputeAvailable()
 		} catch {
@@ -242,14 +246,14 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 	}
 
 	static func isSemver(_ version: String) -> Bool {
-		version.range(of: #"^\d+(\.\d+)+$"#, options: .regularExpression) != nil
+		version.range(of: #"^\d+(\.\d+)+(-r[1-9]\d*)?$"#, options: .regularExpression) != nil
 	}
 
 	// MARK: - Version compare
 
 	static func compare(_ a: String, _ b: String) -> ComparisonResult {
 		func parts(_ s: String) -> [Int] {
-			s.split(whereSeparator: { $0 == "." || $0 == "-" }).map { Int($0) ?? 0 }
+			s.replacingOccurrences(of: "-r", with: ".").split(whereSeparator: { $0 == "." || $0 == "-" }).map { Int($0) ?? 0 }
 		}
 		let l = parts(a), r = parts(b)
 		for i in 0..<max(l.count, r.count) {
@@ -281,6 +285,8 @@ final class SelfUpdateManager: NSObject, ObservableObject {
 
 	@MainActor
 	func performUpdate(to release: SelfUpdateRelease) async {
+        let work = StorageWorkLease()
+        defer { withExtendedLifetime(work) {} }
 		guard canSelfInstall else {
 			let message: String = method == .server
 				? .localized("The updater server isn't available in this build.")

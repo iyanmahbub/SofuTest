@@ -12,6 +12,10 @@ import NimbleExtensions
 
 // MARK: - View
 struct LibraryView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var installQueue = InstallQueue.shared
+    @State private var showInstallation = false
+    @AppStorage("SofuTest.preferredImportAction") private var preferredImport = "files"
     @Environment(\.sofuScopedQuery) private var scopedQuery
     @StateObject var downloadManager = DownloadManager.shared
     @ObservedObject private var tabSelection = TabSelectionObserver.shared
@@ -95,6 +99,14 @@ struct LibraryView: View {
                 else { mainContent }
             }
                 .task { await ODCertificateStatusStore.shared.checkAllIfNeeded() }
+                .sheet(isPresented: $showInstallation) { InstallationView() }
+                .onReceive(installQueue.$pendingImportRequest) { pending in
+                    if pending { DispatchQueue.main.async { presentAutomaticPicker() } }
+                }
+                .onChange(of: scenePhase) { phase in
+                    if phase == .active { presentAutomaticPicker() }
+                }
+                .onAppear { presentAutomaticPicker() }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     SofuLibrarySectionPicker().padding(.vertical, 8).frame(maxWidth: .infinity)
                         .background(.bar)
@@ -126,10 +138,32 @@ struct LibraryView: View {
                         if !_editMode.isEditing {
                             Menu {
                                 importMenuActions
+                                Divider()
+                                Picker("Preferred Import Action", selection: $preferredImport) {
+                                    Text("Import from Files").tag("files")
+                                    Text("Import from URL").tag("url")
+                                    Text("In-App File Manager").tag("manager")
+                                }
+                                Button("Installation Settings", systemImage: "arrow.down.app") { showInstallation = true }
                             } label: {
                                 Image(systemName: "plus")
                                     .accessibilityLabel(String.localized("Add"))
+                            } primaryAction: {
+                                AppHaptics.action()
+                                switch preferredImport {
+                                case "url": _isDownloadingPresenting = true
+                                case "manager": _showFiles = true
+                                default: openIPAPicker()
+                                }
                             }
+                        }
+                    }
+
+                    ToolbarItem(placement: .topBarLeading) {
+                        if !_editMode.isEditing {
+                            Button { AppHaptics.navigation(); showInstallation = true } label: {
+                                Image(systemName: "arrow.down.app")
+                            }.accessibilityLabel("Installation Settings")
                         }
                     }
 
@@ -189,8 +223,8 @@ struct LibraryView: View {
                             Button(scope.displayName) { _showContainer = false; _selectedScope = scope }
                                 .buttonStyle(.bordered).tint(!_showContainer && _selectedScope == scope ? .accentColor : .secondary)
                         }
-                        Button("Container") { NBHaptic.tap(); _showContainer = true; _editMode = .inactive; _selectedAppUUIDs.removeAll() }.buttonStyle(.bordered).tint(_showContainer ? .accentColor : .secondary)
-                        Button("Updates") { NBHaptic.tap(); _showContainer = false; _selectedScope = .updates }
+                        Button("Container") { AppHaptics.action(); _showContainer = true; _editMode = .inactive; _selectedAppUUIDs.removeAll() }.buttonStyle(.bordered).tint(_showContainer ? .accentColor : .secondary)
+                        Button("Updates") { AppHaptics.action(); _showContainer = false; _selectedScope = .updates }
                             .buttonStyle(.bordered).tint(!_showContainer && _selectedScope == .updates ? .accentColor : .secondary)
                     }.font(.caption).padding(.horizontal, 20).padding(.vertical, 6)
                     }
@@ -439,15 +473,34 @@ struct LibraryView: View {
         .disabled(isDisabled || _selectedAppUUIDs.isEmpty)
     }
 
+    private func openIPAPicker() {
+        guard !installQueue.isSheetPresented, !showInstallation, !_showFiles,
+              _selectedInfoAppPresenting == nil, _selectedSigningAppPresenting == nil,
+              _batchRequest == nil else { return }
+        DocumentPicker.open([.ipa, .tipa], multiple: true, folder: .apps) { urls in
+            for url in urls { downloadManager.startArchive(from: url, id: "FeatherManualDownload_\(UUID().uuidString)") }
+        }
+    }
+
+    private func presentAutomaticPicker() {
+        guard installQueue.pendingImportRequest, scenePhase == .active,
+              !installQueue.isSheetPresented, !showInstallation, !_showFiles,
+              !_isDownloadingPresenting, _selectedInfoAppPresenting == nil,
+              _selectedSigningAppPresenting == nil, _batchRequest == nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            guard scenePhase == .active, UIApplication.shared.applicationState == .active, installQueue.pendingImportRequest,
+                  UIApplication.topViewController()?.presentedViewController == nil,
+                  !(UIApplication.topViewController() is UIDocumentPickerViewController) else { return }
+            installQueue.pendingImportRequest = false
+            openIPAPicker()
+        }
+    }
+
     // MARK: Import Menu Actions
     @ViewBuilder
     private var importMenuActions: some View {
         Button(.localized("Import from Files"), systemImage: "folder") {
-            DocumentPicker.open([.ipa, .tipa], multiple: true, folder: .apps) { urls in
-                for url in urls {
-                    downloadManager.startArchive(from: url, id: "FeatherManualDownload_\(UUID().uuidString)")
-                }
-            }
+            openIPAPicker()
         }
         Button("In-App File Manager", systemImage: "folder") { _showFiles = true }
         Button(.localized("Import from URL"), systemImage: "globe") {

@@ -14,6 +14,7 @@ import IDeviceSwift
 final class AppInstaller: ObservableObject {
 	enum Outcome {
 		case installed
+        case finishedUnverified
 		case cancelled
 		case exported(URL?)
 	}
@@ -22,6 +23,10 @@ final class AppInstaller: ObservableObject {
 	let viewModel: InstallerStatusViewModel
 
 	@Published var fallbackPage: URL?
+    @Published private(set) var finishedUnverified = false
+    private var minimizedAfterPrompt = false
+    private var promptClosed = false
+    private var workLease: StorageWorkLease? = StorageWorkLease()
 
 	private let _isSharing: Bool
 	private let _installationMethod = UserDefaults.standard.integer(forKey: "Feather.installationMethod")
@@ -197,15 +202,17 @@ final class AppInstaller: ObservableObject {
 			_armDeclineWatch()
 		case .sendingPayload:
 			fallbackPage = nil
-			_disarmDeclineWatch()
+            _declineCheck?.cancel()
+            _minimizeAfterPromptIfReady()
 			if _installationMethod == 0 { _startProgressPolling() }
 		case .installing where _installationMethod == 0:
+            _minimizeAfterPromptIfReady()
 			_payloadSentAt = _payloadSentAt ?? Date()
 			_startProgressPolling()
 		case .completed(let result):
 			_progressTask?.cancel()
 			_progressTask = nil
-			_finish(result.map { .installed })
+			_finish(result.map { self.finishedUnverified ? .finishedUnverified : .installed })
 		case .broken(let error):
 			_progressTask?.cancel()
 			_progressTask = nil
@@ -243,11 +250,31 @@ final class AppInstaller: ObservableObject {
 			object: nil,
 			queue: .main
 		) { [weak self] _ in
-			MainActor.assumeIsolated { self?._scheduleDeclineCheck(after: 3) }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self._scheduleDeclineCheck(after: 3)
+                self.promptClosed = true
+                self._minimizeAfterPromptIfReady()
+            }
 		}
 
 		_scheduleDeclineCheck(after: 60)
 	}
+
+    private func _minimizeAfterPromptIfReady() {
+        guard promptClosed, !minimizedAfterPrompt,
+              UserDefaults.standard.bool(forKey: "SofuTest.minimizeAfterInstallPrompt") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self, !self._hasFinished, !self.minimizedAfterPrompt,
+                  self.fallbackPage == nil, UIApplication.shared.applicationState == .active else { return }
+            switch self.viewModel.status {
+            case .sendingPayload, .installing:
+                self.minimizedAfterPrompt = true
+                UIApplication.shared.suspend()
+            default: break
+            }
+        }
+    }
 
 	private func _scheduleDeclineCheck(after delay: TimeInterval) {
 		_declineCheck?.cancel()
@@ -300,6 +327,7 @@ final class AppInstaller: ObservableObject {
 		let completion = _completion
 		_completion = nil
 		_release()
+        workLease = nil
 		completion?(result)
 	}
 
@@ -386,13 +414,19 @@ final class AppInstaller: ObservableObject {
         let replaced = after != nil && after != before
         FileLogger.log("install observation ended (\(reason)), started=\(started), delivered=\(delivered), peak=\(peak), installed: \(after?.description ?? "none"), replaced=\(replaced)", category: "install")
 
-        if !replaced, Self.detectsRejection {
-            let message = "SufoStore could not confirm that iOS installed this app. This is not an exact iOS rejection reason.\n\nObservation: \(reason)\nPayload delivered: \(delivered ? "yes" : "no")\nPeak observed progress: \(Int(peak * 100))%\n\nCheck whether the app is present on your Home Screen before retrying. If the same version was already installed, the installation may not be observable. Use Details for safe diagnostic steps; do not delete your existing app without a backup."
-            viewModel.status = .broken(Self.error(message))
+        guard replaced else {
+            if delivered && (reason == "progress ended" || reason == "progress hidden" || !Self.detectsRejection) {
+                finishedUnverified = true
+                FileLogger.log("finished without registration confirmation; preserving signed copy", category: "install")
+                viewModel.installProgress = 1
+                viewModel.status = .completed(.success(Void()))
+            } else {
+                viewModel.status = .broken(Self.error("Installation could not be confirmed. This is not an exact iOS rejection reason. Observation: \(reason); payload delivered: \(delivered); started: \(started); peak observed progress: \(Int(peak * 100))%. Check the Home Screen. The signed copy has been kept. Use Details for safe diagnostic steps; do not delete an existing app without a backup."))
+            }
             return
         }
 
 		viewModel.installProgress = 1.0
-		viewModel.status = .completed(.success(()))
+		viewModel.status = .completed(.success(Void()))
 	}
 }

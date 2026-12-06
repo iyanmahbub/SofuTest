@@ -67,19 +67,19 @@ enum ODTheme {
 	static let unknown = Color(hex: "#8E8E93")
 
 	static func lightImpact() {
-		UIImpactFeedbackGenerator(style: .light).impactOccurred()
+		AppHaptics.action()
 	}
 
 	static func success() {
-		UINotificationFeedbackGenerator().notificationOccurred(.success)
+		AppHaptics.result(.success)
 	}
 
 	static func warning() {
-		UINotificationFeedbackGenerator().notificationOccurred(.warning)
+		AppHaptics.result(.warning)
 	}
 
 	static func failure() {
-		UINotificationFeedbackGenerator().notificationOccurred(.error)
+		AppHaptics.result(.error)
 	}
 }
 

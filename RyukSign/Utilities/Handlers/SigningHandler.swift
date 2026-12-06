@@ -11,6 +11,7 @@ import UIKit
 import OSLog
 
 final class SigningHandler: NSObject {
+    private let workLease = StorageWorkLease()
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
 	private var _movedAppPath: URL?

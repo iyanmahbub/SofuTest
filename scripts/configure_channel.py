@@ -113,6 +113,14 @@ def configure_updater(root):
     if not path.exists(): return
     source = path.read_text()
     for old, new in UPDATER_EDITS:
+        new = new.replace('        guard releaseChannel != "stable" else { return Bundle.main.version }',
+            '        if releaseChannel == "stable" {\n'
+            '            let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""\n'
+            '            guard let revision = Int(build), revision > 0 else { return Bundle.main.version }\n'
+            '            return Bundle.main.version + "-r" + String(revision)\n'
+            '        }')
+        new = new.replace('latestSemver = releases.first { $0.isSemver && (!$0.isPrerelease || Self.releaseChannel != "stable") }',
+            'latestSemver = releases.filter { $0.isSemver && (!$0.isPrerelease || Self.releaseChannel != "stable") }.max { Self.compare($0.version, $1.version) == .orderedAscending }')
         if old in source: source = source.replace(old, new, 1)
         elif new not in source: raise ValueError('Self-update source changed; review the channel adapter before building')
     path.write_text(source)

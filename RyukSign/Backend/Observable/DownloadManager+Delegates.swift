@@ -24,7 +24,8 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			}
 		}
 		
-		let customTempDir = FileManager.default.downloadStaging
+        FileLogger.log("transfer complete received=\(downloadTask.countOfBytesReceived) expected=\(downloadTask.countOfBytesExpectedToReceive) status=\((downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0)", category: "download")
+		let customTempDir = FileManager.default.downloadStaging.appendingPathComponent(UUID().uuidString, isDirectory: true)
 		
 		do {
             if let response = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(response.statusCode) {
@@ -35,7 +36,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			try FileManager.default.createDirectoryIfNeeded(at: customTempDir)
 
 			let suggestedFileName = downloadTask.response?.suggestedFilename ?? download.fileName
-			let destinationURL = customTempDir.appendingPathComponent(suggestedFileName)
+			let destinationURL = customTempDir.appendingPathComponent((suggestedFileName as NSString).lastPathComponent)
 
 			try FileManager.default.removeFileIfNeeded(at: destinationURL)
 			try FileManager.default.moveItem(at: location, to: destinationURL)
@@ -171,6 +172,8 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	}
 
 	private func fail(_ download: Download, error: Error, status: String) {
+        download.releaseWork()
+        FileLogger.log("transfer failed received=\(download.bytesDownloaded) expected=\(download.totalBytes) domain=\((error as NSError).domain) code=\((error as NSError).code)", category: "download")
         Task { @MainActor in ODSignPipeline.shared.downloadFailed(download.id, message: error.localizedDescription) }
 		if isAppInBackground {
 			sendCompletionNotification(for: download, status: status)

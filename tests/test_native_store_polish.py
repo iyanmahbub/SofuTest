@@ -34,6 +34,28 @@ class NativeStorePolishTests(unittest.TestCase):
         self.assertIn('content.tabBarMinimizeBehavior(.onScrollDown)', root)
         self.assertIn('ODDiscoverView(showsSearch: true)', root)
 
+    def test_korsign_controls_are_wired_to_real_workers(self):
+        download = (ROOT/'RyukSign/Backend/Observable/Download.swift').read_text()
+        extractor = (ROOT/'RyukSign/Utilities/Handlers/AppFileHandler.swift').read_text()
+        queue = (ROOT/'RyukSign/Backend/Observable/InstallQueue.swift').read_text()
+        library = (ROOT/'RyukSign/Views/Library/LibraryView.swift').read_text()
+        storage = (ROOT/'RyukSign/Backend/Observable/StorageManager.swift').read_text()
+        logs = (ROOT/'RyukSign/Views/Settings/Logs/LogsHistoryView.swift').read_text()
+        self.assertIn('while paused && !cancelled { condition.wait() }', download)
+        self.assertIn('tracker.cancel()', extractor)
+        self.assertIn('checkpoint(commit: true)', extractor)
+        self.assertIn('guard crc == entry.checksum', extractor)
+        self.assertIn('case .success(.finishedUnverified):', queue)
+        unverified = queue.split('case .success(.finishedUnverified):')[1].split('case .success(.installed):')[0]
+        self.assertNotIn('InstallCleanup.stage', unverified)
+        self.assertIn('primaryAction:', library)
+        self.assertIn('Preferred Import Action', library)
+        self.assertIn('showInstallation = true', library)
+        self.assertIn('static let safeToClear: [StorageCategory] = [.caches, .logs]', storage)
+        self.assertIn('StorageWorkLease.withCleanup', storage)
+        self.assertIn('.accessibilityLabel("Share Activity Logs")', logs)
+        self.assertIn('DiagnosticLogManager.redact(FileLogger.readAll())', logs)
+
     def test_account_switch_restores_credentials_not_just_display(self):
         source = (ROOT/'RyukSign/Backend/AppleID/ODAppleIDManager.swift').read_text()
         self.assertIn('for key in Self.sessionKeys { ODKeychain.set(saved.values[key], for: key) }', source)

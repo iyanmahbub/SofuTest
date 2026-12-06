@@ -173,7 +173,7 @@ struct UpdateAllView: View {
 		.contentShape(Rectangle())
 		.onTapGesture {
 			guard download == nil else { return }
-			NBHaptic.selection()
+			AppHaptics.navigation()
 			_choices[update.id] = choice == nil ? update.best : nil
 		}
 	}
@@ -196,7 +196,7 @@ struct UpdateAllView: View {
 
 	private func _start() {
 		guard !_selected.isEmpty else { return }
-		NBHaptic.notify(.success)
+		AppHaptics.result(.success)
 		for candidate in _selected {
 			DownloadManager.shared.startDownload(for: candidate.app, then: _action)
 		}

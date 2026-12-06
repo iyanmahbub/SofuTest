@@ -403,7 +403,7 @@ struct BatchSignView: View {
 			return
 		}
 
-		NBHaptic.tap()
+		AppHaptics.action()
 		_runner = BatchJobRunner(
 			apps: apps,
 			mode: mode,

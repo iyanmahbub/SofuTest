@@ -94,7 +94,7 @@ struct DownloadButtonView: View {
 							.transition(.scale.combined(with: .opacity))
 					} else if installedApp.isDowngrade {
 						Button {
-							NBHaptic.tap()
+							AppHaptics.action()
 							downloadManager.startDownload(for: app)
 						} label: {
 							HStack(spacing: 4) {
@@ -137,7 +137,7 @@ struct DownloadButtonView: View {
 						}
 
 						Button {
-							NBHaptic.tap()
+							AppHaptics.action()
 							downloadManager.startDownload(for: app)
 						} label: {
 							Label(.localized("Download Again"), systemImage: "arrow.down.circle")
@@ -155,7 +155,7 @@ struct DownloadButtonView: View {
 				}
 			} else if !isCheckingInstalled {
 				Button {
-					NBHaptic.tap()
+					AppHaptics.action()
 					downloadManager.startDownload(for: app)
 				} label: {
 					HStack(spacing: 4) {

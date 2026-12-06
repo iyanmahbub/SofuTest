@@ -21,6 +21,13 @@ struct InstallationView: View {
 	// MARK: Body
     var body: some View {
 		NBList(.localized("Installation")) {
+            Section("Import & Install Automation") {
+                automationToggle("Open IPA Picker on Launch", key: "SofuTest.autoOpenPickerOnLaunch")
+                automationToggle("Open IPA Picker on Reopen", key: "SofuTest.autoOpenPickerOnReopen")
+                automationToggle("Open IPA Picker After Install", key: "SofuTest.autoOpenPickerAfterInstall")
+                automationToggle("Auto-Close Installation Panel", key: "SofuTest.autoCloseInstallPanel")
+                automationToggle("Minimize After Install Prompt", key: "SofuTest.minimizeAfterInstallPrompt")
+            }
 			Section {
 				Picker(.localized("Installation Type"), systemImage: "arrow.down.app", selection: $_installationMethod) {
 					ForEach(_installationMethods.indices, id: \.description) { index in
@@ -53,4 +60,11 @@ struct InstallationView: View {
 		}
 		.animation(.default, value: _installationMethod)
     }
+    private func automationToggle(_ title: String, key: String) -> some View {
+        Toggle(title, isOn: Binding(
+            get: { UserDefaults.standard.bool(forKey: key) },
+            set: { UserDefaults.standard.set($0, forKey: key) }
+        ))
+    }
+
 }

@@ -45,7 +45,7 @@ struct LibraryCellView: View {
 	
 	private func _toggleSelection() {
 		guard let uuid = app.uuid else { return }
-		NBHaptic.selection()
+		AppHaptics.navigation()
 		if selectedAppUUIDs.contains(uuid) {
 			selectedAppUUIDs.remove(uuid)
 		} else {
@@ -83,7 +83,7 @@ struct LibraryCellView: View {
 
 				if let update, let onUpdate, !isEditing {
 					Button {
-						NBHaptic.tap()
+						AppHaptics.action()
 						onUpdate(update)
 					} label: {
 						HStack(spacing: 4) {
@@ -239,7 +239,7 @@ extension LibraryCellView {
                 ODGetButton(app: entry.app)
             } else if let installedStatus {
                 Button(installedStatus.title) {
-                    NBHaptic.tap()
+                    AppHaptics.action()
                     if installedStatus.updateAvailable {
                         if let update, let onUpdate { onUpdate(update) }
                         else if app.isSigned { InstallQueue.shared.enqueue(app) }
@@ -248,7 +248,7 @@ extension LibraryCellView {
                 }.font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor)
             } else if app.isSigned {
 				Button {
-					NBHaptic.tap()
+					AppHaptics.action()
 					InstallQueue.shared.enqueue(app)
 				} label: {
 					FRExpirationPillView(
@@ -259,7 +259,7 @@ extension LibraryCellView {
 				}
 			} else {
 				Button {
-					NBHaptic.tap()
+					AppHaptics.action()
 					selectedSigningAppPresenting = AnyApp(base: app)
 				} label: {
 					FRExpirationPillView(

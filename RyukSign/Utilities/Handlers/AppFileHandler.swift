@@ -7,10 +7,12 @@
 
 import Foundation
 import Zip
+import ZIPFoundation
 import SwiftUI
 import OSLog
 
 final class AppFileHandler: NSObject, @unchecked Sendable {
+    private let workLease = StorageWorkLease()
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
 	private let _uniqueWorkDir: URL
@@ -103,6 +105,34 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		Zip.addCustomFileExtension("tipa")
 	}()
 
+    private func _loadImportIcon(_ archive: Archive) {
+        guard let download = _download,
+              let info = archive.first(where: { $0.path.split(separator: "/").count == 3 && $0.path.hasPrefix("Payload/") && $0.path.hasSuffix(".app/Info.plist") }),
+              info.uncompressedSize <= 2_097_152 else { return }
+        do {
+            var data = Data()
+            let crc = try archive.extract(info) { try download.importControl.checkpoint(); data.append($0) }
+            guard crc == info.checksum,
+                  let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { return }
+            let icons = plist["CFBundleIcons"] as? [String: Any]
+            let primary = icons?["CFBundlePrimaryIcon"] as? [String: Any]
+            let name = (primary?["CFBundleIconFiles"] as? [String])?.last
+                ?? (plist["CFBundleIconFiles"] as? [String])?.last ?? plist["CFBundleIconFile"] as? String
+            guard let name else { return }
+            let stem = (name as NSString).deletingPathExtension
+            let prefix = String(info.path.dropLast("Info.plist".count))
+            for suffix in ["@3x.png", "@2x.png", ".png", ""] {
+                guard let entry = archive[prefix + stem + suffix], entry.type == .file, entry.uncompressedSize <= 8_388_608 else { continue }
+                var imageData = Data()
+                let checksum = try archive.extract(entry) { try download.importControl.checkpoint(); imageData.append($0) }
+                if checksum == entry.checksum, let image = UIImage(data: imageData) {
+                    DispatchQueue.main.async { download.appIcon = image }
+                    return
+                }
+            }
+        } catch { /* Preview is optional; normal extraction reports archive failures. */ }
+    }
+
 	func extract() async throws {
 		_ = Self.registerZipExtensions
 
@@ -115,10 +145,35 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
                     do {
                         try SofuPackageIntegrity.validateIPA(at: self._ipa)
                         let gate = ProgressGate()
-                        try Zip.unzipFile(self._ipa, destination: self._uniqueWorkDir, overwrite: true, password: nil, progress: { progress in
-                            guard let download, gate.admit(progress) else { return }
-                            DispatchQueue.main.async { download.unpackageProgress = progress }
-                        })
+                        let archive = try Archive(url: self._ipa, accessMode: .read)
+                        self._loadImportIcon(archive)
+                        let total = max(1, archive.reduce(Int64(0)) { $0 + Int64($1.uncompressedSize) })
+                        var completed: Int64 = 0
+                        let started = Date()
+                        for entry in archive {
+                            try download?.importControl.checkpoint()
+                            let target = self._uniqueWorkDir.appendingPathComponent(entry.path)
+                            guard target.standardizedFileURL.path.hasPrefix(self._uniqueWorkDir.path + "/") else {
+                                throw self._error(.extract, reason: "Unsafe archive path.")
+                            }
+                            let progress = Progress(totalUnitCount: Int64(entry.uncompressedSize))
+                            let base = completed
+                            let observation = progress.observe(\.completedUnitCount, options: [.new]) { tracker, _ in
+                                do { try download?.importControl.checkpoint() }
+                                catch { tracker.cancel() }
+                                let fraction = Double(base + tracker.completedUnitCount) / Double(total)
+                                if let download, gate.admit(fraction) {
+                                    DispatchQueue.main.async { download.unpackageProgress = min(0.99, fraction) }
+                                }
+                            }
+                            defer { observation.invalidate() }
+                            if entry.type == .directory, self._fileManager.fileExists(atPath: target.path) { continue }
+                            let crc = try archive.extract(entry, to: target, bufferSize: 256 * 1024, progress: progress)
+                            guard crc == entry.checksum else { throw self._error(.extract, reason: "Archive checksum mismatch.") }
+                            completed += Int64(entry.uncompressedSize)
+                        }
+                        try download?.importControl.checkpoint()
+                        FileLogger.log("extracted bytes=\(completed) duration=\(Date().timeIntervalSince(started))s", category: "import")
                         self.uniqueWorkDirPayload = self._uniqueWorkDir.appendingPathComponent("Payload")
                         continuation.resume()
                     } catch { continuation.resume(throwing: error) }
@@ -135,6 +190,9 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 	}
 
 	func move() async throws {
+        // Do not block MainActor if the user paused between extraction and move.
+        let control = _download?.importControl
+        try await Task.detached(priority: .utility) { try control?.checkpoint(commit: true) }.value
 		guard let payloadURL = uniqueWorkDirPayload else {
 			Logger.misc.error("[\(self._uuid)] Payload URL is nil")
 			throw _error(.payload, reason: .localized("The Payload folder was missing after extraction. The IPA may be malformed."))
