@@ -56,7 +56,7 @@ jobs:
             ${{ runner.temp }}/qa-results/*.xcresult
             ${{ runner.temp }}/qa-results/*.json
           retention-days: 14
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: success() && github.event_name != 'pull_request' && steps.cache.outputs.hit != 'true'
         with:
           path: |
