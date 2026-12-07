@@ -20,9 +20,10 @@ struct UpdatesSettingsView: View {
 	private let _certificates = Storage.shared.getAllCertificates()
 
 	var body: some View {
-		NBList(.localized("RyukSign Updates")) {
+		NBList(.localized("SufoStore Updates")) {
 			_statusSection
 			_optionsSection
+            UpdateSchedulingControlsSections()
 			if !_manager.ignoredVersions.isEmpty { _ignoredSection }
 			Section {
 				NavigationLink(destination: AllVersionsView()) {
@@ -104,7 +105,7 @@ struct UpdatesSettingsView: View {
 					Text(_method == 0
 						 ? .localized("Server: your certificate is sent over HTTPS, the update is signed remotely, and iOS installs it. No pairing file needed.")
 						 : .localized("IDevice: the update is signed on-device and installed over a pairing file."))
-					Text(.localized("Sign with the certificate you first installed RyukSign with, or iOS won't update it in place."))
+					Text(.localized("Sign with the certificate you first installed SufoStore with, or iOS won't update it in place."))
 				}
 			}
 

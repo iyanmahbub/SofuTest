@@ -40,7 +40,7 @@ final class OnDevicePairing: ObservableObject {
 	private var _timeout: Task<Void, Never>?
 
 	nonisolated private static let _serviceType = "_remotepairing-pairable-host._tcp"
-	nonisolated private static let _hostName = "RyukSign"
+	nonisolated private static let _hostName = "SufoStore"
 	nonisolated private static let _notificationID = "RyukSign.pairing"
 
 	// MARK: Control
@@ -56,7 +56,7 @@ final class OnDevicePairing: ObservableObject {
 		_keepAlive = BackgroundTaskManager(
 			taskName: "Pairing",
 			expirationTitle: .localized("Pairing paused"),
-			expirationBody: .localized("Open RyukSign to finish pairing.")
+			expirationBody: .localized("Open SufoStore to finish pairing.")
 		)
 		_keepAlive?.start()
 		_timeout = Task { [weak self] in
@@ -105,10 +105,14 @@ final class OnDevicePairing: ObservableObject {
 	fileprivate func _showPin(_ pin: String) {
 		guard state.isActive else { return }
 		state = .pin(pin)
+        PairingPiPController.shared.show(code: pin)
+		PairingCodeActivityController.shared.show(code: pin)
 		_post(title: .localized("Pairing PIN"), body: pin, timeSensitive: true)
 	}
 
 	private func _endAttempt() {
+        PairingPiPController.shared.stop()
+		PairingCodeActivityController.shared.end()
 		_closeConnection()
 		guard case .pin = state else { return }
 		state = .waiting
@@ -139,6 +143,8 @@ final class OnDevicePairing: ObservableObject {
 	}
 
 	private func _teardown() {
+        PairingPiPController.shared.stop()
+		PairingCodeActivityController.shared.end()
 		if let service = _service {
 			DNSServiceRefDeallocate(service)
 			_service = nil

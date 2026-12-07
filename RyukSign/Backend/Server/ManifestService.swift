@@ -16,7 +16,9 @@ enum ManifestService {
 	]
 	
 	static func resolve(for app: AppInfoPresentable, payload: URL) async -> URL? {
-		let candidates = endpoints.compactMap { _url(endpoint: $0, app: app, payload: payload) }
+		let custom = UserDefaults.standard.string(forKey: "SofuTest.customManifestEndpoint") ?? ""
+        let extra = validatedEndpoint(custom).map { [$0.absoluteString] } ?? []
+        let candidates = (endpoints + extra).compactMap { _url(endpoint: $0, app: app, payload: payload) }
 		
 		for candidate in candidates {
 			if await _serves(candidate) {
@@ -28,6 +30,12 @@ enum ManifestService {
 		return candidates.first
 	}
 	
+    static func validatedEndpoint(_ value: String) -> URL? {
+        guard let c = URLComponents(string: value.trimmingCharacters(in: .whitespacesAndNewlines)),
+              c.scheme?.lowercased() == "https", let host = c.host, !host.isEmpty,
+              c.user == nil, c.password == nil, c.query == nil, c.fragment == nil else { return nil }
+        return c.url
+    }
 	private static func _url(endpoint: String, app: AppInfoPresentable, payload: URL) -> URL? {
 		guard
 			var comps = URLComponents(string: endpoint),

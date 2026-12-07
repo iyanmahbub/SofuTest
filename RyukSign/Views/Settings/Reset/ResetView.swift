@@ -35,7 +35,10 @@ struct ResetView: View {
 		action: @escaping () -> Void
 	) {
 		DestructiveConfirm.present(title: title, message: message) {
-			action()
+            guard StorageWorkLease.withCleanup({ action() }) else {
+                Toast.error("Wait for active signing, import or export work to finish before resetting.")
+                return
+            }
 			UIApplication.shared.suspendAndReopen()
 		}
 	}
@@ -123,10 +126,10 @@ extension ResetView {
 	@ViewBuilder
 	private func _all() -> some View {
 		Section {
-			Button(.localized("Reset Settings"), systemImage: "xmark.octagon") {
-				Self.resetAlert(title: .localized("Reset Settings")) {
-					Self.resetUserDefaults()
-				}
+			Button(.localized("Reset App Preferences"), systemImage: "xmark.octagon") {
+				Self.resetAlert(title: "Reset App Preferences", message: "Resets portable UI, signing and install preferences. Keeps certificates, selected certificate, signed/imported apps, sources, Keychain accounts, tokens and App Lock. The app reopens to apply defaults.") {
+                    Self.resetAppPreferences()
+                }
 			}
 			.settingsAnchor(.localized("Reset Settings"))
 			
@@ -185,6 +188,17 @@ extension ResetView {
 		CertificateReminders.reschedule()
 	}
 	
+    static func resetAppPreferences() {
+        // Use the same reviewed portability boundary as Settings backup. Never
+        // clear the whole defaults domain for this preferences-only action.
+        let defaults = UserDefaults.standard
+        guard let identifier = Bundle.main.bundleIdentifier else { return }
+        for key in (defaults.persistentDomain(forName: identifier) ?? [:]).keys
+            where BackupManager.isBackupableSettingKey(key) {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
 	static func resetUserDefaults() {
 		UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier!)
 	}

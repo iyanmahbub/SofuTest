@@ -50,6 +50,10 @@ final class CertificateFileHandler: NSObject {
 		try _fileManager.createDirectory(at: destinationURL, withIntermediateDirectories: true)
 		try _fileManager.copyItem(at: _key, to: destinationURL.appendingPathComponent(_key.lastPathComponent))
 		try _fileManager.copyItem(at: _provision, to: destinationURL.appendingPathComponent(_provision.lastPathComponent))
+		var resourceValues = URLResourceValues()
+		resourceValues.isExcludedFromBackup = true
+		var mutableDestination = destinationURL
+		try? mutableDestination.setResourceValues(resourceValues)
 	}
 	
 	func addToDatabase() async throws {

@@ -5,7 +5,7 @@
 //  Created by samara on 20.03.2025.
 //
 
-import Foundation.NSString
+import Foundation
 import SwiftUI
 
 extension String {
@@ -13,12 +13,17 @@ extension String {
 	// was given permission to use any code from antoine as I like - thank you Serena!~
 	
 	static public func localized(_ name: String) -> String {
-		NSLocalizedString(name, comment: "")
+        displayIdentity(NSLocalizedString(name, comment: ""))
 	}
 	
 	static public func localized(_ name: String, arguments: CVarArg...) -> String {
-		String(format: NSLocalizedString(name, comment: ""), arguments: arguments)
+		String(format: displayIdentity(NSLocalizedString(name, comment: "")), arguments: arguments)
 	}
+    private static func displayIdentity(_ text: String) -> String {
+        guard let brand = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, brand == "SufoStore" else { return text }
+        return text.replacingOccurrences(of: #"(?<![/.\w])(RyukSign|SofuTest|Odysseus|Feather)(?![/.\w])"#, with: brand, options: .regularExpression)
+    }
+
 	/// Localizes the current string using the main bundle.
 	///
 	/// - Returns: The localized string.
@@ -29,6 +34,6 @@ extension String {
 
 extension LocalizedStringKey {
 	static public func localized(_ key: String) -> LocalizedStringKey {
-		LocalizedStringKey(key)
+		LocalizedStringKey(String.localized(key))
 	}
 }

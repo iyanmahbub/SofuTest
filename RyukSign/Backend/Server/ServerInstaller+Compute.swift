@@ -34,6 +34,7 @@ extension ServerInstaller {
 		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
 		comps.host = sni()
 		comps.path = "/install"
+        comps.queryItems = [URLQueryItem(name: "token", value: id.uuidString)]
 		comps.port = port
 		return comps.url!
 	}
@@ -59,6 +60,7 @@ extension ServerInstaller {
 		comps.scheme = "https"
 		comps.host = sni()
 		comps.path = "/app57x57.png"
+        comps.queryItems = [URLQueryItem(name: "token", value: id.uuidString)]
 		comps.port = port
 		return comps.url!
 	}
@@ -68,6 +70,7 @@ extension ServerInstaller {
 		comps.scheme = "https"
 		comps.host = sni()
 		comps.path = "/app512x512.png"
+        comps.queryItems = [URLQueryItem(name: "token", value: id.uuidString)]
 		comps.port = port
 		return comps.url!
 	}

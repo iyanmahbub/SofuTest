@@ -1,0 +1,9 @@
+Signing core from murk-sus/SayoSign, revision
+69fb936b56992dc6d287c0fce56408de76374344, core/src and core/include.
+Licensed under GPL-3.0; see LICENSE. Sources are unchanged.
+
+Included: bundle/Mach-O signing, CMS/DER, Apple chain certificates, plist,
+resource hashing, filesystem and ZIP support. The upstream custom zstd,
+Debian extraction, PKCS#12 parser and cryptographic login routines are not
+included. SufoStore uses Security.framework for PKCS#12 and RSA signing,
+and the separate official Zstandard decoder for tweak archives.

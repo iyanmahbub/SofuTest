@@ -21,6 +21,7 @@ struct RyukSignApp: App {
     @StateObject var downloadManager = DownloadManager.shared
     @StateObject private var tabSelection = TabSelectionObserver.shared
     @StateObject private var selfUpdate = SelfUpdateManager.shared
+    @StateObject private var appLock = AppLockManager.shared
     let storage = Storage.shared
 
     private var activeManualDownloads: [Download] {
@@ -84,7 +85,9 @@ struct RyukSignApp: App {
                                 .zIndex(1)
                         }
 
-                        VariedTabbarView()
+                        Group {
+                            SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
+                        }
                             .environment(\.managedObjectContext, storage.context)
                             .environmentObject(tabSelection)
                             .onOpenURL(perform: _handleURL)
@@ -94,7 +97,9 @@ struct RyukSignApp: App {
                     .animation(.spring(response: 0.4, dampingFraction: 0.8), value: downloadManager.failedDownloads.isEmpty)
                 } else {
                     ZStack {
-                        VariedTabbarView()
+                        Group {
+                            SofuModularRootView(legacy: AnyView(VariedTabbarView().environment(\.sofuLegacyNavigationOnly, true)))
+                        }
                             .environment(\.managedObjectContext, storage.context)
                             .environmentObject(tabSelection)
                             .onOpenURL(perform: _handleURL)
@@ -106,8 +111,37 @@ struct RyukSignApp: App {
                     }
                 }
             }
+            .modifier(SofuPrimaryRootLifecycle())
             .overlay(alignment: .bottom) {
                 InstallQueuePill()
+            }
+            .overlay {
+                if !appLock.isUnlocked {
+                    ZStack {
+                        Color(.systemBackground).ignoresSafeArea()
+                        VStack(spacing: 16) {
+                            Image(systemName: "lock.shield.fill")
+                                .font(.system(size: 48))
+                                .foregroundStyle(.tint)
+                            Text(.localized("SufoStore is Locked"))
+                                .font(.title2.bold())
+                            Button(.localized("Unlock")) {
+                                Task { _ = await appLock.authenticate() }
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                    }
+                }
+            }
+            .task { await AltLoadRefreshEngine.shared.monitorCatalog() }
+            .onChange(of: scenePhase) { newPhase in
+                if newPhase == .active {
+                    ExpiryWidgetPublisher.publish()
+                    _ = InstallLedger.shared.reconcilePendingOnLaunch()
+                    Task { _ = await appLock.authenticate() }
+                } else if newPhase == .background {
+                    appLock.lockIfEnabled()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .heartbeatInvalidHost)) { _ in
                 DispatchQueue.main.async {
@@ -172,6 +206,27 @@ struct RyukSignApp: App {
     }
 	
 	private func _handleURL(_ url: URL) {
+		if let action = SofuTestURLHandler.parse(url) {
+            if case .jit = action {
+                if let target = SofuTestURLHandler.validatedJITTarget(from: action) {
+                    Task { @MainActor in JITEnablerService.shared.offer(bundleID: target) }
+                }
+                return
+            }
+			switch action {
+			case .install(let ipaURL):
+				_ = DownloadManager.shared.startDownload(from: ipaURL)
+			case .addSource(let sourceURL):
+				FR.handleSource(sourceURL.absoluteString, showAlerts: true) { _ in }
+			case .refresh:
+				Task { await SourcesViewModel.shared.fetchSources(Storage.shared.getSources(), refresh: true) }
+			case .certificate(let data, let password):
+                CrossAppCertificateImport.offer(data: data, password: password)
+			case .pairingFile, .jit:
+				break
+			}
+			return
+		}
 		if url.scheme == "feather" {
 			/// feather://import-certificate?p12=<base64>&mobileprovision=<base64>&password=<base64>
 			if url.host == "import-certificate" {
@@ -196,15 +251,13 @@ struct RyukSignApp: App {
 					return
 				}
 				
-				let generator = UINotificationFeedbackGenerator()
-				generator.prepare()
 				
 				guard
 					let p12URL = FileManager.default.decodeAndWrite(base64: p12Base64, pathComponent: ".p12"),
 					let provisionURL = FileManager.default.decodeAndWrite(base64: provisionBase64, pathComponent: ".mobileprovision"),
 					FR.checkPasswordForCertificate(for: p12URL, with: password, using: provisionURL)
 				else {
-					generator.notificationOccurred(.error)
+					AppHaptics.result(.error)
 					UIAlertController.showAlertWithOk(
 						title: .localized("Import Failed"),
 						message: .localized("Failed to import certificate. Please check that the certificate and password are valid.")
@@ -220,7 +273,7 @@ struct RyukSignApp: App {
 					if let error = error {
 						UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
 					} else {
-						generator.notificationOccurred(.success)
+						AppHaptics.result(.success)
 					}
 				}
 				

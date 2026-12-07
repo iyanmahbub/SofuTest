@@ -27,6 +27,8 @@ enum FR {
 				try await handler.extract()
 				try await handler.move()
 				let app = try await handler.addToDatabase()
+                do { try SofuOriginalIPAStore.keep(handler.importedArchiveURL, name: app.name ?? app.identifier ?? "App") }
+                catch { FileLogger.log("Original IPA retention failed; imported Library app was kept", category: "import") }
 				try? await handler.clean()
 				await MainActor.run {
 					completion(.success(app))
@@ -45,6 +47,7 @@ enum FR {
 		using options: Options,
 		icon: UIImage?,
 		certificate: CertificatePair?,
+        appleIDMaterial: ODAppleIDSigningMaterial? = nil,
 		completion: @escaping (Result<Signed, Error>) -> Void
 	) {
 		Task.detached {
@@ -62,6 +65,7 @@ enum FR {
 
 			let handler = SigningHandler(app: app, options: options)
 			handler.appCertificate = certificate
+            handler.appleIDMaterial = appleIDMaterial
 			handler.appIcon = icon
 
 			do {
@@ -148,11 +152,9 @@ enum FR {
 	}
 	
 	static func downloadSSLCertificates(completion: @escaping (Bool) -> Void) {
-		let generator = UINotificationFeedbackGenerator()
-		generator.prepare()
 
 		_fetchSSLCertificates { success in
-			if success { generator.notificationOccurred(.success) }
+			if success { AppHaptics.result(.success) }
 			completion(success)
 		}
 	}
@@ -287,7 +289,7 @@ enum FR {
 				title = cert.nickname ?? decoded?.Name ?? .localized("Unknown")
 				
 				if let getTaskAllow = decoded?.Entitlements?["get-task-allow"]?.value as? Bool, getTaskAllow == true {
-					title = "🐞 \(title)"
+					title = "\(title) · Development"
 				}
 				
 				let selectAction = UIAlertAction(title: title, style: .default) { _ in

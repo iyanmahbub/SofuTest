@@ -20,7 +20,6 @@ extension Storage {
 		isDefault: Bool = false,
 		completion: @escaping (Error?) -> Void
 	) {
-		let generator = UIImpactFeedbackGenerator(style: .light)
 		
 		let new = CertificatePair(context: context)
 		new.uuid = uuid
@@ -34,7 +33,7 @@ extension Storage {
 		Storage.shared.revokagedCertificate(for: new)
 		saveContext()
 		CertificateReminders.reschedule()
-		generator.impactOccurred()
+		AppHaptics.action()
 		completion(nil)
 	}
 	

@@ -13,6 +13,13 @@ import NimbleViews
 struct LibraryCellView: View {
 	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@Environment(\.editMode) private var editMode
+    @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var pipeline = ODSignPipeline.shared
+    @ObservedObject private var installQueue = InstallQueue.shared
+    @ObservedObject private var installed = InstalledAppRegistry.shared
+    @ObservedObject private var certificateStatus = ODCertificateStatusStore.shared
+    @State private var allocatedBytes: Int64?
+    @State private var installedStatus: InstalledAppRegistry.Status?
 
 	var certInfo: Date.ExpirationInfo? {
 		Storage.shared.getCertificate(from: app)?.expiration?.expirationInfo()
@@ -39,7 +46,7 @@ struct LibraryCellView: View {
 	
 	private func _toggleSelection() {
 		guard let uuid = app.uuid else { return }
-		NBHaptic.selection()
+		AppHaptics.navigation()
 		if selectedAppUUIDs.contains(uuid) {
 			selectedAppUUIDs.remove(uuid)
 		} else {
@@ -73,9 +80,12 @@ struct LibraryCellView: View {
 					linelimit: 0
 				)
 
+                if let allocatedBytes { Text(ByteCountFormatter.string(fromByteCount: allocatedBytes, countStyle: .file) + " on disk").font(.caption2).foregroundStyle(.secondary) }
+                if app.isSigned { certificateBadges; SofuEmbeddedProfileExpiryView(app: app) }
+
 				if let update, let onUpdate, !isEditing {
 					Button {
-						NBHaptic.tap()
+						AppHaptics.action()
 						onUpdate(update)
 					} label: {
 						HStack(spacing: 4) {
@@ -94,6 +104,15 @@ struct LibraryCellView: View {
 				_buttonActions(for: app)
 			}
 		}
+        .task(id: app.uuid) {
+            guard let directory = Storage.shared.getUuidDirectory(for: app) else { return }
+            let bytes = await Task.detached(priority: .utility) { FileManager.default.allocatedSize(at: directory) }.value
+            if !Task.isCancelled { allocatedBytes = bytes }
+        }
+        .onAppear(perform: refreshInstalled)
+        .onChange(of: scenePhase) { if $0 == .active { refreshInstalled() } }
+        .onChange(of: installed.revision) { _ in refreshInstalled() }
+        .onChange(of: update?.best.version) { _ in refreshInstalled() }
 		.padding(isRegular ? NBSpacing.cellPadding : 0)
 		.background(_cellBackground(isRegular: isRegular, isEditing: isEditing))
 		.contentShape(Rectangle())
@@ -105,7 +124,7 @@ struct LibraryCellView: View {
 		.swipeActions(edge: .trailing) {
 			if !isEditing {
 				Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
-					Storage.shared.trashApps([app])
+					SofuLibraryActions.confirmDelete([app])
 				}
 			}
 		}
@@ -142,6 +161,43 @@ struct LibraryCellView: View {
 			.animation(.easeInOut(duration: 0.3), value: isHighlighted)
 	}
 	
+
+    @ViewBuilder
+    private var certificateBadges: some View {
+        if let cert = Storage.shared.getCertificate(from: app) {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                let result = certificateStatus.result(for: cert)
+                let fresh = result.map {
+                    $0.signatureVerified && $0.checkedAt <= context.date &&
+                    context.date.timeIntervalSince($0.checkedAt) < 21_600 &&
+                    ($0.nextUpdate ?? $0.checkedAt.addingTimeInterval(21_600)) > context.date
+                } ?? false
+                VStack(alignment: .leading, spacing: 4) {
+                    ODExpiryPill(expiration: [cert.expiration, Storage.shared.getProvisionFileDecoded(for: cert)?.ExpirationDate].compactMap { $0 }.min())
+                    ODPill(
+                        text: fresh ? "OCSP · \(result?.title ?? "Unknown")" : "OCSP · Unknown / stale",
+                        color: fresh && result?.status == .valid ? .green : fresh && result?.status == .revoked ? .red : .secondary,
+                        icon: fresh ? result?.icon : "questionmark.circle"
+                    )
+                    if let result {
+                        Text("Checked \(result.checkedAt.formatted())").font(.caption2).foregroundStyle(.secondary)
+                        if fresh && result.status == .revoked {
+                            if let date = result.revokedAt { Text("Revoked \(date.formatted())").font(.caption2) }
+                            if let reason = result.reasonName { Text(reason).font(.caption2) }
+                        }
+                    }
+                }
+            }
+        } else if let uuid = app.uuid, let record = ODAppleIDSignedApps.shared.all()[uuid] {
+            ODExpiryPill(expiration: record.expiration)
+        }
+    }
+
+    private func refreshInstalled() {
+        guard let identifier = app.identifier else { installedStatus = nil; return }
+        installedStatus = installed.status(source: app.originalIdentifier ?? identifier, version: update?.best.version ?? app.version, localIdentifiers: [identifier])
+    }
+
 	private var _desc: String {
 		if let version = app.version, let id = app.identifier {
 			return "\(version) • \(id)"
@@ -176,9 +232,30 @@ extension LibraryCellView {
 	@ViewBuilder
 	private func _buttonActions(for app: AppInfoPresentable) -> some View {
 		Group {
-			if app.isSigned {
+            if installQueue.current?.base.uuid == app.uuid && !installQueue.isFinished {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("Installing").font(.caption)
+                    Button { if let uuid = app.uuid { installQueue.cancel(uuid: uuid) } } label: {
+                        Image(systemName: "xmark.circle.fill")
+                    }.accessibilityLabel("Cancel installation")
+                }
+            } else if let source = app.originalIdentifier ?? app.identifier,
+                      let id = pipeline.activeGet(source: source),
+                      let entry = ODCatalogStore.shared.catalog.apps.first(where: { $0.app.currentUniqueId == id }) {
+                ODGetButton(app: entry.app)
+            } else if let installedStatus {
+                Button(installedStatus.title) {
+                    AppHaptics.action()
+                    if installedStatus.updateAvailable {
+                        if let update, let onUpdate { onUpdate(update) }
+                        else if app.isSigned { InstallQueue.shared.enqueue(app) }
+                        else { selectedSigningAppPresenting = AnyApp(base: app) }
+                    } else { UIApplication.openApp(with: installedStatus.identifier) }
+                }.font(.caption.weight(.semibold)).foregroundStyle(Color.accentColor)
+            } else if app.isSigned {
 				Button {
-					NBHaptic.tap()
+					AppHaptics.action()
 					InstallQueue.shared.enqueue(app)
 				} label: {
 					FRExpirationPillView(
@@ -189,7 +266,7 @@ extension LibraryCellView {
 				}
 			} else {
 				Button {
-					NBHaptic.tap()
+					AppHaptics.action()
 					selectedSigningAppPresenting = AnyApp(base: app)
 				} label: {
 					FRExpirationPillView(

@@ -14,12 +14,15 @@
       location = "group:Zsign">
    </FileRef>
    <FileRef
-      location = "container:AltSourceKit">
+      location = "group:AltSourceKit">
    </FileRef>
    <FileRef
       location = "group:NimbleKit">
    </FileRef>
    <FileRef
-      location = "container:IDeviceKitten">
+      location = "group:IDeviceKitten">
+   </FileRef>
+   <FileRef
+      location = "group:SideSign">
    </FileRef>
 </Workspace>

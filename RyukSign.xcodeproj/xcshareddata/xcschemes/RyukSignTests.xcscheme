@@ -6,6 +6,12 @@
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES"
       buildArchitectures = "Automatic">
+      <BuildActionEntries>
+         <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AABA5D182DB3C87800BFCD2C" BuildableName="RyukSignTests.xctest" BlueprintName="RyukSignTests" ReferencedContainer="container:RyukSign.xcodeproj"/>
+         </BuildActionEntry>
+      <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="FADE00100000000000000001" BuildableName="RyukSignUITests.xctest" BlueprintName="RyukSignUITests" ReferencedContainer="container:RyukSign.xcodeproj"/></BuildActionEntry>
+      </BuildActionEntries>
    </BuildAction>
    <TestAction
       buildConfiguration = "Debug"
@@ -25,6 +31,7 @@
                ReferencedContainer = "container:RyukSign.xcodeproj">
             </BuildableReference>
          </TestableReference>
+      <TestableReference skipped="NO" parallelizable="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="FADE00100000000000000001" BuildableName="RyukSignUITests.xctest" BlueprintName="RyukSignUITests" ReferencedContainer="container:RyukSign.xcodeproj"/></TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

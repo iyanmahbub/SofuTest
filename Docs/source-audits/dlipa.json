@@ -1,0 +1,82 @@
+{
+  "revision": "8bc61ee9d4642f2706b99e9012425c58077015b7",
+  "compared_revision": "2860a9413690ab9fd12eff9c1de55f4a1af8fc97",
+  "scope": "Every tracked blob fingerprinted and UTF-8 files inventoried; this is not semantic or runtime certification.",
+  "counts": {
+    "different": 1,
+    "not-present-at-mapped-path": 6
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "target": "README.md",
+      "mode": "100644",
+      "git_object": "b8250ea858b4744849569b8c29be7d9bad029639",
+      "bytes": 3241,
+      "sha256": "2ac7a95450c4558a07d655d45cace23c9948349e7733fcc1d0980834340aedd7",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 95
+    },
+    {
+      "path": "images/1.PNG",
+      "target": "images/1.PNG",
+      "mode": "100644",
+      "git_object": "093b80a8af284072c5e0167633373d72bd1325de",
+      "bytes": 272814,
+      "sha256": "7d1b960ef938fad0c4d593b84b9f20fd99d7d6b9a81be2ebc8364ebed58278d4",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/2.PNG",
+      "target": "images/2.PNG",
+      "mode": "100644",
+      "git_object": "5c5500d15b4773fece969dac93b0dd1debc37c5d",
+      "bytes": 465857,
+      "sha256": "5a384f27bd39dd27873a1733dfdf14d99229268031c85b04d8166e4902b8ec8f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/3.PNG",
+      "target": "images/3.PNG",
+      "mode": "100644",
+      "git_object": "4b2f4ab5d5ff85c3a5bcbd6f47a6f1b73762eae3",
+      "bytes": 312061,
+      "sha256": "395829ca4b2b7ef595095c9e0fa7c6132ba11debff2376eb204d061ba7de20ba",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/4.PNG",
+      "target": "images/4.PNG",
+      "mode": "100644",
+      "git_object": "58ce67c8df80bda7ac22eaaeeea69a3455394e8c",
+      "bytes": 225870,
+      "sha256": "d15e03752d87b1270d42c4e2cbb3c0e82887ba8cf19ca6bffc4da65d62d9214a",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/5.PNG",
+      "target": "images/5.PNG",
+      "mode": "100644",
+      "git_object": "2c758fe50500214b9bb1f685914dbef47cbd9d0d",
+      "bytes": 249745,
+      "sha256": "1a56d5951533cbd4426022fa7ef0af6955066d1dc1c917b480002163f48c1d6b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/icon.png",
+      "target": "images/icon.png",
+      "mode": "100644",
+      "git_object": "0d62aa9488c0e21375319c49b5defa75f3c06ac1",
+      "bytes": 16518,
+      "sha256": "82c9191b0c6fb9a9c5f5989766dd384926c07a3b7ab76bbaf3e42d26f1ae11f0",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    }
+  ]
+}

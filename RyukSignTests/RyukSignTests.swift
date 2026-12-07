@@ -1,115 +1,36 @@
-//
-//  RyukSignTests.swift
-//  RyukSignTests
-//
-//  Created by Lakhan Lothiyi on 19/04/2025.
-//
-
 import XCTest
+import AltSourceKit
 @testable import RyukSign
-@testable import Esign
- 
+
 final class RyukSignTests: XCTestCase {
+    func testRepositoryParsing() throws {
+        let data = Data(#"{"name":"Fixture","apps":[{"name":"Fixture App","bundleIdentifier":"com.example.fixture","iconURL":"https://example.com/icon.png","version":"1.0","downloadURL":"https://example.com/fixture.ipa"}]}"#.utf8)
+        let repository = try JSONDecoder().decode(ASRepository.self, from: data)
+        XCTAssertEqual(repository.name, "Fixture")
+        XCTAssertEqual(repository.apps.count, 1)
+        XCTAssertEqual(repository.apps.first?.name, "Fixture App")
+    }
 
-	func testRepoParsing() async throws {
-		let repoDatas: [URL: Data] = try await withThrowingTaskGroup(of: (URL,Data).self, returning: [URL : Data].self) { group in
-			for url in repoURLs {
-				group.addTask {
-					let (data, _) = try await URLSession.shared.data(from: url)
-					return (url, data)
-				}
-			}
-			
-			var results: [URL: Data] = [:]
-			for try await result in group {
-				results[result.0] = result.1
-			}
-			
-			return results
-		}
-		
-		let decoder = JSONDecoder()
-		let dateFormatter = DateFormatter()
-		dateFormatter.dateFormat = "yyyy-MM-dd"
-		decoder.dateDecodingStrategy = .formatted(dateFormatter)
-		
-		var accumulated: [Repository] = []
-		for (url, data) in repoDatas {
-			do {
-				let repo = try decoder.decode(Repository.self, from: data)
-				accumulated.append(repo)
-			} catch {
-				XCTFail("Failed to decode repo data: \(error)\n\nFailed for \(url)\n\n======================================\n\n")
-			}
-		}
-	}
-	
-	func testRepoDeobfuscation() async throws  {
-		// theres multiple ways to obfuscate a list of strings, base64, other encryption, etc.
-		// kravasign/maplesign use plain base64 to export repository "codes", newlines seperated
-		// by `[K$]` and or `[M$]` (depending on what app you're currently using)
-		
-		// on the other hand Easy Sign (Esign) obfuscate their repository codes using more than
-		// base64, more involved — they use an obfuscation key and technique
-		
-		// we need to handle both cases, base64 and the latter, first we can check if whats
-		// pasted starts with `source[`, then go from there. All we need is a list of repositories
-		// seperated with newlines.
-		
-		let code = obfuscatedKUrl
-		
-		func decodeBase64Format(_ code: String) -> Result<[String], RepositoryDeobfuscationError> {
-			guard
-				let data = Data(base64Encoded: code),
-				let decodedString = String(data: data, encoding: .utf8)
-			else {
-				return .failure(.base64DecodingFailure)
-			}
-			
-			var repositories: [String]
-			if decodedString.contains("[K$]") {
-				repositories = decodedString.components(separatedBy: "[K$]")
-			} else if decodedString.contains("[M$]") {
-				repositories = decodedString.components(separatedBy: "[M$]")
-			} else {
-				repositories = decodedString.components(separatedBy: .newlines)
-			}
-			
-			repositories = repositories.map {
-				$0.trimmingCharacters(in: .whitespacesAndNewlines)
-			}.filter { !$0.isEmpty }
+    func testVersionOnlyDownloadsHaveStableIDsAndChecksums() throws {
+        let data = Data(#"{"name":"Fixture","apps":[{"name":"App","bundleIdentifier":"com.example.fixture","sha256":"app-digest","iconURL":"https://example.com/icon.png","versions":[{"version":"2.0","downloadURL":"https://example.com/v2.ipa","sha256":"version-digest"}]}]}"#.utf8)
+        let repository = try JSONDecoder().decode(ASRepository.self, from: data)
+        let app = try XCTUnwrap(repository.apps.first)
+        XCTAssertEqual(app.sha256, "app-digest")
+        XCTAssertEqual(app.currentAppVersion?.sha256, "version-digest")
+        XCTAssertEqual(app.currentUniqueId, app.currentUniqueId)
+        XCTAssertTrue(app.currentUniqueId.contains("https://example.com/v2.ipa"))
+    }
+    func testEmptyRepositoryIsRejected() {
+        let data = Data(#"{"name":"Empty Fixture","apps":[]}"#.utf8)
+        XCTAssertThrowsError(try JSONDecoder().decode(ASRepository.self, from: data))
+    }
 
-			return repositories.isEmpty
-			? .failure(.emptyResult)
-			: .success(repositories)
-		}
-		
-		let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
-
-		guard !trimmedCode.isEmpty else {
-			return
-		}
-		
-		if trimmedCode.hasPrefix("source[") {
-			_ = eRepoDecrypt(input: code)
-			return
-		} else {
-			_ = decodeBase64Format(trimmedCode)
-			return
-		}
-	}
-}
-
-let obfuscatedKUrl = "aHR0cHM6Ly9jZG4uYWx0c3RvcmUuaW8vZmlsZS9hbHRzdG9yZS9hcHBzLmpzb24="
-let obfEUrl = "source[5GHxhb1U7Lc5jIMpumASbN2teg9dyK5EAazzwnfm1/gPKQPTWzcz/Gq3Njt97KapLNMztZCR3sHbMw/AMSpBsztQijHaOP/HgNtFseMyB1U=]"
-
-let repoURLs: [URL] = [
-	"https://cdn.altstore.io/file/altstore/apps.json",
-].map { URL(string: $0)! }
-
-enum RepositoryDeobfuscationError: Error {
-	case invalidFormat
-	case esignDecodingFailure
-	case base64DecodingFailure
-	case emptyResult
+    func testRepositoryDeobfuscation() {
+        let url = "https://example.com/apps.json"
+        let encoded = Data(url.utf8).base64EncodedString()
+        XCTAssertEqual(ASDeobfuscator.decode(with: encoded), [url])
+        XCTAssertEqual(ASDeobfuscator.decode(with: "  \n"), [])
+        let joined = Data((url + "[K$]https://example.org/apps.json").utf8).base64EncodedString()
+        XCTAssertEqual(ASDeobfuscator.decode(with: joined).count, 2)
+    }
 }

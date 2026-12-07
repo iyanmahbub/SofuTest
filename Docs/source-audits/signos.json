@@ -1,0 +1,2956 @@
+{
+  "revision": "a424b3542590ebab0ec46f6bfaf458556f2b11cb",
+  "compared_revision": "c5bff12f1fcbc3a48a4ebcb68600c6f881825690",
+  "scope": "Every tracked blob fingerprinted and UTF-8 files inventoried; this is not semantic or runtime certification.",
+  "counts": {
+    "identical": 49,
+    "different": 134,
+    "not-present-at-mapped-path": 37,
+    "submodule": 2
+  },
+  "files": [
+    {
+      "path": ".editorconfig",
+      "target": ".editorconfig",
+      "mode": "100644",
+      "git_object": "e31ab9ec01fe9dfa197b8a28af13bef82cf64188",
+      "bytes": 199,
+      "sha256": "557d9ed949341efcf5b0f2ff80545c5b13087e268390142dfa59aabca60d6851",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 13
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/blank.yml",
+      "target": ".github/ISSUE_TEMPLATE/blank.yml",
+      "mode": "100644",
+      "git_object": "ec46a9dee04b9664520360a8d5c4662b969b4212",
+      "bytes": 718,
+      "sha256": "c01d3fc164862217c30f6efc582d1efa674a9c93306ae67f10d276c257a9ad10",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 26
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug.yml",
+      "target": ".github/ISSUE_TEMPLATE/bug.yml",
+      "mode": "100644",
+      "git_object": "69fc2fdc4859d23ca0e6d8b88b709757732107a8",
+      "bytes": 901,
+      "sha256": "9e7637ae8d8b1a7b6058f685fd89fab44270dedb773048ef9fb674274ade3d1a",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 37
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "target": ".github/ISSUE_TEMPLATE/config.yml",
+      "mode": "100644",
+      "git_object": "3ba13e0cec6cbbfd462e9ebf529dd2093148cd69",
+      "bytes": 28,
+      "sha256": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 1
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature.yml",
+      "target": ".github/ISSUE_TEMPLATE/feature.yml",
+      "mode": "100644",
+      "git_object": "3119bb05642092ded3f551e3d6f71266b2accfb0",
+      "bytes": 946,
+      "sha256": "745d7dc975a9079223f6edb723de9aed5a2f99b0b2ca69b50d26ade97ea9f300",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 37
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/repo.yml",
+      "target": ".github/ISSUE_TEMPLATE/repo.yml",
+      "mode": "100644",
+      "git_object": "80641b10452dd33a38cd7ff5b39e9e099bc4decb",
+      "bytes": 1389,
+      "sha256": "f2a380f979f3343ee6a3df8108448d63cfd4753941de43571851015a95b171c8",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 43
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "target": ".github/workflows/release.yml",
+      "mode": "100644",
+      "git_object": "76ec35877a79a3ecb21a6fbe931a5a1e53b5e2c6",
+      "bytes": 2281,
+      "sha256": "29c8f38480a047617ac3fdb2b447765b5f68f2259f6e4de147449d37095c14a7",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 76
+    },
+    {
+      "path": ".github/workflows/update_repo.yml",
+      "target": ".github/workflows/update_repo.yml",
+      "mode": "100644",
+      "git_object": "798457a5e7f805ffeaf6229f1985fb665bf22d2c",
+      "bytes": 1754,
+      "sha256": "5c4cea09090cdde9efc5029f203c947393cdda353c404a8e46a17c04988058ef",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 59
+    },
+    {
+      "path": ".gitignore",
+      "target": ".gitignore",
+      "mode": "100644",
+      "git_object": "eea17a7d52a5dfd583024528a597daabc8ff46b9",
+      "bytes": 93,
+      "sha256": "06a94bc7fb67b72647f15bed7d149cf3399e09cfec5367bc7d726bed8357fb68",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 8
+    },
+    {
+      "path": ".gitmodules",
+      "target": ".gitmodules",
+      "mode": "100644",
+      "git_object": "bcacb169a5db20aad9e7e653b65d9495ac100be1",
+      "bytes": 201,
+      "sha256": "8579b5a918f728930d141fe09c11da1c85ea860da5ba2510aa20987a24b3a0ac",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 7
+    },
+    {
+      "path": "AltSourceKit/.gitignore",
+      "target": "AltSourceKit/.gitignore",
+      "mode": "100644",
+      "git_object": "0023a5340637983755c8c19c18cc2c2bb1dbda1c",
+      "bytes": 159,
+      "sha256": "835a922c21f2f2c481698793aec2bbcb1f9723889b93f1928be851af9ec2e6f7",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 8
+    },
+    {
+      "path": "AltSourceKit/LICENSE",
+      "target": "AltSourceKit/LICENSE",
+      "mode": "100644",
+      "git_object": "f969429275b567d0ca4e8beddd40adeb2f70a86f",
+      "bytes": 1049,
+      "sha256": "607ac70e79e5ee7350a86acb570128f65cdb1ca729a42fe9dac4e6c4e6de3ced",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 20
+    },
+    {
+      "path": "AltSourceKit/Package.swift",
+      "target": "AltSourceKit/Package.swift",
+      "mode": "100644",
+      "git_object": "40b5bc43b11a0c26f7640cb8a0d015270a017b80",
+      "bytes": 717,
+      "sha256": "a44e7de25dc6daac93dd56e03f75a51f372eabc9846c5b38b4d8869a66d1a6c6",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 26,
+      "declarations": []
+    },
+    {
+      "path": "AltSourceKit/Sources/AltSourceKit/Extensions/Array/Array+Sorted.swift",
+      "target": "AltSourceKit/Sources/AltSourceKit/Extensions/Array/Array+Sorted.swift",
+      "mode": "100644",
+      "git_object": "7725c434354e55b7eb42b790377f8f6fc2c980ea",
+      "bytes": 335,
+      "sha256": "be9c31f10117dde38ce12f968fddd6dc8c5c559437610f16af950d971c91a004",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 15,
+      "declarations": []
+    },
+    {
+      "path": "AltSourceKit/Sources/AltSourceKit/Extensions/Array/Array+safe.swift",
+      "target": "AltSourceKit/Sources/AltSourceKit/Extensions/Array/Array+safe.swift",
+      "mode": "100644",
+      "git_object": "45b9b7a90ac94287b38b77b20058c3d15a912939",
+      "bytes": 465,
+      "sha256": "f1509603033979153c3934fee8b025c4a622cfd0d2d803ca839258d9c15acddc",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 19,
+      "declarations": []
+    },
+    {
+      "path": "AltSourceKit/Sources/AltSourceKit/Extensions/Color/Color+Codable.swift",
+      "target": "AltSourceKit/Sources/AltSourceKit/Extensions/Color/Color+Codable.swift",
+      "mode": "100644",
+      "git_object": "dcf4bb62cee1bedbb7c4c3efa8e5087af6332f20",
+      "bytes": 3084,
+      "sha256": "5f513a00bd11ecbba4b45388d95e2d16305fe6f9f23385734484dc4763550fd8",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 146,
+      "declarations": []
+    },
+    {
+      "path": "AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift",
+      "target": "AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift",
+      "mode": "100644",
+      "git_object": "2764ee956f702e904052060dabaee6ad11b2246d",
+      "bytes": 18920,
+      "sha256": "da6c6eb8f3e1b6cb0c37405ac7d263ac29d7e37aae656ada61d81ae51369b614",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 698,
+      "declarations": [
+        "ASRepository",
+        "CodingKeys",
+        "App",
+        "Screenshots",
+        "CodingKeys",
+        "CodingKeys",
+        "Version",
+        "CodingKeys",
+        "News",
+        "CodingKeys",
+        "Permission",
+        "AppPermissions",
+        "Entitlement",
+        "Privacy",
+        "PrivacyDictionary",
+        "CodingKeys",
+        "UserInfo",
+        "DateParsed",
+        "RawDate",
+        "OSVersion"
+      ]
+    },
+    {
+      "path": "AltSourceKit/Sources/AltSourceKit/Utilities/ASDecrypt.swift",
+      "target": "AltSourceKit/Sources/AltSourceKit/Utilities/ASDecrypt.swift",
+      "mode": "100644",
+      "git_object": "3f61dc8581e8c4e5765b53a86d1382d74686f66f",
+      "bytes": 1324,
+      "sha256": "482fc6520500d745f89f76d936b14d79ce7aaad6804551c876fdb94403b5048c",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 59,
+      "declarations": [
+        "ASDecrypt"
+      ]
+    },
+    {
+      "path": "AltSourceKit/Sources/AltSourceKit/Utilities/ASDeobfuscator.swift",
+      "target": "AltSourceKit/Sources/AltSourceKit/Utilities/ASDeobfuscator.swift",
+      "mode": "100644",
+      "git_object": "c8beab49252e283515ecfa4ed67d20f329e98518",
+      "bytes": 1550,
+      "sha256": "08381ee9fff8d733bb32cd4b88d0025ba3f6181bc8e373cbdba980d0eefdad2d",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 65,
+      "declarations": [
+        "ASDeobfuscator"
+      ]
+    },
+    {
+      "path": "AltSourceKit/Sources/AltSourceKit/Utilities/Key/EsignSourceKey.swift",
+      "target": "AltSourceKit/Sources/AltSourceKit/Utilities/Key/EsignSourceKey.swift",
+      "mode": "100644",
+      "git_object": "863da26a630e88cf40a9c717e82bd7080171be3d",
+      "bytes": 30882,
+      "sha256": "e7d4b8cf51d6263b8fb1fe5a18fe00dd9376158498a52c0c0567555d8eefcbdd",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 433,
+      "declarations": []
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "target": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "git_object": "e69d72e30efe48684ccabedf6ad11c27eaae82f2",
+      "bytes": 650,
+      "sha256": "9f81a1cffc03531540730fcd2ff4645ebfdc19b8687246b56f3832388cda2e83",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 13
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "target": "CONTRIBUTING.md",
+      "mode": "100644",
+      "git_object": "f37f8a52928492ef35683378e4f64f7470500fc2",
+      "bytes": 2715,
+      "sha256": "6e198745d25342e78524ac307219da0f68148e80d795cc511e6bafdddd58bbc2",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 62
+    },
+    {
+      "path": "Feather.xcconfig",
+      "target": "Feather.xcconfig",
+      "mode": "100644",
+      "git_object": "9a59fd5332052f6619efa00d5b42eb5047f7a1be",
+      "bytes": 289,
+      "sha256": "e89912f1af03296355a9e7a286d3af856eabe10819c1580d1529c02da80ced8f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 15
+    },
+    {
+      "path": "Feather.xcodeproj/project.pbxproj",
+      "target": "Feather.xcodeproj/project.pbxproj",
+      "mode": "100644",
+      "git_object": "791430c1a77872d7b703799da643408009338043",
+      "bytes": 26948,
+      "sha256": "614c46ac6f3a62b7c84fa010ed85c8db39ee7cf4320e16e11073010051183acc",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 651
+    },
+    {
+      "path": "Feather.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+      "target": "Feather.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+      "mode": "100644",
+      "git_object": "919434a6254f0e9651f402737811be6634a03e9c",
+      "bytes": 135,
+      "sha256": "7f3b00b5c3fdb45242d7b87e1e5c4e25d1fa8129a16c94295ecc4e8ea2235c5f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 7
+    },
+    {
+      "path": "Feather.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "target": "Feather.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "mode": "100644",
+      "git_object": "90db12f219247d5d50d23732c4adbce2645bcf50",
+      "bytes": 9872,
+      "sha256": "b75df4c5ba8013f7fdac454656165ec3af133d8994df784ddb3f9066e330afe8",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 330
+    },
+    {
+      "path": "Feather.xcodeproj/xcshareddata/xcschemes/Feather.xcscheme",
+      "target": "Feather.xcodeproj/xcshareddata/xcschemes/Feather.xcscheme",
+      "mode": "100644",
+      "git_object": "878542a35a2bca6dd228b714a7609f11398d379f",
+      "bytes": 2881,
+      "sha256": "7deab2fe4ef141beebfe09d6b620a5ce04dbd4112f984e96ee9a86159829f27a",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 78
+    },
+    {
+      "path": "Feather.xcworkspace/contents.xcworkspacedata",
+      "target": "Feather.xcworkspace/contents.xcworkspacedata",
+      "mode": "100644",
+      "git_object": "39ae8dd076169551375b4a71befdd7fcec70c666",
+      "bytes": 534,
+      "sha256": "680ccff861e5b1dce2a5c76531ec48c16a2522f6e356f348c7b1a38fcc541021",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 25
+    },
+    {
+      "path": "Feather.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "target": "Feather.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "mode": "100644",
+      "git_object": "bf5605f0ba35972dcac17319f9dfaa11abf02ea7",
+      "bytes": 9787,
+      "sha256": "bd09fabf3f9c3a43e8136b7db87166c86eb8bf873cd45c8e0544d33c426ff15b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 329
+    },
+    {
+      "path": "Feather/Backend/Intents/SignIntents.swift",
+      "target": "RyukSign/Backend/Intents/SignIntents.swift",
+      "mode": "100644",
+      "git_object": "e22b41dae4bacd3f09115a56d718a5429721d407",
+      "bytes": 1250,
+      "sha256": "32ee071c5f55ab0c434948140661c1b3f53a52fcf1d98ab4a14b0bcedef954f6",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 37,
+      "declarations": [
+        "CheckUpdatesIntent",
+        "InstallPendingUpdatesIntent"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Observable/ActivityLog.swift",
+      "target": "RyukSign/Backend/Observable/ActivityLog.swift",
+      "mode": "100644",
+      "git_object": "f92cbfe88249b4344896033de52751492d7bdd2b",
+      "bytes": 1933,
+      "sha256": "27ccda3daeb3408053c3ff6d1dbad347815aa79854290e908438dc60f7f80483",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 84,
+      "declarations": [
+        "ActivityEntry",
+        "Kind",
+        "ActivityLog"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Observable/AutoSignManager.swift",
+      "target": "RyukSign/Backend/Observable/AutoSignManager.swift",
+      "mode": "100644",
+      "git_object": "c34f2e2d190603b6b6798d367cbf451e8535b555",
+      "bytes": 13461,
+      "sha256": "d73270465beccfb6012135d1a54b32953556d0fa8b9f9c25a6640e358e4e8cbd",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 422,
+      "declarations": [
+        "AutoSignManager",
+        "Reason",
+        "Job"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Observable/AutoUpdateManager.swift",
+      "target": "RyukSign/Backend/Observable/AutoUpdateManager.swift",
+      "mode": "100644",
+      "git_object": "6d725952c42d1a19f1007ee596ead1e1a9147a7f",
+      "bytes": 14830,
+      "sha256": "d7aab93ae0e565119628efe33910b00dbcc5dd68cf2a4f80509039471b723841",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 446,
+      "declarations": [
+        "SignOsAuto",
+        "AutoUpdateManager",
+        "Keys"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Observable/DownloadManager.swift",
+      "target": "RyukSign/Backend/Observable/DownloadManager.swift",
+      "mode": "100644",
+      "git_object": "d6a80fc73f35ccc6d4e601666efd4a151a42b3f9",
+      "bytes": 7960,
+      "sha256": "9655fb5d60ce4aec17e01da51c0c3ff907419241b024f5decb9c7a4bb7858b7b",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 286,
+      "declarations": [
+        "Download",
+        "DownloadManager"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Observable/InstallerStatusViewModel.swift",
+      "target": "RyukSign/Backend/Observable/InstallerStatusViewModel.swift",
+      "mode": "100644",
+      "git_object": "0a321205a6ba7bf6c5eb9502fbcd148e7f763bf1",
+      "bytes": 842,
+      "sha256": "b7612eaeb7057fa4a972ac5e8d745e69e50afad34ed19ca4fecf1348023a7718",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 35,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Backend/Observable/OptionsManager.swift",
+      "target": "RyukSign/Backend/Observable/OptionsManager.swift",
+      "mode": "100644",
+      "git_object": "1c2b22ba1cca50d064782e03c66aefc1a36ea694",
+      "bytes": 6350,
+      "sha256": "465acac7f51a791565714f9f5cf2d98e70dcf34e9bcf4da5b043bda5229deeac",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 241,
+      "declarations": [
+        "OptionsManager",
+        "Options",
+        "AppAppearance",
+        "MinimumAppRequirement",
+        "SigningOption",
+        "InjectPath",
+        "InjectFolder",
+        "LocalizedDescribable"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Observable/UpdateManager.swift",
+      "target": "RyukSign/Backend/Observable/UpdateManager.swift",
+      "mode": "100644",
+      "git_object": "731afb4872d34f2b7a8745dbd8463c1c089016ad",
+      "bytes": 8682,
+      "sha256": "87e82afc94aa7449bc371ec56ec4d5440376fb30211ddd850853a60cd9ffe948",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 306,
+      "declarations": [
+        "AppUpdate",
+        "UpdateManager",
+        "SourceMetadataCandidate"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Server/Models/AppDataModel.swift",
+      "target": "RyukSign/Backend/Server/Models/AppDataModel.swift",
+      "mode": "100644",
+      "git_object": "9d3efa3b37c7ff72b75f81e61499c5e4ca3c7225",
+      "bytes": 179,
+      "sha256": "92be04e09e96c6093f5c3075d67651daf37141e8b3a7658f13488b73fda843a4",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 12,
+      "declarations": [
+        "AppDataModel"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Server/ServerInstaller+Compute.swift",
+      "target": "RyukSign/Backend/Server/ServerInstaller+Compute.swift",
+      "mode": "100644",
+      "git_object": "091d1915b27b2850c30d851f7efb6d3939fc15c6",
+      "bytes": 3279,
+      "sha256": "f3c016478b5100fedaec7e9b8f772d7c7f49bba307741615fc1db374894f28b5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 136,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Backend/Server/ServerInstaller+TLS.swift",
+      "target": "RyukSign/Backend/Server/ServerInstaller+TLS.swift",
+      "mode": "100644",
+      "git_object": "14f720b53c1a4be7d42970bb93683f47faa2e535",
+      "bytes": 3393,
+      "sha256": "c732a196e2c1e85c38ce54cc69d1a66afa45ac3e261828ae3cecdbf404a16bf2",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 135,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Backend/Server/ServerInstaller.swift",
+      "target": "RyukSign/Backend/Server/ServerInstaller.swift",
+      "mode": "100644",
+      "git_object": "f0f596d21e478901a414df5ccfb22f805b0cc7cc",
+      "bytes": 2884,
+      "sha256": "36e058292e7f9bf57a36597a83f3f8507b695f1d43a85e8d79b8c66a57eb90c8",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 111,
+      "declarations": [
+        "ServerInstaller"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Storage/Feather.xcdatamodeld/.xccurrentversion",
+      "target": "RyukSign/Backend/Storage/Feather.xcdatamodeld/.xccurrentversion",
+      "mode": "100644",
+      "git_object": "3666fcca2f6da46ff3fa140e966055f0169f36c9",
+      "bytes": 260,
+      "sha256": "371750e2964b053135d014a682be9b87fa0e89c4706bdec8844af0e82699b9b5",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 8
+    },
+    {
+      "path": "Feather/Backend/Storage/Feather.xcdatamodeld/Feather.xcdatamodel/contents",
+      "target": "RyukSign/Backend/Storage/Feather.xcdatamodeld/Feather.xcdatamodel/contents",
+      "mode": "100644",
+      "git_object": "566e108cd5060f407925dc5269ccaecafaa0428e",
+      "bytes": 4208,
+      "sha256": "f97d117fb71d32ef8641de29735be620e23a69f2e95e61e9dd1d55fee31d13cc",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 55
+    },
+    {
+      "path": "Feather/Backend/Storage/Storage+Certificate.swift",
+      "target": "RyukSign/Backend/Storage/Storage+Certificate.swift",
+      "mode": "100644",
+      "git_object": "644b0d072894732682a46393db66e0eb92c67996",
+      "bytes": 2865,
+      "sha256": "25b71cee4b414a6c9501814f0979a4096540d1fd588c2bb3fdb1504219acb536",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 113,
+      "declarations": [
+        "FileRequest"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Storage/Storage+Imported.swift",
+      "target": "RyukSign/Backend/Storage/Storage+Imported.swift",
+      "mode": "100644",
+      "git_object": "6541f13d594b18568fb8d85fbe697fb00a4681ad",
+      "bytes": 807,
+      "sha256": "4cfed4096f1dc682b3faf342fe40c85a813b541c1a1145b8917baf00ab34fc68",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 41,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Backend/Storage/Storage+Shared.swift",
+      "target": "RyukSign/Backend/Storage/Storage+Shared.swift",
+      "mode": "100644",
+      "git_object": "709a72517404ad0b3845af111e8ddd368ac01a64",
+      "bytes": 1589,
+      "sha256": "afff6e95a423a120f7064a9b837d8e761405bb2698e7de6bb5545a8654198491",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 73,
+      "declarations": [
+        "AnyApp",
+        "AppInfoPresentable"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Storage/Storage+Signed.swift",
+      "target": "RyukSign/Backend/Storage/Storage+Signed.swift",
+      "mode": "100644",
+      "git_object": "c4597c07e358df7a3d03c0d66c6fcca33b7a3ac2",
+      "bytes": 937,
+      "sha256": "048d69d66857bef05a8a614823ba3e1cf90c794da480d192e65444bce902c556",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 44,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Backend/Storage/Storage+SourceMetadata.swift",
+      "target": "RyukSign/Backend/Storage/Storage+SourceMetadata.swift",
+      "mode": "100644",
+      "git_object": "81fec36301360172c0c30218b50377e88650e869",
+      "bytes": 5416,
+      "sha256": "cae2a04de36272ec7409e4301022e77f92c256eae380671d274241b2d20e2d72",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 192,
+      "declarations": [
+        "SourceAppProvenance",
+        "SourceLinkedAppKind"
+      ]
+    },
+    {
+      "path": "Feather/Backend/Storage/Storage+Sources.swift",
+      "target": "RyukSign/Backend/Storage/Storage+Sources.swift",
+      "mode": "100644",
+      "git_object": "29a2669e81e81e3ee051c50c01689f360c2f2b83",
+      "bytes": 2429,
+      "sha256": "4e8227983b96d138793910cdc115cd67c3e5c1f095074fd92539c79f38ac38e5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 115,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Backend/Storage/Storage.swift",
+      "target": "RyukSign/Backend/Storage/Storage.swift",
+      "mode": "100644",
+      "git_object": "a5fc28fedaf882d739eaf04dbe5ab36bdf3ab9c8",
+      "bytes": 2430,
+      "sha256": "46a5b8a4e41d2b2b42d1a335c1a10eab7f11bf188a56fb6f19d8f25acb05d146",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 90,
+      "declarations": [
+        "Storage"
+      ]
+    },
+    {
+      "path": "Feather/Extensions/FileManager+documents.swift",
+      "target": "RyukSign/Extensions/FileManager+documents.swift",
+      "mode": "100644",
+      "git_object": "60838ddeadf4017b7e779c16d8e87816f429c0a8",
+      "bytes": 1081,
+      "sha256": "aa7e0f966561db147b99a5ceea12fb64ff1d1ca5686b5ca84d143461b79c814e",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 44,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Extensions/Image++.swift",
+      "target": "RyukSign/Extensions/Image++.swift",
+      "mode": "100644",
+      "git_object": "3fc7e6bbe38ffbf69bf064aa10ef3ca57ecca8f4",
+      "bytes": 909,
+      "sha256": "fde37464db0d6cf7b1d3fb5a7854bfe91eb972a14a8590c2401d0d864600c4b1",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 38,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Extensions/Logger++.swift",
+      "target": "RyukSign/Extensions/Logger++.swift",
+      "mode": "100644",
+      "git_object": "cc360a79ca40eb29f081adfd0de4109836f10b9d",
+      "bytes": 313,
+      "sha256": "84fa74e0f31110e66aeafc55366bc7d0a091097265b7ac517be60f7e7fa473ff",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 14,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Extensions/UIUserInterfaceStyle+cases.swift",
+      "target": "RyukSign/Extensions/UIUserInterfaceStyle+cases.swift",
+      "mode": "100644",
+      "git_object": "140722fcef050ef49dc7af02d3e5c3026bb07845",
+      "bytes": 460,
+      "sha256": "0d9b96603a0782e04772ff6bf73938a0c4ed54103546dafb35a2427d6f6d9903",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 23,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Extensions/UTType++.swift",
+      "target": "RyukSign/Extensions/UTType++.swift",
+      "mode": "100644",
+      "git_object": "efdac3666e8880288a53fe93fd7aed9bd3e3072f",
+      "bytes": 656,
+      "sha256": "79bda5cae7b654f784ac3bf21c77a3b39caf6fed34dad15cf9f63aa0d980609d",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 18,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Extensions/ZipCompression+cases.swift",
+      "target": "RyukSign/Extensions/ZipCompression+cases.swift",
+      "mode": "100644",
+      "git_object": "26942ae4a23ae61540857e1f495944db578c2c99",
+      "bytes": 466,
+      "sha256": "2a9c3f654e73107cce70196338adf1f4b26341439c6ef0d8c20ff01d112a5333",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 23,
+      "declarations": []
+    },
+    {
+      "path": "Feather/FeatherApp.swift",
+      "target": "RyukSign/FeatherApp.swift",
+      "mode": "100644",
+      "git_object": "e63feb32f2cfa699f16d36918fef50b5c1c64247",
+      "bytes": 10101,
+      "sha256": "980aaae2ee8db21a34fd13b3f25ac36a11a26c93b153d0bd065a93fabf88f472",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 318,
+      "declarations": [
+        "FeatherApp",
+        "AppDelegate"
+      ]
+    },
+    {
+      "path": "Feather/Resources/AppIcon.icon/Assets/feather 5.png",
+      "target": "RyukSign/Resources/AppIcon.icon/Assets/feather 5.png",
+      "mode": "100644",
+      "git_object": "52ad812a8f895aed70be26eb89d68e7c7c974b40",
+      "bytes": 78602,
+      "sha256": "6ce698e813aa609da19a82eaf5bc0c51215de261a9d8cb9c4db9faae2497feda",
+      "comparison": "different",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Resources/AppIcon.icon/Assets/feather.png",
+      "target": "RyukSign/Resources/AppIcon.icon/Assets/feather.png",
+      "mode": "100644",
+      "git_object": "68d5132db82a8a98485720fbfb062e7cdcf34bf2",
+      "bytes": 17286,
+      "sha256": "959a1b55710042a7879ff59964952e33e60f50f9d7e90314a5f53d2d9e3f9c6e",
+      "comparison": "different",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Resources/AppIcon.icon/icon.json",
+      "target": "RyukSign/Resources/AppIcon.icon/icon.json",
+      "mode": "100644",
+      "git_object": "a2ed4ff01aea9235f286cd208652a42e80ac717b",
+      "bytes": 1070,
+      "sha256": "d1f75ccf549943ea533eed00302443fbb78ea83119494d99c4d8db2677a77a98",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 61
+    },
+    {
+      "path": "Feather/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "target": "RyukSign/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "mode": "100644",
+      "git_object": "86f8a69b8d17cd86bdd393e60864188e1792b270",
+      "bytes": 1541,
+      "sha256": "5fcc6bdc12c71d1d972b2624e2299180311d64a3505fa50eb2331e69059f0a27",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 88
+    },
+    {
+      "path": "Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png",
+      "target": "RyukSign/Resources/Assets.xcassets/AppIcon.appiconset/feather.png",
+      "mode": "100644",
+      "git_object": "684ad3bfd98069018b7d94d6600e791063005d68",
+      "bytes": 37996,
+      "sha256": "aec849f1ec9ff478e406388cc68234adfdf2464bce8cb59d5e8b977215655832",
+      "comparison": "different",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather_dark.png",
+      "target": "RyukSign/Resources/Assets.xcassets/AppIcon.appiconset/feather_dark.png",
+      "mode": "100644",
+      "git_object": "61527a7b9ab5589659f4c6961ba89130da8c6076",
+      "bytes": 22006,
+      "sha256": "e37d7907242444d023cc66f7ca92616cc74baac8202ff960c81321e6681c2575",
+      "comparison": "different",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather_tint.png",
+      "target": "RyukSign/Resources/Assets.xcassets/AppIcon.appiconset/feather_tint.png",
+      "mode": "100644",
+      "git_object": "ea8febecdc7f9cdddcfcd4d4857a102b95928829",
+      "bytes": 21891,
+      "sha256": "630f5a5389f130b3e2706664fcc2b258a915a734a24f78b9e4f957a4800f02f2",
+      "comparison": "different",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Resources/Assets.xcassets/App_Unknown.imageset/Contents.json",
+      "target": "RyukSign/Resources/Assets.xcassets/App_Unknown.imageset/Contents.json",
+      "mode": "100644",
+      "git_object": "bd2bc74b5b35c97bf59bed22eb3f213329222e1d",
+      "bytes": 158,
+      "sha256": "138fc5fdc884620e57b7f0716054df6083c17c29282893a0d0ec2903e324316c",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 12
+    },
+    {
+      "path": "Feather/Resources/Assets.xcassets/App_Unknown.imageset/unknown2.png",
+      "target": "RyukSign/Resources/Assets.xcassets/App_Unknown.imageset/unknown2.png",
+      "mode": "100644",
+      "git_object": "25a2bce17314d022636dea09e53b3acae1e32ffc",
+      "bytes": 2458,
+      "sha256": "1ccf17a1b7224b8810efa357819b2b09ecb17a887c8fde4f6a434e129c906a19",
+      "comparison": "different",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Resources/Assets.xcassets/Contents.json",
+      "target": "RyukSign/Resources/Assets.xcassets/Contents.json",
+      "mode": "100644",
+      "git_object": "73c00596a7fca3f3d4bdd64053b69d86745f9e10",
+      "bytes": 63,
+      "sha256": "0fd49ba3c3585c709678e0046a821c3c60685ec7063720d30d3a3448be3a208b",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 6
+    },
+    {
+      "path": "Feather/Resources/Info.plist",
+      "target": "RyukSign/Resources/Info.plist",
+      "mode": "100644",
+      "git_object": "9183e3c48ab3c957a262fc092d8c25eadce6c985",
+      "bytes": 3960,
+      "sha256": "ab227fd048f5afc90ceccc1543a34f1f236f69aebe65e76cdca5968164f05381",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 160
+    },
+    {
+      "path": "Feather/Resources/Launch Screen.storyboard",
+      "target": "RyukSign/Resources/Launch Screen.storyboard",
+      "mode": "100644",
+      "git_object": "b1ff294feb8a07c7a94d231972bc102b49db5d10",
+      "bytes": 2072,
+      "sha256": "631aad8e12e518e25bff41ad026c268f93718e767eef83ec478f09f78f50ac05",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 34
+    },
+    {
+      "path": "Feather/Resources/Localizable.xcstrings",
+      "target": "RyukSign/Resources/Localizable.xcstrings",
+      "mode": "100644",
+      "git_object": "267869fcc385d59b3939977a4cbf40a2a897feb0",
+      "bytes": 472018,
+      "sha256": "d988712fbf047c061c02c5972b465f0a07a159b8b7d6963761b69d24c1e58f3a",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 18706
+    },
+    {
+      "path": "Feather/Resources/Settings.bundle/Root.plist",
+      "target": "RyukSign/Resources/Settings.bundle/Root.plist",
+      "mode": "100644",
+      "git_object": "4066b21cb51072d2972c491c94ffcc833ee720f9",
+      "bytes": 486,
+      "sha256": "a2276cb0e575646292e419c53e5f3e64eeeba2f09c8e67a83ebb8071f35734b0",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 19
+    },
+    {
+      "path": "Feather/Resources/Settings.bundle/en.lproj/Root.strings",
+      "target": "RyukSign/Resources/Settings.bundle/en.lproj/Root.strings",
+      "mode": "100644",
+      "git_object": "b4ff77da99cd4b7db21a10e3c0f00e6fa40d32d9",
+      "bytes": 225,
+      "sha256": "abe7d62def8a5e82d5a0a6c6dfc5e7b9118f3f90fae2414096b3ae9e42386e6a",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 3
+    },
+    {
+      "path": "Feather/Resources/ellekit.deb",
+      "target": "RyukSign/Resources/ellekit.deb",
+      "mode": "100644",
+      "git_object": "6a5f52d1d1f9e1db80e94aa77f289ffe383cfcf6",
+      "bytes": 114288,
+      "sha256": "588ad56c5de5585ca2d66e385cc8f25b4c1d77d5e8fc52baec6d69cb3fa3343d",
+      "comparison": "identical",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Resources/feather_extension.png",
+      "target": "RyukSign/Resources/feather_extension.png",
+      "mode": "100644",
+      "git_object": "1b0f0e392ea0a0fb82a1cdb3064af46459876ba9",
+      "bytes": 19983,
+      "sha256": "cca6b02514de158e5de161806e1907ec5acaed7f5fbdfa863c7e169e65a3eb94",
+      "comparison": "different",
+      "encoding": "binary"
+    },
+    {
+      "path": "Feather/Supporting Files/Feather-Bridging-Header.h",
+      "target": "RyukSign/Supporting Files/Feather-Bridging-Header.h",
+      "mode": "100644",
+      "git_object": "e6ca9e3cf11d6be77f156ff246f84338782e4000",
+      "bytes": 149,
+      "sha256": "4fc975d18244a31b8093ff23465f7a23a2a75dd1e4736559893f5a4d5229b959",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 6,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Supporting Files/Feather.entitlements",
+      "target": "RyukSign/Supporting Files/Feather.entitlements",
+      "mode": "100644",
+      "git_object": "42cfb9cdc0e71cc8139385d3b2caa7fbc35ad2ee",
+      "bytes": 224,
+      "sha256": "800c2b9d4ba82779a76ecc850fbef4213ac9c251857128b1ad4c3e507fbc1d01",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 8
+    },
+    {
+      "path": "Feather/Utilities/ARDecompression/AR.swift",
+      "target": "RyukSign/Utilities/ARDecompression/AR.swift",
+      "mode": "100644",
+      "git_object": "e202b02e1ca4f14e95abbe73c6df52ed5d020a15",
+      "bytes": 2169,
+      "sha256": "b34d221e339a5565757748e8d61a838815147395db6e3f7087673508e0285bba",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 72,
+      "declarations": [
+        "AR",
+        "ARError"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/ARDecompression/Decompression.swift",
+      "target": "RyukSign/Utilities/ARDecompression/Decompression.swift",
+      "mode": "100644",
+      "git_object": "53369b8fb2c888d716672326c12ea0d30d980633",
+      "bytes": 1530,
+      "sha256": "b940a38e58610e78e30f1b7e16ec46c32786948e6d9b9aab7b8c252d052942c9",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 53,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Utilities/ARDecompression/Models/ARFileModel.swift",
+      "target": "RyukSign/Utilities/ARDecompression/Models/ARFileModel.swift",
+      "mode": "100644",
+      "git_object": "afb1c6d8c3460af9bb4d539715ae89b68d50a9b1",
+      "bytes": 249,
+      "sha256": "0732f731ed31ee325ce9abe23043f4d87d7b0e470b4a966f45b3ab9fe547cc41",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 18,
+      "declarations": [
+        "ARFileModel"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/AnyCodable.swift",
+      "target": "RyukSign/Utilities/AnyCodable.swift",
+      "mode": "100644",
+      "git_object": "3cede7c1adf52340d1b5dec9a107afadc409f655",
+      "bytes": 1922,
+      "sha256": "a3835a938e82aae06c13a1ebbe6b7d36e30ae8eff9c51a9958765812a5ceed72",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 65,
+      "declarations": [
+        "AnyCodable"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/BackgroundAudioManager.swift",
+      "target": "RyukSign/Utilities/BackgroundAudioManager.swift",
+      "mode": "100644",
+      "git_object": "93732fee9ee997f12d3c155869eceafb87367000",
+      "bytes": 1028,
+      "sha256": "bd1ff645b626c83a58bae49d431378b2ccc0da6dca3292fb403b7362cf238262",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 47,
+      "declarations": [
+        "BackgroundAudioManager"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/BackgroundTaskManager.swift",
+      "target": "RyukSign/Utilities/BackgroundTaskManager.swift",
+      "mode": "100644",
+      "git_object": "08c56e59b2ec5a4c65483a607f2e0e776a9f7c31",
+      "bytes": 2309,
+      "sha256": "9a6f83f2cd23c40dd8097460c957169ae0787568085f6c11e64a6d26a03071be",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 79,
+      "declarations": [
+        "BackgroundTaskManager"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/CertificateReader/CertificateReader.swift",
+      "target": "RyukSign/Utilities/CertificateReader/CertificateReader.swift",
+      "mode": "100644",
+      "git_object": "69b44475f1278c19eda5479a1e7044a6f14f0008",
+      "bytes": 908,
+      "sha256": "343a436dcbba4ac98bb1fd97c85cd395b96badc652f42a37918c43bbd53d89f1",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 42,
+      "declarations": [
+        "CertificateReader"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/CertificateReader/Models/CertificateModel.swift",
+      "target": "RyukSign/Utilities/CertificateReader/Models/CertificateModel.swift",
+      "mode": "100644",
+      "git_object": "d52894b658dc7560169b12d706126fc30a8b5695",
+      "bytes": 1098,
+      "sha256": "a0a91465ea79d112c13557c6063e134717a63db5a813c6658c2dadce9638715e",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 50,
+      "declarations": [
+        "Certificate",
+        "CodingKeys"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/FR.swift",
+      "target": "RyukSign/Utilities/FR.swift",
+      "mode": "100644",
+      "git_object": "b5e839e396c9c97b3e754bc8af832b0c9346823d",
+      "bytes": 6452,
+      "sha256": "25e2a4a2061d3e0fc684c3fb1819d14d3b1b2eefc7ca93ccfa71b385bf7fd399",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 251,
+      "declarations": [
+        "FR"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/Handlers/AppFileHandler.swift",
+      "target": "RyukSign/Utilities/Handlers/AppFileHandler.swift",
+      "mode": "100644",
+      "git_object": "ac41ef8df45629ac4946ffec9a7947ab1b61ae4d",
+      "bytes": 4302,
+      "sha256": "fb490be467a653738472cfae64b2c2bc62724905ceed5c99ad992f20ca721a1a",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 165,
+      "declarations": [
+        "AppFileHandler",
+        "ImportedFileHandlerError"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/Handlers/ArchiveHandler.swift",
+      "target": "RyukSign/Utilities/Handlers/ArchiveHandler.swift",
+      "mode": "100644",
+      "git_object": "260560afa3833ab41c237b2de8b845e24df5c88e",
+      "bytes": 2700,
+      "sha256": "dab11fa5ce4dfbb2cd5c3df937c909968130818b38b4f40f7b49fea585a5b66f",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 97,
+      "declarations": [
+        "ArchiveHandler"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/Handlers/CertificateFileHandler.swift",
+      "target": "RyukSign/Utilities/Handlers/CertificateFileHandler.swift",
+      "mode": "100644",
+      "git_object": "df9dc47633f33d1a3fbc27c7eb3e18de4cb75fbc",
+      "bytes": 1823,
+      "sha256": "e7c073440d3895e904236802d4fe67a3f94faf2cace35878b69c96ce557acf3f",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 77,
+      "declarations": [
+        "CertificateFileHandler",
+        "CertificateFileHandlerError"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/Handlers/SigningHandler.swift",
+      "target": "RyukSign/Utilities/Handlers/SigningHandler.swift",
+      "mode": "100644",
+      "git_object": "a08a0df1e5bfa99bfdb97195667f3f439aada8b5",
+      "bytes": 14620,
+      "sha256": "33b3dcb47ca461276a848fac2e0d062b2c7bbe061b9f04931905db88c9fcf013",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 463,
+      "declarations": [
+        "SigningHandler",
+        "SigningFileHandlerError"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/Handlers/TweakHandler.swift",
+      "target": "RyukSign/Utilities/Handlers/TweakHandler.swift",
+      "mode": "100644",
+      "git_object": "b3fc06290550b39c55b5d7ded6ccbe776d17e6d9",
+      "bytes": 13584,
+      "sha256": "8bbb7808f2e97080ac50a8865d7817ca33c2f7db6635dea43121b5f065a12c2f",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 407,
+      "declarations": [
+        "TweakHandler",
+        "DirectoryType",
+        "TweakHandlerError"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/Handlers/ZsignHandler.swift",
+      "target": "RyukSign/Utilities/Handlers/ZsignHandler.swift",
+      "mode": "100644",
+      "git_object": "57ac7e5acbcadb4666962ba2d58238c8a74df712",
+      "bytes": 1681,
+      "sha256": "62361fa98a7c449178c1d6229d30ceed41eb3156605671123b416ece1a0fcb28",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 71,
+      "declarations": [
+        "ZsignHandler"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/MachO/MachOUtils.h",
+      "target": "RyukSign/Utilities/MachO/MachOUtils.h",
+      "mode": "100644",
+      "git_object": "fa0c9c16be2601e1b5eaa4acd46f81939251789f",
+      "bytes": 236,
+      "sha256": "3bb978c373f474169b4bac47fef69badf0ba334ff93ec61eaff4c7c1442a9dba",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 13,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Utilities/MachO/MachOUtils.m",
+      "target": "RyukSign/Utilities/MachO/MachOUtils.m",
+      "mode": "100644",
+      "git_object": "ce8a593d133a3268e2d9b3884c4bf4408933fdcd",
+      "bytes": 4165,
+      "sha256": "d5da3e843c768605f9073959c90d59dd84517bf60e30ea066400cc6d0e3a1004",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 119,
+      "declarations": [
+        "stat",
+        "fat_header",
+        "fat_arch",
+        "mach_header_64",
+        "mach_header_64",
+        "load_command",
+        "build_version_command",
+        "stat",
+        "fat_header",
+        "fat_arch"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/MobileGestalt.swift",
+      "target": "RyukSign/Utilities/MobileGestalt.swift",
+      "mode": "100644",
+      "git_object": "c424dff3fcec02324d7adca9d3330c2a572750ad",
+      "bytes": 830,
+      "sha256": "afc80a6a18b9e0b3f6029eac2caf32be63e4b9a3d3627215aee099da47aeda15",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 42,
+      "declarations": [
+        "MobileGestalt"
+      ]
+    },
+    {
+      "path": "Feather/Utilities/iconPoc.h",
+      "target": "RyukSign/Utilities/iconPoc.h",
+      "mode": "100644",
+      "git_object": "1192aa4a93b2db80030157a2a234a8f219939e2c",
+      "bytes": 252,
+      "sha256": "cbeb12a47d3ed69d62ffe4c299415e08bc30f03d5db8b2f1416e761671e52685",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 17,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Utilities/iconPoc.m",
+      "target": "RyukSign/Utilities/iconPoc.m",
+      "mode": "100644",
+      "git_object": "faf5f9b7a1dafaac0b322f2bd686f6bd587b17d8",
+      "bytes": 9234,
+      "sha256": "e35561582ababcfbd75fefd7f21fd3d0fc076d86075d18cf6cec3b2800c684c3",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 288,
+      "declarations": []
+    },
+    {
+      "path": "Feather/Views/Common/FRAppIconView.swift",
+      "target": "RyukSign/Views/Common/FRAppIconView.swift",
+      "mode": "100644",
+      "git_object": "e48f3d0310991a7096e78dbbc0af3d0730690e4a",
+      "bytes": 3290,
+      "sha256": "10af6ee0f0d9068c942401ce816a4cad1e198ce37b918381829b5f9910f0e7d0",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 126,
+      "declarations": [
+        "FRIconAppearance",
+        "FRIconCache",
+        "FRAppIconLoader",
+        "FRAppIconView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Common/FRExpirationPillView.swift",
+      "target": "RyukSign/Views/Common/FRExpirationPillView.swift",
+      "mode": "100644",
+      "git_object": "64500c8b6e3b8e227e3dbd392d521d5bf67c3675",
+      "bytes": 1175,
+      "sha256": "38ea4940ad62f1e435000bff37fda2972eea24cb83bf3c4b9a9918895a3561a2",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 49,
+      "declarations": [
+        "FRExpirationPillView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Common/FRIconCellView.swift",
+      "target": "RyukSign/Views/Common/FRIconCellView.swift",
+      "mode": "100644",
+      "git_object": "3f96f930cfc9330f6f7ac22a32c4875e8dff2a11",
+      "bytes": 809,
+      "sha256": "ebbdf3014e1bdcb519449bbcd65404176d37f2fd946fa790dbadd7c77e7303ba",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 47,
+      "declarations": [
+        "FRIconCellView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Common/WSComponents.swift",
+      "target": "RyukSign/Views/Common/WSComponents.swift",
+      "mode": "100644",
+      "git_object": "73fa63cf2c0ccab347800b371a148084ee86c3e3",
+      "bytes": 4562,
+      "sha256": "9375da976416070537891276a2369edc0ca8b4be0718032a8879aebd76dc4b1e",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 199,
+      "declarations": [
+        "WSActionButton",
+        "Style",
+        "WSSectionHeader",
+        "WSProgressBadge",
+        "WSSpeedometer"
+      ]
+    },
+    {
+      "path": "Feather/Views/Common/WSDesign.swift",
+      "target": "RyukSign/Views/Common/WSDesign.swift",
+      "mode": "100644",
+      "git_object": "3b4db4a0b96b8f3c6590ae645e4bec02a227eb93",
+      "bytes": 3117,
+      "sha256": "47cc133d63e261b1af7dbe3beacbd93fbefbdd969e03850624fdaec2816401e3",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 141,
+      "declarations": [
+        "WSHeroHeader",
+        "WSSectionTitle",
+        "WSCard",
+        "WSAppIcon",
+        "WSCapsuleLabel"
+      ]
+    },
+    {
+      "path": "Feather/Views/Common/WSLockView.swift",
+      "target": "RyukSign/Views/Common/WSLockView.swift",
+      "mode": "100644",
+      "git_object": "5edaa96d2dbc9489c3e008bf7aa0f6c802d42764",
+      "bytes": 1569,
+      "sha256": "16d8c87b58b3a21627bc47ca8667b4ad94051ed3e42a8b848f505b4a40da4215",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 75,
+      "declarations": [
+        "WSLockView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Common/WSTheme.swift",
+      "target": "RyukSign/Views/Common/WSTheme.swift",
+      "mode": "100644",
+      "git_object": "690e5d0b27abe034ba04c08a7cf0596ca94957c2",
+      "bytes": 2405,
+      "sha256": "97995da64f402645725815517ba6a510b1987e9875469f72296f59776e6696b5",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 103,
+      "declarations": [
+        "WSSpacing",
+        "WSRadius",
+        "WSType",
+        "WSSurface",
+        "WSSemantic",
+        "WSEmptyState"
+      ]
+    },
+    {
+      "path": "Feather/Views/Discover/DiscoverView.swift",
+      "target": "RyukSign/Views/Discover/DiscoverView.swift",
+      "mode": "100644",
+      "git_object": "dfcff545a5c33408c149406f6a7d1cdba31628fb",
+      "bytes": 9125,
+      "sha256": "402d1f32c1c9d7e88d8d41949f0ab798325aabdb7f3359ad5bb4a7eeacd1b379",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 351,
+      "declarations": [
+        "DiscoverView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Download/DownloadHeaderView.swift",
+      "target": "RyukSign/Views/Download/DownloadHeaderView.swift",
+      "mode": "100644",
+      "git_object": "6e10f692fcbad3b820d4b174a9b69fe9fe1ce4ec",
+      "bytes": 3460,
+      "sha256": "ee0f9de1663d11fbefaad028981ce65d76b6b7669e39d209dc27591ec2d08091",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 129,
+      "declarations": [
+        "DownloadHeaderView",
+        "DownloadItemView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Library/Info/LibraryInfoView.swift",
+      "target": "RyukSign/Views/Library/Info/LibraryInfoView.swift",
+      "mode": "100644",
+      "git_object": "3e22392b60a642125753b0d4cadbd049ee10322d",
+      "bytes": 2407,
+      "sha256": "b1069278e1f5c91ad785a9773f6a26915ee3e5823ffa5c68cd2498a0164a4790",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 105,
+      "declarations": [
+        "LibraryInfoView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Library/Install/InstallPreviewView.swift",
+      "target": "RyukSign/Views/Library/Install/InstallPreviewView.swift",
+      "mode": "100644",
+      "git_object": "9ddc2656b21de1536a565452f713cca56e76f23d",
+      "bytes": 6482,
+      "sha256": "709f0ae26ea69ab6f1e07960fadf2c7fba9b653462ad0f0e5fec231d98215879",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 249,
+      "declarations": [
+        "InstallPreviewView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Library/Install/InstallProgressView.swift",
+      "target": "RyukSign/Views/Library/Install/InstallProgressView.swift",
+      "mode": "100644",
+      "git_object": "5bb35dc9fdbac267f8a9cc89b45a361cc0022538",
+      "bytes": 1695,
+      "sha256": "28348d7c041d139caad55eb1d95658c6cced3f326f07aee4cc3fe501c2b8644e",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 72,
+      "declarations": [
+        "InstallProgressView",
+        "PieShape"
+      ]
+    },
+    {
+      "path": "Feather/Views/Library/LibraryCellView.swift",
+      "target": "RyukSign/Views/Library/LibraryCellView.swift",
+      "mode": "100644",
+      "git_object": "faa1392b56a68a946fba8aa86e3361da50929c93",
+      "bytes": 6735,
+      "sha256": "21db35af1fbb4e9bc9b71c9674c2cc8c4047f5dd394b9aac98d0fd3e85be9cce",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 259,
+      "declarations": [
+        "LibraryCellView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Library/LibraryView.swift",
+      "target": "RyukSign/Views/Library/LibraryView.swift",
+      "mode": "100644",
+      "git_object": "f42f5147418edef43e04637516b88d1371bfe197",
+      "bytes": 11592,
+      "sha256": "d01f31519a921c0091a71fcc48f3d28b4c2e4e83a397e406a379ad4ba2e65efa",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 428,
+      "declarations": [
+        "LibraryView",
+        "Scope"
+      ]
+    },
+    {
+      "path": "Feather/Views/Search/SearchView.swift",
+      "target": "RyukSign/Views/Search/SearchView.swift",
+      "mode": "100644",
+      "git_object": "9196be20b705589c141f553ee2bb48eacf425caf",
+      "bytes": 7082,
+      "sha256": "d8644c7073bca9b04ef72e256ce03c6ca28fa1525696ece3a3c44ca8a4c11545",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 259,
+      "declarations": [
+        "SearchView",
+        "FlowLayoutCompat"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/About/AboutView.swift",
+      "target": "RyukSign/Views/Settings/About/AboutView.swift",
+      "mode": "100644",
+      "git_object": "28bbc5918405f541c1b2ca8ca75daa170a7e8fca",
+      "bytes": 2820,
+      "sha256": "e48706c98d94c87332202e1e4ba9a4f119f03c5ba0702b675c2a297e361d9e08",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 123,
+      "declarations": [
+        "CreditsModel",
+        "AboutView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Activity/ActivityView.swift",
+      "target": "RyukSign/Views/Settings/Activity/ActivityView.swift",
+      "mode": "100644",
+      "git_object": "15705a835b7323fb2a413e7e899f2e2068347606",
+      "bytes": 2164,
+      "sha256": "8b6dd7e3c0d793c93205d65c50a39b8ca18589d71b3335cf5f5bf83767c5b6aa",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 93,
+      "declarations": [
+        "ActivityView",
+        "ContentUnavailableCompatView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Appearance/AppearanceTintColorView.swift",
+      "target": "RyukSign/Views/Settings/Appearance/AppearanceTintColorView.swift",
+      "mode": "100644",
+      "git_object": "115893dca69eaca024b4c3a3c21fd35941ab05bc",
+      "bytes": 1916,
+      "sha256": "2257a84dbb68c1636257e881cef267de4c85c82afa8063671d10c59bfa56477d",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 70,
+      "declarations": [
+        "AppearanceTintColorView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Appearance/AppearanceView.swift",
+      "target": "RyukSign/Views/Settings/Appearance/AppearanceView.swift",
+      "mode": "100644",
+      "git_object": "cba2bd025ae8a121a24a82a683646e24b6bfdadb",
+      "bytes": 2702,
+      "sha256": "5c1ece559021284d1b76964d41638c6fb141c78721a9be42759f7dc288f216e3",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 98,
+      "declarations": [
+        "AppearanceView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Archive & Compression/ArchiveView.swift",
+      "target": "RyukSign/Views/Settings/Archive & Compression/ArchiveView.swift",
+      "mode": "100644",
+      "git_object": "6108d3c5a9e80fc7305f6afc3caed390183878d7",
+      "bytes": 963,
+      "sha256": "46c51399eb94140c40be232ba816eb3af76e37b9b5d5309ea44c2838c7f99de4",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 35,
+      "declarations": [
+        "ArchiveView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Backup/BackupRestoreView.swift",
+      "target": "RyukSign/Views/Settings/Backup/BackupRestoreView.swift",
+      "mode": "100644",
+      "git_object": "2173b563871a72021574dcad39d0b96ae22bf01a",
+      "bytes": 4413,
+      "sha256": "b4e8c98450941fd67fb114e276266a511494ea1dcb061ce26c015fcc97482a8f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 158,
+      "declarations": [
+        "BackupRestoreView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/CertHealth/CertHealthView.swift",
+      "target": "RyukSign/Views/Settings/CertHealth/CertHealthView.swift",
+      "mode": "100644",
+      "git_object": "482cea067b6d977f0dc5f033073d232d2feeb495",
+      "bytes": 6492,
+      "sha256": "158d27e6022b3d5dbd46574444b7bd47430f62d70b3aa3553ebf5ad52be2f875",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 221,
+      "declarations": [
+        "CertHealthView",
+        "ExpiryRingView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Certificates/CertificatesAddView.swift",
+      "target": "RyukSign/Views/Settings/Certificates/CertificatesAddView.swift",
+      "mode": "100644",
+      "git_object": "0e456b70ba2c8f36d425022b9625d106fa135ec7",
+      "bytes": 3273,
+      "sha256": "3d96e829c5d37a1e466da94256f629af2c60bce11ff77a4537d654d9380e8fd8",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 128,
+      "declarations": [
+        "CertificatesAddView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Certificates/CertificatesCellView.swift",
+      "target": "RyukSign/Views/Settings/Certificates/CertificatesCellView.swift",
+      "mode": "100644",
+      "git_object": "1b8d62b43f89de2683e97185d5255cfda6395d85",
+      "bytes": 1936,
+      "sha256": "1b02f2008b04602cc23c6f14c22444b7d9cf208ce3cec8c9e0b543976bb9fb53",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 88,
+      "declarations": [
+        "CertificatesCellView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Certificates/CertificatesView.swift",
+      "target": "RyukSign/Views/Settings/Certificates/CertificatesView.swift",
+      "mode": "100644",
+      "git_object": "4983923dcd30a979a6f8a59a7700653af26e291f",
+      "bytes": 4070,
+      "sha256": "1f6ddba24627b5ab969ac54b68710377821d58a9669aea73cb11367118960596",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 158,
+      "declarations": [
+        "CertificatesView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Certificates/Info/CertificatesInfoEntitlementCellView.swift",
+      "target": "RyukSign/Views/Settings/Certificates/Info/CertificatesInfoEntitlementCellView.swift",
+      "mode": "100644",
+      "git_object": "c61b29ecc4e8c2982d71b65816f729499f2b42d7",
+      "bytes": 1248,
+      "sha256": "eaa13595b0cb071b2b32adb488bafdd97f9b3e64be97942213a3e420b4a0e910",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 51,
+      "declarations": [
+        "CertificatesInfoEntitlementCellView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Certificates/Info/CertificatesInfoEntitlementView.swift",
+      "target": "RyukSign/Views/Settings/Certificates/Info/CertificatesInfoEntitlementView.swift",
+      "mode": "100644",
+      "git_object": "5623529fdd4a6da28aa8b79aacb4128b0d986cdf",
+      "bytes": 532,
+      "sha256": "15cfcfa4818611985c2eafd6b8f29d75f479e5cadf7c9ade34377b2a9a0f411b",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 26,
+      "declarations": [
+        "CertificatesInfoEntitlementView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Certificates/Info/CertificatesInfoView.swift",
+      "target": "RyukSign/Views/Settings/Certificates/Info/CertificatesInfoView.swift",
+      "mode": "100644",
+      "git_object": "39cb4c0e7438da9502f660bc50fa190c6606329f",
+      "bytes": 3152,
+      "sha256": "730dbe1372287863f89e92a918492c2edf4b06847d702ecfba6fcc7e29fb209b",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 125,
+      "declarations": [
+        "CertificatesInfoView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Installation/InstallationView.swift",
+      "target": "RyukSign/Views/Settings/Installation/InstallationView.swift",
+      "mode": "100644",
+      "git_object": "80c41c1bbaa3837c4761384d506d91961f0c5b57",
+      "bytes": 1767,
+      "sha256": "041db6bcd610098d90a33236782064029281cc475f80c90bd75c27cdb2d980bd",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 57,
+      "declarations": [
+        "InstallationView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Installation/Server & SSL/ServerView.swift",
+      "target": "RyukSign/Views/Settings/Installation/Server & SSL/ServerView.swift",
+      "mode": "100644",
+      "git_object": "014fb2368fdedcbc372ed79611aa3df3b699fc8b",
+      "bytes": 2574,
+      "sha256": "f73acaf66536c460b554063b3a9bab3d3a690af83b84a8724de8626d594d7334",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 94,
+      "declarations": [
+        "ServerPackModel",
+        "CodingKeys",
+        "ServerPackInfo",
+        "Domains",
+        "CodingKeys",
+        "ServerView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Installation/Tunnel & Pairing/TunnelHeaderCellView.swift",
+      "target": "RyukSign/Views/Settings/Installation/Tunnel & Pairing/TunnelHeaderCellView.swift",
+      "mode": "100644",
+      "git_object": "4ed3f66f4c69625802b5ee0a4b582e5f549daaf2",
+      "bytes": 1375,
+      "sha256": "62cc85fab7d59f5f8b99d0daf0fec9dce59b23b8055c6e633540a5d2916113b0",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 55,
+      "declarations": [
+        "TunnelHeaderView",
+        "TunnelPulseRing"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Installation/Tunnel & Pairing/TunnelView.swift",
+      "target": "RyukSign/Views/Settings/Installation/Tunnel & Pairing/TunnelView.swift",
+      "mode": "100644",
+      "git_object": "a1078e5829f12c9e2fa0d0e17087217ef3b81775",
+      "bytes": 3220,
+      "sha256": "67d2e918843fc3b568c3e9ec3c4df4b269e7ff20274ff1e5829b7f9d1dac9c40",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 110,
+      "declarations": [
+        "TunnelView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Reset/ResetView.swift",
+      "target": "RyukSign/Views/Settings/Reset/ResetView.swift",
+      "mode": "100644",
+      "git_object": "312e28b8d704fc86fe1ed06a3fee4862e94ff56d",
+      "bytes": 5303,
+      "sha256": "9ced59cfdf5d03cb2b4e967f1bbe001cdc736c9330a5042d95427d257d9f6c53",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 205,
+      "declarations": [
+        "ResetView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/SettingsView.swift",
+      "target": "RyukSign/Views/Settings/SettingsView.swift",
+      "mode": "100644",
+      "git_object": "88e09d07e5ba1d197788553cb6ff00b206781a0d",
+      "bytes": 10448,
+      "sha256": "8df62e6a5ba76c38517e23ddfff2b71d26a692250cc4637b75067da187c53061",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 392,
+      "declarations": [
+        "WSIconTile",
+        "SettingsView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Signing Options/ConfigurationView.swift",
+      "target": "RyukSign/Views/Settings/Signing Options/ConfigurationView.swift",
+      "mode": "100644",
+      "git_object": "6dd70f891d97ee9e9e88990797bf6b602537238a",
+      "bytes": 2114,
+      "sha256": "3510ef649972df2d7a1ac1fc7903c0e6d56c0bf5624f337a09e7c618ffd7d9c7",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 83,
+      "declarations": [
+        "ConfigurationView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Signing Options/Dictionaries/ConfigurationDictAddView.swift",
+      "target": "RyukSign/Views/Settings/Signing Options/Dictionaries/ConfigurationDictAddView.swift",
+      "mode": "100644",
+      "git_object": "a5776f30c5cdcd601bdb6754f2f09213a1a2813b",
+      "bytes": 945,
+      "sha256": "463bb892bdc073fea45142973c476c866c9a66307e41cad5ced3deba7a8e0ae7",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 47,
+      "declarations": [
+        "ConfigurationDictAddView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Signing Options/Dictionaries/ConfigurationDictView.swift",
+      "target": "RyukSign/Views/Settings/Signing Options/Dictionaries/ConfigurationDictView.swift",
+      "mode": "100644",
+      "git_object": "b64ea66f2624ad95bcc8183031e4dd96d633fa22",
+      "bytes": 1100,
+      "sha256": "fd57fa6107a20440960bd5107b35484d407f0854e7517267d2151a2f569ef0b5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 54,
+      "declarations": [
+        "ConfigurationDictView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/Storage/StorageView.swift",
+      "target": "RyukSign/Views/Settings/Storage/StorageView.swift",
+      "mode": "100644",
+      "git_object": "122b4899cb714996c50d33afa7f2ad597d0fb98d",
+      "bytes": 6392,
+      "sha256": "0c0aa7fc5b5d800b416e4c2416f1b90f8239809393df804261ed52bdd422c02c",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 225,
+      "declarations": [
+        "StorageView",
+        "Category"
+      ]
+    },
+    {
+      "path": "Feather/Views/Settings/TweakVault/TweakVaultView.swift",
+      "target": "RyukSign/Views/Settings/TweakVault/TweakVaultView.swift",
+      "mode": "100644",
+      "git_object": "d2fba227110a3c67e91c1d430e51e106171e7af2",
+      "bytes": 4480,
+      "sha256": "bd1733c7c0e2e5c7530b5854c8116338129ba2637353ddf45071406a63b637b6",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 161,
+      "declarations": [
+        "TweakVaultView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/Shared/SigningAlternativeIconView.swift",
+      "target": "RyukSign/Views/Signing/Shared/SigningAlternativeIconView.swift",
+      "mode": "100644",
+      "git_object": "5f4a93ff31f5063682243167473141a532c46666",
+      "bytes": 2299,
+      "sha256": "4e500c81b03416889c95b6c9831d58d71fcc47ee9fa6e7d8d544a778f3789c70",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 95,
+      "declarations": [
+        "SigningAlternativeIconView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/Shared/SigningDylibView.swift",
+      "target": "RyukSign/Views/Signing/Shared/SigningDylibView.swift",
+      "mode": "100644",
+      "git_object": "84d29a2a4a8d6143ee3588466ba408c63bcd7167",
+      "bytes": 1405,
+      "sha256": "3fc38644c9a5a771eccaa7391615edb9d60438e2734968c4fea7d564cb82d688",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 56,
+      "declarations": [
+        "SigningDylibView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/Shared/SigningFrameworksView.swift",
+      "target": "RyukSign/Views/Signing/Shared/SigningFrameworksView.swift",
+      "mode": "100644",
+      "git_object": "9e2ab6682109abd0808760d9a21cf81257e0c81a",
+      "bytes": 1883,
+      "sha256": "c9f2cd88b07f91c02e358b3ec5cba5e14b2a55296191fbbaf13fb5387f3428b6",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 77,
+      "declarations": [
+        "SigningFrameworksView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/Shared/SigningOptionsView.swift",
+      "target": "RyukSign/Views/Signing/Shared/SigningOptionsView.swift",
+      "mode": "100644",
+      "git_object": "79dd8f84498b7d52caa631d8116c7ac050a84e02",
+      "bytes": 6280,
+      "sha256": "95814076a38100fdc8d09e709c135eabbaab970122647ab5d099c8f8c338cd84",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 225,
+      "declarations": [
+        "SigningOptionsView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/Shared/SigningToggleCellView.swift",
+      "target": "RyukSign/Views/Signing/Shared/SigningToggleCellView.swift",
+      "mode": "100644",
+      "git_object": "070d4e6fc25180404954c388336be10ba3d32434",
+      "bytes": 865,
+      "sha256": "4805f2a8973b3a23db04e6e1888d36fd2107ad9b196d9cc1569e5a248f463305",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 45,
+      "declarations": [
+        "SigningToggleCellView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/SigningEntitlementsView.swift",
+      "target": "RyukSign/Views/Signing/SigningEntitlementsView.swift",
+      "mode": "100644",
+      "git_object": "9fd41f20cc7e80ea532441f92e28951e6a1fc279",
+      "bytes": 1097,
+      "sha256": "6edc68c233285e3bb2eb6e05ed614649c8df71ef31714e707b24d82484d56c31",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 49,
+      "declarations": [
+        "SigningEntitlementsView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/SigningPropertiesView.swift",
+      "target": "RyukSign/Views/Signing/SigningPropertiesView.swift",
+      "mode": "100644",
+      "git_object": "f69dac6408b82e6b661e1c9f1a746ca30a3cf408",
+      "bytes": 824,
+      "sha256": "320e212c423912511cb958c0126716c8e01ca23b68650de3040a16e7ac7b2ec5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 48,
+      "declarations": [
+        "SigningPropertiesView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/SigningTweaksView.swift",
+      "target": "RyukSign/Views/Signing/SigningTweaksView.swift",
+      "mode": "100644",
+      "git_object": "084f5d14ce96783e089920e4c046817901ff1fb0",
+      "bytes": 3750,
+      "sha256": "ec05b4c19284139b1cb9918663ac6d64e62d79363afa724188a9b8c7e1e8f940",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 140,
+      "declarations": [
+        "SigningTweaksView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Signing/SigningView.swift",
+      "target": "RyukSign/Views/Signing/SigningView.swift",
+      "mode": "100644",
+      "git_object": "0842a92644edf1ecfb128868ea3903ea2e65ac1d",
+      "bytes": 10268,
+      "sha256": "210fa108bbf959a1772380362c737140d3d4baa8320e334673ee242d98aaaf4d",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 376,
+      "declarations": [
+        "SigningView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/Detail/AppVersionInfo.swift",
+      "target": "RyukSign/Views/Sources/Apps/Detail/AppVersionInfo.swift",
+      "mode": "100644",
+      "git_object": "a95197fe4518a4680faa89c842e10a010682ea3a",
+      "bytes": 876,
+      "sha256": "1a366a78dcd1bcf14cb4b63add9268504f2f3093cf9cc59de3a2d2fb0876df73",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 46,
+      "declarations": [
+        "AppVersionInfo"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/Detail/ExpandableText.swift",
+      "target": "RyukSign/Views/Sources/Apps/Detail/ExpandableText.swift",
+      "mode": "100644",
+      "git_object": "291cc659cb3a3fda770b489140934c33bc2fde7c",
+      "bytes": 1087,
+      "sha256": "2e4e35adbeb88c3170ac9025672371d1b9801e84116a0ebdfb5c11c232a49202",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 55,
+      "declarations": [
+        "ExpandableText"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/Detail/FlexibleHeader.swift",
+      "target": "RyukSign/Views/Sources/Apps/Detail/FlexibleHeader.swift",
+      "mode": "100644",
+      "git_object": "c43450f884bb10681e9c815927e27208a34dfbb2",
+      "bytes": 1880,
+      "sha256": "6d5a36754319dc0d01e68342d0645f6ddf62b9c3fc43b3d62590e354b8ab3436",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 82,
+      "declarations": [
+        "FlexibleHeaderContentModifier",
+        "FlexibleHeaderScrollViewModifier"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/Detail/ScreenshotPreviewView.swift",
+      "target": "RyukSign/Views/Sources/Apps/Detail/ScreenshotPreviewView.swift",
+      "mode": "100644",
+      "git_object": "854196eec2589d464f404caf80e7ce456c51f185",
+      "bytes": 2028,
+      "sha256": "7ecc16d8104c6ec8762aa1375b1874c00c703eb676b1a5bd32dd28bc496453d7",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 82,
+      "declarations": [
+        "ScreenshotPreviewView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/Detail/SourceAppsDetailView.swift",
+      "target": "RyukSign/Views/Sources/Apps/Detail/SourceAppsDetailView.swift",
+      "mode": "100644",
+      "git_object": "3e62d7700b0a6e6b41f00fea376479daa83fb5e9",
+      "bytes": 8847,
+      "sha256": "029f4429dc52e7423e703df786d67edfe7875c7cecd1f75427fde5f1e704dcb9",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 340,
+      "declarations": [
+        "SourceAppsDetailView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/Detail/VersionHistoryView.swift",
+      "target": "RyukSign/Views/Sources/Apps/Detail/VersionHistoryView.swift",
+      "mode": "100644",
+      "git_object": "48d0997763be862539a5bba46d72014a755d5308",
+      "bytes": 1515,
+      "sha256": "9c2185f08d1222736f3991081d3fcd3434197432347b8e29732014f3458e1caf",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 63,
+      "declarations": [
+        "VersionHistoryView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/DownloadButtonView.swift",
+      "target": "RyukSign/Views/Sources/Apps/DownloadButtonView.swift",
+      "mode": "100644",
+      "git_object": "1296abff363e32c706204fac0062da53c7819b13",
+      "bytes": 2577,
+      "sha256": "f53190b1830546d5040c6f18dc7f258aedf61794c260755051714030ef89be21",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 96,
+      "declarations": [
+        "DownloadButtonView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/News/SourceNewsCardInfoView.swift",
+      "target": "RyukSign/Views/Sources/Apps/News/SourceNewsCardInfoView.swift",
+      "mode": "100644",
+      "git_object": "b32d77bd8c03d05155ab1f3b6aeba894e9fd25cc",
+      "bytes": 2205,
+      "sha256": "4d4d5ca2ae00c710349471161e4f3f21dbb3c2fe3deb212360679c8ddd1232e4",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 96,
+      "declarations": [
+        "SourceNewsCardInfoView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/News/SourceNewsCardView.swift",
+      "target": "RyukSign/Views/Sources/Apps/News/SourceNewsCardView.swift",
+      "mode": "100644",
+      "git_object": "8b09e48ad3640511fff6fc360e70ab35c7086051",
+      "bytes": 1572,
+      "sha256": "df111145cd200217151e411eb2ab4f795d18bc723e32c83d035508efbf417cbb",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 71,
+      "declarations": [
+        "SourceNewsCardView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/News/SourceNewsView.swift",
+      "target": "RyukSign/Views/Sources/Apps/News/SourceNewsView.swift",
+      "mode": "100644",
+      "git_object": "2f1e8a53a9783b29ad5c832e0c64fbd528757a84",
+      "bytes": 1386,
+      "sha256": "ed125b22500017d2e660e5230589f767617deca0ad960e96f9ad4ee341a3f4fe",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 66,
+      "declarations": [
+        "SourceNewsView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/OneViewInstallView.swift",
+      "target": "RyukSign/Views/Sources/Apps/OneViewInstallView.swift",
+      "mode": "100644",
+      "git_object": "c5e309d57bcf2f3f0535b8f6b1ab45c1ec69343b",
+      "bytes": 15786,
+      "sha256": "c3e7376d6cf9e0e58b2267074c9fa3ed39a165f6141eb4ea41875f3acdcda660",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 549,
+      "declarations": [
+        "OneViewPhase",
+        "OneViewTracker",
+        "WSOneViewGetButton",
+        "OneViewInstallView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/SourceAppsCellView.swift",
+      "target": "RyukSign/Views/Sources/Apps/SourceAppsCellView.swift",
+      "mode": "100644",
+      "git_object": "5ff8819a94305476c6d41cdd03c12c6ce474c08c",
+      "bytes": 1747,
+      "sha256": "168369101447041505690d76e6fb5ea314cc533c3d3eb3f21a3e65e0bb04bc13",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 76,
+      "declarations": [
+        "SourceAppsCellView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/SourceAppsView.swift",
+      "target": "RyukSign/Views/Sources/Apps/SourceAppsView.swift",
+      "mode": "100644",
+      "git_object": "159afa17a0e42d87ee376d652f895a5a3d576a12",
+      "bytes": 5459,
+      "sha256": "7daeaffde527a373d9f49bd40c94803cddb61daaa29056f215da6bd61746ccc6",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 224,
+      "declarations": [
+        "SortOption",
+        "SourceAppsView",
+        "SourceRepositoryContext",
+        "SourceAppRoute"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/Apps/UIKit/SourceAppsTableRepresentableView.swift",
+      "target": "RyukSign/Views/Sources/Apps/UIKit/SourceAppsTableRepresentableView.swift",
+      "mode": "100644",
+      "git_object": "45248eda6b5b91d9becbcdce79f472f3b450d6fc",
+      "bytes": 11764,
+      "sha256": "b9e5ac2d25a2d6b3ab18145538b747527f22cb1afad4111d52a6d297519300af",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 362,
+      "declarations": [
+        "SourceAppsTableRepresentableView",
+        "SourceAppEntry"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/SourcesAddView.swift",
+      "target": "RyukSign/Views/Sources/SourcesAddView.swift",
+      "mode": "100644",
+      "git_object": "a98bd3a33170621dc0ca56f7fe758ea13c3dff55",
+      "bytes": 6388,
+      "sha256": "ade37663a6f0910cbe485fe921d6c25a845b0df394c734a2f4a5932fdfbb6bd6",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 214,
+      "declarations": [
+        "SourcesAddView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/SourcesCellView.swift",
+      "target": "RyukSign/Views/Sources/SourcesCellView.swift",
+      "mode": "100644",
+      "git_object": "504ac12f310f121519a217918329edb28cf50c80",
+      "bytes": 1346,
+      "sha256": "d91d3db9911809f00d0d831025f1a5c9bc78b3ce1e79c62f50a118573ebc50aa",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 61,
+      "declarations": [
+        "SourcesCellView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Sources/SourcesViewModel.swift",
+      "target": "RyukSign/Views/Sources/SourcesViewModel.swift",
+      "mode": "100644",
+      "git_object": "bdc39ebc5affc012a467d8beb28594211c270cb8",
+      "bytes": 2153,
+      "sha256": "4dabd430d32f628f5cc18a3524ac069f1f0fb2ca9f02a3a32b320c2cd98c48d5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 81,
+      "declarations": [
+        "SourcesViewModel"
+      ]
+    },
+    {
+      "path": "Feather/Views/TabView/Bars/ExtendedTabbarView.swift",
+      "target": "RyukSign/Views/TabView/Bars/ExtendedTabbarView.swift",
+      "mode": "100644",
+      "git_object": "646118cfb0b0864eed93a1b247f2f542923c17da",
+      "bytes": 1330,
+      "sha256": "4fd92ded1ec564f8b9d50578f9e0319c9e7caed609c94d16daa022e8a1cc45ca",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 44,
+      "declarations": [
+        "ExtendedTabbarView"
+      ]
+    },
+    {
+      "path": "Feather/Views/TabView/Bars/TabbarView.swift",
+      "target": "RyukSign/Views/TabView/Bars/TabbarView.swift",
+      "mode": "100644",
+      "git_object": "56b540b3045f9e921d804aa1ebcd7307c76e5835",
+      "bytes": 505,
+      "sha256": "5526ab32862a3b590de16a1daec732778f7bd11d79c2d48b151c3aca6b0533f3",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 24,
+      "declarations": [
+        "TabbarView"
+      ]
+    },
+    {
+      "path": "Feather/Views/TabView/TabEnum.swift",
+      "target": "RyukSign/Views/TabView/TabEnum.swift",
+      "mode": "100644",
+      "git_object": "610b77218a4fe0a2e93a4e3e562311807d1da818",
+      "bytes": 1460,
+      "sha256": "756cd4f7145c28e6bec86197b4b07040ac2a47110040190d5e18d89787eed4d4",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 68,
+      "declarations": [
+        "TabEnum"
+      ]
+    },
+    {
+      "path": "Feather/Views/TabView/VariedTabbarView.swift",
+      "target": "RyukSign/Views/TabView/VariedTabbarView.swift",
+      "mode": "100644",
+      "git_object": "a857f77dd669cabf345252368ee64d838599e4a1",
+      "bytes": 259,
+      "sha256": "200ec556aca6b69339e175a8004173a880b228df36fa88572e072365eca64f2c",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 20,
+      "declarations": [
+        "VariedTabbarView"
+      ]
+    },
+    {
+      "path": "Feather/Views/Updates/UpdatesView.swift",
+      "target": "RyukSign/Views/Updates/UpdatesView.swift",
+      "mode": "100644",
+      "git_object": "36fd171c990a01c4154cecc38870f0ad4a3fe82c",
+      "bytes": 13760,
+      "sha256": "3eb4bc31996ea5ea56e81e1e78cfb15734770715368030b58e28cb0e2caaee47",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 482,
+      "declarations": [
+        "UpdatesView",
+        "WSDownloadCard"
+      ]
+    },
+    {
+      "path": "HOW_IT_WORKS.md",
+      "target": "HOW_IT_WORKS.md",
+      "mode": "100644",
+      "git_object": "b7161db5e84fe369f83f2e379be6c631680cbb28",
+      "bytes": 3310,
+      "sha256": "3baee8bce9e36b0e0ea4266c0a7352200cf3bea56ebb97e4d4a08af7954d61ce",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 31
+    },
+    {
+      "path": "IDeviceKitten",
+      "target": "IDeviceKitten",
+      "mode": "160000",
+      "git_object": "837cf1e14d4875771dd5ee1b754a4c86215c5db3",
+      "comparison": "submodule"
+    },
+    {
+      "path": "LICENSE",
+      "target": "LICENSE",
+      "mode": "100644",
+      "git_object": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 674
+    },
+    {
+      "path": "Makefile",
+      "target": "Makefile",
+      "mode": "100755",
+      "git_object": "2a8dffb5518cce47544b27cc0953b55c11b7d982",
+      "bytes": 1474,
+      "sha256": "28d7b95e3f8ba6239a66ec4b57584d53bbbaac2ba1d98bd9c2fb330142622343",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 59
+    },
+    {
+      "path": "NimbleKit/.gitignore",
+      "target": "NimbleKit/.gitignore",
+      "mode": "100644",
+      "git_object": "0023a5340637983755c8c19c18cc2c2bb1dbda1c",
+      "bytes": 159,
+      "sha256": "835a922c21f2f2c481698793aec2bbcb1f9723889b93f1928be851af9ec2e6f7",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 8
+    },
+    {
+      "path": "NimbleKit/LICENSE",
+      "target": "NimbleKit/LICENSE",
+      "mode": "100644",
+      "git_object": "f969429275b567d0ca4e8beddd40adeb2f70a86f",
+      "bytes": 1049,
+      "sha256": "607ac70e79e5ee7350a86acb570128f65cdb1ca729a42fe9dac4e6c4e6de3ced",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 20
+    },
+    {
+      "path": "NimbleKit/Package.swift",
+      "target": "NimbleKit/Package.swift",
+      "mode": "100644",
+      "git_object": "962ee57db343f7fcb564cb52be027f9cbc484695",
+      "bytes": 665,
+      "sha256": "881cc7a36be5abb519f9cb062be80ce005a0f4780239d6fb7b61006f14901fbd",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 30,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/Binding/Binding+optional.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/Binding/Binding+optional.swift",
+      "mode": "100644",
+      "git_object": "6df8bf3a34f0ad38b060951b0ac974b997fef4f3",
+      "bytes": 286,
+      "sha256": "290c92f901be04405f7b6877174ec97a70896a663651b450a56bad54b994cf27",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 17,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/Bundle/Bundle+keys.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/Bundle/Bundle+keys.swift",
+      "mode": "100644",
+      "git_object": "e5a5757a3fb9cc985d67e397f185781fe3289c0b",
+      "bytes": 2193,
+      "sha256": "3de2abe47f7a4e4348f7ef2821d69fbd12239d6195ccc3f57e9206ea3d88fa1e",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 89,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/Color/Color+disabled.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/Color/Color+disabled.swift",
+      "mode": "100644",
+      "git_object": "0be470ae403eeb538bc5bfcaf3c6d8f18782fc0f",
+      "bytes": 297,
+      "sha256": "292996df2a006739e52678306927d00da97b2aa5fbb768beaa214e6a7801f5db",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 17,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/Color/Color+expiration.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/Color/Color+expiration.swift",
+      "mode": "100644",
+      "git_object": "7b142c0702334668bbb1f03de51bb5e06a919427",
+      "bytes": 325,
+      "sha256": "f2de4f10a509a131fdef75004e467a7e2c3cbefbc43d31ebb06a5c3c190070b4",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 23,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/Date/Date+stripTime.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/Date/Date+stripTime.swift",
+      "mode": "100644",
+      "git_object": "b03cb819e1304c42ec3bf07f390965ab1fb88905",
+      "bytes": 208,
+      "sha256": "a9b583339f18496bb7062bd7dd0e18cbe1f44897522e8fb665f6e58d0754a016",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 14,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/Date/Date+timeLeft.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/Date/Date+timeLeft.swift",
+      "mode": "100644",
+      "git_object": "0396072065c0f7b1913b5d191838a60f86fc177f",
+      "bytes": 1268,
+      "sha256": "30ec887a7ce886eb3146bfae7727676302108a1ec10126642443457b37d94bb1",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 55,
+      "declarations": [
+        "ExpirationInfo"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/FileManager/FileManager+shortcuts.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/FileManager/FileManager+shortcuts.swift",
+      "mode": "100644",
+      "git_object": "063f3e81d54c5dd9735b80c1a8e1ca3f20f2ce1e",
+      "bytes": 2749,
+      "sha256": "4a02eee86392d691696d82da4f03d83b1c87c8d0a3a7bd6512ae486944363f7b",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 85,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/Int/Int+Formatted.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/Int/Int+Formatted.swift",
+      "mode": "100644",
+      "git_object": "77257a1e44ccee81638a7d561bb88f96437be788",
+      "bytes": 319,
+      "sha256": "c0509f444acba4de26db1ae38c6d11a1c334ec5141c7cf60abcc6bbdd24c8d38",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 17,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/String/String+localized.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/String/String+localized.swift",
+      "mode": "100644",
+      "git_object": "d0be3b712cbe3ae3103862ff6bfa3039c8a98cb4",
+      "bytes": 908,
+      "sha256": "9ee8718d166aa5e2e4c04cf3dd959545f4949fbc9feb62f700b7d62e94f491db",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 34,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIActivityViewController/UlActivityViewController+Present.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIActivityViewController/UlActivityViewController+Present.swift",
+      "mode": "100644",
+      "git_object": "a3397742628f9bbe35f0eb16e03807f7aef8c946",
+      "bytes": 800,
+      "sha256": "f0c9b0b88aca929d8cacd0d743914d02c517ec69ff743f8d1d9bf3da3429e681",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 34,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIAlertController/UIAlertController+Alerts.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIAlertController/UIAlertController+Alerts.swift",
+      "mode": "100644",
+      "git_object": "924f1e5ca7980f69ae64d3751a4e7d0a94ad199e",
+      "bytes": 3445,
+      "sha256": "debb485f343a9c36b90b82795d89e8897aa03663ad47a68cf13f7b9d201a8d7e",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 139,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIAlertController/UIApplication+topController.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIAlertController/UIApplication+topController.swift",
+      "mode": "100644",
+      "git_object": "cd4b3ed048d9adcafed48ecfc6e9133b5bdf0cb1",
+      "bytes": 832,
+      "sha256": "a9d9ddff6cbea157087ad348e96934b996903c85d20c0ab42ff53aab1a177cd2",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 26,
+      "declarations": [
+        "func"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIApplication/UIApplication+open.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIApplication/UIApplication+open.swift",
+      "mode": "100644",
+      "git_object": "5073e39c206a3523c1a31b8320ea6ac737e04e10",
+      "bytes": 337,
+      "sha256": "7cf289de3e7b2a4bc9957d2d3a4aa299decf5427915ffa4b0838072c59010d00",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 18,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIApplication/UIApplication+open_private.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIApplication/UIApplication+open_private.swift",
+      "mode": "100644",
+      "git_object": "6d7c036c9c6334c6d48808d1013194eb319af857",
+      "bytes": 2699,
+      "sha256": "881da9529c34758926e982c0e26cfc93ab3cd7d6851e13a8929358dc676aa5f5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 73,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIApplication/UIApplication+suspend.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIApplication/UIApplication+suspend.swift",
+      "mode": "100644",
+      "git_object": "bd6db5adbeb9df2cc0f70be41cbf0a0a38346c67",
+      "bytes": 575,
+      "sha256": "3673ac11d388d68305ea29b3f27fa42302b53a359c17ce94adedad6c11a5f2c6",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 24,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIImage/UIImage+fromFile.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIImage/UIImage+fromFile.swift",
+      "mode": "100644",
+      "git_object": "eda6f0b79811c429c26fefca5b803bcfd36b5b4a",
+      "bytes": 278,
+      "sha256": "8f5a9e7a69b5e961697806d5ab05b7dbd3eddb6bd50c3d7aac3a1824e9142c8b",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 19,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/UIImage/UIImage+resize.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/UIImage/UIImage+resize.swift",
+      "mode": "100644",
+      "git_object": "2905e03c25572a0c8e09cee94af1d29c3ad5ac41",
+      "bytes": 1210,
+      "sha256": "8e83e11ce951993a134827d46fc7cf77fc1b5b577313af0fae317174a7d0d7c7",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 48,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/URL/URL+toSharedDocuments.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/URL/URL+toSharedDocuments.swift",
+      "mode": "100644",
+      "git_object": "00529dc6da7440d8dd04e1aacd7513c1754a1766",
+      "bytes": 472,
+      "sha256": "25007966ebf99ff7f5b426510014e2ab512df2544a9d5c9ecf3e0c12ecdf58e8",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 22,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/URL/URL+validateScheme.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/URL/URL+validateScheme.swift",
+      "mode": "100644",
+      "git_object": "6bc1b847873ef5fc2e61a8170dc3dc0ab3fc9fc9",
+      "bytes": 388,
+      "sha256": "438926f781f7c0e273f588ce39498d394214dc0e9cf0ca4cd2f3a2a41d46aef5",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 17,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/View/View+compatNavTransition.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/View/View+compatNavTransition.swift",
+      "mode": "100644",
+      "git_object": "96bb2abd91d42ba6123b6033016fef13315ed5c9",
+      "bytes": 543,
+      "sha256": "646d386eec969f58b5400690d39b3527b451cd8104a69bfed9ed704c353f47da",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 28,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/View/View+compatScrollTargets.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/View/View+compatScrollTargets.swift",
+      "mode": "100644",
+      "git_object": "069133fddc371f279db60d5653da124b9143abca",
+      "bytes": 456,
+      "sha256": "8584f8055d961b11e299f3e110c45601b01e7506c50c0d91593f560030c4c4f6",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 28,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/View/View+compatSearchScopes.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/View/View+compatSearchScopes.swift",
+      "mode": "100644",
+      "git_object": "574acdf1c219ac1b5f743017462b6c8f41aa199a",
+      "bytes": 471,
+      "sha256": "006f11443cab1205e078470ad0bbafa368f3593efc70d9c5b40648ec6c21df7d",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 23,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/View/View+compatTransition.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/View/View+compatTransition.swift",
+      "mode": "100644",
+      "git_object": "76b16d5710ee1ac1a2c3b9de4deafaa4bb19a9af",
+      "bytes": 360,
+      "sha256": "295555109c8e095f4b0dab7d8b8ace80cb6ded04acefdd00e790209ed051d21d",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 19,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/View/View+copyableText.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/View/View+copyableText.swift",
+      "mode": "100644",
+      "git_object": "caf6fabfcd61000af3bd5550df936afa1ea2d641",
+      "bytes": 343,
+      "sha256": "430cdc5169fec20e90274be35d3044b8a457113d3d300a080efbca4235f88ad4",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 20,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleExtensions/View/View+platformDrawerPlacement.swift",
+      "target": "NimbleKit/Sources/NimbleExtensions/View/View+platformDrawerPlacement.swift",
+      "mode": "100644",
+      "git_object": "b3dd77f38e31c061b3a824df4a1c0659c6895105",
+      "bytes": 325,
+      "sha256": "035663b91ed70ee737ebacc31639654554dc19b7a4771fccb390cb6f11fa3503",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 14,
+      "declarations": []
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleJSON/NBFetchService.swift",
+      "target": "NimbleKit/Sources/NimbleJSON/NBFetchService.swift",
+      "mode": "100644",
+      "git_object": "9bfc6cb8776b34c9cdc92904d9c4013110066bf6",
+      "bytes": 1714,
+      "sha256": "9b76a8d1278eace5d4cc8d64a0b392c774fdcf1764a68fb4b409acb3ae640ccf",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 74,
+      "declarations": [
+        "NBFetchService",
+        "NBFetchServiceError"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Enums/NBToolbarButtonRole.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Enums/NBToolbarButtonRole.swift",
+      "mode": "100644",
+      "git_object": "d8f2248f34703a0092ae57e20d9f4dfd625e4fd0",
+      "bytes": 166,
+      "sha256": "8f39accee8ba4a770d7c5ee47143887b03829d880492ea95ca7e59022c99bc67",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 12,
+      "declarations": [
+        "NBToolbarButtonRole"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Enums/NBToolbarMenuStyle.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Enums/NBToolbarMenuStyle.swift",
+      "mode": "100644",
+      "git_object": "dad7c99570f2f4b683e52145fa2b759dc4fe5325",
+      "bytes": 145,
+      "sha256": "4c61b75db1dd5f3a5408ef8d7e5c5533a8ef178e495c0dbeade10d3f1f2db78a",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 11,
+      "declarations": [
+        "NBToolbarMenuStyle"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Models/NBPillItem.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Models/NBPillItem.swift",
+      "mode": "100644",
+      "git_object": "de7b8febca137955099b932fb0ee06c4d571cd26",
+      "bytes": 361,
+      "sha256": "20da2079329d480085845197cbbddf2697013899f8b65b7d173b5ded9ef6c192",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 21,
+      "declarations": [
+        "NBPillItem"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/UIKit/FileImporterRepresentableView.swift",
+      "target": "NimbleKit/Sources/NimbleViews/UIKit/FileImporterRepresentableView.swift",
+      "mode": "100644",
+      "git_object": "c2dea869d26b8e6370747597b7afca54e44a755d",
+      "bytes": 1869,
+      "sha256": "fda0b244e625b5552d60b16966b09b847ae08dc5e72bc7052f04410d36b04990",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 61,
+      "declarations": [
+        "FileImporterRepresentableView",
+        "Coordinator"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/UIKit/SafariRepresentableView.swift",
+      "target": "NimbleKit/Sources/NimbleViews/UIKit/SafariRepresentableView.swift",
+      "mode": "100644",
+      "git_object": "90909ea4454941147be82e9b805b8f3b4c7ce00b",
+      "bytes": 489,
+      "sha256": "66a2159bc21b6c4422989e4f21bb7dd2d9e1bc6b2fd5e632919e7e344f8502b8",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 20,
+      "declarations": [
+        "SafariRepresentableView"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBButton.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBButton.swift",
+      "mode": "100644",
+      "git_object": "156024828335d3dc6a617b9bee9d21a1460c8047",
+      "bytes": 979,
+      "sha256": "2ee5403f5fea22b1ef60c46c9c9061392a23ed6fc9a9d039f6202806858f44fe",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 46,
+      "declarations": [
+        "NBButton"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBGrid.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBGrid.swift",
+      "mode": "100644",
+      "git_object": "9f9a1b1dba1c2d11f8a8b34d8f4103941440800f",
+      "bytes": 518,
+      "sha256": "4e1fd4107bb43fa5576fd31a49a7811e5d43be316530588c42708bd10576a5c3",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 28,
+      "declarations": [
+        "NBGrid"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBList.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBList.swift",
+      "mode": "100644",
+      "git_object": "7c4254132ba4cbd30094223589c3d622a86e0756",
+      "bytes": 854,
+      "sha256": "14bddde89f2d1e8922b40058c70e635ce507238d8262dd6fff8e1f0e110d7483",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 49,
+      "declarations": [
+        "NBList",
+        "NBListType"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBListAdaptable.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBListAdaptable.swift",
+      "mode": "100644",
+      "git_object": "2d9ca98603b4441398916f52b9fa6d30888f69a8",
+      "bytes": 527,
+      "sha256": "9803ec432f5a071cbc0d60127f21cb32320d1f541755ea7b1a736dc7bbb9a301",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 31,
+      "declarations": [
+        "NBListAdaptable"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBNavigationView.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBNavigationView.swift",
+      "mode": "100644",
+      "git_object": "fdbf8fb17f98436482a6a121643f8aee6de12a19",
+      "bytes": 652,
+      "sha256": "e592874eb855148798b8492e04e4db085915894b05e8eb5a528a39d735416ff8",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 32,
+      "declarations": [
+        "NBNavigationView"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBPillView.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBPillView.swift",
+      "mode": "100644",
+      "git_object": "3e435d4623acf69189bd42d2d0d5beb2e345fdde",
+      "bytes": 1834,
+      "sha256": "3881ce494ebadedadfd75f590072da8fa4001947359a7d505e1cceaeb453a250",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 88,
+      "declarations": [
+        "NBPillView",
+        "PillPosition"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBSection.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBSection.swift",
+      "mode": "100644",
+      "git_object": "ede0d45097f8acde6ebfddac888dd2f5dfdc39cd",
+      "bytes": 2383,
+      "sha256": "8167f32cedd61904748b2d896ada7ca70782ea856f737178abb147c768806c2e",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 96,
+      "declarations": [
+        "NBSection"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBSheetButton.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBSheetButton.swift",
+      "mode": "100644",
+      "git_object": "fe8a87b421ec071122f312aa88df5b32b6ece770",
+      "bytes": 2266,
+      "sha256": "1767861d1c178aafa5bc16b337d22a18eb0ae57f7cb73c8a7ed087e78b41f4e9",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 112,
+      "declarations": [
+        "NBSheetButton",
+        "NSSheetButtonStyle"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBTitleWithSubtitleView.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBTitleWithSubtitleView.swift",
+      "mode": "100644",
+      "git_object": "ac525dd81a28e30ce64ccdf6794def5f4633259c",
+      "bytes": 735,
+      "sha256": "21a0dcb3d8d1503d4518372037346d067ebb88600d88c803c053e0be4d76a723",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 34,
+      "declarations": [
+        "NBTitleWithSubtitleView"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBToolbarButton.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBToolbarButton.swift",
+      "mode": "100644",
+      "git_object": "096d153c9170eb1d88ea2d8c38af2205fba41aee",
+      "bytes": 1808,
+      "sha256": "accd13f8bba2c69ef22dc6e4358b295d0be0a56e95d00672ddcebdd989fb17b3",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 83,
+      "declarations": [
+        "NBToolbarButton"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBToolbarMenu.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBToolbarMenu.swift",
+      "mode": "100644",
+      "git_object": "bde2159795681eec2efb87aa3461d762a673c4ed",
+      "bytes": 944,
+      "sha256": "6ef9c6ed98529b5f3fd2371936a7e6227aaacb87da5afa92b2a98c9492bf75f5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 44,
+      "declarations": [
+        "NBToolbarMenu"
+      ]
+    },
+    {
+      "path": "NimbleKit/Sources/NimbleViews/Views/NBVariableBlurView.swift",
+      "target": "NimbleKit/Sources/NimbleViews/Views/NBVariableBlurView.swift",
+      "mode": "100644",
+      "git_object": "b2ded5fa653358e0465498147b6bea35ab2ba474",
+      "bytes": 17718,
+      "sha256": "7b3f6be7e4c6f063b96b93978b77df252a9bc65d3941e66c2f36b18ff0a709f7",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 320,
+      "declarations": [
+        "NBUIVariableBlurView",
+        "NBVariableBlurView",
+        "NBVariableBlurViewConstants"
+      ]
+    },
+    {
+      "path": "README.md",
+      "target": "README.md",
+      "mode": "100644",
+      "git_object": "f71ff7fe300372369687d45eff2976e103483146",
+      "bytes": 4258,
+      "sha256": "e01668c45f3276122ae94f242a43abf83cab5704908c119c8cb034ae9d0f9d7c",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 102
+    },
+    {
+      "path": "SECURITY.md",
+      "target": "SECURITY.md",
+      "mode": "100644",
+      "git_object": "2e43363830f735399e07e1729224f9b969d53d3d",
+      "bytes": 252,
+      "sha256": "8d9a1d930e446069a21ccd2b1854d9d4b7b4b10f085a7e63a858adbf4b0c7429",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 5
+    },
+    {
+      "path": "Zsign",
+      "target": "Zsign",
+      "mode": "160000",
+      "git_object": "6ffe703df73ef9069adacdbb19d571f11a69a801",
+      "comparison": "submodule"
+    },
+    {
+      "path": "app-repo.json",
+      "target": "app-repo.json",
+      "mode": "100644",
+      "git_object": "05264f1ddcd614abc929e8ca80d97a65775f2053",
+      "bytes": 1682,
+      "sha256": "44a5ecd6d41d2ab1547eefbeae3bbd4745a218e59c7a8363f4b9d689bf228891",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 41
+    },
+    {
+      "path": "license_plist.yml",
+      "target": "license_plist.yml",
+      "mode": "100644",
+      "git_object": "4ff15e2771a9d2df098880899b9db2408229f14c",
+      "bytes": 513,
+      "sha256": "53527c167d048ad0c1c5fc8bf827b1dbf2823c062691f21b529896bc5f2222a8",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 29
+    },
+    {
+      "path": "make_icon.py",
+      "target": "make_icon.py",
+      "mode": "100644",
+      "git_object": "290552d2d7a3f8c58441deb18b897d3aa90cf96b",
+      "bytes": 4483,
+      "sha256": "a5b602172a70495e18ee06e2640714295c5465f3b5741420e93d8f445459b5f7",
+      "comparison": "identical",
+      "encoding": "utf-8",
+      "lines": 130
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+name: Verified release recovery
+on:
+  workflow_call:
+    inputs:
+      channel:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [dev, nightly, beta, stable]
+        default: dev
+        required: true
+      version:
+        description: Numeric marketing version
+        required: true
+        type: string
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: verified-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  simulator-qa:
+    uses: ./.github/workflows/native-simulator.yml
+  device-ipa:
+    uses: ./.github/workflows/native-device.yml
+  release:
+    needs: [simulator-qa, device-ipa]
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    secrets: inherit
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      channel: ${{ inputs.channel }}
+      version: ${{ inputs.version }}

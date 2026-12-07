@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import NimbleViews
 
 struct ToastBanner: View {
 	let item: ToastItem
@@ -134,9 +135,7 @@ struct ToastBanner: View {
 	private func _background() -> some View {
 		switch style {
 		case .glass:
-			Capsule(style: .continuous)
-				.fill(.ultraThinMaterial)
-				.overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
+            Color.clear.modifier(NBFloatingGlass())
 		case .solid:
 			Capsule(style: .continuous)
 				.fill(Color(.secondarySystemGroupedBackground))

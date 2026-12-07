@@ -11,7 +11,7 @@ import UserNotifications
 enum CertificateReminders {
 	static let enabledKey = "RyukSign.certificateExpiryReminders"
 	private static let _prefix = "certificate-expiry."
-	private static let _warningLead: TimeInterval = 3 * 24 * 60 * 60
+	private static let _warningLead: TimeInterval = 24 * 60 * 60
 	private static let _limit = 40
 
 	private static var _pending: DispatchWorkItem?
@@ -71,7 +71,7 @@ enum CertificateReminders {
 				requests.append((warning, _request(
 					id: entry.uuid + ".soon",
 					title: .localized("Certificate Expiring Soon"),
-					body: .localized("%@ expires in 3 days.", arguments: name),
+					body: .localized("%@ expires in 24 hours.", arguments: name),
 					date: warning
 				)))
 			}

@@ -1,0 +1,142 @@
+name: Publish verified release
+on:
+  workflow_call:
+    inputs:
+      channel:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    outputs:
+      filename: ${{ steps.identity.outputs.filename }}
+      channel: ${{ steps.identity.outputs.channel }}
+      tag: ${{ steps.identity.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: recursive
+      - name: Configure channel
+        id: identity
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/preflight_audit.py --require-submodules --output preflight.json
+          python3 scripts/configure_channel.py --channel "$CHANNEL" --version "$VERSION" --build-number "$GITHUB_RUN_NUMBER"
+          python3 - <<'PY'
+          import json, os
+          c=json.load(open('channel.json'))
+          tag=os.environ['GITHUB_REF_NAME'] if os.environ['GITHUB_REF_TYPE']=='tag' else ('v'+os.environ['VERSION'] if c['channel']=='stable' else c['channel']+'-'+os.environ['VERSION']+'-'+os.environ['GITHUB_RUN_NUMBER'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              for k,v in dict(filename=c['filename'],channel=c['channel'],tag=tag).items():out.write(k+'='+v+'\n')
+          PY
+      - uses: ./.github/actions/xcode-cache
+        with:
+          platform: release
+      - name: Build unsigned device application
+        run: |
+          set -o pipefail
+          xcodebuild -skipPackagePluginValidation -workspace RyukSign.xcworkspace -scheme RyukSign -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee xcodebuild.log
+      - name: Package and verify
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          lipo "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/RyukSign.app/RyukSign" -verify_arch arm64
+          test ! -e "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/RyukSign.app/PrivacyInfo.xcprivacy"
+          python3 scripts/package_release.py --channel "$CHANNEL" --products "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos"
+          (cd packages && shasum -a 256 *.ipa > SHA256SUMS)
+      - if: failure()
+        run: python3 scripts/report_xcode_errors.py xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: unsigned-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            packages/
+            channel.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: release-errors-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            xcodebuild.log
+            preflight.json
+  publish:
+    if: inputs.channel != 'test-only'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-${{ inputs.channel }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ui-screenshots
+          path: visuals
+      - name: Verify release inputs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANNEL: ${{ needs.build.outputs.channel }}
+          TAG: ${{ needs.build.outputs.tag }}
+          FILENAME: ${{ needs.build.outputs.filename }}
+        run: |
+          set -euo pipefail
+          echo '::group::Package and visual verification'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 .github/scripts/verify_checksum.py "packages/$FILENAME" packages/SHA256SUMS
+          python3 .github/scripts/release_notes.py --channel "$CHANNEL" --ipa "packages/$FILENAME" --tag "$TAG" --repository "$GITHUB_REPOSITORY" --gallery visuals --output "$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" --pattern SHA256SUMS --dir "$RUNNER_TEMP/published"
+            cmp packages/SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+          fi
+          echo '::endgroup::'
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.build.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: SufoStore ${{ needs.build.outputs.tag }}
+          body_path: ${{ runner.temp }}/notes.md
+          prerelease: ${{ inputs.channel != 'stable' }}
+          fail_on_unmatched_files: true
+          overwrite_files: false
+          files: |
+            packages/${{ needs.build.outputs.filename }}
+            packages/SHA256SUMS
+            visuals/ui-walkthrough.gif
+            visuals/light.png
+            visuals/dark.png
+  sign-ota:
+    needs: [build, publish]
+    uses: ./.github/workflows/auto-sign-ota.yml
+    secrets: inherit
+    with:
+      tag: ${{ needs.build.outputs.tag }}
+      channel: ${{ inputs.channel }}
+  catalog:
+    needs: [build, sign-ota]
+    uses: ./.github/workflows/update-repo.yml
+    with:
+      tag: ${{ needs.build.outputs.tag }}
+      channel: ${{ inputs.channel }}
+      from-train: true

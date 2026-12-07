@@ -32,6 +32,8 @@ final class BackgroundTaskManager {
 	private var _taskID: UIBackgroundTaskIdentifier = .invalid
 	private var _loop: Task<Void, Never>?
 	private var _isRunning = false
+    private var _requested = false
+    private var _observers: [NSObjectProtocol] = []
 
 	private let taskName: String
 	private let expirationNotificationTitle: String
@@ -48,16 +50,32 @@ final class BackgroundTaskManager {
 	}
 
 	deinit {
+        for observer in _observers { NotificationCenter.default.removeObserver(observer) }
 		_stop()
 	}
 
 	func start() {
-		_onMain { $0._start() }
+        _onMain {
+            $0._requested = true
+            $0._observeLifecycle()
+            if UIApplication.shared.applicationState != .active { $0._start() }
+        }
 	}
 
 	func stop() {
-		_onMain { $0._stop() }
+        _onMain { $0._requested = false; $0._stop() }
 	}
+
+    private func _observeLifecycle() {
+        guard _observers.isEmpty else { return }
+        _observers.append(NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?._stop() // foreground needs no audio/background-task assertion
+        })
+        _observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self, self._requested else { return }
+            self._start()
+        })
+    }
 
 	private func _onMain(_ work: @escaping (BackgroundTaskManager) -> Void) {
 		if Thread.isMainThread {

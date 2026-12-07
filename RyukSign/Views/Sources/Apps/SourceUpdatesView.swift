@@ -74,7 +74,7 @@ struct SourceUpdatesView: View {
 				.font(.headline)
 			Spacer()
 			Button(.localized("Update All")) {
-				NBHaptic.tap()
+				AppHaptics.action()
 				_isUpdatingAll = true
 			}
 			.font(.headline)
@@ -125,7 +125,10 @@ struct UpdateMenuItems: View {
 		if update.candidates.count > 1 {
 			Button(.localized("Other Sources"), systemImage: "square.stack", action: onChooseSource)
 		}
-		Button(.localized("Ignore Updates"), systemImage: "bell.slash") {
+        Button("Skip This Version", systemImage: "forward.end") {
+            SkippedUpdatesManager.shared.skip(version: update.best.version, for: update.id)
+        }
+		Button(.localized("Hold Updates"), systemImage: "bell.slash") {
 			SkippedUpdatesManager.shared.ignore(update.id)
 		}
 	}
@@ -195,7 +198,7 @@ struct UpdateCapsuleButton: View {
 
 	var body: some View {
 		Button {
-			NBHaptic.tap()
+			AppHaptics.action()
 			action()
 		} label: {
 			Text(title)
@@ -224,7 +227,7 @@ struct PinSourceButton: View {
 			.localized(isPinned ? "Unpin Source" : "Pin Source"),
 			systemImage: isPinned ? "pin.slash" : "pin"
 		) {
-			NBHaptic.selection()
+			AppHaptics.navigation()
 			_checker.pin(isPinned ? nil : candidate, for: key)
 		}
 	}
@@ -325,6 +328,32 @@ struct UpdatePickerView: View {
 						Text(.localized("Pin a source to update from it automatically."))
 							.font(.footnote)
 							.foregroundStyle(.secondary)
+					}
+				}
+			}
+
+			let recentCutoff = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date()
+			let recentUpdates = InstallLedger.shared.entries.filter {
+				$0.status == .completed && ($0.completedAt ?? $0.startedAt) >= recentCutoff
+			}
+			if !recentUpdates.isEmpty {
+				Section(.localized("Recently Updated")) {
+					ForEach(recentUpdates) { entry in
+						HStack {
+							VStack(alignment: .leading, spacing: 2) {
+								Text(entry.appName)
+									.font(.headline)
+								Text(entry.completedAt ?? entry.startedAt, style: .relative)
+									.font(.caption)
+									.foregroundStyle(.secondary)
+							}
+							Spacer()
+							Text("v\(entry.version)")
+								.font(.caption.weight(.semibold))
+								.padding(.horizontal, 8)
+								.padding(.vertical, 4)
+								.background(Color.accentColor.opacity(0.15), in: Capsule())
+						}
 					}
 				}
 			}

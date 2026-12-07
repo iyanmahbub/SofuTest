@@ -81,6 +81,9 @@ struct DownloadBubbleView: View {
                                         .foregroundColor(.red)
                                 } else {
                                     DownloadPhaseRing(phase: model.summary.phase, progress: model.summary.progress, size: 44)
+                                        .overlay(alignment: .topLeading) {
+                                            if let download = activeDownloads.first { ImportIconBadge(download: download).id(download.id) }
+                                        }
 
                                     ZStack {
                                         if model.summary.phase == .paused {
@@ -181,5 +184,18 @@ struct DownloadBubbleView: View {
         } else {
             dragAmount = CGPoint(x: geometry.size.width - 40, y: geometry.size.height - 100)
         }
+    }
+}
+
+private struct ImportIconBadge: View {
+    let download: Download
+    @StateObject private var model = DownloadProgressModel()
+    var body: some View {
+        Group {
+            if let icon = model.appIcon {
+                Image(uiImage: icon).resizable().scaledToFit().frame(width: 20, height: 20)
+                    .clipShape(RoundedRectangle(cornerRadius: 5)).offset(x: -5, y: -5)
+            }
+        }.onAppear { model.bind(to: download) }
     }
 }

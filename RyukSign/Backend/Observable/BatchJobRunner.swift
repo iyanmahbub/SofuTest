@@ -211,6 +211,10 @@ final class BatchJobRunner: ObservableObject {
 				_installContinuation = continuation
 				installer.start { [weak self] outcome in
 					if case .success(.cancelled) = outcome { self?._skipRequested = true }
+                    if case .success(.finishedUnverified) = outcome {
+                        self?._resumeInstall(.failure(NSError(domain: "Install.Unverified", code: 1, userInfo: [NSLocalizedDescriptionKey: "Finished — check Home Screen. The signed copy has been kept."])))
+                        return
+                    }
 					self?._resumeInstall(outcome.map { _ in () })
 				}
 			}

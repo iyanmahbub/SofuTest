@@ -60,8 +60,8 @@ extension StorageCategory {
 		case .leftovers: .localized("Left behind by imports and signings that got interrupted. Nothing uses them.")
 		case .temporary: .localized("Work files from importing and signing. Recreated when needed.")
 		case .archives: .localized("Saved every time you export or share an IPA. Safe to delete.")
-		case .caches: .localized("Icons and web data RyukSign downloaded. Rebuilt as you browse.")
-		case .other: .localized("Anything outside RyukSign's own folders, including files you added yourself. The app database is locked so it can't be deleted here.")
+		case .caches: .localized("Icons and web data SufoStore downloaded. Rebuilt as you browse.")
+		case .other: .localized("Anything outside SufoStore's own folders, including files you added yourself. The app database is locked so it can't be deleted here.")
 		default: nil
 		}
 	}
@@ -69,6 +69,7 @@ extension StorageCategory {
 
 // MARK: - View
 struct StorageView: View {
+    @ObservedObject private var downloads = DownloadManager.shared
 	@ObservedObject private var _manager = StorageManager.shared
 	@State private var _isClearing = false
 
@@ -127,11 +128,18 @@ private extension StorageView {
 
 	var _cleanup: some View {
 		Section {
+            Button(role: .destructive) {
+                downloads.cleanFailedDownloads()
+                _manager.refresh()
+            } label: {
+                Label("Clear Failed Downloads", systemImage: "trash.slash")
+            }.disabled(downloads.failedDownloads.isEmpty)
+            .accessibilityIdentifier("Storage.clearFailedDownloads")
 			if let report = _manager.report {
 				Button(role: .destructive) {
 					DestructiveConfirm.present(
 						title: .localized("Free Up Space"),
-						message: .localized("Clears caches, logs, temp files and leftovers. Your apps, tweaks and certificates stay.")
+						message: .localized("Clears caches and logs when no work is active. Temporary files, pending imports, apps, tweaks and certificates stay.")
 					) {
 						_clear()
 					}
@@ -163,9 +171,9 @@ private extension StorageView {
 	func _clear() {
 		_isClearing = true
 		Task {
-			await _manager.clear(StorageCategory.safeToClear)
+            let cleared = await _manager.clear(StorageCategory.safeToClear)
 			_isClearing = false
-			Toast.success(.localized("Space freed"))
+            if cleared { Toast.success(.localized("Space freed")) }
 		}
 	}
 }
@@ -210,7 +218,7 @@ struct StorageUsageBar: View {
 				Text(report?.total.formattedFileSize ?? "—")
 					.font(.system(size: 30, weight: .semibold, design: .rounded))
 					.contentTransition(.numericText())
-				Text(.localized("used by RyukSign"))
+				Text(.localized("used by SufoStore"))
 					.font(.subheadline)
 					.foregroundStyle(.secondary)
 			}

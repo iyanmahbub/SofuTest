@@ -57,6 +57,7 @@ struct SourcesView: View {
 		NBNavigationView(.localized("Sources")) {
 			mainContent
 		}
+        .toolbar { ToolbarItem(placement: .navigationBarLeading) { NavigationLink("OmniSource & VIP") { OmniSourceVIPView() } } }
 		.task(id: Array(_sources)) {
 			await viewModel.fetchSources(_sources)
 		}

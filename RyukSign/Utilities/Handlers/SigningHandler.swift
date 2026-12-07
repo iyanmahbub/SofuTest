@@ -11,6 +11,7 @@ import UIKit
 import OSLog
 
 final class SigningHandler: NSObject {
+    private let workLease = StorageWorkLease()
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
 	private var _movedAppPath: URL?
@@ -28,6 +29,7 @@ final class SigningHandler: NSObject {
 	// throw an error
 	var appIcon: UIImage?
 	var appCertificate: CertificatePair?
+    var appleIDMaterial: ODAppleIDSigningMaterial?
 	// Original bundle id, captured before PPQ protection / any modifications.
 	private var _originalBundleIdentifier: String?
 	private var _appDescription: String?
@@ -66,10 +68,62 @@ final class SigningHandler: NSObject {
 	}
 	
 	func modify() async throws {
+		if let cert = appCertificate {
+			let status = await ODCertificateStatusStore.shared.result(for: cert)?.status
+			if status == .revoked {
+				switch ODRevocationPolicy.current {
+				case .block:
+					throw NSError(domain: "SofuTest.OCSP", code: 403, userInfo: [
+						NSLocalizedDescriptionKey: String.localized("Signing blocked: this certificate is revoked.")
+					])
+				case .warn:
+					SigningLog.shared.info(.localized("Warning: signing with a revoked certificate."))
+				case .allow:
+					break
+				}
+			}
+		}
+
 		guard let movedAppPath = _movedAppPath else {
 			throw SigningFileHandlerError.appNotFound
 		}
 		
+        if _options.signingOption == .default || appleIDMaterial != nil {
+            let decoded = appleIDMaterial.flatMap { CertificateReader($0.provisionURL).decoded }
+                ?? appCertificate.flatMap { Storage.shared.getProvisionFileDecoded(for: $0) }
+            let profile = decoded.map {
+                SofuPreSignProfile(identifier: $0.Entitlements?["application-identifier"]?.value as? String ?? "", team: $0.ApplicationIdentifierPrefix?.first ?? $0.TeamIdentifier.first ?? "", groups: $0.Entitlements?["com.apple.security.application-groups"]?.value as? [String] ?? [], expiration: $0.ExpirationDate)
+            }
+            let rows = try SofuPreSignAudit.inspect(directory: movedAppPath, options: _options, profile: profile)
+            if let file = _options.appEntitlementsFile, !_options.removeAppGroups {
+                guard let dictionary = NSDictionary(contentsOf: file) else {
+                    throw NSError(domain: "SufoStore.AppGroups", code: 4, userInfo: [NSLocalizedDescriptionKey: "Custom entitlements are not a readable dictionary."])
+                }
+                if let value = dictionary["com.apple.security.application-groups"] {
+                    guard let groups = value as? [String],
+                          groups.allSatisfy({ profile?.groups.contains($0) == true && !$0.contains("*") && !$0.contains("$(") }) else {
+                        throw NSError(domain: "SufoStore.AppGroups", code: 2, userInfo: [NSLocalizedDescriptionKey: "Custom entitlements contain unauthorized App Groups."])
+                    }
+                }
+            }
+            if let groups = _options.managedAppGroups, !_options.removeAppGroups {
+                guard let profile, groups.allSatisfy({ profile.groups.contains($0) && !$0.contains("*") && !$0.contains("$(") }),
+                      !rows.contains(where: { $0.path != "." }) else {
+                    throw NSError(domain: "SufoStore.AppGroups", code: 1, userInfo: [NSLocalizedDescriptionKey: "App Groups require exact selected-profile authorization and no retained nested apps/extensions. Independent extension profiles are not supported by this bridge."])
+                }
+            }
+            if !_options.removeAppGroups, _options.appEntitlementsFile != nil,
+               let file = _options.appEntitlementsFile,
+               NSDictionary(contentsOf: file)?["com.apple.security.application-groups"] != nil,
+               rows.contains(where: { $0.path != "." }) {
+                throw NSError(domain: "SufoStore.AppGroups", code: 3, userInfo: [NSLocalizedDescriptionKey: "Custom App Groups cannot be applied recursively to extensions with this single-profile bridge."])
+            }
+            let blockers = rows.filter { $0.encrypted == true || $0.missingGroups || $0.issues.contains("Selected profile expired") || $0.issues.contains("Selected profile does not cover this bundle ID") }
+            if !blockers.isEmpty {
+                throw NSError(domain: "SufoStore.Preflight", code: 1, userInfo: [NSLocalizedDescriptionKey: blockers.map { $0.path + ": " + $0.issues.joined(separator: "; ") }.joined(separator: "\n")])
+            }
+        }
+
 		guard
 			let infoDictionary = NSDictionary(
 				contentsOf: movedAppPath.appendingPathComponent("Info.plist")
@@ -79,6 +133,7 @@ final class SigningHandler: NSObject {
 		}
 		
 		SigningLog.shared.info(.localized("Applying modifications"))
+		IPASlimmerService.slimAppBundle(at: movedAppPath)
 
 		if
 			let identifier = _options.appIdentifier,
@@ -145,10 +200,27 @@ final class SigningHandler: NSObject {
 			try await _isolateKeychainGroups(for: movedAppPath)
 		}
 
+        if let groups = _options.managedAppGroups, !_options.removeAppGroups {
+            guard let entitlements = _baseEntitlements() else { throw SigningFileHandlerError.missingCertifcate }
+            entitlements["com.apple.security.application-groups"] = groups
+            try _useEntitlements(entitlements)
+        }
+        if let entitlements = _baseEntitlements() {
+            let original = entitlements as? [String: Any] ?? [:]
+            let cleaned = SofuICloudEntitlements.sanitized(original)
+            if !NSDictionary(dictionary: original).isEqual(to: cleaned) {
+                try _useEntitlements(NSDictionary(dictionary: cleaned))
+                SigningLog.shared.info("Removed wildcard/placeholder iCloud entitlements")
+            }
+        }
+
 		let handler = ZsignHandler(appUrl: movedAppPath, options: _options, cert: appCertificate)
+        handler.appleIDMaterial = appleIDMaterial
 		try await handler.disinject()
 		
-		if
+        if appleIDMaterial != nil {
+            try await handler.sign()
+        } else if
 			_options.signingOption == .default,
 			let cert = appCertificate
 		{
@@ -161,12 +233,9 @@ final class SigningHandler: NSObject {
 			throw SigningFileHandlerError.missingCertifcate
 		}
 		
+        if let error = handler.hadError { throw error }
 		try await self.move()
 		try await self.addToDatabase()
-		
-		if let error = handler.hadError {
-			throw error
-		}
 	}
 	
 	func move() async throws {
@@ -274,6 +343,9 @@ extension SigningHandler {
 		if let file = _options.appEntitlementsFile, let dict = NSMutableDictionary(contentsOf: file) {
 			return dict
 		}
+        if let material = appleIDMaterial, let entitlements = CertificateReader(material.provisionURL).decoded?.Entitlements {
+            return NSMutableDictionary(dictionary: entitlements.mapValues { $0.value })
+        }
 		guard
 			let cert = appCertificate,
 			let entitlements = Storage.shared.getProvisionFileDecoded(for: cert)?.Entitlements
@@ -579,4 +651,22 @@ enum SigningFileHandlerError: Error, LocalizedError {
 		case .signFailed: .localized("Signing failed.")
 		}
 	}
+}
+
+
+/// Placeholder capabilities are not real containers. Preserve concrete entitlements.
+enum SofuICloudEntitlements {
+    static func sanitized(_ input: [String: Any]) -> [String: Any] {
+        var result = input
+        for (key, value) in input where key.hasPrefix("com.apple.developer.icloud-") || key.hasPrefix("com.apple.developer.ubiquity-") {
+            if let list = value as? [String] {
+                let concrete = list.filter { !$0.contains("*") && !$0.contains("$(") }
+                if concrete.isEmpty { result.removeValue(forKey: key) }
+                else { result[key] = concrete }
+            } else if let string = value as? String, string.contains("*") || string.contains("$(") {
+                result.removeValue(forKey: key)
+            }
+        }
+        return result
+    }
 }

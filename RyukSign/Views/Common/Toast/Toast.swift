@@ -133,6 +133,7 @@ final class ToastManager: ObservableObject {
 	// MARK: Internal
 
 	private func _record(_ kind: ToastKind, _ message: String) {
+        FileLogger.log(DiagnosticLogManager.redact(message), category: "status")
 		history.insert(ToastRecord(kind: kind, message: message), at: 0)
 		if history.count > 50 { history.removeLast() }
 	}
@@ -153,9 +154,9 @@ final class ToastManager: ObservableObject {
 
 	private func _haptic(for kind: ToastKind) {
 		switch kind {
-		case .success: NBHaptic.notify(.success)
-		case .error: NBHaptic.notify(.error)
-		case .info, .undo: NBHaptic.tap()
+		case .success: AppHaptics.result(.success)
+		case .error: AppHaptics.result(.error)
+		case .info, .undo: AppHaptics.notice()
 		}
 	}
 

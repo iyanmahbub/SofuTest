@@ -1,0 +1,72 @@
+name: SufoStore Web Portal
+run-name: "Pages deployment · ${{ github.event.inputs.reason || github.event_name }}"
+
+on:
+  workflow_call:
+    inputs:
+      source-ref:
+        required: true
+        type: string
+  push:
+    branches:
+      - main
+      - arena/8538cf29-sofutest
+    paths:
+      - 'Docs/website/**'
+      - 'Docs/methods/**'
+      - 'Docs/assets/**'
+      - 'repos.json'
+      - 'app-repo.json'
+      - '.github/workflows/pages.yml'
+      - 'scripts/build_portal.py'
+      - 'scripts/configure_store.py'
+  workflow_dispatch:
+    inputs:
+      source-ref:
+        description: Commit to deploy; empty uses the current commit
+        required: false
+        type: string
+      reason:
+        description: 'Reason for manually deploying Pages'
+        required: false
+        default: 'Manual deployment'
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: portal-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source-ref || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check store configuration and installer
+        run: python3 -m unittest discover -s tests -p test_hybrid_landing.py -q
+      - name: Prepare site
+        run: |
+          set -eu
+          python3 scripts/build_portal.py --output _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          # A retry must not reuse an earlier attempt's Pages artifact.
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _site
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

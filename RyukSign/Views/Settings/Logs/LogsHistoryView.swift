@@ -26,11 +26,13 @@ struct LogsHistoryView: View {
 					}
 				}
 				.toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(action: _share) { Image(systemName: "square.and.arrow.up") }
+                            .accessibilityLabel("Share Activity Logs").disabled(_entries.isEmpty)
+                    }
 					NBToolbarMenu(systemImage: "ellipsis.circle", style: .icon, placement: .topBarTrailing) {
-						Button(.localized("Share"), systemImage: "square.and.arrow.up") {
-							UIActivityViewController.show(activityItems: [FileLogger.logFileURL])
-						}
-						.disabled(_entries.isEmpty)
+                        Button(.localized("Share"), systemImage: "square.and.arrow.up", action: _share)
+                            .disabled(_entries.isEmpty)
 						Button(.localized("Refresh"), systemImage: "arrow.clockwise") { _load() }
 						Divider()
 						Button(.localized("Clear"), systemImage: "trash", role: .destructive) {
@@ -46,9 +48,17 @@ struct LogsHistoryView: View {
 		}
 	}
 
+    private func _share() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("SufoStore-activity-\(UUID().uuidString).log")
+        do {
+            try Data(DiagnosticLogManager.redact(FileLogger.readAll()).utf8).write(to: url, options: [.atomic, .completeFileProtection])
+            UIActivityViewController.show(activityItems: [url])
+        } catch { Toast.error(error.localizedDescription) }
+    }
+
 	private func _load() {
 		DispatchQueue.global(qos: .userInitiated).async {
-			let entries = LogParser.parseFile(FileLogger.readAll(), limit: 2000)
+			let entries = LogParser.parseFile(DiagnosticLogManager.redact(FileLogger.readAll()), limit: 2000)
 			DispatchQueue.main.async { _entries = entries }
 		}
 	}

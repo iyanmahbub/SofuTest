@@ -393,3 +393,41 @@ extension DownloadManager {
 		}
 	}
 }
+
+
+extension DownloadManager {
+    @MainActor
+    func reportPipelinePhase(_ phase: DownloadPhase, name: String) {
+        guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let activity = pipelineActivity as? Activity<DownloadActivityAttributes>
+        var state = activity?.content.state ?? DownloadActivityAttributes.ContentState(
+            currentDownload: 1, totalDownloads: 1, overallProgress: 1, currentFileName: name,
+            appNames: [name], totalBytesDownloaded: 0, totalBytesExpected: 0, bytesPerSecond: 0,
+            lastUpdateTime: Date(), estimatedCompletionDate: nil, isCompleted: false, isPaused: false, phase: phase)
+        state.phase = phase
+        state.currentFileName = name
+        state.lastUpdateTime = Date()
+        state.isCompleted = phase == .completed
+        let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(600))
+        if let activity {
+            if phase == .completed { pipelineActivity = nil }
+            Task {
+                if phase == .completed { await activity.end(content, dismissalPolicy: .after(Date().addingTimeInterval(5))) }
+                else { await activity.update(content) }
+            }
+        } else if phase != .completed {
+            do {
+                pipelineActivity = try Activity.request(attributes: DownloadActivityAttributes(startTime: Date()), content: content, pushType: nil)
+            } catch { DiagnosticLogManager.record(error, phase: "Live Activity") }
+        }
+    }
+}
+
+extension DownloadManager {
+    @MainActor
+    func stopPipelineActivity() {
+        guard #available(iOS 16.2, *), let activity = pipelineActivity as? Activity<DownloadActivityAttributes> else { return }
+        pipelineActivity = nil
+        Task { await activity.end(nil, dismissalPolicy: .immediate) }
+    }
+}

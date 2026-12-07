@@ -7,11 +7,13 @@
 
 import Foundation
 import Combine
+import UIKit
 
 extension Download {
 	var progressEvents: AnyPublisher<Void, Never> {
 		Publishers.MergeMany([
 			$progress.map { _ in }.eraseToAnyPublisher(),
+            $appIcon.map { _ in }.eraseToAnyPublisher(),
 			$unpackageProgress.map { _ in }.eraseToAnyPublisher(),
 			$bytesDownloaded.map { _ in }.eraseToAnyPublisher(),
 			$totalBytes.map { _ in }.eraseToAnyPublisher(),
@@ -26,17 +28,23 @@ extension Download {
 /// `Download` is written from background threads; views observe this instead.
 @MainActor
 final class DownloadProgressModel: ObservableObject {
+	@Published private(set) var appIcon: UIImage?
 	@Published private(set) var phase: DownloadPhase = .queued
 	@Published private(set) var phaseProgress: Double = 0
 	@Published private(set) var bytesDownloaded: Int64 = 0
 	@Published private(set) var totalBytes: Int64 = 0
 
+    @Published private(set) var bytesPerSecond: Double = 0
+    @Published private(set) var sampledAt = Date.distantPast
+    private var sampleBytes: Int64 = 0
+    private var sampleTime = Date()
 	private weak var download: Download?
 	private var cancellable: AnyCancellable?
 
 	func bind(to download: Download) {
 		guard self.download !== download else { return }
 		self.download = download
+        sampleBytes = download.bytesDownloaded; sampleTime = Date(); bytesPerSecond = 0
 		cancellable = download.progressEvents.mainThreadTicks { [weak self] in self?.refresh() }
 		refresh()
 	}
@@ -50,10 +58,19 @@ final class DownloadProgressModel: ObservableObject {
 	// @Published fires on willSet, so read once the tick lands.
 	private func refresh() {
 		guard let download else { return }
+		appIcon = download.appIcon
 		phase = download.phase
 		phaseProgress = download.phaseProgress
 		bytesDownloaded = download.bytesDownloaded
 		totalBytes = download.totalBytes
+        let now = Date()
+        let elapsed = now.timeIntervalSince(sampleTime)
+        if phase != .downloading || bytesDownloaded < sampleBytes {
+            bytesPerSecond = 0; sampleTime = now; sampleBytes = bytesDownloaded
+        } else if elapsed >= 0.5 {
+            bytesPerSecond = Double(max(0, bytesDownloaded - sampleBytes)) / elapsed
+            sampledAt = now; sampleTime = now; sampleBytes = bytesDownloaded
+        }
 	}
 }
 

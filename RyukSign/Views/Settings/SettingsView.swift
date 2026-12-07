@@ -15,7 +15,9 @@ import IDeviceSwift
 // MARK: - View
 struct SettingsView: View {
     @AppStorage(Storage.selectedCertificateKey) private var _storedSelectedCert: String = ""
+    @ObservedObject private var appleID = ODAppleIDManager.shared
     @ObservedObject private var _selfUpdate = SelfUpdateManager.shared
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var _sizeClass
 
     // MARK: Fetch
@@ -30,13 +32,13 @@ struct SettingsView: View {
     }
 
     private let _donationsUrl = "https://buymeacoffee.com/axryuk"
-    private let _githubUrl = "https://github.com/faroukbmiled/RyukSign"
+    private let _githubUrl = "https://github.com/iyanmahbub/SofuTest"
 
     @State private var _search = ""
     @State private var _route: SettingsRoute? = SettingsRoute(page: .about)
 
     private var _pageMatches: [SettingsPage] {
-        SettingsPage.allCases.filter { $0.title.localizedCaseInsensitiveContains(_search) }
+        SettingsPage.allCases.filter { page in ([page.title] + page.searchKeywords).contains { $0.localizedCaseInsensitiveContains(_search) } }
     }
 
     private var _settingMatches: [(page: SettingsPage, title: String)] {
@@ -54,6 +56,7 @@ struct SettingsView: View {
                 _list
                     .navigationTitle(.localized("Settings"))
                     .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 420)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             } detail: {
                 NavigationStack {
                     if let route = _route { _destination(route) }
@@ -64,6 +67,7 @@ struct SettingsView: View {
         } else {
             NBNavigationView(.localized("Settings")) {
                 _list
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                     .navigationDestination(for: SettingsRoute.self, destination: _destination)
             }
         }
@@ -77,6 +81,7 @@ struct SettingsView: View {
                 _results()
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 16) }
         .listStyle(.insetGrouped)
         .searchable(text: $_search, placement: _sizeClass == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic)
         .overlay {
@@ -95,6 +100,7 @@ struct SettingsView: View {
 extension SettingsView {
     @ViewBuilder
     private func _sections() -> some View {
+        Section("Account") { NavigationLink { ODAppleIDView() } label: { HStack { SofuAccountAvatar(); VStack(alignment: .leading) { Text("Apple ID & Accounts").font(.headline); Text(appleID.account?.displayName ?? "Sign in to SufoStore").font(.caption) } } } }
         #if !NIGHTLY && !DEBUG
         SettingsDonationCellView(site: _donationsUrl)
         #endif
@@ -106,7 +112,60 @@ extension SettingsView {
             _link(.appIcon)
             _link(.tabBar)
             _link(.notifications)
+            _link(.haptics)
+            _link(.networkTrust)
+            Toggle(isOn: Binding(
+                get: { UserDefaults.standard.bool(forKey: "SofuTest.useNovaDNSDynamic") },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.useNovaDNSDynamic") }
+            )) { Label("Dynamic DNS", systemImage: "network") }
+            DNSProtectionBannerView()
+            _link(.githubTokens)
+            _link(.security)
+            NavigationLink {
+                ActivityTimelineView()
+            } label: {
+                Label(.localized("Activity Timeline"), systemImage: "clock.arrow.circlepath")
+            }
+            NavigationLink { PeerWiFiInstallView() } label: { Label("Set Up a Friend", systemImage: "person.2") }
+            NavigationLink { DeviceUDIDSheet() } label: { Label("Device UDID", systemImage: "iphone") }
+            NavigationLink {
+                LocationSpooferView()
+            } label: {
+                Label(.localized("Location Spoofer"), systemImage: "location.fill")
+            }
+            TextField(
+                .localized("Custom HTTPS Server (My Server)"),
+                text: Binding(
+                    get: { S3BucketInstallService.customHTTPSServerURL },
+                    set: { S3BucketInstallService.customHTTPSServerURL = $0 }
+                )
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            TextField(
+                .localized("Custom Plist Server URL"),
+                text: Binding(
+                    get: { UserDefaults.standard.string(forKey: "SofuTest.customPlistServerURL") ?? "https://api.palera.in" },
+                    set: { UserDefaults.standard.set($0, forKey: "SofuTest.customPlistServerURL") }
+                )
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            Toggle(isOn: Binding(
+                get: { AppLockManager.shared.isAppLockEnabled },
+                set: { AppLockManager.shared.isAppLockEnabled = $0 }
+            )) { Label("App Lock", systemImage: "lock.shield") }
+            Toggle(.localized("Auto-Open IPA Picker on Launch"), isOn: Binding(
+                get: { UserDefaults.standard.bool(forKey: "SofuTest.autoOpenPickerOnLaunch") },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.autoOpenPickerOnLaunch") }
+            ))
+            Toggle(.localized("Auto-Close Installation Panel"), isOn: Binding(
+                get: { UserDefaults.standard.bool(forKey: "SofuTest.autoCloseInstallPanel") },
+                set: { UserDefaults.standard.set($0, forKey: "SofuTest.autoCloseInstallPanel") }
+            ))
         }
+
+        SofuAutomationSettingsSection()
 
         NBSection(.localized("Certificates")) {
             if let cert = selectedCertificate {
@@ -121,10 +180,15 @@ extension SettingsView {
             Text(.localized("Add and manage certificates used for signing applications."))
         }
 
-        NBSection(.localized("Signing")) {
+        NBSection(.localized("Signing & Runtime")) {
+            SigningEngineControls()
             _link(.signingOptions)
             _link(.tweaks)
             _link(.installation)
+            NavigationLink { SelfBootstrapView() } label: { Label("On-Device Pairing & Loopback Tunnel", systemImage: "network.badge.shield.half.filled") }
+            NavigationLink { List { LiveContainerSectionView() }.navigationTitle("Container") } label: { Label("Container Settings", systemImage: "shippingbox") }
+            NavigationLink { SelfBootstrapView() } label: { Label("JIT Enabler", systemImage: "bolt") }
+            NavigationLink { SofuSlimmerSettingsView() } label: { Label("IPA Slimmer", systemImage: "archivebox") }
         }
 
         NBSection(.localized("Sources & Updates")) {
@@ -138,7 +202,10 @@ extension SettingsView {
 
         NBSection(.localized("Data")) {
             _link(.storage)
+            _link(.originals)
+            _link(.automation)
             _link(.backup)
+            NavigationLink { SofuDocumentsBackupView() } label: { Label("Documents Snapshots", systemImage: "doc.on.doc") }
             _link(.logs)
             _link(.reset)
         }
@@ -168,17 +235,27 @@ extension SettingsView {
 
     @ViewBuilder
     private func _destination(_ route: SettingsRoute) -> some View {
-        if let focus = route.focus {
-            SettingsFocusedPage(page: route.page, focus: focus)
-        } else {
-            route.page.destination
+        Group {
+            if let focus = route.focus {
+                SettingsFocusedPage(page: route.page, focus: focus)
+            } else {
+                route.page.destination
+            }
         }
+        .frame(maxWidth: _sizeClass == .regular ? 960 : .infinity)
+        .frame(maxWidth: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground))
     }
 
     private func _link(_ page: SettingsPage) -> some View {
         NavigationLink(value: SettingsRoute(page: page)) {
             HStack {
-                Label(page.title, systemImage: page.systemImage)
+                Label {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(page.title)
+                        if let subtitle = _statusSubtitle(page) { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+                    }
+                } icon: { NBIconBadge(page.systemImage) }
                 if page == .selfUpdates && _selfUpdate.available != nil {
                     Spacer()
                     Circle().fill(Color.accentColor).frame(width: 8, height: 8)
@@ -187,9 +264,20 @@ extension SettingsView {
         }
     }
 
+    private func _statusSubtitle(_ page: SettingsPage) -> String? {
+        switch page {
+        case .certificates: return "\(_certificates.count) imported · \(selectedCertificate == nil ? "no selected certificate" : "certificate selected")"
+        case .selfUpdates: return _selfUpdate.available == nil ? "Check releases · " + SelfUpdateManager.installedReleaseVersion : "Update available"
+        case .originals: return "Retained IPA budget & recovery"
+        case .networkTrust: return "NovaDNS · local OCSP · Anisette diagnostics"
+        default: return nil
+        }
+    }
+
     @ViewBuilder
     private func _feedback() -> some View {
-        Section {
+        Section("About") {
+            NavigationLink { SofuIntegrationNotesView() } label: { Label("Licenses & Capabilities", systemImage: "doc.text") }
             NavigationLink(value: SettingsRoute(page: .about)) {
                 Label {
                     Text(verbatim: .localized("About %@", arguments: Bundle.main.name))
@@ -224,6 +312,7 @@ extension SettingsView {
         NBSection(.localized("Files")) {
             _link(.filesCompression)
             _link(.webManager)
+            NavigationLink { InAppFileManagerView() } label: { Label("In-App File Browser", systemImage: "folder") }
             Menu {
                 Button(.localized("Open Documents"), systemImage: "folder") {
                     UIApplication.open(URL.documentsDirectory.toSharedDocumentsURL()!)
@@ -266,6 +355,8 @@ extension SettingsView {
 		- Device: `\(MobileGestalt().getStringForName("PhysicalHardwareNameString") ?? "Unknown")`
 		- iOS Version: `\(UIDevice.current.systemVersion)`
 		- App Version: `\(Bundle.main.version)`
+		- Build / Release Revision: `\(SelfUpdateManager.installedReleaseVersion)`
+		- Build Number: `\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "Unknown")`
 		
 		\(configurationSection)
 		
@@ -281,10 +372,8 @@ extension SettingsView {
 		
 		### Actual Behavior
 		"""
-        let encodedTitle = "[Bug] replace this with a descriptive title "
-			.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let encodedBody = body
-			.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        return "\(url)/issues/new?template=bug.yml&title=\(encodedTitle)&text=\(encodedBody)"
+        var components = URLComponents(string: url + "/issues/new")!
+        components.queryItems = [URLQueryItem(name: "title", value: "[Bug] Describe the problem"), URLQueryItem(name: "body", value: body)]
+        return components.url!.absoluteString
     }
 }

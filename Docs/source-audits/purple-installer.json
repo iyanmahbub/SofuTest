@@ -1,0 +1,208 @@
+{
+  "revision": "572ab3a0abb6d99b380ae8cdd29630693d51e76a",
+  "compared_revision": "2860a9413690ab9fd12eff9c1de55f4a1af8fc97",
+  "scope": "Every tracked blob fingerprinted and UTF-8 files inventoried; this is not semantic or runtime certification.",
+  "counts": {
+    "not-present-at-mapped-path": 17,
+    "different": 2
+  },
+  "files": [
+    {
+      "path": "CNAME",
+      "target": "CNAME",
+      "mode": "100644",
+      "git_object": "a0d4b2ff3c3788cdec20e4f9a87d97670473232c",
+      "bytes": 23,
+      "sha256": "040ee0e3f432a4aa6e237c1a59e751a945bff5b3a63087e9d82209d8a2edd8cb",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 1
+    },
+    {
+      "path": "LICENSE",
+      "target": "LICENSE",
+      "mode": "100644",
+      "git_object": "70d2fae08df6e0ca65d76b3b88b6b238a9110140",
+      "bytes": 1060,
+      "sha256": "d0c176db2079c3c14df135c13ace66fdfc268b1200943a80b89fc46602a7bad5",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 21
+    },
+    {
+      "path": "README.md",
+      "target": "README.md",
+      "mode": "100644",
+      "git_object": "99aca7b37ee35e09098fdac0db3a01fa75764686",
+      "bytes": 3707,
+      "sha256": "734e51b43287feace99652aa04be908e9e86aee8fbf51db24deefb8bc628e0c4",
+      "comparison": "different",
+      "encoding": "utf-8",
+      "lines": 62
+    },
+    {
+      "path": "favicons/android-chrome-192x192.png",
+      "target": "favicons/android-chrome-192x192.png",
+      "mode": "100644",
+      "git_object": "eb4b0d49cfad36a939db3f7521966c7d8f5baf4a",
+      "bytes": 28499,
+      "sha256": "c7de3353f758da9703d9c79be2f6b24731671657ebe3cabe970f2d2b59245f0f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "favicons/android-chrome-512x512.png",
+      "target": "favicons/android-chrome-512x512.png",
+      "mode": "100644",
+      "git_object": "f8677c5b7015b7c523738a3f9832d22e8b0be995",
+      "bytes": 238498,
+      "sha256": "a8d2f3111065a54f7f2dbc4fab8838a686e0c5c140fea31d7b19738daa5e0be9",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "favicons/apple-touch-icon.png",
+      "target": "favicons/apple-touch-icon.png",
+      "mode": "100644",
+      "git_object": "a3ce96c074ae6f3e88bca2757a7f4888228ed97a",
+      "bytes": 26062,
+      "sha256": "f99149c220438a0764757c089322503297b321ea4be069b9215269dd8123ad01",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "favicons/favicon-16x16.png",
+      "target": "favicons/favicon-16x16.png",
+      "mode": "100644",
+      "git_object": "4c2379d50a1bc7cf104c8b6edef3bd06910e5083",
+      "bytes": 490,
+      "sha256": "fd646566be4c930a6806df64b3e04aabc2e8c3754d2175a7561704c292be7a8f",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "favicons/favicon-32x32.png",
+      "target": "favicons/favicon-32x32.png",
+      "mode": "100644",
+      "git_object": "f7a7e91effb1b56e0a3ce332164e4d3868d881f5",
+      "bytes": 1251,
+      "sha256": "308654b8d27bab4fc1b7fb9781c50ff1141f37180728800384e7d9c4779d815c",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "favicons/favicon.ico",
+      "target": "favicons/favicon.ico",
+      "mode": "100644",
+      "git_object": "6ffdc1dd48a7c38607fcb989c39fd8fb48d4becf",
+      "bytes": 15406,
+      "sha256": "84b34e9c5f4911f7215dafdaa00a6bc622f333dc6c7d76a4a40504213d737664",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "favicons/site.webmanifest",
+      "target": "favicons/site.webmanifest",
+      "mode": "100644",
+      "git_object": "630fcab6fc66121cd9e7767a99a009406d01dac1",
+      "bytes": 261,
+      "sha256": "ddea97110bec291a53e8d3222197b28fd727d15294076e599691ac57974b60f2",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 1
+    },
+    {
+      "path": "images/.gitkeep",
+      "target": "images/.gitkeep",
+      "mode": "100644",
+      "git_object": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 1
+    },
+    {
+      "path": "images/FeatherLogo.jpg",
+      "target": "images/FeatherLogo.jpg",
+      "mode": "100644",
+      "git_object": "c27d2f1da8f4083d8b4252bb53f9330365a2140b",
+      "bytes": 59179,
+      "sha256": "33c20507ce365413202178ee2deb1557f9b0e2ff08cb464544ede976297f4985",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/KsignLogo.jpg",
+      "target": "images/KsignLogo.jpg",
+      "mode": "100644",
+      "git_object": "c5fc76d559a9bebedd5338e6ab99b06e19b0e948",
+      "bytes": 77345,
+      "sha256": "7905189d8237ddddcd09bef517873a89d46b01df1cc7cc50e0ad9d43d2f7f3aa",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/PurpleGithubLogo.png",
+      "target": "images/PurpleGithubLogo.png",
+      "mode": "100644",
+      "git_object": "9a9dd805c09633dd8dd1f7249068a8bb02dfbbb5",
+      "bytes": 17510,
+      "sha256": "16ae9312b433234d7c3e8f3285a40598c29a4f4b69782b3afdaaa094053ec640",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/PurpleInstallerLogo.png",
+      "target": "images/PurpleInstallerLogo.png",
+      "mode": "100644",
+      "git_object": "479d5e9580584d31d93e6fdd8355d36ce2b80034",
+      "bytes": 1236297,
+      "sha256": "5f6ce73fa81b1f2735c59909f7319cfb9f127c01b8c7c384b509fff8b6a233df",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/PurpleInstallerLogo2.jpg",
+      "target": "images/PurpleInstallerLogo2.jpg",
+      "mode": "100644",
+      "git_object": "e684ee9faba1997a61e407ceecee46475e1ebc92",
+      "bytes": 690198,
+      "sha256": "7be9d2612071b41cce216146703c543ac1451c05197bcd121a22bdff9f91dc6e",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "images/SideInstallerLogo.jpg",
+      "target": "images/SideInstallerLogo.jpg",
+      "mode": "100644",
+      "git_object": "3236601c909ce18b6de373116ea694ae60d1f8c4",
+      "bytes": 100399,
+      "sha256": "f1093c7f5d0451c92dda33e88816301518cf24bb847b64c78843791fd6fc482a",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "binary"
+    },
+    {
+      "path": "index.html",
+      "target": "index.html",
+      "mode": "100644",
+      "git_object": "83244e16cd8552fcff361e3badc7bddeccd2ca4b",
+      "bytes": 46731,
+      "sha256": "22cff3b1ebb2825d16f0fbf567f064b32bda94c66f26802abcfa73a470529eae",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 1123
+    },
+    {
+      "path": "style.css",
+      "target": "style.css",
+      "mode": "100644",
+      "git_object": "1b351544dd8c9b913987e4e587420ade3a2e494b",
+      "bytes": 18879,
+      "sha256": "fb73f17d35f0f2b7a03d96c1d77854bdcb1806e7183c1508eddcddc2b1faf7bd",
+      "comparison": "not-present-at-mapped-path",
+      "encoding": "utf-8",
+      "lines": 758
+    }
+  ]
+}

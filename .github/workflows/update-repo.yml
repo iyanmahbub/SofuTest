@@ -1,0 +1,86 @@
+name: Signed OTA & Catalog Sync
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag at this source commit
+        required: true
+        type: string
+      channel:
+        type: choice
+        options: [dev, nightly, beta, stable]
+        default: dev
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+      from-train:
+        type: boolean
+        default: false
+    outputs:
+      commit:
+        value: ${{ jobs.sync.outputs.commit }}
+  release:
+    types: [published]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: catalog-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+jobs:
+  simulator-qa:
+    if: ${{ !inputs.from-train && !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
+    uses: ./.github/workflows/native-simulator.yml
+  device-ipa:
+    if: ${{ !inputs.from-train && !contains(github.event.release.body, '<!-- sofutest-release-train -->') }}
+    uses: ./.github/workflows/native-device.yml
+  sync:
+    needs: [simulator-qa, device-ipa]
+    if: ${{ always() && !cancelled() && (inputs.from-train || (needs.simulator-qa.result == 'success' && needs.device-ipa.result == 'success')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.sync.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sync verified metadata
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          REQUESTED_CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          echo '::group::Catalog and release notes'
+          python3 .github/scripts/sync_release.py
+          target="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" = tag ] || [ "$GITHUB_EVENT_NAME" = release ]; then
+            target=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
+          fi
+          git fetch origin "$target"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add app-repo.json RELEASE_NOTES.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Update verified release notes and catalog [skip ci]"
+            git push origin "HEAD:refs/heads/$target"
+          fi
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo '::endgroup::'
+  portal:
+    needs: [sync]
+    if: ${{ always() && needs.sync.result == 'success' }}
+    uses: ./.github/workflows/pages.yml
+    with:
+      source-ref: ${{ needs.sync.outputs.commit }}

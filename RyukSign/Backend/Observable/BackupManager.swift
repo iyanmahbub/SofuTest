@@ -161,8 +161,25 @@ final class BackupManager {
 		"Feather.downloadBubblePositionY",
 	]
 
+    // Exact additions, not broad SofuTest/SufoStore/Odysseus namespaces: never
+    // export account sessions, tokens, app-lock state, pending work or bookmarks.
+    static let portablePreferenceKeys: Set<String> = [
+        "SofuTest.defaultLaunchTab", "SofuTest.autoOpenPickerOnLaunch",
+        "SofuTest.autoOpenPickerOnReopen", "SofuTest.autoOpenPickerAfterInstall",
+        "SofuTest.autoCloseInstallPanel", "SofuTest.minimizeAfterInstallPrompt",
+        "SofuTest.originalIPAs.enabled", "SofuTest.originalIPAs.megabytes",
+        "SofuTest.updates.wifiOnly", "SofuTest.updates.nightOnlyWindow",
+        "SofuTest.updates.holdAll", "SofuTest.updates.pinCertificate",
+        "SofuTest.updates.homeBadge", "SufoStore.automation.checkInterval",
+        "SufoStore.tabs.labels", "SufoStore.tabs.style", "SufoStore.tabs.haptics",
+        "KorSign.haptics.enabled", "KorSign.haptics.navigation",
+        "KorSign.haptics.actions", "KorSign.haptics.results",
+        "Odysseus.ocsp.frequencyHours", "Odysseus.ocsp.notifyOnChange",
+        "SofuTest.ocspRevocationPolicy"
+    ]
+
 	static func isBackupableSettingKey(_ key: String) -> Bool {
-		guard _settingPrefixes.contains(where: { key.hasPrefix($0) }) else { return false }
+		guard portablePreferenceKeys.contains(key) || _settingPrefixes.contains(where: { key.hasPrefix($0) }) else { return false }
 		if _settingDenylist.contains(key) { return false }
 		if key.hasPrefix("Feather.certHash.") { return false }
 		return true
