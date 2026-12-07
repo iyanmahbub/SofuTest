@@ -1,5 +1,17 @@
 # SufoStore
 
+## Download
+
+Get SufoStore (SofuTest) from the release assets, or download the verified unsigned CI build below.
+
+[![Download IPA from Releases](https://img.shields.io/badge/Download_IPA-Releases-2563EB?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/iyanmahbub/SofuTest/releases)
+[![Download verified CI build](https://img.shields.io/badge/Download-CI_Build-475569?style=for-the-badge&logo=github&logoColor=white)](https://github.com/iyanmahbub/SofuTest/actions/runs/47695670908/artifacts/16006857126)
+
+- **Release downloads:** open a release and select its `.ipa` under **Assets**, when available. Review that release's signing requirements and notes.
+- **Verified CI build:** unsigned IPA built from [`2683993`](https://github.com/iyanmahbub/SofuTest/commit/2683993e08a7e4cbf6b4cec00438bdc00e2155d4); [device build and full simulator QA passed](https://github.com/iyanmahbub/SofuTest/actions/runs/47695670908). GitHub sign-in is required; download the artifact ZIP and extract the `.ipa`. CI artifacts expire and are not permanent release downloads.
+
+> **Before installing:** the CI IPA requires a valid signing identity and provisioning. Passing CI does not certify physical-device installation or compatibility. See [Installation](#installation) for available routes and requirements.
+
 ## Final feature matrix
 
 The five requested audit batches are complete (29 pinned references). “Complete” means the documented source-review scope—not all upstream features ported or physical-device certification. Batches 3–5 add audit evidence only; existing implementation files remain unchanged.
@@ -32,7 +44,7 @@ SufoStore (the SofuTest repository) is an on-device iOS signing, installation an
 
 **Quick links:** [Web portal](https://iyanmahbub.github.io/SofuTest/) · [Releases](https://github.com/iyanmahbub/SofuTest/releases) · [Public app source](app-repo.json) · [Repository directory](repos.json) · [VIP setup & security](VIP_SECURITY.md)
 
-> **Implementation status:** the cumulative app has passed native device builds, but full simulator QA has not yet been verified green. Source inspection and offline tests do not establish signing, installation, pairing or hardware compatibility. See [the audit tracker](SOURCE_AUDIT_TRACKER.md) for pinned references, selected changes, candidates not ported and validation limits.
+> **Implementation status:** revision [`2683993`](https://github.com/iyanmahbub/SofuTest/commit/2683993e08a7e4cbf6b4cec00438bdc00e2155d4) passed native device builds and full simulator QA in [this CI run](https://github.com/iyanmahbub/SofuTest/actions/runs/47695670908). Source inspection and offline tests do not establish signing, installation, pairing or hardware compatibility. See [the audit tracker](SOURCE_AUDIT_TRACKER.md) for pinned references, selected changes, candidates not ported and validation limits.
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/Image-dark.png"><source media="(prefers-color-scheme: light)" srcset=".github/images/Image-light.png"><img alt="RyukSign" src=".github/images/Image-light.png"></picture></p>
 
 *Upstream RyukSign artwork; not a screenshot of the current modular SofuTest interface.*
@@ -159,10 +171,6 @@ Apps are signed on device with Zsign using your certificate pair, then installed
 **Local server.** RyukSign hosts the IPA on a local HTTPS server (certificates from [backloop.dev](https://backloop.dev/)) and opens `itms-services://?action=download-manifest&url=<PLIST_URL>`. On iOS 18 this needs the `Associated Domains`, `Custom Network Protocol`, `MDM Managed Associated Domains` and `Network Extensions` entitlements. Without them, the manifest can be served by an external server such as [plistserver](https://github.com/nekohaxx/plistserver) while the IPA stays local.
 
 **Pairing.** With a [pairing file](https://github.com/jkcoxson/idevice_pair) and a VPN, RyukSign connects to `10.7.0.1` over AFC, uploads the IPA to `/PublicStaging/` and installs it directly, like `ideviceinstaller` but on device. A computer is needed once to create the pairing file.
-
-## Download
-
-Get available SofuTest `.ipa` assets from [Releases](https://github.com/iyanmahbub/SofuTest/releases). Check release notes and signing requirements; source changes are not proof that a new binary has been built.
 
 ## Building
 
