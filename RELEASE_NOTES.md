@@ -1,34 +1,26 @@
-<p align="center"><img src="https://raw.githubusercontent.com/iyanmahbub/SofuTest/main/Docs/assets/release-banner.svg" alt="SofuTest by Iyan Mahbub" width="960"></p>
+<!-- sofutest-release-train -->
+# SufoStore · nightly-4.3.1-20
 
-# SofuTest
+## Highlights
 
-## Release train preview
+- Unify SufoStore native navigation, signing pipeline and portal (#1)
 
-By Iyan Mahbub
+## System & Signing
 
----
+No user-facing changes in this category.
 
-## Highlights & New Features
+## Design & Interface
 
-- Separate Stable, Nightly and Dev build identities.
-- Sequential build, repair, publish, sign, feed and portal stages.
+- Unify SufoStore native navigation, signing pipeline and portal (#1)
 
-## Signing Engine & Performance
+## Fixes
 
-- Bounded compiler-diagnostic repair attempts with local parser validation.
-- Package metadata is generated from the compiled archive, not estimated.
+No user-facing changes in this category.
 
-## Security, OCSP & Bug Fixes
+## SHA-256
 
-- Failed builds and missing signing configuration stop downstream publishing.
-- Discovery metadata is never represented as verified OCSP evidence.
+| Channel | Package | Size (MB) | SHA-256 |
+| --- | --- | ---: | --- |
+| nightly | SofuTest-Nightly.ipa | 23.83 | `4d9f4b4023bd11f9151b07bc106d701aac82e19523b67e5166c2a49de016e0a5` |
 
----
-
-## Package Integrity
-
-| Filename | Channel | Exact bytes | SHA-256 | Portal |
-| --- | --- | ---: | --- | --- |
-| Not built in this change | Not published | Not available | Not available | [Open portal](https://iyanmahbub.github.io/SofuTest/) |
-
-This document previews the format only. The release workflow replaces it with actual package sizes and digests after compilation.
+Unsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.

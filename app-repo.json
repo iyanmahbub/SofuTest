@@ -1,12 +1,12 @@
 {
-  "name": "RyukSign Repository",
+  "name": "SofuTest Repository",
   "subtitle": "On-device iOS app signer and installer.",
-  "description": "RyukSign is an on-device app signer and installer for iOS, derived from Feather. It extends Feather with a Tweak Manager, a built-in File Transfer / Web Manager server, an enhanced download manager, an app update checker, and curated repository support.",
-  "iconURL": "https://raw.githubusercontent.com/faroukbmiled/RyukSign/refs/heads/main/repo-icon.png",
-  "headerURL": "https://raw.githubusercontent.com/faroukbmiled/RyukSign/refs/heads/main/repo-icon.png",
-  "website": "https://github.com/faroukbmiled/RyukSign",
+  "description": "SofuTest by Iyan Mahbub. On-device signing and installation tools.",
+  "iconURL": "https://iyanmahbub.github.io/SofuTest/assets/icon-512.png",
+  "headerURL": "https://iyanmahbub.github.io/SofuTest/assets/release-banner.svg",
+  "website": "https://iyanmahbub.github.io/SofuTest/",
   "tintColor": "C96FAD",
-  "sourceURL": "https://raw.githubusercontent.com/faroukbmiled/RyukSign/refs/heads/main/app-repo.json",
+  "sourceURL": "https://raw.githubusercontent.com/iyanmahbub/SofuTest/main/app-repo.json",
   "apps": [
     {
       "name": "RyukSign",
@@ -35,6 +35,32 @@
         "entitlements": [],
         "privacy": {}
       }
+    },
+    {
+      "name": "SofuTest Nightly",
+      "bundleIdentifier": "ryuk2.anoxclan.com.nightly",
+      "developerName": "iyanmahbub",
+      "iconURL": "https://iyanmahbub.github.io/SofuTest/assets/icon-512.png",
+      "subtitle": "SofuTest by Iyan Mahbub",
+      "localizedDescription": "On-device signing and installation tools.",
+      "version": "4.3.1",
+      "versionDate": "2026-12-08T14:30:32.883135Z",
+      "size": 23826190,
+      "sha256": "4d9f4b4023bd11f9151b07bc106d701aac82e19523b67e5166c2a49de016e0a5",
+      "downloadURL": "https://github.com/iyanmahbub/SofuTest/releases/download/nightly-4.3.1-20/SofuTest-Nightly.ipa",
+      "channel": "nightly",
+      "versions": [
+        {
+          "version": "4.3.1",
+          "buildVersion": "20",
+          "date": "2026-12-08T14:30:32.883135Z",
+          "size": 23826190,
+          "sha256": "4d9f4b4023bd11f9151b07bc106d701aac82e19523b67e5166c2a49de016e0a5",
+          "downloadURL": "https://github.com/iyanmahbub/SofuTest/releases/download/nightly-4.3.1-20/SofuTest-Nightly.ipa",
+          "versionDescription": "<!-- sofutest-release-train -->\n# SufoStore · nightly-4.3.1-20\n\n## Highlights\n\n- Unify SufoStore native navigation, signing pipeline and portal (#1)\n\n## System & Signing\n\nNo user-facing changes in this category.\n\n## Design & Interface\n\n- Unify SufoStore native navigation, signing pipeline and portal (#1)\n\n## Fixes\n\nNo user-facing changes in this category.\n\n## SHA-256\n\n| Channel | Package | Size (MB) | SHA-256 |\n| --- | --- | ---: | --- |\n| nightly | SofuTest-Nightly.ipa | 23.83 | `4d9f4b4023bd11f9151b07bc106d701aac82e19523b67e5166c2a49de016e0a5` |\n\nUnsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.\n"
+        }
+      ],
+      "versionDescription": "<!-- sofutest-release-train -->\n# SufoStore · nightly-4.3.1-20\n\n## Highlights\n\n- Unify SufoStore native navigation, signing pipeline and portal (#1)\n\n## System & Signing\n\nNo user-facing changes in this category.\n\n## Design & Interface\n\n- Unify SufoStore native navigation, signing pipeline and portal (#1)\n\n## Fixes\n\nNo user-facing changes in this category.\n\n## SHA-256\n\n| Channel | Package | Size (MB) | SHA-256 |\n| --- | --- | ---: | --- |\n| nightly | SofuTest-Nightly.ipa | 23.83 | `4d9f4b4023bd11f9151b07bc106d701aac82e19523b67e5166c2a49de016e0a5` |\n\nUnsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.\n"
     }
   ],
   "news": []
