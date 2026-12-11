@@ -1,9 +1,9 @@
 <!-- sofutest-release-train -->
-# SufoStore · nightly-4.3.1-20
+# SufoStore · nightly-4.3.1-23
 
 ## Highlights
 
-- Unify SufoStore native navigation, signing pipeline and portal (#1)
+No user-facing changes in this category.
 
 ## System & Signing
 
@@ -11,7 +11,7 @@ No user-facing changes in this category.
 
 ## Design & Interface
 
-- Unify SufoStore native navigation, signing pipeline and portal (#1)
+No user-facing changes in this category.
 
 ## Fixes
 
@@ -21,6 +21,6 @@ No user-facing changes in this category.
 
 | Channel | Package | Size (MB) | SHA-256 |
 | --- | --- | ---: | --- |
-| nightly | SofuTest-Nightly.ipa | 23.83 | `4d9f4b4023bd11f9151b07bc106d701aac82e19523b67e5166c2a49de016e0a5` |
+| nightly | SofuTest-Nightly.ipa | 23.83 | `8337a1f7bd9aa0f47aa0ac156d6383310f212a6cb70c018a2509855c8ecbf798` |
 
 Unsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.
