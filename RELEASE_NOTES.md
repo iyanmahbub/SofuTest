@@ -1,5 +1,5 @@
 <!-- sofutest-release-train -->
-# SufoStore · nightly-4.3.1-32
+# SufoStore · nightly-4.3.1-33
 
 ## Highlights
 
@@ -21,6 +21,6 @@ No user-facing changes in this category.
 
 | Channel | Package | Size (MB) | SHA-256 |
 | --- | --- | ---: | --- |
-| nightly | SofuTest-Nightly.ipa | 23.83 | `a5318168a5f9ca548793dc43775f35ff70cdac7fbbbbefb51d645b350608f80d` |
+| nightly | SofuTest-Nightly.ipa | 23.83 | `3abc670c39832560b0279a9f23f0a92ece6ef8f9240b37d3701bc53faa8e81a0` |
 
 Unsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.
