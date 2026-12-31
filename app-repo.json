@@ -44,23 +44,23 @@
       "subtitle": "SofuTest by Iyan Mahbub",
       "localizedDescription": "On-device signing and installation tools.",
       "version": "4.3.1",
-      "versionDate": "2026-12-21T10:28:20.722543Z",
-      "size": 23826206,
-      "sha256": "3abc670c39832560b0279a9f23f0a92ece6ef8f9240b37d3701bc53faa8e81a0",
-      "downloadURL": "https://github.com/iyanmahbub/SofuTest/releases/download/nightly-4.3.1-33/SofuTest-Nightly.ipa",
+      "versionDate": "2026-12-31T10:44:47.951124Z",
+      "size": 23826222,
+      "sha256": "b997420e4a82c639b84193f92732e015b1dba4a12e573aea3884a6d8cd421aa1",
+      "downloadURL": "https://github.com/iyanmahbub/SofuTest/releases/download/nightly-4.3.1-43/SofuTest-Nightly.ipa",
       "channel": "nightly",
       "versions": [
         {
           "version": "4.3.1",
-          "buildVersion": "33",
-          "date": "2026-12-21T10:28:20.722543Z",
-          "size": 23826206,
-          "sha256": "3abc670c39832560b0279a9f23f0a92ece6ef8f9240b37d3701bc53faa8e81a0",
-          "downloadURL": "https://github.com/iyanmahbub/SofuTest/releases/download/nightly-4.3.1-33/SofuTest-Nightly.ipa",
-          "versionDescription": "<!-- sofutest-release-train -->\n# SufoStore · nightly-4.3.1-33\n\n## Highlights\n\nNo user-facing changes in this category.\n\n## System & Signing\n\nNo user-facing changes in this category.\n\n## Design & Interface\n\nNo user-facing changes in this category.\n\n## Fixes\n\nNo user-facing changes in this category.\n\n## SHA-256\n\n| Channel | Package | Size (MB) | SHA-256 |\n| --- | --- | ---: | --- |\n| nightly | SofuTest-Nightly.ipa | 23.83 | `3abc670c39832560b0279a9f23f0a92ece6ef8f9240b37d3701bc53faa8e81a0` |\n\nUnsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.\n"
+          "buildVersion": "43",
+          "date": "2026-12-31T10:44:47.951124Z",
+          "size": 23826222,
+          "sha256": "b997420e4a82c639b84193f92732e015b1dba4a12e573aea3884a6d8cd421aa1",
+          "downloadURL": "https://github.com/iyanmahbub/SofuTest/releases/download/nightly-4.3.1-43/SofuTest-Nightly.ipa",
+          "versionDescription": "<!-- sofutest-release-train -->\n# SufoStore · nightly-4.3.1-43\n\n## Highlights\n\nNo user-facing changes in this category.\n\n## System & Signing\n\nNo user-facing changes in this category.\n\n## Design & Interface\n\nNo user-facing changes in this category.\n\n## Fixes\n\nNo user-facing changes in this category.\n\n## SHA-256\n\n| Channel | Package | Size (MB) | SHA-256 |\n| --- | --- | ---: | --- |\n| nightly | SofuTest-Nightly.ipa | 23.83 | `b997420e4a82c639b84193f92732e015b1dba4a12e573aea3884a6d8cd421aa1` |\n\nUnsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.\n"
         }
       ],
-      "versionDescription": "<!-- sofutest-release-train -->\n# SufoStore · nightly-4.3.1-33\n\n## Highlights\n\nNo user-facing changes in this category.\n\n## System & Signing\n\nNo user-facing changes in this category.\n\n## Design & Interface\n\nNo user-facing changes in this category.\n\n## Fixes\n\nNo user-facing changes in this category.\n\n## SHA-256\n\n| Channel | Package | Size (MB) | SHA-256 |\n| --- | --- | ---: | --- |\n| nightly | SofuTest-Nightly.ipa | 23.83 | `3abc670c39832560b0279a9f23f0a92ece6ef8f9240b37d3701bc53faa8e81a0` |\n\nUnsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.\n"
+      "versionDescription": "<!-- sofutest-release-train -->\n# SufoStore · nightly-4.3.1-43\n\n## Highlights\n\nNo user-facing changes in this category.\n\n## System & Signing\n\nNo user-facing changes in this category.\n\n## Design & Interface\n\nNo user-facing changes in this category.\n\n## Fixes\n\nNo user-facing changes in this category.\n\n## SHA-256\n\n| Channel | Package | Size (MB) | SHA-256 |\n| --- | --- | ---: | --- |\n| nightly | SofuTest-Nightly.ipa | 23.83 | `b997420e4a82c639b84193f92732e015b1dba4a12e573aea3884a6d8cd421aa1` |\n\nUnsigned packages require a valid signing identity. SHA-256 verifies package bytes, not certificate trust.\n"
     }
   ],
   "news": []
